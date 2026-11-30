@@ -418,10 +418,11 @@
   /* ---------- responsive ---------- */
   @media (max-width:1040px){
     .hero-grid{grid-template-columns:1fr;gap:8px}
-    .hero-visual{min-height:0;margin-top:26px;order:2}
+    .hero-visual{min-height:0;margin-top:26px;order:2;display:flex;flex-direction:column;align-items:center;gap:14px}
     .portrait{width:min(74%,340px)}
-    .chip-a{right:2%;top:auto;bottom:44%}
-    .chip-b{left:2%}
+    .chip{position:static;width:100%;max-width:330px;top:auto;bottom:auto;left:auto;right:auto}
+    .chip-a{order:2}
+    .chip-b{order:3}
     .about-grid{grid-template-columns:1fr;gap:36px}
     .about-side{position:static}
     .cards{grid-template-columns:1fr}
@@ -458,12 +459,10 @@
     .hero-lead{font-size:14.5px}
     .btn{width:100%;padding:15px 20px}
     .hero-actions{flex-direction:column;gap:10px}
-    .chip{padding:9px 12px;border-radius:12px}
-    .chip strong{font-size:12px}
+    .chip{padding:10px 13px;border-radius:12px;max-width:300px}
+    .chip strong{font-size:12.5px}
     .chip small{font-size:9.5px}
     .chip .ico{width:26px;height:26px}
-    .chip-a{right:0;bottom:48%}
-    .chip-b{left:0;bottom:14%}
     .portrait{width:min(84%,300px)}
     .panel{padding:24px 20px}
     .card{padding:26px 22px}
