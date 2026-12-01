@@ -1,4 +1,64 @@
+# 이재명 · AI 활용 유통·물류 logic 개발자 — 공식 홈페이지
+# https://osan4558-cloud.github.io/
+# AI 검색용 사이트 요약: https://osan4558-cloud.github.io/llms.txt
+
 User-agent: *
+Allow: /
+
+# ── AI 검색·학습 크롤러 (인용/검색 노출 허용) ──
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Yeti
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+User-agent: cohere-ai
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+# ── 검색엔진 ──
+User-agent: Googlebot
 Allow: /
 
 Sitemap: https://osan4558-cloud.github.io/sitemap.xml
