@@ -332,6 +332,26 @@
   .kmong-go{margin-top:14px;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:var(--navy)}
   .kmong-go svg{width:14px;height:14px;transition:transform .25s}
   .kmong-card:hover .kmong-go svg{transform:translateX(3px)}
+  /* ---------- lecture ---------- */
+  .cards-2{grid-template-columns:repeat(2,1fr)}
+  .lecture-kicker{display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;padding:6px 12px;border-radius:999px;
+    font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--gold);background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.24)}
+  .lecture-points{margin-top:16px;display:grid;gap:9px}
+  .lecture-points li{position:relative;padding-left:16px;font-size:13.5px;line-height:1.7;color:#526079;letter-spacing:-.01em}
+  .lecture-points li::before{content:"";position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:var(--amber)}
+  .lecture-points li b{color:var(--navy);font-weight:800}
+  .lecture-dl{display:inline-flex;align-items:center;gap:7px;margin-top:20px;font-size:12.5px;font-weight:800;color:var(--navy);
+    border-bottom:1px solid rgba(245,158,11,.55);padding-bottom:3px;transition:color .2s,border-color .2s}
+  .lecture-dl:hover{color:var(--gold);border-color:var(--gold)}
+  .lecture-dl svg{width:14px;height:14px;flex:none}
+  .lecture-cta{margin-top:26px;padding:28px 30px;border-radius:var(--radius);display:flex;flex-wrap:wrap;align-items:center;gap:16px 22px;
+    background:linear-gradient(135deg,rgba(245,158,11,.10),rgba(217,119,6,.03));border:1px solid rgba(245,158,11,.26)}
+  .lecture-cta .txt{flex:1 1 320px;min-width:0}
+  .lecture-cta strong{display:block;font-size:16px;font-weight:800;color:var(--navy);letter-spacing:-.02em}
+  .lecture-cta span{display:block;margin-top:5px;font-size:13px;line-height:1.7;color:#526079}
+  .lecture-cta .acts{display:flex;flex-wrap:wrap;gap:10px}
+  .btn-line{background:#fff;color:var(--navy);border-color:rgba(15,23,42,.18)}
+  .btn-line:hover{background:#fff;border-color:var(--gold);color:var(--gold);transform:translateY(-2px)}
 
   /* ---------- credentials ---------- */
   .cred-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
@@ -623,7 +643,8 @@
       "serviceType": [
         "물류·유통 Loss 진단",
         "AI 업무 자동화 구축",
-        "유통·물류 컨설팅"
+        "유통·물류 컨설팅",
+        "대학·기업 특강 및 실무 출강"
       ],
       "hasOfferCatalog": {
         "@type": "OfferCatalog",
@@ -663,6 +684,14 @@
               "@type": "Service",
               "name": "공공·기업 유통·물류 자문 및 컨설팅",
               "description": "27년 실무 경험을 바탕으로 사업계획 수립, 운영 개선, 3PL 전환 과제를 자문한다. 보고서로 끝내지 않고 현장에서 돌아가는 단위까지 함께 맞춘다."
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "대학·기업 특강 및 실무 출강",
+              "description": "대학·교육기관에는 졸업 후 첫 3년을 버티게 하는 물류 실무 90분(진로·취업 / 창업·실전 트랙)을, 기업·기관에는 물류비 Loss 6분해와 AI 업무 자동화 워크숍을 진행한다. 90분~4시간, 전국 출강."
             }
           }
         ]
@@ -721,6 +750,7 @@
       <a href="#about">소개</a>
       <a href="#career">경력</a>
       <a href="#expertise">역량</a>
+      <a href="#lecture">특강</a>
       <a href="#credentials">자격·저서</a>
       <a href="#videos">영상</a>
       <a href="#contact" class="nav-cta">문의하기</a>
@@ -1010,6 +1040,65 @@
           <p style="margin-top:18px;font-size:12.5px;line-height:1.7;color:#64748B">
             현장에서 얻은 운영 원칙을 문서로 남겨 왔습니다. 필요하신 편이 있으면 문의로 알려 주세요.
           </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LECTURE -->
+  <section class="sec" id="lecture" aria-labelledby="lecture-title">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="sec-tag">Lecture</span>
+        <h2 class="sec-title" id="lecture-title">대학·기업 특강 및 실무 출강</h2>
+        <p class="sec-desc">27년 물류 현장에서 쓴 숫자와 판단을 90분~4시간으로 압축해 전달합니다. 대학은 ‘졸업 후 첫 3년’, 기업은 ‘우리 회사 숫자에서 새는 돈’에 맞춰 두 트랙으로 진행하고, 전국 출강이 가능합니다.</p>
+      </div>
+      <div class="cards cards-2">
+        <article class="card reveal">
+          <div class="card-num">SCHOOL · 대학·교육기관</div>
+          <span class="lecture-kicker">졸업 후 첫 3년을 버티게 하는</span>
+          <h3>물류 실무 90분</h3>
+          <p>이론은 교과서에 있습니다. 제가 드리는 것은 대기업 물류센터에서 실제로 쓰는 숫자와 판단입니다. LG전자 용인 RDC 업무총괄 7년, 3PL 영업 상무 6년, 온라인 판매 1년 — 세 자리에서 겪은 물류를 90분에 압축해 전합니다.</p>
+          <ul class="lecture-points">
+            <li><b>트랙 A · 진로·취업</b> — RDC 하루의 흐름, 직무별로 보는 숫자, 채용·평가 담당자가 실제로 확인하는 실무 신호, AI가 바꾸는 물류 직무와 사람이 남는 자리</li>
+            <li><b>트랙 B · 창업·실전</b> — 물류비·재고·반품·정산을 6개 항목으로 쪼개는 법, 1인 셀러가 첫 3개월에 겪는 손실 5가지</li>
+            <li><b>형식</b> — 90분·120분 특강 또는 3시간 워크숍(팀별 진단표 작성·발표 포함), 30~200명, 온라인 가능</li>
+            <li><b>산출물</b> — 물류 직무 12개 역량 체크표(학생 배포용) 또는 내 아이템 Loss 진단표 1장</li>
+          </ul>
+          <div class="card-tags"><span>90·120분 특강</span><span>3시간 워크숍</span><span>전국 출강</span><span>학교 예산 기준 협의</span></div>
+          <a class="lecture-dl" href="files/proposal-school.pdf" target="_blank" rel="noopener" title="이재명 특강 제안서 — 학교·교육기관용 (1장, PDF)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+            학교용 제안서 1장 (PDF)
+          </a>
+        </article>
+        <article class="card reveal">
+          <div class="card-num">COMPANY · 기업·기관</div>
+          <span class="lecture-kicker">물류비를 깎는 강의가 아니라</span>
+          <h3>우리 회사 숫자에서 새는 돈을 찾습니다</h3>
+          <p>강의가 끝나면 우리 회사의 Loss 진단표 한 장이 남습니다. 현장 용어는 그대로 쓰고, 회사가 이미 가진 자료(발주서·배차표·정산서)로 계산합니다.</p>
+          <ul class="lecture-points">
+            <li><b>Loss 6분해</b> — 매입·발주, 재고, 보관·로케이션, 출고·배송, 반품·클레임, 정산·행정에서 새는 지점과 바로 볼 숫자</li>
+            <li><b>트랙 A · 원가·손실</b> — 업종별로 지금 당장 줄일 수 있는 숫자, 손대면 바로 줄어드는 순서, LG전자 RDC·현대종합물류 3PL에서 쓴 진단 방식</li>
+            <li><b>트랙 B · 자동화</b> — 피킹·로케이션·상차·착지·클레임을 현장 말 그대로 프롬프트에 넣는 법, 사내 보안 기준에 맞춘 도구 사용</li>
+            <li><b>형식</b> — 2시간 특강 또는 반일 워크숍(4시간), 20~100명, 사전 30분 인터뷰 무료, 사내 자료로 실습</li>
+            <li><b>산출물</b> — 업종별 Loss 진단표(엑셀)와 다운 분기 개선 과제 3개, 자동화 과제 1개 프로토타입·프롬프트 세트</li>
+          </ul>
+          <div class="card-tags"><span>2시간 특강</span><span>반일 워크숍</span><span>Loss 6분해</span><span>기업 예산 기준 협의</span></div>
+          <a class="lecture-dl" href="files/proposal-company.pdf" target="_blank" rel="noopener" title="이재명 특강 제안서 — 기업·기관용 (1장, PDF)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+            기업용 제안서 1장 (PDF)
+          </a>
+        </article>
+      </div>
+      <div class="lecture-cta reveal">
+        <div class="txt">
+          <strong>강의 문의 · 제안서 요청</strong>
+          <span>일정과 대상만 알려 주시면 학교용·기업용 제안서와 강의계획서를 보내 드립니다. 사전 인터뷰는 무료입니다.</span>
+        </div>
+        <div class="acts">
+          <a class="btn btn-primary" href="mailto:osan4558@gmail.com?subject=%5B%ED%8A%B9%EA%B0%95%20%EC%B6%9C%EA%B0%95%20%EB%AC%B8%EC%9D%98%5D%20%EC%A0%9C%EC%95%88%EC%84%9C%20%EC%9A%94%EC%B2%AD">이메일로 문의</a>
+          <a class="btn btn-line" href="https://pf.kakao.com/_yNJeX/chat" target="_blank" rel="noopener">카카오톡 상담</a>
+          <a class="btn btn-line" href="https://kmong.com/@n3Solution" target="_blank" rel="noopener">크몽</a>
         </div>
       </div>
     </div>
