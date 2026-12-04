@@ -370,16 +370,19 @@
   .cert .tick svg{width:12px;height:12px}
   .cert .nm{font-size:14.5px;font-weight:700;color:#1E293B;letter-spacing:-.01em}
   .cert .by{margin-left:auto;font-size:11.5px;font-weight:600;color:var(--muted);text-align:right;line-height:1.4}
-  .books{display:grid;gap:14px;margin-top:20px}
-  .book{display:flex;gap:16px;align-items:center;padding:16px;border:1px solid var(--line-l);border-radius:14px;
+  .books{display:grid;gap:11px;margin-top:18px}
+  .book{display:flex;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--line-l);border-radius:13px;
     background:linear-gradient(135deg,#fff,var(--paper));transition:border-color .25s,transform .25s}
   .book:hover{border-color:rgba(245,158,11,.45);transform:translateY(-2px)}
-  .book-cover{width:52px;height:66px;border-radius:6px;flex:none;position:relative;
+  .book-cover{width:46px;height:66px;border-radius:5px;flex:none;position:relative;overflow:hidden;
     background:linear-gradient(150deg,var(--navy-2),var(--navy));border:1px solid #0B1220;
     display:grid;place-items:center;color:var(--amber-soft);font-size:9.5px;font-weight:900;letter-spacing:.04em;
-    box-shadow:inset 3px 0 0 rgba(245,158,11,.55), 0 8px 16px rgba(15,23,42,.18);text-align:center;line-height:1.3;padding:4px}
-  .book-meta strong{display:block;font-size:15px;font-weight:800;color:var(--navy);letter-spacing:-.02em}
-  .book-meta span{display:block;margin-top:4px;font-size:12.5px;color:var(--muted);font-weight:600}
+    box-shadow:0 6px 14px rgba(15,23,42,.16);text-align:center;line-height:1.3;padding:0}
+  .book-cover img{width:100%;height:100%;object-fit:cover;object-position:center top}
+  .book-meta{min-width:0;flex:1}
+  .book-meta strong{display:block;font-size:14px;font-weight:800;color:var(--navy);letter-spacing:-.025em;line-height:1.4}
+  .book-meta span{display:block;margin-top:3px;font-size:12.5px;color:#7C8AA0;font-weight:600;line-height:1.5}
+  .book-meta .book-info{margin-top:5px;font-size:11.5px;font-weight:700;color:#94A3B8;letter-spacing:.01em}
   .patent{margin-top:22px;padding:15px 18px;border-radius:12px;display:flex;align-items:center;gap:12px;
     background:linear-gradient(135deg,rgba(245,158,11,.12),rgba(217,119,6,.04));border:1px solid rgba(245,158,11,.28)}
   .patent .k{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--gold);text-transform:uppercase}
@@ -424,6 +427,28 @@
   .patent-graphic .big{font-size:clamp(2.6rem,6vw,3.6rem);font-weight:900;letter-spacing:-.05em;
     background:linear-gradient(120deg,#fff,#FCD34D);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
   .patent-graphic .sub{margin-top:10px;font-size:12.5px;font-weight:700;letter-spacing:.14em;color:rgba(226,232,240,.62);text-transform:uppercase}
+
+  /* ---------- shorts ---------- */
+  .shorts-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:40px;padding-top:30px;
+    border-top:1px solid rgba(255,255,255,.09)}
+  .shorts-head .kicker{font-size:10.5px;font-weight:800;letter-spacing:.12em;color:var(--amber-soft);text-transform:uppercase}
+  .shorts-head h3{font-size:18px;font-weight:800;color:#fff;letter-spacing:-.02em}
+  .shorts-head p{font-size:13.5px;color:rgba(203,213,225,.7);line-height:1.6}
+  .shorts{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:20px}
+  .short-card{display:block;border-radius:16px;overflow:hidden;border:1px solid var(--line-d);background:var(--navy-2);
+    transition:transform .3s ease,box-shadow .3s ease,border-color .3s}
+  .short-card:hover{transform:translateY(-4px);box-shadow:0 22px 40px rgba(2,6,23,.5);border-color:rgba(245,158,11,.45)}
+  .short-thumb{position:relative;aspect-ratio:9/16;overflow:hidden;background:#0B1220}
+  .short-thumb img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease,filter .4s}
+  .short-card:hover .short-thumb img{transform:scale(1.04);filter:brightness(1.04)}
+  .short-play{position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+    background:rgba(245,158,11,.94);color:#1a1206;box-shadow:0 8px 18px rgba(0,0,0,.35)}
+  .short-play svg{width:13px;height:13px;margin-left:2px}
+  .short-body{padding:14px 15px 16px}
+  .short-kind{font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--amber-soft);text-transform:uppercase}
+  .short-body h3{margin-top:7px;font-size:13.5px;font-weight:700;color:#fff;letter-spacing:-.015em;line-height:1.5;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .short-foot{display:block;margin-top:10px;font-size:11.5px;font-weight:700;color:rgba(245,158,11,.82);word-break:break-all}
 
   /* ---------- contact ---------- */
   .contact{position:relative;background:
@@ -493,6 +518,7 @@
     .kmong-grid{grid-template-columns:1fr}
     .cred-grid{grid-template-columns:1fr}
     .videos{grid-template-columns:1fr}
+    .shorts{grid-template-columns:repeat(2,1fr)}
     .contact-grid{grid-template-columns:1fr;gap:28px}
   }
   @media (max-width:900px){
@@ -535,6 +561,9 @@
     .foot-inner{flex-direction:column;align-items:flex-start;gap:16px}
     .foot-meta{text-align:left}
     .video-body{padding:18px 18px 20px}
+    .shorts{gap:12px}
+    .short-body{padding:12px 12px 14px}
+    .short-body h3{font-size:12.5px}
     .c-item{padding:14px}
     .kmong{padding:24px 20px}
     .kmong-head{flex-direction:column;gap:10px}
@@ -707,14 +736,37 @@
     },
     {
       "@type": "Book",
-      "@id": "https://osan4558-cloud.github.io/#book-logistics3",
-      "name": "물류 3.0",
+      "@id": "https://osan4558-cloud.github.io/#book-platform-n3",
+      "name": "플랫폼에 새는 물류비를 찾는 n3",
       "author": {
         "@id": "https://osan4558-cloud.github.io/#person"
       },
+      "publisher": {
+        "@type": "Organization",
+        "name": "n3솔루션"
+      },
       "bookFormat": "https://schema.org/EBook",
       "inLanguage": "ko",
-      "description": "유통·물류의 다음 구조를 정리한 전자책."
+      "numberOfPages": 28,
+      "datePublished": "2026-12-18",
+      "description": "쇼피파이·네이버 스마트스토어 셀러를 위한 물류 Loss 진단서. 특허 제10-2614372호의 Loss 산출 방식으로 플랫폼에 새는 물류비를 찾는다."
+    },
+    {
+      "@type": "Book",
+      "@id": "https://osan4558-cloud.github.io/#book-logistics3",
+      "name": "물류 3.0 개정판",
+      "author": {
+        "@id": "https://osan4558-cloud.github.io/#person"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "n3솔루션"
+      },
+      "bookFormat": "https://schema.org/EBook",
+      "inLanguage": "ko",
+      "numberOfPages": 70,
+      "datePublished": "2026-12-19",
+      "description": "수주·보관·배송·정산의 흐름으로 다시 쓴 유통·물류 구조. 현장에서 검증한 물류 혁신 로직을 정리한 개정판."
     },
     {
       "@type": "Book",
@@ -723,9 +775,66 @@
       "author": {
         "@id": "https://osan4558-cloud.github.io/#person"
       },
+      "publisher": {
+        "@type": "Organization",
+        "name": "n3솔루션"
+      },
       "bookFormat": "https://schema.org/EBook",
       "inLanguage": "ko",
-      "description": "농산물 유통과 스마트팜 물류를 잇는 전자책."
+      "isbn": "9791144454811",
+      "datePublished": "2026-12-19",
+      "description": "산지에서 식탁까지, 신선함을 지키는 냉장·냉동 물류의 설계와 운영. 스마트팜·CCM 물류 혁신 사례를 담은 전자책."
+    },
+    {
+      "@type": "Book",
+      "@id": "https://osan4558-cloud.github.io/#book-keyword",
+      "name": "상품이 아니라 키워드를 팔아라: n3 솔루션 온라인 셀러 기본서",
+      "author": {
+        "@id": "https://osan4558-cloud.github.io/#person"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "n3솔루션"
+      },
+      "bookFormat": "https://schema.org/EBook",
+      "inLanguage": "ko",
+      "numberOfPages": 46,
+      "datePublished": "2026-12-20",
+      "description": "검색·노출·전환·재구매로 잇는 온라인 셀러 실전 기본서. 고객이 실제로 치는 키워드에서 상품명과 매출 공식을 세운다."
+    },
+    {
+      "@type": "Book",
+      "@id": "https://osan4558-cloud.github.io/#book-what-is-ai",
+      "name": "AI란 무엇인가?",
+      "author": {
+        "@id": "https://osan4558-cloud.github.io/#person"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "n3솔루션"
+      },
+      "bookFormat": "https://schema.org/EBook",
+      "inLanguage": "ko",
+      "numberOfPages": 55,
+      "datePublished": "2026-12-20",
+      "description": "데이터·기록·AI·보상의 흐름으로 읽는 AI·Web 3.0 입문서. 블록체인과 생성형 AI를 쉬운 말로 풀어 쓴 한 권."
+    },
+    {
+      "@type": "Book",
+      "@id": "https://osan4558-cloud.github.io/#book-agi",
+      "name": "이것이 AGI(Artificial General Intelligence, 범용인공지능)이다",
+      "author": {
+        "@id": "https://osan4558-cloud.github.io/#person"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "n3솔루션"
+      },
+      "bookFormat": "https://schema.org/EBook",
+      "inLanguage": "ko",
+      "numberOfPages": 77,
+      "datePublished": "2026-12-20",
+      "description": "블록체인 1.0에서 초지능(SI)까지, AGI를 처음 읽는 입문서. 돈의 기록에서 시작해 스스로 판단하는 기계까지를 그려 냈다."
     },
     {
       "@type": "CreativeWork",
@@ -823,7 +932,7 @@
         <div class="stat"><div class="stat-num">n3</div><div class="stat-label">유통·물류 플랫폼</div></div>
         <div class="stat"><div class="stat-num">1건</div><div class="stat-label">유통·물류 AI 특허</div></div>
         <div class="stat"><div class="stat-num">3종</div><div class="stat-label">전문 자격증 보유</div></div>
-        <div class="stat"><div class="stat-num">2권</div><div class="stat-label">물류 3.0 시리즈 저서</div></div>
+        <div class="stat"><div class="stat-num">6종</div><div class="stat-label">전자책 저서</div></div>
       </div>
     </div>
   </section>
@@ -983,7 +1092,7 @@
       <div class="sec-head reveal">
         <span class="sec-tag">Credentials</span>
         <h2 class="sec-title" id="cred-title">자격 및 저서</h2>
-        <p class="sec-desc">현장 경험을 문서와 자격으로 검증해 왔습니다. 물류·데이터·ESG·스마트팜을 하나의 흐름으로 연결합니다.</p>
+        <p class="sec-desc">현장 경험을 문서와 자격으로 검증해 왔습니다. 물류·데이터·ESG·스마트팜을 하나의 흐름으로 연결하고, 그 기록을 전자책 6종으로 남겼습니다.</p>
       </div>
       <div class="cred-grid">
         <div class="panel reveal">
@@ -1023,26 +1132,61 @@
           <div class="panel-head">
             <span class="panel-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 012-2h13v18H6.5A2.5 2.5 0 004 19.5z"/><path d="M4 19.5A2.5 2.5 0 016.5 17H19"/></svg></span>
             <h3>저서</h3>
-            <span class="tag">전자책</span>
+            <span class="tag">전자책 6종</span>
           </div>
           <div class="books">
             <div class="book">
-              <div class="book-cover" aria-hidden="true">물류<br>3.0</div>
+              <div class="book-cover"><img src="files/books/platn3.webp" alt="『플랫폼에 새는 물류비를 찾는 n3』 표지" width="440" height="660" loading="lazy"></div>
               <div class="book-meta">
-                <strong>『물류 3.0』</strong>
-                <span>유통·물류의 다음 구조를 정리한 전자책</span>
+                <strong>『플랫폼에 새는 물류비를 찾는 n3』</strong>
+                <span>쇼피파이·네이버 스마트스토어 셀러를 위한 물류 Loss 진단서</span>
+                <span class="book-info">28쪽 · 출간예정 2026-12-18</span>
               </div>
             </div>
             <div class="book">
-              <div class="book-cover" aria-hidden="true">스마트팜<br>3.0</div>
+              <div class="book-cover"><img src="files/books/mul30.webp" alt="『물류 3.0 개정판』 표지" width="440" height="660" loading="lazy"></div>
+              <div class="book-meta">
+                <strong>『물류 3.0 개정판』</strong>
+                <span>수주·보관·배송·정산의 흐름으로 다시 쓴 유통·물류 구조</span>
+                <span class="book-info">70쪽 · 출간예정 2026-12-19</span>
+              </div>
+            </div>
+            <div class="book">
+              <div class="book-cover"><img src="files/books/smartfarm.webp" alt="『스마트팜 물류 3.0』 표지" width="440" height="660" loading="lazy"></div>
               <div class="book-meta">
                 <strong>『스마트팜 물류 3.0』</strong>
-                <span>농산물 유통과 스마트팜 물류를 잇는 전자책</span>
+                <span>산지에서 식탁까지, 신선함을 지키는 냉장·냉동 물류 설계</span>
+                <span class="book-info">ISBN 9791144454811 · 출간예정 2026-12-19</span>
+              </div>
+            </div>
+            <div class="book">
+              <div class="book-cover"><img src="files/books/keyword.webp" alt="『상품이 아니라 키워드를 팔아라』 표지" width="440" height="660" loading="lazy"></div>
+              <div class="book-meta">
+                <strong>『상품이 아니라 키워드를 팔아라』</strong>
+                <span>n3 솔루션 온라인 셀러 기본서 — 검색·노출·전환·재구매의 실전 흐름</span>
+                <span class="book-info">46쪽 · 출간예정 2026-12-20</span>
+              </div>
+            </div>
+            <div class="book">
+              <div class="book-cover"><img src="files/books/ai.webp" alt="『AI란 무엇인가?』 표지" width="440" height="660" loading="lazy"></div>
+              <div class="book-meta">
+                <strong>『AI란 무엇인가?』</strong>
+                <span>데이터·기록·AI·보상의 흐름으로 읽는 AI·Web 3.0 입문서</span>
+                <span class="book-info">55쪽 · 출간예정 2026-12-20</span>
+              </div>
+            </div>
+            <div class="book">
+              <div class="book-cover"><img src="files/books/agi.webp" alt="『이것이 AGI(범용인공지능)이다』 표지" width="440" height="660" loading="lazy"></div>
+              <div class="book-meta">
+                <strong>『이것이 AGI(범용인공지능)이다』</strong>
+                <span>블록체인 1.0에서 초지능(SI)까지, AGI를 처음 읽는 입문서</span>
+                <span class="book-info">77쪽 · 출간예정 2026-12-20</span>
               </div>
             </div>
           </div>
           <p style="margin-top:18px;font-size:12.5px;line-height:1.7;color:#64748B">
-            현장에서 얻은 운영 원칙을 문서로 남겨 왔습니다. 필요하신 편이 있으면 문의로 알려 주세요.
+            6종 모두 유페이퍼(uPaper)에 등록해 ISBN 발급과 제휴사 유통을 준비하고 있습니다. 출간일에 맞춰 순차로 열립니다.
+            필요하신 편이 있으면 문의로 알려 주세요.
           </p>
         </div>
       </div>
@@ -1114,7 +1258,7 @@
       <div class="sec-head reveal">
         <span class="sec-tag">Video</span>
         <h2 class="sec-title" id="videos-title">영상으로 먼저 확인하세요</h2>
-        <p class="sec-desc">1분 소개영상과 n3 특허 영상으로 일하는 방식을 짧게 보여 드립니다. 유튜브 채널 ‘n3솔루션 이재명’에서 더 많은 영상을 보실 수 있습니다.</p>
+        <p class="sec-desc">1분 소개영상과 n3 특허 영상으로 일하는 방식을 짧게 보여 드립니다. 오늘 공개한 전자책 쇼츠 4편까지 함께 모았습니다. 유튜브 채널 ‘n3솔루션 이재명’에서 더 많은 영상을 보실 수 있습니다.</p>
       </div>
       <div class="videos">
         <a class="video-card reveal" href="https://youtu.be/AgCNCm37Ces" target="_blank" rel="noopener" aria-label="1분 소개영상 보기 (유튜브 새 창)">
@@ -1153,6 +1297,58 @@
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 12s0-3.6-.46-5.33a2.78 2.78 0 00-1.94-1.95C18.87 4.25 12 4.25 12 4.25s-6.87 0-8.6.47a2.78 2.78 0 00-1.95 1.95C1 8.4 1 12 1 12s0 3.6.46 5.33a2.78 2.78 0 001.94 1.95c1.74.47 8.6.47 8.6.47s6.87 0 8.6-.47a2.78 2.78 0 001.95-1.95C23 15.6 23 12 23 12zM9.75 15.5v-7l6 3.5z"/></svg>
               유튜브에서 보기 · youtu.be/ZElFLtPw4Ac
             </div>
+          </div>
+        </a>
+      </div>
+
+      <div class="shorts-head reveal">
+        <span class="kicker">Shorts</span>
+        <h3>전자책 60초 쇼츠</h3>
+        <p>책의 핵심만 60초로 잘라 올렸습니다.</p>
+      </div>
+      <div class="shorts">
+        <a class="short-card reveal" href="https://youtu.be/G8kLUbTdt9I" target="_blank" rel="noopener" aria-label="쇼츠 — 셀러 물류비 5.5% 새는 돈 찾는 법 (유튜브 새 창)">
+          <div class="short-thumb">
+            <img src="files/shorts/n3-loss.webp" alt="쇼츠 — 쇼피파이·스마트스토어 셀러 물류비 5.5% 새는 돈 찾는 법" width="540" height="960" loading="lazy">
+            <span class="short-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+          </div>
+          <div class="short-body">
+            <div class="short-kind">Logistics · 물류비 진단</div>
+            <h3>쇼피파이·스마트스토어 셀러 물류비 5.5% 새는 돈 찾는 법</h3>
+            <span class="short-foot">youtu.be/G8kLUbTdt9I</span>
+          </div>
+        </a>
+        <a class="short-card reveal" href="https://youtu.be/LnXYfdXM9Mo" target="_blank" rel="noopener" aria-label="쇼츠 — 상품이 아니라 키워드를 팔아라 (유튜브 새 창)">
+          <div class="short-thumb">
+            <img src="files/shorts/keyword.webp" alt="쇼츠 — 상품이 아니라 키워드를 팔아라, 스마트스토어 키워드·상품명·매출 공식" width="540" height="960" loading="lazy">
+            <span class="short-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+          </div>
+          <div class="short-body">
+            <div class="short-kind">Seller · 온라인 셀러</div>
+            <h3>상품이 아니라 키워드를 팔아라 — 스마트스토어 키워드·상품명·매출 공식</h3>
+            <span class="short-foot">youtu.be/LnXYfdXM9Mo</span>
+          </div>
+        </a>
+        <a class="short-card reveal" href="https://youtu.be/XxMnYh8FZ58" target="_blank" rel="noopener" aria-label="쇼츠 — AI란 무엇인가 (유튜브 새 창)">
+          <div class="short-thumb">
+            <img src="files/shorts/ai.webp" alt="쇼츠 — AI란 무엇인가, 챗GPT 원리부터 Web 3.0·n3 보상까지" width="540" height="960" loading="lazy">
+            <span class="short-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+          </div>
+          <div class="short-body">
+            <div class="short-kind">AI · 입문</div>
+            <h3>AI란 무엇인가? 챗GPT 원리부터 Web 3.0·n3 보상까지</h3>
+            <span class="short-foot">youtu.be/XxMnYh8FZ58</span>
+          </div>
+        </a>
+        <a class="short-card reveal" href="https://youtu.be/eCcBnU_4eVM" target="_blank" rel="noopener" aria-label="쇼츠 — 이것이 AGI (유튜브 새 창)">
+          <div class="short-thumb">
+            <img src="files/shorts/agi.webp" alt="쇼츠 — 이것이 AGI, 블록체인 1.0에서 초지능(SI)까지" width="540" height="960" loading="lazy">
+            <span class="short-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+          </div>
+          <div class="short-body">
+            <div class="short-kind">AGI · 입문</div>
+            <h3>이것이 AGI, 블록체인 1.0에서 초지능(SI)까지</h3>
+            <span class="short-foot">youtu.be/eCcBnU_4eVM</span>
           </div>
         </a>
       </div>
