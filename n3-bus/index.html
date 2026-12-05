@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f3f1ea">
-<title>n3 버스 · 사무실·관리자 관제</title>
-<meta name="description" content="n3 버스 사무실 배차 입력·관제판과 관리자 스마트폰 관제 화면">
+<title>n3 버스 · 사무실·관리자·기사님 관제</title>
+<meta name="description" content="n3 버스 사무실 배차 입력·관제판, 관리자 스마트폰 관제, 기사님 폰 배차 화면 — 구글 시트 공용 장부와 실시간 연동">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f0a400'/%3E%3Ctext x='32' y='45' font-family='Arial,Helvetica,sans-serif' font-size='30' font-weight='bold' text-anchor='middle' fill='%232a1c00'%3En3%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -337,6 +337,67 @@
   #toast.on{opacity:1;transform:translate(-50%,0)}
   html[data-view="mobile"] #toast{bottom:calc(78px + env(safe-area-inset-bottom))}
 
+  /* ─────────── 실시간 연결 표시 ─────────── */
+  .live{display:inline-flex;align-items:center;gap:5px;font-size:.6875rem;font-weight:800;color:var(--sub);background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 9px;white-space:nowrap;line-height:1.2}
+  .live i{width:7px;height:7px;border-radius:50%;background:#c7c1b1;flex:0 0 auto}
+  .live.on{color:#14784a;border-color:#cfe4d8}
+  .live.on i{background:#127546;box-shadow:0 0 0 3px #e6f3ec}
+  .live.bad{color:#b6251c;border-color:#efd3cf}
+  .live.bad i{background:#b6251c}
+
+  /* ─────────── 기사님 폰 ─────────── */
+  html[data-view="pc"] .dvmain, html[data-view="mobile"] .dvmain{display:none}
+  html[data-view="driver"] .pcmain, html[data-view="driver"] .mbmain{display:none}
+  html[data-view="driver"] .topInner{max-width:540px;height:auto;padding:8px 12px 9px;flex-wrap:wrap;gap:8px}
+  html[data-view="driver"] .bdiv{display:none}
+  html[data-view="driver"] .bview::before{content:"· ";color:var(--faint)}
+  html[data-view="driver"] .clock b{font-size:1rem}
+  html[data-view="driver"] .clock i{font-size:.625rem}
+  html[data-view="driver"] .switch{order:3;width:100%;padding:3px}
+  html[data-view="driver"] .switch button{flex:1 1 0;padding:7px 3px;font-size:.71875rem}
+  .dvmain{max-width:540px;margin:0 auto;padding:12px 12px calc(30px + env(safe-area-inset-bottom))}
+  .dvhead{padding:2px 0 10px}
+  .dvbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .dvnv{display:flex;align-items:center;gap:1px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:3px}
+  .dvnv button{width:34px;height:36px;border-radius:9px;font-size:1.125rem;font-weight:800;color:#5d6472;line-height:1}
+  .dvnv button:active{background:#f1eee5}
+  .dvnv .dvtxt{padding:0 4px;text-align:center;min-width:108px}
+  .dvnv .dvtxt b{display:block;font-size:.875rem;font-weight:800;letter-spacing:-.02em}
+  .dvnv .dvtxt span{display:block;font-size:.6875rem;font-weight:700;color:var(--sub);margin-top:1px}
+  .dvpick{margin-left:auto;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 8px 4px 10px}
+  .dvpick span{font-size:.75rem;font-weight:800;color:var(--sub);white-space:nowrap}
+  .dvpick select{border:0;background:transparent;font-size:.875rem;font-weight:800;padding:5px 0;max-width:132px}
+  .dvnote{margin-top:8px;display:flex;align-items:center;gap:8px;font-size:.75rem;font-weight:700;color:var(--sub)}
+  .dvcard{background:#fff;border:1px solid var(--line);border-left:5px solid #97a0ad;border-radius:16px;box-shadow:var(--sh);padding:13px 14px 14px;margin-bottom:12px}
+  .dvcard.s-run{border-left-color:#cf4223}
+  .dvcard.s-done{border-left-color:#127546}
+  .dvtop{display:flex;align-items:center;gap:9px}
+  .dvtime{font-size:1.5rem;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
+  .dvseq{margin-left:auto;font-size:.6875rem;font-weight:800;color:var(--faint);white-space:nowrap}
+  .dvroute{font-size:1.0625rem;font-weight:800;line-height:1.3;margin:7px 0 3px;letter-spacing:-.02em}
+  .dvmeta{font-size:.8125rem;font-weight:700;color:var(--sub);line-height:1.35}
+  .dvmemo{margin-top:6px;font-size:.78125rem;font-weight:800;color:var(--brand-deep);background:var(--brand-soft);border:1px solid #f6e6bd;border-radius:8px;padding:5px 9px;display:inline-block}
+  .dvstops{margin:12px 0 10px;display:flex;flex-direction:column;gap:6px}
+  .dvstop{display:flex;align-items:center;gap:10px;min-height:48px;border:1px solid #e6e1d4;border-radius:12px;background:#fcfbf7;padding:0 11px;text-align:left;width:100%}
+  .dvstop i{width:23px;height:23px;border-radius:50%;background:#e3dfd4;color:#5d6472;font-style:normal;font-size:.6875rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .dvstop span{flex:1 1 auto;font-size:.9375rem;font-weight:700;color:var(--ink2);line-height:1.25}
+  .dvstop em{font-style:normal;font-size:.6875rem;font-weight:800;color:#8d8678;border:1px solid #ddd8ca;border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .dvstop[aria-pressed="true"]{background:var(--ok-soft);border-color:#bfe0cd}
+  .dvstop[aria-pressed="true"] i{background:var(--ok);color:#fff}
+  .dvstop[aria-pressed="true"] span{color:#3f6b54;text-decoration:line-through}
+  .dvstop[aria-pressed="true"] em{color:#fff;background:var(--ok);border-color:var(--ok)}
+  .dvbign{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}
+  .dvstage{min-height:58px;border-radius:13px;font-size:1rem;font-weight:800;letter-spacing:-.02em;background:#fff;border:1.5px solid #ded9cb;color:#5d6472}
+  .dvstage:active{filter:brightness(.97)}
+  .dvstage[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .dvstage[data-st="run"][aria-pressed="true"]{background:var(--go);border-color:var(--go)}
+  .dvstage[data-st="done"][aria-pressed="true"]{background:var(--ok);border-color:var(--ok)}
+  .dvacts{display:flex;gap:6px;margin-top:8px}
+  .dvcopy{flex:1 1 auto;min-height:48px;border-radius:12px;background:#fff6df;border:1.5px solid #f0d79a;color:#8a5a00;font-size:.875rem;font-weight:800}
+  .dvcopy:active{background:#fdeecb}
+  .dvempty{background:#fff;border:1px dashed #ddd8ca;border-radius:14px;padding:30px 16px;text-align:center;color:#9c9587;font-size:.8125rem;font-weight:600;line-height:1.6}
+  .dvempty b{display:block;color:var(--ink2);font-size:.9375rem;font-weight:800;margin-bottom:4px}
+
   @media (prefers-reduced-motion:reduce){
     *{animation:none !important;transition:none !important}
   }
@@ -344,7 +405,7 @@
 </head>
 <body>
 
-<div class="notice">시제품 화면입니다. 현재는 이 기기에 저장되며, 다음 단계에서 사무실·현장 실시간 연동이 붙습니다.</div>
+<div class="notice">구글 시트 공용 장부와 실시간으로 연결됩니다. 10초마다 자동으로 새로고침되고, 바꾸면 바로 저장됩니다.</div>
 
 <header class="top">
   <div class="topInner">
@@ -358,9 +419,11 @@
       <b id="clock">--:--</b>
       <i id="clockDate">--</i>
     </div>
+    <span class="live" id="liveDot" data-act="refresh" title="눌러서 지금 새로고침"><i aria-hidden="true"></i><span id="liveTxt">연결 확인 중</span></span>
     <div class="switch" role="group" aria-label="화면 전환">
       <button type="button" data-act="view" data-setview="pc" id="btnPc" aria-pressed="true">사무실 PC 관제</button>
       <button type="button" data-act="view" data-setview="mobile" id="btnMb" aria-pressed="false">관리자 폰 관제</button>
+      <button type="button" data-act="view" data-setview="driver" id="btnDv" aria-pressed="false">기사님 폰</button>
     </div>
   </div>
 </header>
@@ -445,6 +508,22 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 
+<!-- ══════════ 기사님 폰 ══════════ -->
+<main class="dvmain">
+  <div class="dvhead">
+    <div class="dvbar">
+      <div class="dvnv">
+        <button type="button" data-act="date" data-delta="-1" aria-label="이전 날">‹</button>
+        <div class="dvtxt"><b id="dvDate">—</b><span id="dvDateSub"></span></div>
+        <button type="button" data-act="date" data-delta="1" aria-label="다음 날">›</button>
+      </div>
+      <label class="dvpick"><span>기사님</span><select id="dvDriver" aria-label="기사님 고르기"></select></label>
+    </div>
+    <div class="dvnote"><span id="dvNote">오늘 배차를 불러오는 중입니다.</span></div>
+  </div>
+  <div id="dvList"></div>
+</main>
+
 <script>
 (function(){
   'use strict';
@@ -468,6 +547,11 @@
       }
     };
   })();
+
+  /* ══════════ 실시간 연동 (구글 시트 공용 장부 · 앱스 스크립트 웹 앱) ══════════ */
+  var API_URL = 'https://script.google.com/macros/s/AKfycbyVVs4AfKa3LYHDa8iKUjbfahRlsAuzTL0NnUObq36vFwfdRI4RN8CAXNQOkNeHFBQg_Q/exec';
+  var POLL_MS = 10000;
+  var sync = { ok:false, at:null, err:'', busy:false, seq:0 };
 
   /* ══════════ 날짜·숫자 도우미 ══════════ */
   var WD = ['일','월','화','수','목','금','토'];
@@ -547,6 +631,7 @@
   var saved = store.read();
   var trips = (saved && saved.trips && saved.trips.length) ? saved.trips : seed();
   var selectedDate = (saved && saved.selectedDate) || todayISO();
+  var dvDriver = (saved && saved.dvDriver) || '__all';
   var editingId = null;
   var flashId = null;
   var pcFilter = 'all';
@@ -555,7 +640,7 @@
   var manualView = false;
 
   function save(){
-    store.write({trips:trips, selectedDate:selectedDate});
+    store.write({trips:trips, selectedDate:selectedDate, dvDriver:dvDriver});
   }
   function byId(id){
     for(var i=0;i<trips.length;i++){ if(trips[i].id===id) return trips[i]; }
@@ -567,6 +652,85 @@
     });
   }
   function dayTrips(date){ return trips.filter(function(t){ return t.date===date; }); }
+  /* ══════════ 구글 시트 공용 장부와 주고받기 ══════════ */
+  function jsonp(params, cb){
+    var name = '__n3cb' + (++sync.seq);
+    var parts = [];
+    for(var k in params){ if(Object.prototype.hasOwnProperty.call(params,k)) parts.push(encodeURIComponent(k)+'='+encodeURIComponent(params[k])); }
+    parts.push('callback='+name);
+    var s = document.createElement('script');
+    var finished = false;
+    function done(err, d){
+      if(finished) return;
+      finished = true;
+      try{ delete window[name]; }catch(e){ window[name] = undefined; }
+      if(s.parentNode) s.parentNode.removeChild(s);
+      cb(err, d);
+    }
+    window[name] = function(d){ done(null, d); };
+    s.onerror = function(){ done(new Error('network')); };
+    s.src = API_URL + (API_URL.indexOf('?')<0?'?':'&') + parts.join('&') + '&t=' + Date.now();
+    document.body.appendChild(s);
+    setTimeout(function(){ done(new Error('timeout')); }, 15000);
+  }
+  function normTrip(t){
+    t = t || {};
+    return {
+      id:String(t.id||''), date:String(t.date||''), time:normTime(t.time)||String(t.time||''),
+      route:String(t.route||''), busNo:String(t.busNo||''), busType:String(t.busType||''),
+      driver:String(t.driver||''), pay:Number(t.pay)||0, memo:String(t.memo||''),
+      status:(t.status==='run'||t.status==='done')?t.status:'wait',
+      startedAt:t.startedAt||'', arrivedAt:t.arrivedAt||'',
+      stops:(t.stops instanceof Array?t.stops:[]).map(function(x){ return {name:String((x&&x.name)||''), done:!!(x&&x.done)}; })
+    };
+  }
+  function paintSync(){
+    var dot = document.getElementById('liveDot');
+    var txt = document.getElementById('liveTxt');
+    var d = sync.at;
+    if(dot){
+      dot.classList.toggle('on', !!sync.ok);
+      dot.classList.toggle('bad', !sync.ok && !!sync.err);
+    }
+    if(!txt) return;
+    if(sync.ok && d) txt.textContent = '실시간 연결 · '+pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds());
+    else if(sync.err) txt.textContent = '연결 끊김 · 이 기기 저장';
+    else txt.textContent = '연결 확인 중';
+  }
+  function pull(manual){
+    if(sync.busy) return;
+    sync.busy = true;
+    jsonp({action:'list'}, function(err, d){
+      sync.busy = false;
+      if(err || !d || d.ok !== true){
+        sync.ok = false; sync.err = err ? (err.message||'오류') : '응답 오류';
+        paintSync();
+        if(manual) toast('구글 시트에 연결하지 못했습니다. 이 기기에 저장된 배차를 보여 줍니다.');
+        return;
+      }
+      if(d.trips instanceof Array){
+        trips = d.trips.map(normTrip);
+        var names = driverNames();
+        if(dvDriver && dvDriver !== '__all' && names.indexOf(dvDriver) < 0) dvDriver = '__all';
+        save();
+      }
+      sync.ok = true; sync.err = ''; sync.at = new Date();
+      paintSync();
+      renderAll();
+    });
+  }
+  function remoteWrite(action, payload){
+    jsonp({action:action, payload: JSON.stringify(payload||{})}, function(err, d){
+      if(err || !d || d.ok !== true){
+        sync.ok = false; sync.err = (err && err.message) || (d && d.error) || '저장 실패';
+        paintSync();
+        toast('구글 시트에 저장하지 못했습니다. 연결을 확인해 주세요.');
+        return;
+      }
+      sync.at = new Date();
+      pull();
+    });
+  }
 
   /* ══════════ 집계 ══════════ */
   function stats(date){
@@ -786,6 +950,95 @@
     }
   }
 
+  /* ══════════ 기사님 폰 화면 ══════════ */
+  function driverNames(){
+    var seen = {}, out = [];
+    trips.forEach(function(t){
+      var n = String(t.driver||'').trim();
+      if(n && !seen[n]){ seen[n] = 1; out.push(n); }
+    });
+    return out.sort(function(a,b){ return a.localeCompare(b); });
+  }
+  function renderDriverOptions(){
+    var sel = document.getElementById('dvDriver');
+    if(!sel) return;
+    var names = driverNames();
+    if(dvDriver !== '__all' && names.indexOf(dvDriver) < 0) dvDriver = '__all';
+    var html = '<option value="__all">전체 보기</option>';
+    names.forEach(function(n){ html += '<option value="'+esc(n)+'">'+esc(n)+' 기사님</option>'; });
+    if(sel.innerHTML !== html) sel.innerHTML = html;
+    if(sel.value !== dvDriver) sel.value = dvDriver;
+  }
+  function dvPill(st){
+    var m = {'wait':['w','출발대기'], 'run':['r','출발'], 'done':['d','도착']};
+    var v = m[st] || m.wait;
+    return '<span class="pill solid '+v[0]+'">'+v[1]+'</span>';
+  }
+  function driverCard(t, seq){
+    var stops = t.stops || [];
+    var done = stops.filter(function(s){ return s.done; }).length;
+    var stopsHTML = stops.length ? stops.map(function(s,i){
+      return '<button type="button" class="dvstop" data-act="dvstop" data-id="'+esc(t.id)+'" data-idx="'+i+'" aria-pressed="'+(s.done?'true':'false')">'+
+        '<i aria-hidden="true">'+(i+1)+'</i><span>'+esc(s.name)+'</span><em>'+(s.done?'도착':'대기')+'</em></button>';
+    }).join('') : '<div class="dvmeta">등록된 정류장이 없습니다. 사무실에서 정류장을 넣어 주세요.</div>';
+    var stage = ['wait','run','done'].map(function(st){
+      var lbl = st==='wait'?'출발대기':(st==='run'?'출발':'도착');
+      return '<button type="button" class="dvstage" data-act="dvstatus" data-id="'+esc(t.id)+'" data-st="'+st+'" aria-pressed="'+(t.status===st?'true':'false')+'">'+lbl+'</button>';
+    }).join('');
+    return '<article class="dvcard s-'+t.status+'">'+
+      '<div class="dvtop">'+dvPill(t.status)+
+        '<b class="dvtime num">'+esc(t.time)+'</b>'+
+        '<span class="dvseq">'+(seq>0?seq+'번째 배차':'')+'</span></div>'+
+      '<h3 class="dvroute">'+esc(t.route)+'</h3>'+
+      '<div class="dvmeta">'+esc(t.busNo||'차량 미정')+(t.busType?' · '+esc(t.busType):'')+' · 정류장 '+done+'/'+stops.length+'</div>'+
+      (t.memo?'<div class="dvmemo">'+esc(t.memo)+'</div>':'')+
+      '<div class="dvstops">'+stopsHTML+'</div>'+
+      '<div class="dvbign" role="group" aria-label="운행 단계">'+stage+'</div>'+
+      '<div class="dvacts"><button type="button" class="dvcopy" data-act="atlancopy" data-id="'+esc(t.id)+'">정류장 순서 복사 (아틀란에 붙여넣기)</button></div>'+
+    '</article>';
+  }
+  function renderDriver(){
+    renderDriverOptions();
+    var dEl = document.getElementById('dvDate'), dSub = document.getElementById('dvDateSub');
+    if(dEl) dEl.textContent = fmtDate(selectedDate);
+    if(dSub) dSub.textContent = relDay(selectedDate);
+    var list = sorted(dayTrips(selectedDate));
+    if(dvDriver && dvDriver !== '__all') list = list.filter(function(t){ return String(t.driver||'') === dvDriver; });
+    var s = stats(selectedDate);
+    var note = document.getElementById('dvNote');
+    if(note) note.textContent = '배차 '+list.length+'건 · 운행중 '+s.run+' · 도착완료 '+s.done+' · 10초마다 자동 새로고침';
+    var host = document.getElementById('dvList');
+    if(!host) return;
+    host.innerHTML = list.length
+      ? list.map(function(t,i){ return driverCard(t, i+1); }).join('')
+      : '<div class="dvempty"><b>'+esc(fmtDate(selectedDate))+'에 배차가 없습니다</b>'+
+        (dvDriver==='__all' ? '사무실에서 배차를 등록하면 여기에 바로 나타납니다.' : '다른 기사님을 골라 보세요.')+'</div>';
+  }
+  function copyForAtlan(id){
+    var t = byId(id);
+    if(!t) return;
+    var stops = (t.stops||[]).map(function(st){ return String(st.name||'').trim(); }).filter(Boolean);
+    var lines = [];
+    lines.push(String(t.route||'')+(t.time?' · '+t.time:'')+(t.busNo?' · '+t.busNo:''));
+    if(stops.length) lines.push(stops.join(' → '));
+    var text = lines.join('\n');
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly','');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px';
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+      document.body.removeChild(ta);
+      toast(ok ? '정류장 순서를 복사했습니다. 아틀란 검색창에 붙여넣으세요.' : '복사하지 못했습니다. 정류장 이름을 길게 눌러 직접 복사해 주세요.');
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        toast('정류장 순서를 복사했습니다. 아틀란 검색창에 붙여넣으세요.');
+      }, fallback);
+    } else fallback();
+  }
+
   /* ══════════ 입력 폼 ══════════ */
   function stopRowHTML(st){
     return '<div class="stoprow">'+
@@ -914,6 +1167,8 @@
     editingId = null;
     pcFilter = 'all'; mbFilter = 'all';
     save();
+    var synced = byId(editId || newId);
+    if(synced) remoteWrite(editId ? 'update' : 'add', synced);
     if(f.id==='mbForm') closeSheet();
     renderFormPC();
     renderAll();
@@ -937,6 +1192,7 @@
     t.status = st;
     save();
     renderAll();
+    remoteWrite('status', {id:id, status:st});
     toast(t.route+' · '+({wait:'출발대기',run:'운행중',done:'도착완료'}[st])+'로 바꿨습니다.');
   }
 
@@ -947,6 +1203,7 @@
     }
     if(editingId===id) editingId=null;
     save();
+    remoteWrite('delete', {id:id});
     renderFormPC();
     renderAll();
     closeSheet();
@@ -996,15 +1253,18 @@
   /* ══════════ 화면 전환 ══════════ */
   function applyView(v, manual){
     document.documentElement.setAttribute('data-view', v);
-    var bp = document.getElementById('btnPc'), bm = document.getElementById('btnMb');
+    var bp = document.getElementById('btnPc'), bm = document.getElementById('btnMb'), bd = document.getElementById('btnDv');
     if(bp) bp.setAttribute('aria-pressed', v==='pc' ? 'true':'false');
     if(bm) bm.setAttribute('aria-pressed', v==='mobile' ? 'true':'false');
+    if(bd) bd.setAttribute('aria-pressed', v==='driver' ? 'true':'false');
     var lbl = document.getElementById('viewLabel');
-    if(lbl) lbl.textContent = v==='pc' ? '사무실 관제판' : '관리자 폰 관제';
+    if(lbl) lbl.textContent = v==='pc' ? '사무실 관제판' : (v==='mobile' ? '관리자 폰 관제' : '기사님 폰');
     if(manual) manualView = true;
+    if(v==='driver') renderDriver();
   }
   function autoView(){
     if(manualView) return;
+    if(/^#(driver|gisa)/.test(location.hash)){ applyView('driver', false); return; }
     applyView(window.innerWidth >= 960 ? 'pc' : 'mobile', false);
   }
 
@@ -1015,6 +1275,7 @@
     renderChips();
     renderTable();
     renderMobile();
+    renderDriver();
     tick();
   }
 
@@ -1041,6 +1302,19 @@
       renderChips(); renderTable(); renderMobile();
       return;
     }
+    if(act==='refresh'){ pull(true); return; }
+    if(act==='dvstatus'){ setStatus(el.dataset.id, el.dataset.st); return; }
+    if(act==='dvstop'){
+      var dvid = el.dataset.id, dvix = Number(el.dataset.idx);
+      var dvt = byId(dvid);
+      if(dvt && dvt.stops && dvt.stops[dvix]){
+        dvt.stops[dvix].done = !dvt.stops[dvix].done;
+        save(); renderAll();
+        remoteWrite('stop', {id:dvid, index:dvix, done:!!dvt.stops[dvix].done});
+      }
+      return;
+    }
+    if(act==='atlancopy'){ copyForAtlan(el.dataset.id); return; }
     if(act==='status'){
       e.stopPropagation();
       setStatus(el.dataset.id, el.dataset.st);
@@ -1114,6 +1388,12 @@
   document.addEventListener('change', function(e){
     var el = e.target;
     if(!el) return;
+    if(el.id === 'dvDriver'){
+      dvDriver = el.value || '__all';
+      save();
+      renderDriver();
+      return;
+    }
     if(el.classList && el.classList.contains('msdone')){
       var t = byId(el.dataset.id);
       var idx = Number(el.dataset.idx);
@@ -1121,6 +1401,7 @@
         t.stops[idx].done = !!el.checked;
         save();
         renderAll();
+        remoteWrite('stop', {id:el.dataset.id, index:idx, done:!!el.checked});
       }
       return;
     }
@@ -1154,8 +1435,14 @@
   autoView();
   renderFormPC();
   renderAll();
-  setInterval(function(){ tick(); }, 20000);
+  paintSync();
   save();
+  pull();
+  setInterval(function(){ tick(); }, 20000);
+  setInterval(function(){ if(document.visibilityState !== 'hidden') pull(); }, POLL_MS);
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') pull(); });
+  window.addEventListener('online', function(){ pull(true); });
+  window.addEventListener('hashchange', autoView);
 })();
 </script>
 </body>
