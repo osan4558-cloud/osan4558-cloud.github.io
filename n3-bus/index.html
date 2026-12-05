@@ -978,7 +978,7 @@
     var stops = t.stops || [];
     var done = stops.filter(function(s){ return s.done; }).length;
     var stopsHTML = stops.length ? stops.map(function(s,i){
-      return '<button type="button" class="dvstop" data-act="dvstop" data-id="'+esc(t.id)+'" data-idx="'+i+'" aria-pressed="'+(s.done?'true':'false')">'+
+      return '<button type="button" class="dvstop" data-act="dvstop" data-id="'+esc(t.id)+'" data-idx="'+i+'" aria-pressed="'+(s.done?'true':'false')+'">'+
         '<i aria-hidden="true">'+(i+1)+'</i><span>'+esc(s.name)+'</span><em>'+(s.done?'도착':'대기')+'</em></button>';
     }).join('') : '<div class="dvmeta">등록된 정류장이 없습니다. 사무실에서 정류장을 넣어 주세요.</div>';
     var stage = ['wait','run','done'].map(function(st){
