@@ -1,0 +1,306 @@
+/**
+ * n3 버스 실시간 배차 장부 — 구글 앱스 스크립트 웹 앱
+ * 시트: n3 버스 실시간 배차 장부 / 배차표
+ *
+ * 읽기(GET)  : ?action=list[&callback=함수명]   → 배차 목록 JSON (callback이 있으면 JSONP)
+ * 쓰기(POST) : JSON 본문 {"action":"add|update|delete|status|stop", ...}
+ * 쓰기(GET)  : 위와 같은 값을 ?action=...&payload=<JSON 문자열> 로도 받는다 (JSONP용)
+ *
+ * 화면(PC·관리자 폰·기사님 폰)은 이 웹 앱과 10초마다 주고받는다.
+ */
+var SHEET_ID = '1oLGsHT9TWwA9qWPE23bkT7FLza9KZKcC2w3_TJdl1w4';
+var SHEET_NAME = '배차표';
+var TZ = 'Asia/Seoul';
+var HEADER = ['id','date','time','route','vehicle','type','driver','status',
+              'departed_at','arrived_at','fare','memo','stops_json','updated_at'];
+var COL = {id:0, date:1, time:2, route:3, vehicle:4, type:5, driver:6, status:7,
+           departed:8, arrived:9, fare:10, memo:11, stops:12, updated:13};
+
+/* ───────── 시트 열기 ───────── */
+function sheet_() {
+  var ss = SpreadsheetApp.openById(SHEET_ID);
+  var sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_NAME);
+    sh.getRange(1, 1, 1, HEADER.length).setValues([HEADER]);
+  }
+  if (sh.getLastRow() === 0) {
+    sh.getRange(1, 1, 1, HEADER.length).setValues([HEADER]);
+  }
+  return sh;
+}
+
+/* ───────── 값 읽기 도우미 ───────── */
+function isDate_(v) {
+  return Object.prototype.toString.call(v) === '[object Date]';
+}
+function cellDate_(v) {
+  if (isDate_(v)) return Utilities.formatDate(v, TZ, 'yyyy-MM-dd');
+  return String(v == null ? '' : v).trim();
+}
+function cellTime_(v) {
+  if (isDate_(v)) return Utilities.formatDate(v, TZ, 'HH:mm');
+  var s = String(v == null ? '' : v).trim();
+  var m = s.match(/(\d{1,2}):(\d{2})/);
+  if (m) return ('0' + m[1]).slice(-2) + ':' + m[2];
+  return s;
+}
+function cellIso_(v) {
+  if (isDate_(v)) {
+    try { return Utilities.formatDate(v, TZ, "yyyy-MM-dd'T'HH:mm:ssXXX"); }
+    catch (e) { return Utilities.formatDate(v, TZ, "yyyy-MM-dd'T'HH:mm:ss"); }
+  }
+  return String(v == null ? '' : v).trim();
+}
+function nowIso_() {
+  var d = new Date();
+  try { return Utilities.formatDate(d, TZ, "yyyy-MM-dd'T'HH:mm:ssXXX"); }
+  catch (e) { return Utilities.formatDate(d, TZ, "yyyy-MM-dd'T'HH:mm:ss"); }
+}
+
+/* ───────── 시트 → 배차 객체 ───────── */
+function readTrips_() {
+  var sh = sheet_();
+  var last = sh.getLastRow();
+  if (last < 2) return [];
+  var vals = sh.getRange(2, 1, last - 1, HEADER.length).getValues();
+  var out = [];
+  for (var i = 0; i < vals.length; i++) {
+    var r = vals[i];
+    if (!r[COL.id]) continue;
+    var stops = [];
+    try { stops = JSON.parse(r[COL.stops] || '[]'); } catch (e) { stops = []; }
+    if (!(stops instanceof Array)) stops = [];
+    out.push({
+      id: String(r[COL.id]),
+      date: cellDate_(r[COL.date]),
+      time: cellTime_(r[COL.time]),
+      route: String(r[COL.route] || ''),
+      busNo: String(r[COL.vehicle] || ''),
+      busType: String(r[COL.type] || ''),
+      driver: String(r[COL.driver] || ''),
+      status: String(r[COL.status] || 'wait'),
+      startedAt: cellIso_(r[COL.departed]),
+      arrivedAt: cellIso_(r[COL.arrived]),
+      pay: Number(r[COL.fare]) || 0,
+      memo: String(r[COL.memo] || ''),
+      stops: stops,
+      updatedAt: cellIso_(r[COL.updated])
+    });
+  }
+  return out;
+}
+
+/* ───────── 배차 객체 → 시트 한 줄 ───────── */
+function rowOf_(t) {
+  var stops = t.stops;
+  if (typeof stops === 'string') {
+    try { stops = JSON.parse(stops); } catch (e) { stops = []; }
+  }
+  if (!(stops instanceof Array)) stops = [];
+  return [
+    String(t.id || ''),
+    String(t.date || ''),
+    String(t.time || ''),
+    String(t.route || ''),
+    String(t.busNo || ''),
+    String(t.busType || ''),
+    String(t.driver || ''),
+    String(t.status || 'wait'),
+    String(t.startedAt || ''),
+    String(t.arrivedAt || ''),
+    Number(t.pay) || 0,
+    String(t.memo || ''),
+    JSON.stringify(stops),
+    String(t.updatedAt || nowIso_())
+  ];
+}
+
+function findRow_(id) {
+  var sh = sheet_();
+  var last = sh.getLastRow();
+  if (last < 2) return -1;
+  var ids = sh.getRange(2, COL.id + 1, last - 1, 1).getValues();
+  for (var i = 0; i < ids.length; i++) {
+    if (String(ids[i][0]) === String(id)) return i + 2;
+  }
+  return -1;
+}
+
+function writeRow_(rowIndex, t) {
+  var sh = sheet_();
+  var rng = sh.getRange(rowIndex, 1, 1, HEADER.length);
+  rng.setNumberFormat('@');
+  rng.setValues([rowOf_(t)]);
+}
+
+/* ───────── 처리 ───────── */
+function listResult_() {
+  return { ok: true, serverTime: nowIso_(), sheetId: SHEET_ID, trips: readTrips_() };
+}
+
+function addTrip_(t) {
+  if (!t || !t.route) return { ok: false, error: 'route_required' };
+  if (!t.date) t.date = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+  if (!t.time) t.time = Utilities.formatDate(new Date(), TZ, 'HH:mm');
+  t.id = String(t.id || ('b' + Date.now()));
+  if (findRow_(t.id) > 0) return updateTrip_(t);
+  t.status = t.status || 'wait';
+  t.updatedAt = nowIso_();
+  var sh = sheet_();
+  var row = sh.getLastRow() + 1;
+  if (row < 2) row = 2;
+  writeRow_(row, t);
+  return { ok: true, action: 'add', trip: t };
+}
+
+function updateTrip_(t) {
+  if (!t || !t.id) return { ok: false, error: 'id_required' };
+  var row = findRow_(t.id);
+  if (row < 0) return { ok: false, error: 'not_found', id: t.id };
+  var cur = null;
+  var list = readTrips_();
+  for (var i = 0; i < list.length; i++) if (list[i].id === String(t.id)) cur = list[i];
+  if (!cur) return { ok: false, error: 'not_found', id: t.id };
+  var merged = {
+    id: cur.id,
+    date: t.date != null ? t.date : cur.date,
+    time: t.time != null ? t.time : cur.time,
+    route: t.route != null ? t.route : cur.route,
+    busNo: t.busNo != null ? t.busNo : cur.busNo,
+    busType: t.busType != null ? t.busType : cur.busType,
+    driver: t.driver != null ? t.driver : cur.driver,
+    status: t.status != null ? t.status : cur.status,
+    startedAt: t.startedAt != null ? t.startedAt : cur.startedAt,
+    arrivedAt: t.arrivedAt != null ? t.arrivedAt : cur.arrivedAt,
+    pay: t.pay != null ? Number(t.pay) || 0 : cur.pay,
+    memo: t.memo != null ? t.memo : cur.memo,
+    stops: t.stops != null ? t.stops : cur.stops,
+    updatedAt: nowIso_()
+  };
+  writeRow_(row, merged);
+  return { ok: true, action: 'update', trip: merged };
+}
+
+function deleteTrip_(id) {
+  if (!id) return { ok: false, error: 'id_required' };
+  var row = findRow_(id);
+  if (row < 0) return { ok: false, error: 'not_found', id: id };
+  sheet_().deleteRow(row);
+  return { ok: true, action: 'delete', id: String(id) };
+}
+
+function statusTrip_(d) {
+  if (!d || !d.id) return { ok: false, error: 'id_required' };
+  var st = String(d.status || 'wait');
+  if (st !== 'wait' && st !== 'run' && st !== 'done') return { ok: false, error: 'bad_status' };
+  var list = readTrips_();
+  var cur = null;
+  for (var i = 0; i < list.length; i++) if (list[i].id === String(d.id)) cur = list[i];
+  if (!cur) return { ok: false, error: 'not_found', id: d.id };
+  var now = nowIso_();
+  if (st === 'run') { cur.startedAt = cur.startedAt || now; cur.arrivedAt = ''; }
+  else if (st === 'done') { cur.startedAt = cur.startedAt || now; cur.arrivedAt = now; }
+  else { cur.startedAt = ''; cur.arrivedAt = ''; }
+  cur.status = st;
+  return updateTrip_(cur);
+}
+
+function stopTrip_(d) {
+  if (!d || !d.id) return { ok: false, error: 'id_required' };
+  var list = readTrips_();
+  var cur = null;
+  for (var i = 0; i < list.length; i++) if (list[i].id === String(d.id)) cur = list[i];
+  if (!cur) return { ok: false, error: 'not_found', id: d.id };
+  if (d.stops instanceof Array) {
+    cur.stops = d.stops;
+  } else {
+    var ix = Number(d.index);
+    if (!(ix >= 0)) return { ok: false, error: 'index_required' };
+    if (!cur.stops[ix]) return { ok: false, error: 'stop_not_found' };
+    cur.stops[ix].done = !!d.done;
+  }
+  return updateTrip_(cur);
+}
+
+function handle_(action, params, payloadStr) {
+  params = params || {};
+  var data = {};
+  if (payloadStr) {
+    try { data = JSON.parse(payloadStr); } catch (e) { data = {}; }
+  }
+  action = action || 'list';
+  if (action === 'list' || action === 'ping') return listResult_();
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(20000); } catch (e) { return { ok: false, error: 'busy' }; }
+  try {
+    if (action === 'add') return addTrip_(data.trip || data);
+    if (action === 'update') return updateTrip_(data.trip || data);
+    if (action === 'delete') return deleteTrip_(data.id || params.id);
+    if (action === 'status') return statusTrip_(data);
+    if (action === 'stop') return stopTrip_(data);
+    return { ok: false, error: 'unknown_action', action: action };
+  } catch (err) {
+    return { ok: false, error: String(err && err.message ? err.message : err) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* ───────── 응답 ───────── */
+function out_(obj, e) {
+  var cb = e && e.parameter && e.parameter.callback;
+  var body = JSON.stringify(obj);
+  if (cb && /^[A-Za-z_$][A-Za-z0-9_$.]*$/.test(cb)) {
+    return ContentService.createTextOutput(cb + '(' + body + ');')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  var res = handle_(p.action || 'list', p, p.payload || null);
+  return out_(res, e);
+}
+
+function doPost(e) {
+  var body = {};
+  if (e && e.postData && e.postData.contents) {
+    try { body = JSON.parse(e.postData.contents); }
+    catch (err) { body = (e && e.parameter) || {}; }
+  } else {
+    body = (e && e.parameter) || {};
+  }
+  var res = handle_(body.action || 'list', body, body.payload || null);
+  return out_(res, e);
+}
+
+/* ───────── 웹 앱 주소 확인용 ───────── */
+function webAppUrl() {
+  return ScriptApp.getService().getUrl();
+}
+
+/* ───────── 시트에 예시 5건 채우기 (필요할 때 편집기에서 한 번 실행) ───────── */
+function seedExamples() {
+  var sh = sheet_();
+  if (sh.getLastRow() > 1) return '이미 배차가 있어 넣지 않았습니다.';
+  var d = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+  var rows = [
+    ['b1', d, '06:50', '오산역 → 수원 삼성전자 통근', '경기 74바 1234', '45인승 우등', '김성호', 'done', d + 'T06:46:00+09:00', d + 'T07:48:00+09:00', 320000, '사업장 출입증 확인', [['오산역 광장',1],['세교동 주민센터 앞',1],['수원역 4번 출구',1],['삼성전자 수원사업장 정문',1]]],
+    ['b2', d, '08:30', '세교동 → 기흥 삼성전자 통근', '경기 75사 2211', '25인승 소형', '이만수', 'done', d + 'T08:39:00+09:00', d + 'T09:41:00+09:00', 240000, '', [['세교동 주민센터 앞',1],['병점역 버스정류장',1],['삼성전자 기흥캠퍼스 정문',1]]],
+    ['b3', d, '16:30', '오산 → 용인 에버랜드 단체', '경기 74바 5678', '45인승 일반', '박정근', 'run', d + 'T16:28:00+09:00', '', 480000, '단체 38명 · 정문 주차장', [['오산역 광장',1],['세교동 주민센터 앞',1],['기흥휴게소',0],['에버랜드 정문 주차장',0]]],
+    ['b4', d, '18:10', '용인 기흥 → 오산 퇴근', '경기 74바 1234', '45인승 우등', '김성호', 'wait', '', '', 320000, '', [['기흥역 버스정류장',0],['수원역 4번 출구',0],['오산역 광장',0]]],
+    ['b5', d, '19:40', '수원역 → 오산 단체', '경기 74바 5678', '45인승 일반', '박정근', 'wait', '', '', 280000, '단체 45명', [['수원역 4번 출구',0],['오산역 광장',0]]]
+  ];
+  var out = [];
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    var stops = r[12].map(function (x) { return { name: x[0], done: !!x[1] }; });
+    out.push([r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], r[11], JSON.stringify(stops), nowIso_()]);
+  }
+  var rng = sh.getRange(2, 1, out.length, HEADER.length);
+  rng.setNumberFormat('@');
+  rng.setValues(out);
+  return '예시 ' + out.length + '건을 넣었습니다.';
+}
