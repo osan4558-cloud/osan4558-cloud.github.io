@@ -2229,7 +2229,7 @@
      · 사무실·관리자 화면은 전체 기사 배차를 날짜순으로, 월 운임 합계도 함께.
      · 지난 일정(지나간 날)과 앞으로 예약(오늘 포함)을 나누어 보여 주고,
        날짜나 항목을 누르면 모달이 닫히며 그 날 상황판으로 바로 간다. */
-  var monthOpen = false, monthCur = '', monthHist = false;
+  var monthOpen = false, monthCur = '', monthHist = false, monthLastHTML = '';
   function monthKeyOf(s){ return String(s||'').slice(0,7); }
   function monthLabel(m){
     var p = String(m||'').split('-');
@@ -2319,14 +2319,22 @@
 
     var body = document.getElementById('mshBody');
     if(!body) return;
+    var html;
     if(!list.length){
-      body.innerHTML = '<div class="mshempty"><b>'+esc(monthLabel(monthCur))+'에는 '+(drv?'내 ':'')+'배차가 없습니다</b>'+
+      html = '<div class="mshempty"><b>'+esc(monthLabel(monthCur))+'에는 '+(drv?'내 ':'')+'배차가 없습니다</b>'+
         '‹ 이전달 · 다음달 › 로 다른 달을 넘겨 볼 수 있습니다.</div>';
-      return;
+    } else {
+      html =
+        (past.length ? '<section class="mshsec past"><h3 class="mshsech">지난 일정 <b>'+past.length+'건</b></h3>'+monthDaysHTML(past, true, drv)+'</section>' : '')+
+        (up.length ? '<section class="mshsec up"><h3 class="mshsech">앞으로 예약 현황 <b>'+up.length+'건</b></h3>'+monthDaysHTML(up, false, drv)+'</section>' : '');
     }
-    body.innerHTML =
-      (past.length ? '<section class="mshsec past"><h3 class="mshsech">지난 일정 <b>'+past.length+'건</b></h3>'+monthDaysHTML(past, true, drv)+'</section>' : '')+
-      (up.length ? '<section class="mshsec up"><h3 class="mshsech">앞으로 예약 현황 <b>'+up.length+'건</b></h3>'+monthDaysHTML(up, false, drv)+'</section>' : '');
+    /* 10초 자동 새로고침으로 다시 그릴 때 내용이 같으면 건드리지 않는다 —
+       기사님이 목록을 내려 보는 중에 화면이 맨 위로 튀지 않게. */
+    if(html === monthLastHTML) return;
+    monthLastHTML = html;
+    var keepTop = body.scrollTop;
+    body.innerHTML = html;
+    body.scrollTop = keepTop;
   }
   function openMonth(){
     var box = document.getElementById('monthSheet');
@@ -2338,6 +2346,7 @@
     }
     monthCur = monthKeyOf(selectedDate) || monthKeyOf(todayISO());
     monthOpen = true;
+    monthLastHTML = '';
     box.classList.add('open');
     box.setAttribute('aria-hidden','false');
     document.documentElement.classList.add('mshmode');
@@ -2356,6 +2365,7 @@
   }
   function monthStep(n){
     monthCur = monthAdd(monthCur, n);
+    monthLastHTML = '';
     renderMonth();
     var bd = document.getElementById('mshBody'); if(bd) bd.scrollTop = 0;
   }
