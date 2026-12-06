@@ -436,12 +436,15 @@
   .flabel{display:block;font-size:1.0625rem;font-weight:800;color:var(--ink2);margin:16px 0 7px;letter-spacing:-.01em}
   .flabel b{color:var(--brand-deep)}
   .fwrap{position:relative}
+  .fday{margin-top:16px;background:#f7f5ee;border:1.5px solid #e7e2d5;border-radius:14px;padding:12px 14px}
+  .fdaylb{display:block;font-size:1.0625rem;font-weight:800;color:var(--ink2);margin-bottom:3px}
+  .fday b{display:block;font-size:1.5rem;font-weight:800;letter-spacing:-.02em;color:var(--ink);line-height:1.25;font-variant-numeric:tabular-nums}
+  .fdayhint{display:block;margin-top:5px;font-size:.8125rem;font-weight:800;color:#9c9587;line-height:1.35}
   .finput{
     display:block;width:100%;height:64px;border:2px solid #d6d0c1;border-radius:14px;background:#fff;
     padding:0 54px 0 16px;font-size:1.75rem;font-weight:800;letter-spacing:-.01em;color:var(--ink);
     font-variant-numeric:tabular-nums;-webkit-appearance:none;appearance:none;
   }
-  input.findate{font-size:1.5rem;padding-right:12px}
   .finput:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-soft);background:#fff}
   .finput.bad{border-color:var(--danger);background:#fff5f4}
   .finput::placeholder{color:#bdb6a7;font-weight:700}
@@ -862,8 +865,11 @@
       <div class="fctitle">✍️ 주유 기록 넣기</div>
       <div id="fuelHint"></div>
 
-      <label class="flabel" for="fuelDate">주유 날짜</label>
-      <input class="finput findate" id="fuelDate" type="date" aria-label="주유 날짜">
+      <div class="fday" role="note" aria-label="주유 날짜는 오늘로 자동 기록됩니다">
+        <span class="fdaylb">🔒 주유 날짜</span>
+        <b id="fuelDateText">오늘 · 2026-12-06 (자동 기록)</b>
+        <span class="fdayhint">저장하는 순간의 오늘로 자동 기록됩니다 · 기사님이 바꿀 수 없습니다</span>
+      </div>
 
       <label class="flabel" for="fuelL">주유량 <b>(리터 L)</b></label>
       <div class="fwrap">
@@ -2113,6 +2119,12 @@
     return arr;
   }
 
+  function fuelTodayText(){ return '오늘 · '+todayISO()+' (자동 기록)'; }
+  function paintFuelDate(){
+    var el = document.getElementById('fuelDateText');
+    if(el) el.textContent = fuelTodayText();
+  }
+
   /* ── 그리기 ── */
   function fuelHintHTML(calc){
     if(!calc.sorted.length){
@@ -2188,6 +2200,7 @@
     if(!body) return;
     var who = document.getElementById('fuelWho');
     if(who) who.innerHTML = me ? ('<b>'+esc(meLabel())+'</b>의 주유 기록') : '본인 확인을 하면 주유일보를 쓸 수 있습니다.';
+    paintFuelDate();
     var calc = fuelCalc();
     var hint = document.getElementById('fuelHint');
     if(hint) hint.innerHTML = fuelHintHTML(calc);
@@ -2278,10 +2291,9 @@
       closeFuel(true); openGate();
       return;
     }
+    /* 주유 날짜는 기사님이 고르지 않는다 — 저장하는 순간의 오늘로만 기록(투명) */
     var L = fuelInputVal('fuelL'), odo = fuelInputVal('fuelOdo');
-    var dEl = document.getElementById('fuelDate');
-    var d = String((dEl && dEl.value) || '').slice(0,10);
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) d = todayISO();
+    var d = todayISO();
     if(!(L>0)){ fuelShowWarn('주유량을 숫자로 넣어 주세요. (예: 100)'); var a=document.getElementById('fuelL'); if(a){a.classList.add('bad'); a.focus();} return; }
     if(!(odo>0)){ fuelShowWarn('전체 키로수를 숫자로 넣어 주세요. (예: 150,350)'); var b=document.getElementById('fuelOdo'); if(b){b.classList.add('bad'); b.focus();} return; }
     var calc = fuelCalc();
@@ -2302,7 +2314,6 @@
     var lEl = document.getElementById('fuelL'), oEl = document.getElementById('fuelOdo');
     if(lEl) lEl.value = '';
     if(oEl) oEl.value = '';
-    if(dEl) dEl.value = todayISO();
     fuelShowWarn('');
     var pv = document.getElementById('fuelPreview'); if(pv) pv.innerHTML = '';
     renderFuel();
@@ -2330,8 +2341,7 @@
     fuelOpen = true;
     w.hidden = false;
     document.documentElement.classList.add('fuelmode');
-    var dEl = document.getElementById('fuelDate');
-    if(dEl && !/^\d{4}-\d{2}-\d{2}$/.test(String(dEl.value||''))) dEl.value = todayISO();
+    paintFuelDate();
     fuelShowWarn('');
     var pv = document.getElementById('fuelPreview'); if(pv) pv.innerHTML = '';
     renderFuel();
