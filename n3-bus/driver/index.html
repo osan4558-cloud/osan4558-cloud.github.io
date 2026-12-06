@@ -992,7 +992,7 @@
   /* ══════════ 실시간 연동 (구글 시트 공용 장부 · 앱스 스크립트 웹 앱) ══════════ */
   var API_URL = 'https://script.google.com/macros/s/AKfycbyVVs4AfKa3LYHDa8iKUjbfahRlsAuzTL0NnUObq36vFwfdRI4RN8CAXNQOkNeHFBQg_Q/exec';
   var POLL_MS = 10000;
-  var sync = { ok:false, at:null, err:'', busy:false, seq:0 };
+  var sync = { ok:false, at:null, err:'', busy:false, pending:0, seq:0 };
 
   /* ══════════ 날짜·숫자 도우미 ══════════ */
   var WD = ['일','월','화','수','목','금','토'];
@@ -1430,7 +1430,9 @@
     else txt.textContent = '연결 확인 중';
   }
   function pull(manual){
-    if(sync.busy) return;
+    /* 방금 누른 변경이 아직 시트에 닿기 전(저장 중)이면 자동 새로고침을 잠긴다.
+       안 그러면 방금 끈 버튼이 저장 전 예전 상태로 잠깐 되살아나 보인다. */
+    if(sync.busy || (sync.pending>0 && !manual)) return;
     sync.busy = true;
     apiCall({action:'list'}, function(err, d){
       sync.busy = false;
@@ -1462,7 +1464,9 @@
     });
   }
   function remoteWrite(action, payload, quiet){
+    sync.pending++;
     apiCall({action:action, payload: JSON.stringify(payload||{})}, function(err, d){
+      if(sync.pending>0) sync.pending--;
       if(err || !d || d.ok !== true){
         sync.ok = false; sync.err = (err && err.message) || (d && d.error) || '저장 실패';
         paintSync();
