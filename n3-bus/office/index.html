@@ -392,16 +392,29 @@
   html[data-view="driver"] .switch button{flex:1 1 0;padding:7px 3px;font-size:.71875rem}
   .dvmain{max-width:540px;margin:0 auto;padding:12px 12px calc(30px + env(safe-area-inset-bottom))}
   .dvhead{padding:2px 0 10px}
-  .dvbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .dvbar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
   .dvnv{display:flex;align-items:center;gap:1px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:3px}
   .dvnv button{width:34px;height:36px;border-radius:9px;font-size:1.375rem;font-weight:800;color:var(--ink);line-height:1}
   .dvnv button:active{background:#f1eee5}
   .dvnv .dvtxt{padding:0 4px;text-align:center;min-width:108px}
   .dvnv .dvtxt b{display:block;font-size:.875rem;font-weight:800;letter-spacing:-.02em}
   .dvnv .dvtxt span{display:block;font-size:.6875rem;font-weight:700;color:var(--sub);margin-top:1px}
-  .dvpick{margin-left:auto;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 8px 4px 10px}
-  .dvpick span{font-size:.75rem;font-weight:800;color:var(--sub);white-space:nowrap}
-  .dvpick select{border:0;background:transparent;font-size:.875rem;font-weight:800;padding:5px 0;max-width:132px}
+  .dvbar[hidden],.dvwho[hidden],.dvnote[hidden],.dvgate[hidden]{display:none !important}
+  .dvwho{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .dvwho b{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.8125rem;font-weight:800;letter-spacing:-.02em}
+  .dvwho .dvwhochg{border:1px solid #ded9cb;background:#fff;border-radius:999px;padding:5px 10px;font-size:.6875rem;font-weight:800;color:var(--sub)}
+  .dvgate{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:20px 16px 16px}
+  .dvgate h2{margin:0 0 6px;font-size:1.125rem;font-weight:800;letter-spacing:-.02em}
+  .dvgate .dvgate-hint{margin:0 0 14px;font-size:.8125rem;font-weight:700;color:var(--sub);line-height:1.5}
+  .dvgate label{display:block;font-size:.75rem;font-weight:800;color:var(--ink2);margin-bottom:6px}
+  .dvgate input{display:block;width:100%;height:54px;border:1.5px solid #ded9cb;border-radius:12px;background:#fcfbf7;padding:0 13px;font-size:1.125rem;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+  .dvgate input:focus{outline:none;border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px var(--brand-soft)}
+  .dvgate-go{display:block;width:100%;height:56px;margin-top:13px;border:0;border-radius:12px;background:var(--brand);color:#2a1c00;font-size:1.0625rem;font-weight:800;letter-spacing:-.02em}
+  .dvgate-go:active{filter:brightness(.96)}
+  .dvgate-err{margin:10px 0 0;min-height:1.15em;font-size:.78125rem;font-weight:800;color:var(--danger);line-height:1.4}
+  .dvgate-cancel{display:block;width:100%;height:44px;margin-top:4px;border:0;background:transparent;color:var(--sub);font-size:.8125rem;font-weight:800}
+  .dvgate-cancel[hidden]{display:none !important}
+  .dvgate-note{margin:12px 0 0;font-size:.71875rem;font-weight:700;color:var(--faint);line-height:1.5}
   .dvnote{margin-top:8px;display:flex;align-items:center;gap:8px;font-size:.75rem;font-weight:700;color:var(--sub)}
   .dvcard{background:#fff;border:1px solid var(--line);border-left:5px solid #97a0ad;border-radius:16px;box-shadow:var(--sh);padding:13px 14px 14px;margin-bottom:12px}
   .dvcard.s-run{border-left-color:#cf4223}
@@ -657,16 +670,26 @@
 <!-- ══════════ 기사님 폰 ══════════ -->
 <main class="dvmain">
   <div class="dvhead">
-    <div class="dvbar">
+    <div class="dvbar" id="dvBar">
       <div class="dvnv">
         <button type="button" data-act="date" data-delta="-1" aria-label="이전 날">‹</button>
         <div class="dvtxt"><b id="dvDate">—</b><span id="dvDateSub"></span></div>
         <button type="button" data-act="date" data-delta="1" aria-label="다음 날">›</button>
       </div>
-      <label class="dvpick"><span>기사님</span><select id="dvDriver" aria-label="기사님 고르기"></select></label>
     </div>
+    <div class="dvwho" id="dvWho" hidden></div>
     <div class="dvnote"><span id="dvNote">오늘 배차를 불러오는 중입니다.</span></div>
   </div>
+  <section class="dvgate" id="dvGate" hidden aria-labelledby="dvGateTitle">
+    <h2 id="dvGateTitle">🔒 본인 확인</h2>
+    <p class="dvgate-hint" id="dvGateHint">본인 이름 또는 차량번호 뒤 4자리를 입력해 주세요</p>
+    <label for="dvGateInput">기사님 이름 또는 차량번호 뒤 4자리</label>
+    <input id="dvGateInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="예: 김성호 또는 1234">
+    <button type="button" class="dvgate-go" data-act="dvconfirm">확인</button>
+    <p class="dvgate-err" id="dvGateErr" role="alert"></p>
+    <button type="button" class="dvgate-cancel" data-act="dvgatecancel" id="dvGateCancel" hidden>취소</button>
+    <p class="dvgate-note">한 번 확인하면 이 폰에 기억해 두고, 다음부터는 본인 배차만 보입니다. 다른 기사님 배차는 보이지 않습니다.</p>
+  </section>
   <div id="dvList"></div>
 </main>
 
@@ -786,7 +809,8 @@
   var saved = store.read();
   var trips = (saved && saved.trips && saved.trips.length) ? saved.trips : seed();
   var selectedDate = (saved && saved.selectedDate) || todayISO();
-  var dvDriver = (saved && saved.dvDriver) || '__all';
+  var me = null;              /* 기사님 본인 확인 결과: {name:'김성호'} 또는 {bus:'1234'} */
+  var gateOpen = false;       /* 본인 변경 중이면 true */
   var editingId = null;
   var flashId = null;
   var pcFilter = 'all';
@@ -807,7 +831,7 @@
   try{ geo.tripId = (DISK && DISK.getItem('n3bus:geoid')) || ''; }catch(e){}
 
   function save(){
-    store.write({trips:trips, selectedDate:selectedDate, dvDriver:dvDriver});
+    store.write({trips:trips, selectedDate:selectedDate});
   }
   function byId(id){
     for(var i=0;i<trips.length;i++){ if(trips[i].id===id) return trips[i]; }
@@ -1084,8 +1108,6 @@
       }
       if(d.trips instanceof Array){
         trips = d.trips.map(normTrip);
-        var names = driverNames();
-        if(dvDriver && dvDriver !== '__all' && names.indexOf(dvDriver) < 0) dvDriver = '__all';
         save();
       }
       sync.ok = true; sync.err = ''; sync.at = new Date();
@@ -1409,23 +1431,102 @@
   }
 
   /* ══════════ 기사님 폰 화면 ══════════ */
-  function driverNames(){
-    var seen = {}, out = [];
-    trips.forEach(function(t){
-      var n = String(t.driver||'').trim();
-      if(n && !seen[n]){ seen[n] = 1; out.push(n); }
-    });
-    return out.sort(function(a,b){ return a.localeCompare(b); });
+  /* ══════════ 본인 확인 — 본인 배차만 보인다 ══════════
+     ?driver=김성호 / ?bus=1234 로 들어오거나, 처음 한 번 이름·차량번호 뒤
+     4자리를 넣으면 이 폰에(저장) 기억해 두고 그 기사님 배차만 그린다.
+     다른 기사님 배차는 화면에 아예 만들지 않는다. */
+  var DRV_KEY = 'n3bus:driver:v1';
+  function normName(s){
+    return String(s==null?'':s).replace(/\s+/g,'').replace(/기사님?$/,'');
   }
-  function renderDriverOptions(){
-    var sel = document.getElementById('dvDriver');
-    if(!sel) return;
-    var names = driverNames();
-    if(dvDriver !== '__all' && names.indexOf(dvDriver) < 0) dvDriver = '__all';
-    var html = '<option value="__all">전체 보기</option>';
-    names.forEach(function(n){ html += '<option value="'+esc(n)+'">'+esc(n)+' 기사님</option>'; });
-    if(sel.innerHTML !== html) sel.innerHTML = html;
-    if(sel.value !== dvDriver) sel.value = dvDriver;
+  function busTail(s){
+    var d = String(s==null?'':s).replace(/[^0-9]/g,'');
+    return d.length>4 ? d.slice(-4) : d;
+  }
+  function meRead(){
+    try{
+      var raw = DISK && DISK.getItem(DRV_KEY);
+      if(!raw) return null;
+      var v = JSON.parse(raw);
+      if(v && v.name && normName(v.name)) return {name:normName(v.name)};
+      if(v && v.bus && busTail(v.bus)) return {bus:busTail(v.bus)};
+    }catch(e){}
+    return null;
+  }
+  function meWrite(v){ try{ if(DISK) DISK.setItem(DRV_KEY, JSON.stringify(v)); }catch(e){} }
+  function parseMe(raw){
+    var v = String(raw==null?'':raw).replace(/\s+/g,'');
+    if(!v) return null;
+    var m = /^(?:차량|버스)?([0-9]+)$/.exec(v);
+    if(m){
+      var d = m[1];
+      return d.length>=4 ? {bus:d.slice(-4)} : null;
+    }
+    var nm = normName(v);
+    return nm.length>=2 ? {name:nm} : null;
+  }
+  function meLabel(){ return me ? (me.name ? me.name+' 기사님' : '차량 '+me.bus) : ''; }
+  function tripMine(t){
+    if(!me || !t) return false;
+    if(me.name && normName(t.driver) === me.name) return true;
+    if(me.bus && busTail(t.busNo) === me.bus) return true;
+    return false;
+  }
+  function applyUrlMe(){
+    var q = String(location.search||'').replace(/^\?/,'');
+    if(!q) return false;
+    function dec(s){ try{ return decodeURIComponent(s); }catch(e){ return s; } }
+    var got = null;
+    q.split('&').forEach(function(kv){
+      if(!kv) return;
+      var i = kv.indexOf('=');
+      var k = dec(i<0 ? kv : kv.slice(0,i));
+      var v = dec((i<0 ? '' : kv.slice(i+1)).replace(/\+/g,' ')).trim();
+      if(!v) return;
+      if(k==='driver') got = {name:normName(v)};
+      else if(k==='bus'){ var b = busTail(v); if(b.length>=3) got = {bus:b}; }
+    });
+    if(!got) return false;
+    if(got.name!==undefined && !got.name) return false;
+    if(got.bus!==undefined && !got.bus) return false;
+    me = got; meWrite(me);
+    try{ if(window.history && history.replaceState) history.replaceState(null, '', location.pathname+location.hash); }catch(e){}
+    return true;
+  }
+  function gateMsg(msg){
+    var e = document.getElementById('dvGateErr');
+    if(e) e.textContent = msg||'';
+  }
+  function openGate(){
+    gateOpen = true;
+    var inp = document.getElementById('dvGateInput');
+    if(inp) inp.value = '';
+    gateMsg('');
+    renderDriver();
+    if(inp) setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 80);
+  }
+  function cancelGate(){
+    if(!me) return;
+    gateOpen = false;
+    gateMsg('');
+    renderDriver();
+  }
+  function confirmMe(){
+    var inp = document.getElementById('dvGateInput');
+    var v = parseMe(inp ? inp.value : '');
+    if(!v){
+      gateMsg('이름 두 글자 이상 또는 차량번호 뒤 4자리를 넣어 주세요.');
+      if(inp) inp.focus();
+      return;
+    }
+    me = v; meWrite(me);
+    gateOpen = false;
+    gateMsg('');
+    if(inp) inp.blur();
+    renderDriver();
+    var n = trips.filter(tripMine).length;
+    toast(n ? meLabel()+' 배차만 보입니다.'
+            : meLabel()+' 배차가 아직 없습니다. 사무실에 등록한 이름·차량번호와 같은지 확인해 주세요.');
   }
   function dvPill(st){
     var k = stKey(st);
@@ -1488,21 +1589,49 @@
     '</article>';
   }
   function renderDriver(){
-    renderDriverOptions();
+    var bar  = document.getElementById('dvBar');
+    var who  = document.getElementById('dvWho');
+    var gate = document.getElementById('dvGate');
+    var note = document.getElementById('dvNote');
+    var host = document.getElementById('dvList');
+    var locked = !me || gateOpen;
+
+    if(bar)  bar.hidden  = locked;
+    if(who)  who.hidden  = locked;
+    if(note) note.hidden = locked;
+    if(gate) gate.hidden = !locked;
+    if(!host) return;
+
+    if(locked){
+      host.innerHTML = '';
+      var hint = document.getElementById('dvGateHint');
+      if(hint) hint.textContent = me
+        ? '지금은 '+meLabel()+' 배차만 보고 있습니다. 다른 이름이나 차량번호를 넣으면 그것만 보입니다.'
+        : '본인 이름 또는 차량번호 뒤 4자리를 입력해 주세요';
+      var cancel = document.getElementById('dvGateCancel');
+      if(cancel) cancel.hidden = !me;
+      return;
+    }
+
     var dEl = document.getElementById('dvDate'), dSub = document.getElementById('dvDateSub');
     if(dEl) dEl.textContent = fmtDate(selectedDate);
     if(dSub) dSub.textContent = relDay(selectedDate);
-    var list = sorted(dayTrips(selectedDate));
-    if(dvDriver && dvDriver !== '__all') list = list.filter(function(t){ return String(t.driver||'') === dvDriver; });
-    var s = stats(selectedDate);
-    var note = document.getElementById('dvNote');
-    if(note) note.textContent = '배차 '+list.length+'건 · 운행중 '+s.st.run+' · 도착 '+s.st.done+(s.alerts?' · 🚨 이상 '+s.alerts+'건':'');
-    var host = document.getElementById('dvList');
-    if(!host) return;
+    if(who) who.innerHTML = '<b>'+esc(meLabel())+'</b>'+
+      '<button type="button" class="dvwhochg" data-act="dvwho">본인 변경</button>';
+
+    var list = sorted(dayTrips(selectedDate)).filter(tripMine);
+    var run = 0, done = 0, alerts = 0;
+    list.forEach(function(t){
+      var k = stKey(t.status);
+      if(k==='run' || k==='rest' || k==='via') run++;
+      else if(k==='done') done++;
+      if(alertInfo(t)) alerts++;
+    });
+    if(note) note.textContent = '내 배차 '+list.length+'건 · 운행중 '+run+' · 도착 '+done+(alerts?' · 🚨 이상 '+alerts+'건':'');
     host.innerHTML = list.length
       ? list.map(function(t,i){ return driverCard(t, i+1); }).join('')
-      : '<div class="dvempty"><b>'+esc(fmtDate(selectedDate))+'에 배차가 없습니다</b>'+
-        (dvDriver==='__all' ? '사무실에서 배차를 등록하면 여기에 바로 나타납니다.' : '다른 기사님을 골라 보세요.')+'</div>';
+      : '<div class="dvempty"><b>'+esc(fmtDate(selectedDate))+'에 '+esc(meLabel())+' 배차가 없습니다</b>'+
+        '사무실에서 배차를 등록하면 여기에 바로 나타납니다. 이름·차량번호가 다르면 위의 ‘본인 변경’을 눌러 다시 넣어 주세요.</div>';
   }
   function copyForAtlan(id){
     var t = byId(id);
@@ -1914,6 +2043,9 @@
       return;
     }
     if(act==='refresh'){ pull(true); return; }
+    if(act==='dvwho'){ openGate(); return; }
+    if(act==='dvconfirm'){ confirmMe(); return; }
+    if(act==='dvgatecancel'){ cancelGate(); return; }
     if(act==='dvstatus'){ setStatus(el.dataset.id, el.dataset.st); return; }
     if(act==='dvstop'){
       var dvid = el.dataset.id, dvix = Number(el.dataset.idx);
@@ -2030,12 +2162,6 @@
   document.addEventListener('change', function(e){
     var el = e.target;
     if(!el) return;
-    if(el.id === 'dvDriver'){
-      dvDriver = el.value || '__all';
-      save();
-      renderDriver();
-      return;
-    }
     if(el.classList && el.classList.contains('msdone')){
       var t = byId(el.dataset.id);
       var idx = Number(el.dataset.idx);
@@ -2082,6 +2208,15 @@
 
   document.addEventListener('submit', onSubmit);
 
+  /* 본인 확인 칸에서 Enter 를 누르면 바로 확인 */
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Enter') return;
+    var el = e.target;
+    if(!el || el.id !== 'dvGateInput') return;
+    e.preventDefault();
+    confirmMe();
+  });
+
   document.addEventListener('input', function(e){
     if(e.target.classList && e.target.classList.contains('bad')) e.target.classList.remove('bad');
     if(e.target.name === 'memo') syncMemoCount(e.target);
@@ -2100,6 +2235,8 @@
   window.addEventListener('resize', autoView);
 
   /* ══════════ 시작 ══════════ */
+  me = meRead();
+  applyUrlMe();
   autoView();
   renderFormPC();
   renderAll();
