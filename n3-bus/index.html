@@ -15,6 +15,8 @@
     --brand:#f0a400; --brand-deep:#8a5a00; --brand-soft:#fff6df;
     --wait:#4a5462; --wait-soft:#edeff2;
     --go:#d14526; --go-soft:#fdeae4;
+    /* 배차 등록(저장) 버튼 — 주의해서 누르라는 뜻의 분홍 */
+    --pink:#EC4899; --pink-deep:#DB2777;
     --ok:#14784a; --ok-soft:#e6f3ec;
     --danger:#b6251c;
     --r:14px; --r2:11px;
@@ -167,8 +169,8 @@
   .factions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;padding-top:11px;border-top:1px dashed var(--line)}
   .btn{min-height:42px;padding:0 14px;border-radius:10px;font-size:.875rem;font-weight:800;border:1px solid #ddd8ca;background:#fff;color:var(--ink2);display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
   .btn:hover{background:#fbfaf6}
-  .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff;flex:1 1 130px}
-  .btn.primary:hover{background:#242a36}
+  .btn.primary{background:var(--pink);border-color:var(--pink);color:#fff;flex:1 1 130px}
+  .btn.primary:hover{background:var(--pink-deep);border-color:var(--pink-deep)}
   .btn.danger{color:var(--danger);border-color:#efd6d2;background:#fffaf9}
   .btn.danger:hover{background:#fdeeea}
   .btn.danger.armed{background:var(--danger);border-color:var(--danger);color:#fff}
@@ -332,11 +334,11 @@
 
   .fab{
     position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
-    width:min(436px,calc(100% - 24px));height:54px;border-radius:14px;background:var(--ink);color:#fff;
-    font-size:1rem;font-weight:800;letter-spacing:-.02em;box-shadow:0 10px 24px -10px rgba(20,24,33,.6);
+    width:min(436px,calc(100% - 24px));height:54px;border-radius:14px;background:var(--pink);color:#fff;
+    font-size:1rem;font-weight:800;letter-spacing:-.02em;box-shadow:0 10px 24px -10px rgba(236,72,153,.75);
     display:flex;align-items:center;justify-content:center;gap:6px;z-index:50;
   }
-  .fab:active{background:#242a36}
+  .fab:active{background:var(--pink-deep)}
 
   /* 시트 */
   .sheet{position:fixed;inset:0;z-index:70;display:none}
@@ -1599,7 +1601,7 @@
       '<label class="f"><span>배차비고 <em>100자까지</em><em class="cnt100'+(mlen>=100?' max':'')+'">'+mlen+'/100</em></span><textarea name="memo" maxlength="100" rows="2" placeholder="사무실·고객 요구사항을 자유롭게">'+esc(t.memo||'')+'</textarea></label>'+
       '<div class="factions">'+
         '<button type="submit" class="btn primary">'+(isEdit?'수정 저장':'배차 등록')+'</button>'+
-        '<button type="button" class="btn" data-act="formreset">새로 입력</button>'+
+        (isEdit?'<button type="button" class="btn" data-act="formreset">취소</button>':'')+
         (isEdit?'<button type="button" class="btn danger" data-act="formdel">삭제</button>':'')+
       '</div>'+
       '<p class="formnote">손님 이름·연락처는 필수입니다. 기사님 폰에서 그대로 전화로 연결됩니다. 경유지는 위에서부터 순서대로 진행합니다. 주소는 비워도 되고, 넣으면 기사님 폰과 아틀란 복사에 함께 나갑니다.</p>'+
