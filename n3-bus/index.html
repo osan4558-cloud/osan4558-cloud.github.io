@@ -240,6 +240,7 @@
   .lateb.over{color:#8a4b00;background:#fff2d6}
   .rt{font-size:.84375rem;font-weight:800;letter-spacing:-.02em;line-height:1.3}
   .rt .rtime{display:inline-block;margin-right:5px;color:#5d6472;font-variant-numeric:tabular-nums}
+  table.sched .rt{white-space:normal;line-height:1.25}
   .rtm{font-size:.6875rem;font-weight:600;color:#9c9587;margin-top:2px}
   .vh{font-size:.78125rem;font-weight:800;letter-spacing:-.01em;line-height:1.3}
   .vht{font-size:.6875rem;font-weight:600;color:#9c9587;margin-top:2px}
@@ -1228,7 +1229,7 @@
     return '<tr data-act="edit" data-id="'+t.id+'" class="'+cls.join(' ')+'">'+
       '<td><div class="drv ell">'+esc(t.driver||'—')+'</div></td>'+
       '<td><div class="vh ell">'+esc(t.busNo||'—')+'</div>'+(t.busType?'<div class="vht ell">'+esc(t.busType)+'</div>':'')+'</td>'+
-      '<td><div class="rt ell"><b class="rtime">'+esc(t.time)+'</b>'+esc(routeText(t)||'—')+'</div>'+lateTag+
+      '<td><div class="rt"><b class="rtime">'+esc(t.time)+'</b>'+esc(routeText(t)||'—')+'</div>'+lateTag+
         (t.customer?'<div class="rtm ell">손님 '+esc(t.customer)+'</div>':'')+
         (viasOf(t).length?'<div class="rtm ell">'+esc(viaSummary(t))+'</div>':'')+
         (t.memo?'<div class="rtm ell">비고 '+esc(t.memo)+'</div>':'')+'</td>'+
@@ -1488,7 +1489,7 @@
     if(dvDriver && dvDriver !== '__all') list = list.filter(function(t){ return String(t.driver||'') === dvDriver; });
     var s = stats(selectedDate);
     var note = document.getElementById('dvNote');
-    if(note) note.textContent = '배차 '+list.length+'건 · 대기 '+s.st.wait+' · 운행중 '+s.st.run+' · 휴게소·경유지 '+(s.st.rest+s.st.via)+' · 도착 '+s.st.done+(s.alerts?' · 🚨 '+s.alerts:'')+' · 10초 자동 새로고침';
+    if(note) note.textContent = '배차 '+list.length+'건 · 운행중 '+s.st.run+' · 도착 '+s.st.done+(s.alerts?' · 🚨 이상 '+s.alerts+'건':'');
     var host = document.getElementById('dvList');
     if(!host) return;
     host.innerHTML = list.length
