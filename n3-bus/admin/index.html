@@ -143,7 +143,7 @@
   .f{display:block;margin-bottom:9px;min-width:0}
   .f > span{display:block;font-size:.71875rem;font-weight:800;color:var(--sub);margin-bottom:5px;letter-spacing:-.005em}
   .f > span em{font-style:normal;font-weight:700;color:#a9a296;font-size:.6875rem;margin-left:4px}
-  .f input[type="text"],.f input[type="time"],.f input[type="date"],.f input[type="number"]{
+  .f input[type="text"],.f input[type="time"],.f input[type="date"],.f input[type="number"],.f input[type="tel"]{
     width:100%;height:40px;border:1px solid #ddd8ca;border-radius:10px;background:#fff;
     padding:0 11px;font-size:.9375rem;font-weight:600;color:var(--ink);
   }
@@ -399,7 +399,7 @@
   .dvnv .dvtxt{padding:0 4px;text-align:center;min-width:108px}
   .dvnv .dvtxt b{display:block;font-size:.875rem;font-weight:800;letter-spacing:-.02em}
   .dvnv .dvtxt span{display:block;font-size:.6875rem;font-weight:700;color:var(--sub);margin-top:1px}
-  .dvbar[hidden],.dvwho[hidden],.dvnote[hidden],.dvgate[hidden]{display:none !important}
+  .dvbar[hidden],.dvwho[hidden],.dvsum[hidden],.dvgate[hidden]{display:none !important}
   .dvwho{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:8px}
   .dvwho b{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.8125rem;font-weight:800;letter-spacing:-.02em}
   .dvwho .dvwhochg{border:1px solid #ded9cb;background:#fff;border-radius:999px;padding:5px 10px;font-size:.6875rem;font-weight:800;color:var(--sub)}
@@ -415,7 +415,17 @@
   .dvgate-cancel{display:block;width:100%;height:44px;margin-top:4px;border:0;background:transparent;color:var(--sub);font-size:.8125rem;font-weight:800}
   .dvgate-cancel[hidden]{display:none !important}
   .dvgate-note{margin:12px 0 0;font-size:.71875rem;font-weight:700;color:var(--faint);line-height:1.5}
-  .dvnote{margin-top:8px;display:flex;align-items:center;gap:8px;font-size:.75rem;font-weight:700;color:var(--sub)}
+  /* 기사님 폰 — 내 배차 4칸 요약 박스 */
+  .dvsum{margin-top:10px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+  .dvbox{background:#fff;border:1px solid var(--line);border-top:3px solid #c7c1b1;border-radius:12px;padding:6px 4px 8px;box-shadow:var(--sh);text-align:center;position:relative;overflow:hidden}
+  .dvbox .bl{font-size:.6875rem;font-weight:800;color:var(--sub);letter-spacing:-.03em;white-space:nowrap;line-height:1.25}
+  .dvbox .bv{font-size:1.375rem;font-weight:800;line-height:1.1;margin-top:1px;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+  .dvbox .bv span{font-size:.625rem;font-weight:800;color:var(--faint);margin-left:1px;letter-spacing:0}
+  .dvbox.total{border-top-color:var(--ink)}
+  .dvbox.wait{border-top-color:var(--wait)}
+  .dvbox.run{border-top-color:var(--go)} .dvbox.run .bv{color:var(--go)}
+  .dvbox.done{border-top-color:var(--ok)} .dvbox.done .bv{color:var(--ok)}
+  .dvsum .dvalertline{grid-column:1 / -1;display:flex;align-items:center;justify-content:center;gap:5px;background:#fdecea;border:1px solid #f2c4bc;border-radius:10px;padding:7px 10px;font-size:.75rem;font-weight:800;color:var(--danger);line-height:1.3;text-align:center}
   .dvcard{background:#fff;border:1px solid var(--line);border-left:5px solid #97a0ad;border-radius:16px;box-shadow:var(--sh);padding:13px 14px 14px;margin-bottom:12px}
   .dvcard.s-run{border-left-color:#cf4223}
   .dvcard.s-rest{border-left-color:#2f6f9e}
@@ -521,7 +531,11 @@
   .callbtn:hover{background:#e3f1e8}
   .callbtn.big{min-height:48px;width:100%;border-radius:12px;font-size:.96875rem;margin-top:9px;gap:7px}
   .callbtn.none{background:#f6f3ea;border-color:#e4e0d4;color:#9c9587;pointer-events:none;font-weight:700}
+  .callbtn.mgr{background:#eaf0fe;border-color:#c9d8f8;color:#1d4ed8}
+  .callbtn.mgr:hover{background:#dfe8fd}
   .dvcallwrap{margin-top:8px}
+  .dvmgrwrap{margin-top:8px}
+  .dvmgrwrap .callbtn.big{margin-top:0}
 
   /* ─────────── 기사님 화면 경로 (출발지·경유지·도착지) ─────────── */
   .dvroute2{display:flex;flex-direction:column;gap:6px;margin:10px 0 8px}
@@ -678,7 +692,7 @@
       </div>
     </div>
     <div class="dvwho" id="dvWho" hidden></div>
-    <div class="dvnote"><span id="dvNote">오늘 배차를 불러오는 중입니다.</span></div>
+    <div class="dvsum" id="dvSum" hidden role="status" aria-live="polite"></div>
   </div>
   <section class="dvgate" id="dvGate" hidden aria-labelledby="dvGateTitle">
     <h2 id="dvGateTitle">🔒 본인 확인</h2>
@@ -716,6 +730,10 @@
       }
     };
   })();
+
+  /* 배차 담당자(사무실) 연락처 — 마지막에 넣은 번호를 이 폰에 기억해 새 배차지에 미리 넣는다. */
+  var MGR_KEY = 'n3bus:mgrTel';
+  var LAST_MGR = (function(){ try{ return (DISK && DISK.getItem(MGR_KEY)) || ''; }catch(e){ return ''; } })();
 
   /* ══════════ 실시간 연동 (구글 시트 공용 장부 · 앱스 스크립트 웹 앱) ══════════ */
   var API_URL = 'https://script.google.com/macros/s/AKfycbyVVs4AfKa3LYHDa8iKUjbfahRlsAuzTL0NnUObq36vFwfdRI4RN8CAXNQOkNeHFBQg_Q/exec';
@@ -886,6 +904,7 @@
       id:String(t.id||''), date:String(t.date||''), time:normTime(t.time)||String(t.time||''),
       route:String(t.route||''), busNo:String(t.busNo||''), busType:String(t.busType||''),
       driver:String(t.driver||''), customer:String(t.customer||dec.cust||''), customerPhone:String(t.customerPhone||dec.tel||''),
+      mgrTel:String(t.mgrTel||dec.mgr||''),
       pay:Number(t.pay)||0, memo:memo,
       status:st,
       startedAt:t.startedAt||'', arrivedAt:t.arrivedAt||'',
@@ -902,12 +921,13 @@
         {kind:'return',name:'회차지',done:false}]   ← 왕복일 때만, 편도면 생략 */
   function decodeStops(raw){
     var arr = (raw instanceof Array) ? raw : [];
-    var cust = '', tel = '', pts = [], geo = null, al = null;
+    var cust = '', tel = '', mgr = '', pts = [], geo = null, al = null;
     arr.forEach(function(x){
       if(!x) return;
       if(x.kind==='info' || x.kind==='passenger'){
         if(!cust) cust = String(x.cust||x.customer||'');
         if(!tel) tel = String(x.tel||x.phone||x.customerPhone||'');
+        if(!mgr) mgr = String(x.mgrTel||x.managerTel||x.mgrPhone||'');
         return;
       }
       if(x.kind==='geo'){
@@ -942,11 +962,15 @@
         for(var ei=pts.length-1;ei>=0;ei--){ if(pts[ei].kind!=='return'){ pts[ei].kind='end'; break; } }
       }
     }
-    return {points:pts, cust:cust, tel:tel, geo:geo, alert:al};
+    return {points:pts, cust:cust, tel:tel, mgr:mgr, geo:geo, alert:al};
   }
   function wireStops(t){
     var arr = [];
-    if(t.customer || t.customerPhone) arr.push({kind:'info', cust:String(t.customer||''), tel:String(t.customerPhone||'')});
+    if(t.customer || t.customerPhone || String(t.mgrTel||'').trim()){
+      var info = {kind:'info', cust:String(t.customer||''), tel:String(t.customerPhone||'')};
+      if(String(t.mgrTel||'').trim()) info.mgrTel = String(t.mgrTel).trim();
+      arr.push(info);
+    }
     (t.stops||[]).forEach(function(p){
       if(!p || !String(p.name||'').trim()) return;
       var item = {kind:p.kind||'via', name:String(p.name).trim(), done:(p.kind==='via'||p.kind==='return')?!!p.done:false};
@@ -1526,6 +1550,12 @@
     toast(n ? meLabel()+' 배차만 보입니다.'
             : meLabel()+' 배차가 아직 없습니다. 사무실에 등록한 이름·차량번호와 같은지 확인해 주세요.');
   }
+  function dvMgrHTML(t){
+    var href = telHref(t.mgrTel);
+    if(!href) return '<div class="dvmgrwrap"><span class="callbtn none">☎ 배차 담당자 연락처 없음</span></div>';
+    return '<div class="dvmgrwrap"><a class="callbtn mgr big" href="'+href+'" aria-label="배차 담당자에게 전화 걸기">'+
+      '<span aria-hidden="true">☎</span> 배차 담당자 '+esc(telShow(t.mgrTel))+'</a></div>';
+  }
   function dvPill(st){
     var k = stKey(st);
     var cls = {wait:'w',run:'r',rest:'rs',via:'v',done:'d',accident:'a',breakdown:'b'}[k] || 'w';
@@ -1574,6 +1604,7 @@
       '<div class="dvmeta">'+esc(t.busNo||'차량 미정')+(t.busType?' · '+esc(t.busType):'')+' · 지점 '+pg.done+'/'+pg.total+'</div>'+
       (t.customer ? '<div class="custline" style="margin-top:6px"><span class="custname"><em>손님</em>'+esc(t.customer)+'</span></div>' : '')+
       (t.customerPhone || t.customer ? '<div class="dvcallwrap">'+callHTML(t,true)+'</div>' : '')+
+      dvMgrHTML(t)+
       (t.memo ? '<div class="dvmemo2"><b>배차비고</b>'+esc(t.memo)+'</div>' : '')+
       dvAlertBanner(t)+
       '<div class="dvroute2">'+pointsHTML+'</div>'+
@@ -1586,17 +1617,28 @@
         : ((t.status==='run'||t.status==='rest'||t.status==='via') ? '<div class="dvgeoState off">📍 운행 중입니다. 위치를 켜면 사무실·관리자 관제에서 이 배차 위치가 보입니다.</div>' : ''))+
     '</article>';
   }
+  function dvSummaryHTML(total, wait, run, done, alerts){
+    var html = [['total','내 배차',total],['wait','탑승중',wait],['run','운행중',run],['done','도착',done]]
+      .map(function(b){
+        return '<div class="dvbox '+b[0]+'"><div class="bl">'+b[1]+'</div>'+
+          '<div class="bv">'+b[2]+'<span>건</span></div></div>';
+      }).join('');
+    if(alerts>0){
+      html += '<div class="dvalertline">🚨 사고·고장 <b>'+alerts+'건</b> · 사무실·관리자 관제에 표시됨</div>';
+    }
+    return html;
+  }
   function renderDriver(){
     var bar  = document.getElementById('dvBar');
     var who  = document.getElementById('dvWho');
     var gate = document.getElementById('dvGate');
-    var note = document.getElementById('dvNote');
+    var sum  = document.getElementById('dvSum');
     var host = document.getElementById('dvList');
     var locked = !me || gateOpen;
 
     if(bar)  bar.hidden  = locked;
     if(who)  who.hidden  = locked;
-    if(note) note.hidden = locked;
+    if(sum)  sum.hidden  = locked;
     if(gate) gate.hidden = !locked;
     if(!host) return;
 
@@ -1618,14 +1660,19 @@
       '<button type="button" class="dvwhochg" data-act="dvwho">본인 변경</button>';
 
     var list = sorted(dayTrips(selectedDate)).filter(tripMine);
-    var run = 0, done = 0, alerts = 0;
+    var wait = 0, run = 0, done = 0, alerts = 0;
     list.forEach(function(t){
       var k = stKey(t.status);
-      if(k==='run' || k==='rest' || k==='via') run++;
+      if(k==='wait') wait++;
+      else if(k==='run') run++;
       else if(k==='done') done++;
       if(alertInfo(t)) alerts++;
     });
-    if(note) note.textContent = '내 배차 '+list.length+'건 · 운행중 '+run+' · 도착 '+done+(alerts?' · 🚨 이상 '+alerts+'건':'');
+    if(sum){
+      sum.innerHTML = dvSummaryHTML(list.length, wait, run, done, alerts);
+      sum.setAttribute('aria-label',
+        '내 배차 '+list.length+'건 · 탑승중 '+wait+' · 운행중 '+run+' · 도착 '+done+(alerts?' · 사고·고장 '+alerts+'건':''));
+    }
     host.innerHTML = list.length
       ? list.map(function(t,i){ return driverCard(t, i+1); }).join('')
       : '<div class="dvempty"><b>'+esc(fmtDate(selectedDate))+'에 '+esc(meLabel())+' 배차가 없습니다</b>'+
@@ -1704,6 +1751,7 @@
     var vias = viasOf(t);
     var viaRows = vias.map(viaRowHTML).join('');
     var mlen = String(t.memo||'').length;
+    var mgrVal = String(t.mgrTel||'') || (isEdit ? '' : LAST_MGR);
     return '<form class="tripform'+(isEdit?' editing':'')+'" id="'+prefix+'Form" data-edit="'+(t.id||'')+'" novalidate>'+
       '<div class="fgrid">'+
         '<label class="f"><span>날짜</span><input type="date" name="date" value="'+esc(t.date||selectedDate)+'" required></label>'+
@@ -1730,6 +1778,7 @@
         '<label class="f"><span>손님 연락처 <em class="req">필수</em></span><input type="tel" name="customerPhone" value="'+esc(t.customerPhone||'')+'" placeholder="010-1234-5678" inputmode="tel" autocomplete="off"></label>'+
         '<label class="f"><span>금액 <em>원</em></span><input type="number" name="pay" value="'+(t.pay||'')+'" placeholder="예: 320000" min="0" step="1000" inputmode="numeric"></label>'+
       '</div>'+
+      '<div class="fgrid"><label class="f fspan"><span>배차 담당자(사무실) 연락처 <em>선택 · 기사님 폰에 전화 버튼</em></span><input type="tel" name="mgrTel" value="'+esc(mgrVal)+'" placeholder="예: 010-1234-5678" inputmode="tel" autocomplete="off"></label></div>'+
       '<label class="f"><span>배차비고 <em>100자까지</em><em class="cnt100'+(mlen>=100?' max':'')+'">'+mlen+'/100</em></span><textarea name="memo" maxlength="100" rows="2" placeholder="사무실·고객 요구사항을 자유롭게">'+esc(t.memo||'')+'</textarea></label>'+
       '<div class="factions">'+
         '<button type="submit" class="btn primary">'+(isEdit?'수정 저장':'배차 등록')+'</button>'+
@@ -1803,6 +1852,7 @@
       route: (origin && dest) ? (origin+' → '+dest+(ret?' → '+ret:'')) : '', origin: origin, dest: dest, ret: ret,
       busNo: get('busNo').trim(), busType: get('busType').trim(), driver: get('driver').trim(),
       customer: get('customer').trim(), customerPhone: get('customerPhone').trim(),
+      mgrTel: get('mgrTel').trim(),
       pay: Number(get('pay'))||0, memo: String(get('memo')).trim().slice(0,100), stops: stops
     };
   }
@@ -1835,6 +1885,7 @@
       if(!t){ toast('수정할 배차를 찾지 못했습니다.'); return; }
       t.date=data.date; t.time=data.time; t.route=data.route; t.busNo=data.busNo; t.busType=data.busType;
       t.driver=data.driver; t.customer=data.customer; t.customerPhone=data.customerPhone;
+      t.mgrTel=data.mgrTel;
       t.pay=data.pay; t.memo=data.memo; t.stops=data.stops;
       /* 폼에 상태 칸이 없으므로(data.status === '') 기존 상태는 건드리지 않는다. */
       if(data.status && data.status!==t.status) applyStatusFields(t, data.status);
@@ -1843,7 +1894,7 @@
     } else {
       newId = 'b'+Date.now();
       trips.push({id:newId, date:data.date, time:data.time, route:data.route, busNo:data.busNo, busType:data.busType,
-        driver:data.driver, customer:data.customer, customerPhone:data.customerPhone,
+        driver:data.driver, customer:data.customer, customerPhone:data.customerPhone, mgrTel:data.mgrTel,
         pay:data.pay, memo:data.memo, stops:data.stops,
         status:'wait', startedAt:null, arrivedAt:null});
       applyStatusFields(byId(newId), data.status||'wait');
@@ -1851,6 +1902,10 @@
       flashId = newId;
     }
     selectedDate = data.date;
+    if(data.mgrTel){
+      LAST_MGR = data.mgrTel;
+      try{ if(DISK) DISK.setItem(MGR_KEY, LAST_MGR); }catch(e){}
+    }
     editingId = null;
     pcFilter = 'all'; mbFilter = 'all';
     save();
