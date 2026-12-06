@@ -430,7 +430,7 @@
   .dvmemo{margin-top:6px;font-size:.78125rem;font-weight:800;color:var(--brand-deep);background:var(--brand-soft);border:1px solid #f6e6bd;border-radius:8px;padding:5px 9px;display:inline-block}
   .dvstops{margin:12px 0 10px;display:flex;flex-direction:column;gap:6px}
   .dvstop{display:flex;align-items:center;gap:10px;min-height:48px;border:1px solid #e6e1d4;border-radius:12px;background:#fcfbf7;padding:0 11px;text-align:left;width:100%}
-  .dvstop i{width:23px;height:23px;border-radius:50%;background:#e3dfd4;color:#5d6472;font-style:normal;font-size:.6875rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .dvstop i{min-width:23px;height:23px;border-radius:999px;padding:0 5px;background:#e3dfd4;color:#5d6472;font-style:normal;font-size:.625rem;font-weight:800;letter-spacing:-.03em;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
   .dvstop span{flex:1 1 auto;font-size:.9375rem;font-weight:700;color:var(--ink2);line-height:1.25}
   .dvstop em{font-style:normal;font-size:.6875rem;font-weight:800;color:#8d8678;border:1px solid #ddd8ca;border-radius:999px;padding:3px 9px;white-space:nowrap}
   .dvstop[aria-pressed="true"]{background:var(--ok-soft);border-color:#bfe0cd}
@@ -1557,7 +1557,7 @@
         if(!isRet) viaN++;
         var dn = pointDone(t,p);
         return '<button type="button" class="dvstop'+(isRet?' ret':'')+'" data-act="dvstop" data-id="'+esc(t.id)+'" data-idx="'+o.i+'" aria-pressed="'+(dn?'true':'false')+'">'+
-          '<i aria-hidden="true">'+(isRet?'↩':viaN)+'</i>'+(isRet?'<b class="rtag">회차</b>':'')+'<span>'+esc(p.name)+'</span><em>'+(dn?'도착':'대기')+'</em></button>';
+          '<i aria-hidden="true">'+(isRet?'↩':(seq>0 ? seq+'-'+viaN : viaN))+'</i>'+(isRet?'<b class="rtag">회차</b>':'')+'<span>'+esc(p.name)+'</span><em>'+(dn?'도착':'대기')+'</em></button>';
       }
       var on = pointDone(t,p);
       var addrHTML = (p.addr && String(p.addr).trim() && p.kind!=='return') ? '<div class="dvaddr"><b>📍 주소</b> '+esc(String(p.addr).trim())+'</div>' : '';
@@ -1569,7 +1569,7 @@
     return '<article class="dvcard s-'+stKey(t.status)+((alertInfo(t))?' alerted':'')+'">'+
       '<div class="dvtop">'+dvPill(t.status)+
         '<b class="dvtime num">'+esc(t.time)+'</b>'+
-        '<span class="dvseq">'+(seq>0?seq+'번째 배차':'')+'</span></div>'+
+        '<span class="dvseq">'+(seq>0?seq+'차 운행':'')+'</span></div>'+
       '<h3 class="dvroute">'+esc(routeText(t)||'경로 미정')+'</h3>'+
       '<div class="dvmeta">'+esc(t.busNo||'차량 미정')+(t.busType?' · '+esc(t.busType):'')+' · 지점 '+pg.done+'/'+pg.total+'</div>'+
       (t.customer ? '<div class="custline" style="margin-top:6px"><span class="custname"><em>손님</em>'+esc(t.customer)+'</span></div>' : '')+
