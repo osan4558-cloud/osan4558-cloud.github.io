@@ -2182,7 +2182,7 @@
     var body = document.getElementById('fuelBody');
     if(!body) return;
     var who = document.getElementById('fuelWho');
-    if(who) who.innerHTML = me ? ('<b>'+esc(meLabel())+'</b> 의 주유 기록') : '본인 확인을 하면 주유일보를 쓸 수 있습니다.';
+    if(who) who.innerHTML = me ? ('<b>'+esc(meLabel())+'</b>의 주유 기록') : '본인 확인을 하면 주유일보를 쓸 수 있습니다.';
     var calc = fuelCalc();
     var hint = document.getElementById('fuelHint');
     if(hint) hint.innerHTML = fuelHintHTML(calc);
@@ -2326,7 +2326,7 @@
     w.hidden = false;
     document.documentElement.classList.add('fuelmode');
     var dEl = document.getElementById('fuelDate');
-    if(dEl && !dEl.value) dEl.value = todayISO();
+    if(dEl && !/^\d{4}-\d{2}-\d{2}$/.test(String(dEl.value||''))) dEl.value = todayISO();
     fuelShowWarn('');
     var pv = document.getElementById('fuelPreview'); if(pv) pv.innerHTML = '';
     renderFuel();
