@@ -2113,7 +2113,7 @@
     if(bm) bm.setAttribute('aria-pressed', v==='mobile' ? 'true':'false');
     if(bd) bd.setAttribute('aria-pressed', v==='driver' ? 'true':'false');
     var lbl = document.getElementById('viewLabel');
-    if(lbl) lbl.textContent = v==='pc' ? '사무실 관제판' : (v==='mobile' ? '관리자 폰 관제' : '기사님');
+    if(lbl) lbl.textContent = v==='pc' ? '사무실 관제판' : (v==='mobile' ? '관리자 폰 관제' : '기사 APP');
     if(manual) manualView = true;
     if(v==='driver') renderDriver();
   }
