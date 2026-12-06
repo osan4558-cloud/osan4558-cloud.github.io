@@ -1571,14 +1571,9 @@
     var viaRows = vias.map(viaRowHTML).join('');
     var mlen = String(t.memo||'').length;
     return '<form class="tripform" id="'+prefix+'Form" data-edit="'+(t.id||'')+'" novalidate>'+
-      '<div class="fgrid three">'+
+      '<div class="fgrid">'+
         '<label class="f"><span>날짜</span><input type="date" name="date" value="'+esc(t.date||selectedDate)+'" required></label>'+
         '<label class="f"><span>출발시각 <em>24시간 · 예: 18:10</em></span><input type="text" name="time" value="'+esc(t.time||defaultTime())+'" placeholder="18:10" inputmode="numeric" maxlength="5" autocomplete="off" required></label>'+
-        '<label class="f"><span>상태</span><select name="status">'+
-          ['wait','run','rest','via','done','accident','breakdown'].map(function(st){
-            return '<option value="'+st+'"'+((stKey(t.status)===st)?' selected':'')+'>'+(isAlertStatus(st)?'🚨 ':'')+stLabel(st)+'</option>';
-          }).join('')+
-        '</select></label>'+
       '</div>'+
       '<div class="f"><span>경로 <em class="vsum">출발지 · 경유지 '+vias.length+'곳 · 도착지 · 회차지(선택)</em></span>'+
         '<div class="rpts">'+
@@ -1644,6 +1639,9 @@
   /* ══════════ 폼 읽기 ══════════ */
   function readForm(f){
     var get = function(n){ var el=f.querySelector('[name="'+n+'"]'); return el?el.value:''; };
+    /* 상태 칸은 폼에서 없어졌다. 칸이 있을 때만 값을 읽고, 없으면 빈 값으로 두어
+       수정 저장 때 기존 상태(wait/run/rest/via/done/accident/breakdown)를 덮어쓰지 않는다. */
+    var stSel = f.querySelector('[name="status"]');
     var origin = String(get('origin')||'').trim();
     var dest = String(get('dest')||'').trim();
     var ret = String(get('ret')||'').trim();
@@ -1667,7 +1665,7 @@
     if(dest) stops.push({kind:'end', name:dest, done:false, addr:destAddr});
     if(ret) stops.push({kind:'return', name:ret, done:prevRetDone});
     return {
-      date: get('date'), time: normTime(get('time')), status: stKey(get('status')||'wait'),
+      date: get('date'), time: normTime(get('time')), status: stSel ? stKey(stSel.value) : '',
       route: (origin && dest) ? (origin+' → '+dest+(ret?' → '+ret:'')) : '', origin: origin, dest: dest, ret: ret,
       busNo: get('busNo').trim(), busType: get('busType').trim(), driver: get('driver').trim(),
       customer: get('customer').trim(), customerPhone: get('customerPhone').trim(),
@@ -1704,6 +1702,7 @@
       t.date=data.date; t.time=data.time; t.route=data.route; t.busNo=data.busNo; t.busType=data.busType;
       t.driver=data.driver; t.customer=data.customer; t.customerPhone=data.customerPhone;
       t.pay=data.pay; t.memo=data.memo; t.stops=data.stops;
+      /* 폼에 상태 칸이 없으므로(data.status === '') 기존 상태는 건드리지 않는다. */
       if(data.status && data.status!==t.status) applyStatusFields(t, data.status);
       toast('배차를 수정했습니다.');
       flashId = t.id;
