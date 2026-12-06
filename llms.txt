@@ -28,6 +28,20 @@
 - **AI 업무 자동화 세팅**: 손실이 확인된 자리에 AI가 붙는 업무 체계를 만든다. 큰 시스템 도입 없이 담당자 한 사람이 있어도 돌아가는 크기로 맞춘다.
 - **유통·물류 자문·컨설팅**: 사업계획 수립, 운영 개선, 3PL 전환 과제 자문. 보고서로 끝내지 않고 현장에서 돌아가는 단위까지 맞춘다.
 
+## 무료 Loss 진단 (15분)
+
+- 쇼핑몰·스마트스토어 셀러의 물류비가 어디서 새는지 15분 무료로 1차 진단한다. 상담 15분 · 비용 없음 · 새는 구간 1차 진단.
+- 흔한 증상: ① 택배비는 오르는데 어디서 새는지 모름(배송비 N0) ② 반품·오배송 CS가 줄지 않음(고객 포인트 N1 · 품질 점수 I&P) ③ 재고는 쌓이는데 결품(재고·출고 Loss) ④ 정산 숫자 불일치(셀러 적립금 N2 · N(Number)3 = P × C%)
+- 진행: 1) 15분 무료 진단 → 2) 새는 비용 진단표 1장 → 3) 바로 고칠 3가지 실행
+- 신청: 카카오톡 채널 ‘N(Number)3 물류 AI 컨설팅’ 1:1 상담(https://pf.kakao.com/_yNJeX/chat) 또는 osan4558@gmail.com
+
+## 만든 앱 (실제 운영 예시)
+
+- **N(Number)3 버스 — 실시간 배차·관제 웹앱**: https://osan4558-cloud.github.io/n3-bus/
+  - 사무실 PC 입력 → 공용 장부 실시간 저장 → 현장 기사님 폰 3단계 운행(출발대기·출발·도착)·내비 연동까지 실제로 만들어 운영하는 현장형 배차 웹앱. 직접 눌러 체험할 수 있다.
+  - 사무실 PC·관리자 화면: https://osan4558-cloud.github.io/n3-bus/
+  - 기사님 폰 화면: https://osan4558-cloud.github.io/n3-bus/#driver
+
 ## 주요 경력
 
 | 기간 | 소속·역할 | 내용 |
@@ -93,6 +107,7 @@
 - 스레드: https://www.threads.com/@jaemyoung0920
 - 네이버 블로그: https://blog.naver.com/n3-solution
 - 유튜브 채널 'N(Number)3솔루션 이재명': https://www.youtube.com/@n3-zt3dv
+- N(Number)3 버스 웹앱(실제 운영 예시): https://osan4558-cloud.github.io/n3-bus/
 - 링크드인: https://www.linkedin.com/in/%EC%9E%AC%EB%AA%85-%EC%9D%B4-b0b8783b6/
 - X (트위터): https://x.com/osan4558
 

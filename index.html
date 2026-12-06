@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>이재명 · AI 활용 유통·물류 logic 개발자</title>
-<meta name="description" content="특허기술과 현장 실전 노하우, 이재명. 물류·유통 Loss 진단과 AI 업무 세팅, 중소업체·소상공인 실무 미니 자동화, 공공·기업 유통·물류 자문. N(Number)3 플랫폼 특허 제10-2614372호·상표출원 제40-2026-0263428호.">
+<meta name="description" content="특허기술과 현장 실전 노하우, 이재명. 쇼핑몰·스마트스토어 물류비 15분 무료 Loss 진단, AI 업무 세팅, 실무 미니 자동화, 공공·기업 유통·물류 자문. N(Number)3 플랫폼 특허 제10-2614372호·상표출원 제40-2026-0263428호.">
 <meta name="author" content="이재명">
 <meta property="og:type" content="profile">
 <meta property="og:title" content="이재명 · AI 활용 유통·물류 logic 개발자">
@@ -170,19 +170,18 @@
   }
   .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 4px rgba(245,158,11,.16)}
   .hero h1{
-    margin:22px 0 0;font-size:clamp(3.1rem,7.2vw,5.6rem);line-height:1.02;
-    font-weight:900;letter-spacing:-.045em;
-    background:linear-gradient(120deg,#222222 20%,#9A3412 64%,#EA580C 100%);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-    text-shadow:0 18px 50px rgba(120,80,50,.14);
+    margin:22px 0 0;font-size:clamp(1.78rem,3.9vw,3.15rem);line-height:1.22;
+    font-weight:900;letter-spacing:-.035em;color:var(--ink-strong);
   }
+  .hero h1 em{font-style:normal;color:var(--gold)}
   .hero-rule{width:78px;height:4px;border-radius:4px;margin:26px 0 24px;
     background:linear-gradient(90deg,var(--amber),rgba(245,158,11,0))}
   .hero-tagline{
-    font-size:clamp(1.18rem,2.1vw,1.62rem);font-weight:700;line-height:1.5;
+    font-size:clamp(1.02rem,1.55vw,1.24rem);font-weight:700;line-height:1.6;
     letter-spacing:-.02em;color:#222222;max-width:28ch;
   }
-  .hero-tagline em{font-style:normal;color:var(--amber-soft)}
+  .hero-tagline strong{color:var(--gold);font-weight:800}
+  .hero-note{margin-top:14px;font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:-.01em}
   .hero-lead{
     margin-top:20px;font-size:15.5px;line-height:1.85;color:rgba(51,51,51,.88);max-width:52ch;
   }
@@ -233,12 +232,12 @@
 
   /* ---------- stats ---------- */
   .stats{position:relative;z-index:3;background:var(--navy);border-top:1px solid var(--line-d);border-bottom:1px solid var(--line-d)}
-  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);padding:0}
+  .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);padding:0}
   .stat{padding:34px 20px;text-align:center;position:relative}
   .stat + .stat::before{content:"";position:absolute;left:0;top:26%;bottom:26%;width:1px;background:linear-gradient(to bottom,transparent,var(--line-d),transparent)}
   .stat-num{font-size:clamp(1.7rem,3.2vw,2.35rem);font-weight:900;letter-spacing:-.04em;
     background:linear-gradient(120deg,#9A3412,#EA580C);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.15}
-  .stat-num.bn3{display:flex;align-items:flex-end;justify-content:center;font-size:clamp(1.05rem,2vw,1.4rem);letter-spacing:-.02em;white-space:nowrap;min-height:calc(clamp(1.7rem,3.2vw,2.35rem) * 1.15)}
+  .stat-num.bn3,.stat-num.long{display:flex;align-items:flex-end;justify-content:center;font-size:clamp(1.05rem,2vw,1.4rem);letter-spacing:-.02em;white-space:nowrap;min-height:calc(clamp(1.7rem,3.2vw,2.35rem) * 1.15)}
   .stat-label{margin-top:6px;font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.01em}
 
   /* ---------- section chrome ---------- */
@@ -294,6 +293,50 @@
   .tl-note{margin-top:5px;font-size:13.5px;color:rgba(51,51,51,.75);line-height:1.65}
   .tl-badge{display:inline-block;margin-left:8px;font-size:11px;font-weight:800;letter-spacing:.02em;
     padding:3px 9px;border-radius:999px;background:rgba(245,158,11,.16);color:var(--amber-soft);border:1px solid rgba(245,158,11,.3);vertical-align:2px}
+
+  /* ---------- symptoms ---------- */
+  .pain-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+  .pain-card{position:relative;padding:26px 26px 22px;border-radius:18px;background:#fff;border:1px solid var(--line-l);
+    transition:transform .25s,box-shadow .25s,border-color .25s}
+  .pain-card:hover{transform:translateY(-4px);border-color:rgba(234,88,12,.35);box-shadow:0 18px 36px rgba(120,80,50,.10)}
+  .pain-no{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--gold)}
+  .pain-card h3{margin-top:10px;font-size:17px;font-weight:800;line-height:1.5;color:var(--ink-strong);letter-spacing:-.02em}
+  .pain-card p{margin-top:10px;font-size:13.5px;line-height:1.75;color:#444444}
+  .pain-map{display:inline-block;margin-top:14px;padding:5px 11px;border-radius:999px;font-size:11.5px;font-weight:800;
+    color:var(--gold);background:rgba(234,88,12,.09);border:1px solid rgba(234,88,12,.2)}
+  .pain-map b{color:var(--ink-strong);font-weight:900}
+  .flow{margin-top:26px;display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch;gap:14px;
+    padding:22px 24px;border-radius:18px;background:var(--paper);border:1px solid var(--line-l)}
+  .flow-step{display:flex;flex-direction:column;gap:5px}
+  .flow-num{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+    background:linear-gradient(135deg,#D0430C,#A8380A);color:#fff;font-size:12px;font-weight:900}
+  .flow-step strong{font-size:14.5px;font-weight:800;color:var(--ink-strong);letter-spacing:-.02em}
+  .flow-step .flow-txt{font-size:12.5px;line-height:1.6;color:#555555}
+  .flow-arrow{align-self:center;color:var(--gold);font-size:16px;font-weight:900}
+  .flow-cta{margin-top:22px;display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+  .flow-cta .note{font-size:12.5px;font-weight:700;color:var(--muted)}
+
+  /* ---------- app ---------- */
+  .app{margin-top:26px;padding:30px 32px;border:1px solid var(--line-l);border-radius:var(--radius);background:#fff;
+    display:flex;flex-wrap:wrap;align-items:center;gap:20px;justify-content:space-between}
+  .app-head{display:flex;gap:16px;align-items:flex-start;flex:1 1 420px;min-width:0}
+  .app-badge{flex:none;padding:5px 11px;border-radius:999px;font-size:11px;font-weight:900;letter-spacing:.08em;
+    color:#fff;background:linear-gradient(135deg,#D0430C,#A8380A)}
+  .app-kicker{display:inline-block;margin-bottom:8px;font-size:11px;font-weight:900;letter-spacing:.06em;color:var(--gold);
+    background:rgba(234,88,12,.10);border:1px solid rgba(234,88,12,.22);padding:4px 10px;border-radius:999px}
+  .app-body h3{font-size:17px;font-weight:800;color:var(--ink-strong);letter-spacing:-.02em;line-height:1.45}
+  .app-body p{margin-top:8px;font-size:13.5px;line-height:1.75;color:#444444}
+  .app-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+  .app-tags span{font-size:11.5px;font-weight:700;color:#555555;background:var(--paper-2);border:1px solid var(--line-l);
+    padding:5px 10px;border-radius:7px;letter-spacing:-.01em}
+  .app-actions{display:flex;flex-wrap:wrap;gap:10px;flex:none}
+  .app .btn{flex:none;padding:13px 20px;font-size:14px}
+  @media (max-width:900px){
+    .app{padding:24px 20px}
+    .app-head{flex:1 1 100%}
+    .app-actions{width:100%;flex-direction:column}
+    .app .btn{width:100%;white-space:normal;text-align:center}
+  }
 
   /* ---------- skills ---------- */
   .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
@@ -431,6 +474,12 @@
   .patent-graphic .big.bn3{font-size:clamp(1.75rem,4vw,2.6rem);letter-spacing:-.03em;white-space:nowrap}
   .patent-graphic .sub{margin-top:10px;font-size:12.5px;font-weight:700;letter-spacing:.14em;color:rgba(51,51,51,.65);text-transform:uppercase}
 
+  .yt-cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:22px}
+  .yt-btn{background:#CC0000;color:#fff;box-shadow:0 12px 26px rgba(204,0,0,.24)}
+  .yt-btn:hover{transform:translateY(-2px);background:#B00000;box-shadow:0 18px 32px rgba(204,0,0,.3)}
+  .yt-btn svg{width:18px;height:18px}
+  .yt-note{font-size:12.5px;font-weight:700;color:var(--muted)}
+
   /* ---------- shorts ---------- */
   .shorts-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:40px;padding-top:30px;
     border-top:1px solid rgba(234,88,12,.16)}
@@ -539,9 +588,16 @@
     .nav.open .nav-cta{margin:10px 0 0;text-align:center}
     .wrap,.header-inner{padding:0 20px}
     .sec{padding:76px 0}
-    .stats-grid{grid-template-columns:repeat(2,1fr)}
-    .stat:nth-child(odd)::before{display:none}
-    .stat:nth-child(1),.stat:nth-child(2){border-bottom:1px solid var(--line-d)}
+    .stats-grid{grid-template-columns:1fr}
+    .stat{display:flex;align-items:baseline;justify-content:space-between;gap:16px;text-align:left;padding:16px 4px}
+    .stat + .stat{border-top:1px solid var(--line-d)}
+    .stat + .stat::before{display:none}
+    .stat-num{font-size:1.45rem}
+    .stat-num.bn3,.stat-num.long{min-height:0;align-items:baseline;font-size:1.3rem}
+    .stat-label{margin-top:0;text-align:right}
+    .pain-grid{grid-template-columns:1fr}
+    .flow{grid-template-columns:1fr;gap:16px}
+    .flow-arrow{transform:rotate(90deg);justify-self:start;margin-left:4px}
     .tl::before{left:0;top:10px;bottom:10px}
     .tl-item{grid-template-columns:1fr;gap:8px;padding-left:26px;padding-bottom:34px}
     .tl-when{text-align:left}
@@ -886,24 +942,25 @@
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <span class="eyebrow"><span class="dot"></span>AI 활용 유통·물류 logic 개발자</span>
-        <h1 id="hero-title">이재명</h1>
+        <span class="eyebrow"><span class="dot"></span>이재명 · AI 활용 유통·물류 logic 개발자</span>
+        <h1 id="hero-title">쇼핑몰 물류비,<br><em>어디서 새는지</em> 찾아 드립니다</h1>
         <div class="hero-rule" aria-hidden="true"></div>
-        <p class="hero-tagline">특허기술과 현장 실전 노하우,<br>이제 <em>AI 에이전트로 로직</em>을 설계합니다.</p>
+        <p class="hero-tagline">특허받은 <strong>N(Number)3</strong> 로직(<strong>N0</strong> 배송비 · <strong>N1</strong> 고객 포인트 · <strong>N2</strong> 셀러 적립금)으로, 새는 지점과 금액을 숫자로 짚어 드립니다.</p>
         <p class="hero-lead">
-          물류센터의 새벽과 배송 현장의 손버릇을 몸으로 익힌 사람이, 그 일을 AI 로직으로 다시 씁니다.
-          손실이 새는 지점을 찾아내고, 그 자리에 혼자서도 돌아가는 업무 체계를 세웁니다.
+          물류센터의 새벽과 배송 현장의 손버릇을 몸으로 익힌 사람이, 특허 제10-2614372호로 등록한 Loss 산출 방식으로
+          지금 쓰는 자료(발주서·배차표·정산서)만 짚어 새는 구간을 1차 진단합니다.
         </p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="https://youtu.be/AgCNCm37Ces" target="_blank" rel="noopener">
+          <a class="btn btn-primary" href="#contact">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l2 2 4-4"/><path d="M5 3h14v18l-7-4-7 4z"/></svg>
+            무료 Loss 진단 신청 (15분)
+          </a>
+          <a class="btn btn-ghost" href="https://youtu.be/AgCNCm37Ces" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
             1분 소개영상 보기
           </a>
-          <a class="btn btn-ghost" href="#contact">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M4 7l8 6 8-6"/></svg>
-            상담 문의
-          </a>
         </div>
+        <p class="hero-note">상담 15분 · 비용 없음 · 새는 구간 1차 진단</p>
       </div>
 
       <div class="hero-visual">
@@ -932,9 +989,8 @@
   <section class="stats" aria-label="핵심 지표">
     <div class="wrap">
       <div class="stats-grid">
-        <div class="stat"><div class="stat-num bn3">N(Number)3</div><div class="stat-label">유통·물류 플랫폼</div></div>
-        <div class="stat"><div class="stat-num">1건</div><div class="stat-label">유통·물류 AI 특허</div></div>
-        <div class="stat"><div class="stat-num">3종</div><div class="stat-label">전문 자격증 보유</div></div>
+        <div class="stat"><div class="stat-num bn3">N(Number)3</div><div class="stat-label">물류 Loss 공식 · N0 + N1 + N2</div></div>
+        <div class="stat"><div class="stat-num long">제10-2614372호</div><div class="stat-label">유통·물류 플랫폼 특허</div></div>
         <div class="stat"><div class="stat-num">6종</div><div class="stat-label">전자책 저서</div></div>
       </div>
     </div>
@@ -969,6 +1025,54 @@
           <div class="about-point"><span class="k">특허 1건</span><span class="v">유통·물류 플랫폼 <b>N(Number)3</b> 설계 및 등록 — 아이디어를 문서가 아닌 <b>작동하는 구조</b>로 만드는 방식</span></div>
           <div class="about-point"><span class="k">AI 로직</span><span class="v">현장 업무를 잘게 뜯어 <b>자동화 단위로 다시 설계</b>하고, 사람이 판단할 자리만 남기는 작업</span></div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SYMPTOMS -->
+  <section class="sec" id="symptoms" aria-labelledby="symptoms-title">
+    <div class="wrap">
+      <div class="sec-head center reveal">
+        <span class="sec-tag">Symptoms</span>
+        <h2 class="sec-title" id="symptoms-title">혹시 이런 고민 있으신가요?</h2>
+        <p class="sec-desc">지금 겪는 증상 하나만 알려 주시면, 어디서 새는지 15분 안에 첫 번째 단서를 찾아 드립니다.</p>
+      </div>
+      <div class="pain-grid">
+        <article class="pain-card reveal">
+          <span class="pain-no">01</span>
+          <h3>“택배비는 계속 오르는데 어디서 새는지 모르겠다”</h3>
+          <p>택배비·부피·반품 배송비를 항목별로 쪼개, 실제로 더 나가는 구간을 찾습니다.</p>
+          <span class="pain-map">배송비 <b>N0</b> 구조 점검</span>
+        </article>
+        <article class="pain-card reveal">
+          <span class="pain-no">02</span>
+          <h3>“반품·오배송 CS가 매달 줄지 않는다”</h3>
+          <p>반품 원인과 재작업·왕복 배송비를 세어, 줄일 수 있는 순서부터 정합니다.</p>
+          <span class="pain-map">고객 포인트 <b>N1</b> · 품질 점수 <b>I&amp;P</b></span>
+        </article>
+        <article class="pain-card reveal">
+          <span class="pain-no">03</span>
+          <h3>“재고는 쌓이는데 정작 팔 물건은 결품난다”</h3>
+          <p>재고 회전과 출고 정확도를 함께 보고, 묶인 돈과 놓친 판매를 같이 계산합니다.</p>
+          <span class="pain-map">재고·출고 <b>Loss 진단</b></span>
+        </article>
+        <article class="pain-card reveal">
+          <span class="pain-no">04</span>
+          <h3>“정산서 숫자가 매달 안 맞아 수익이 헷갈린다”</h3>
+          <p>매입·배송·반품·정산을 한 줄씩 맞춰, 남는 돈이 어디서 사라지는지 확인합니다.</p>
+          <span class="pain-map">셀러 적립금 <b>N2</b> · <b>N(Number)3 = P × C%</b></span>
+        </article>
+      </div>
+      <div class="flow reveal" aria-label="진행 방식">
+        <div class="flow-step"><span class="flow-num">1</span><strong>15분 무료 진단</strong><span class="flow-txt">증상과 지금 쓰는 자료만 확인합니다.</span></div>
+        <div class="flow-arrow" aria-hidden="true">→</div>
+        <div class="flow-step"><span class="flow-num">2</span><strong>새는 비용 진단표 1장</strong><span class="flow-txt">항목별로 새는 지점과 금액을 표로 정리합니다.</span></div>
+        <div class="flow-arrow" aria-hidden="true">→</div>
+        <div class="flow-step"><span class="flow-num">3</span><strong>바로 고칠 3가지 실행</strong><span class="flow-txt">오늘부터 손댈 수 있는 것부터 순서대로.</span></div>
+      </div>
+      <div class="flow-cta reveal">
+        <a class="btn btn-primary" href="#contact">무료 Loss 진단 신청 (15분)</a>
+        <span class="note">상담 15분 · 비용 없음 · 새는 구간 1차 진단</span>
       </div>
     </div>
   </section>
@@ -1083,6 +1187,26 @@
             <span class="kmong-go">크몽에서 보기
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
             </span>
+          </a>
+        </div>
+      </div>
+
+      <div class="app reveal">
+        <div class="app-head">
+          <span class="app-badge">APP</span>
+          <div class="app-body">
+            <span class="app-kicker">실제 운영 예시 · 직접 눌러 체험하기</span>
+            <h3>N(Number)3 버스 — 실시간 배차·관제 웹앱</h3>
+            <p>이론이나 말만 하는 컨설팅이 아니라, 사무실 PC 입력 → 공용 장부 실시간 저장 → 현장 기사님 폰 3단계 운행·내비 연동까지 실제로 이렇게 만들어 운영합니다.</p>
+            <div class="app-tags"><span>사무실 PC 관제</span><span>공용 장부 실시간 저장</span><span>기사님 폰 3단계 운행</span><span>내비 연동</span></div>
+          </div>
+        </div>
+        <div class="app-actions">
+          <a class="btn btn-primary" href="https://osan4558-cloud.github.io/n3-bus/" target="_blank" rel="noopener">사무실 PC·관리자 화면 열기
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="https://osan4558-cloud.github.io/n3-bus/#driver" target="_blank" rel="noopener">기사님 폰 화면 열기
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
           </a>
         </div>
       </div>
@@ -1262,6 +1386,13 @@
         <span class="sec-tag">Video</span>
         <h2 class="sec-title" id="videos-title">영상으로 먼저 확인하세요</h2>
         <p class="sec-desc">1분 소개영상과 N(Number)3 특허 영상으로 일하는 방식을 짧게 보여 드립니다. 오늘 공개한 전자책 쇼츠 4편까지 함께 모았습니다. 유튜브 채널 ‘N(Number)3솔루션 이재명’에서 더 많은 영상을 보실 수 있습니다.</p>
+        <div class="yt-cta reveal">
+          <a class="btn yt-btn" href="https://www.youtube.com/@n3-zt3dv" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 12s0-3.6-.46-5.33a2.78 2.78 0 00-1.94-1.95C18.87 4.25 12 4.25 12 4.25s-6.87 0-8.6.47a2.78 2.78 0 00-1.95 1.95C1 8.4 1 12 1 12s0 3.6.46 5.33a2.78 2.78 0 001.94 1.95c1.74.47 8.6.47 8.6.47s6.87 0 8.6-.47a2.78 2.78 0 001.94-1.95C23 15.6 23 12 23 12zM10 15.5v-7l6 3.5z"/></svg>
+            유튜브 채널 바로 가기
+          </a>
+          <span class="yt-note">N(Number)3솔루션 이재명 · 쇼츠·특허 영상·소개서 모음</span>
+        </div>
       </div>
       <div class="videos">
         <a class="video-card reveal" href="https://youtu.be/AgCNCm37Ces" target="_blank" rel="noopener" aria-label="1분 소개영상 보기 (유튜브 새 창)">
