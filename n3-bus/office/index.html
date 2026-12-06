@@ -58,7 +58,7 @@
   .bview{font-size:.8125rem;font-weight:700;color:var(--sub);white-space:nowrap}
   .clock{margin-left:auto;text-align:right;line-height:1.05}
   .clock b{display:block;font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-  .clock i{display:block;font-style:normal;font-size:.6875rem;font-weight:700;color:var(--sub);margin-top:3px}
+  .clock i{display:block;font-style:normal;font-size:1rem;font-weight:800;color:var(--ink2);margin-top:2px;letter-spacing:-.01em}
 
   .switch{display:flex;gap:2px;background:#e8e4d8;border:1px solid #ded9cb;border-radius:11px;padding:3px;flex:0 0 auto}
   .switch button{
@@ -79,7 +79,7 @@
   html[data-view="mobile"] .bdiv{display:none}
   html[data-view="mobile"] .bview::before{content:"· ";color:var(--faint)}
   html[data-view="mobile"] .clock b{font-size:1rem}
-  html[data-view="mobile"] .clock i{font-size:.625rem}
+  html[data-view="mobile"] .clock i{font-size:.75rem;color:var(--ink2)}
   html[data-view="mobile"] .switch{order:3;width:100%;padding:3px}
   html[data-view="mobile"] .switch button{flex:1 1 0;padding:7px 4px;font-size:.75rem}
 
@@ -379,7 +379,7 @@
   html[data-view="driver"] .bdiv{display:none}
   html[data-view="driver"] .bview::before{content:"· ";color:var(--faint)}
   html[data-view="driver"] .clock b{font-size:1rem}
-  html[data-view="driver"] .clock i{font-size:.625rem}
+  html[data-view="driver"] .clock i{font-size:.75rem;color:var(--ink2)}
   html[data-view="driver"] .switch{order:3;width:100%;padding:3px}
   html[data-view="driver"] .switch button{flex:1 1 0;padding:7px 3px;font-size:.71875rem}
   .dvmain{max-width:540px;margin:0 auto;padding:12px 12px calc(30px + env(safe-area-inset-bottom))}
