@@ -2401,11 +2401,11 @@
 
   /* ══════════ 실시간 날씨 (Open-Meteo · API 키 없음) ══════════
      기사님 폰에서는 GPS 권한이 이미 허용돼 있으면 현재 위치 기준,
-     아니면 바로 오산 기준으로 보여 준다. 10분마다 자동 갱신, 누르면 새로고침. */
+     아니면 바로 오산 기준으로 보여 준다. 15분마다 자동 갱신, 누르면 새로고침. */
   var WX_KEY = 'n3bus:wx:v1';
   var WX = { lat:37.1497, lon:127.0718, src:'오산', temp:null, code:null, precip:0, wind:0, at:null, ok:false, busy:false };
   var WX_OSAN = { lat:37.1497, lon:127.0718, src:'오산' };
-  var WX_MS = 600000;
+  var WX_MS = 900000;   /* 15분마다 자동 갱신 (기사님 지시 2026-12-06) */
 
   function wxCodeInfo(c){
     c = Number(c);
