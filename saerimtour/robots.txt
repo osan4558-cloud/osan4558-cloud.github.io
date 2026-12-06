@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://osan4558-cloud.github.io/saerimtour/sitemap.xml
