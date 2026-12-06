@@ -431,6 +431,35 @@
   .f .cnt100{float:right;font-style:normal;font-size:.6875rem;font-weight:800;color:#a9a296;font-variant-numeric:tabular-nums;letter-spacing:0}
   .f .cnt100.max{color:var(--go)}
 
+  /* ─────────── 회차지(복귀지) ─────────── */
+  .rpt .tag.r{background:#efe9f7;color:#5b4a86}
+  .rpt .rt-name.auto{background:#f5f2fb;color:#5b4a86;font-weight:700}
+  .rpt .samechk{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 9px;border:1px solid #d9d0ea;border-radius:9px;background:#f7f3fd;color:#6b5aa0;font-size:.75rem;font-weight:800;white-space:nowrap;letter-spacing:-.02em;cursor:pointer;-webkit-user-select:none;user-select:none}
+  .rpt .samechk input{position:absolute;opacity:0;width:1px;height:1px}
+  .rpt .samechk .box{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:5px;border:1.5px solid #c5b8e0;background:#fff;color:transparent;font-size:.6875rem;font-weight:800;line-height:1;flex:0 0 auto}
+  .rpt .samechk input:checked + .box{background:#6b5aa0;border-color:#6b5aa0;color:#fff}
+  .rpt .samechk input:focus-visible + .box{outline:2px solid var(--brand-deep);outline-offset:2px}
+  .rpt .samechk input:checked ~ .txt{color:#4b3d78}
+  .mstop.ret .pp{color:#5b4a86}
+
+  /* ─────────── 기사님 이상 신고 (고장·사고) ─────────── */
+  .alertbadge{display:inline-flex;align-items:center;gap:3px;font-size:.65625rem;font-weight:800;color:#fff;background:#c0392b;border-radius:6px;padding:2px 6px;line-height:1.35;white-space:nowrap;margin-top:4px;letter-spacing:-.01em}
+  .alertbadge.ac{background:#8e1b12}
+  table.sched tbody tr.alerted td{background:#fff6f4}
+  table.sched tbody tr.alerted td:first-child{box-shadow:inset 3px 0 0 #c0392b}
+  .alertstrip{display:none;align-items:center;gap:10px;margin:0 16px 10px;padding:7px 11px;border-radius:10px;background:#fdecea;border:1px solid #f2c9c2;color:#8e1b12;font-size:.75rem;font-weight:800;line-height:1.4;flex-wrap:wrap}
+  .alertstrip.on{display:flex}
+  .alertstrip b{font-weight:800;white-space:nowrap}
+  .alertstrip span{font-weight:700;color:#a3352a;white-space:nowrap}
+  .mcard.alerted{background:#fff8f6;border-color:#f2cfc8}
+  .dvalerts{display:flex;gap:6px;margin-top:8px}
+  .dvalert{flex:1 1 0;min-height:46px;border-radius:12px;border:1.5px solid #e2b7b0;background:#fff7f5;color:#a5271b;font-size:.875rem;font-weight:800;letter-spacing:-.02em;line-height:1.2;padding:0 6px}
+  .dvalert.on{background:#c0392b;border-color:#c0392b;color:#fff;font-size:.75rem}
+  .dvalert.armed{background:#8e1b12;border-color:#8e1b12;color:#fff;font-size:.75rem}
+  .dvalerts .dvalert:active{filter:brightness(.96)}
+  .dvalertbar{margin-top:8px;background:#fdecea;border:1px solid #f2c9c2;border-radius:10px;padding:8px 10px;font-size:.8125rem;font-weight:800;color:#8e1b12;line-height:1.4}
+  .dvalertbar b{font-weight:800}
+
   /* ─────────── 손님(단체) · 전화 걸기 ─────────── */
   .custline{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
   .custname{font-size:.84375rem;font-weight:800;color:#2f3a4a;min-width:0}
@@ -452,6 +481,9 @@
   .dvpoint.end{border-left:4px solid #cf4223}
   .dvpoint.end i{background:#cf4223}
   .dvpoint.on span{color:#9aa39b;text-decoration:line-through}
+  .dvstop.ret{border-left:4px solid #6b5aa0}
+  .dvstop .rtag{flex:0 0 auto;font-size:.625rem;font-weight:800;color:#5b4a86;background:#efe9f7;border:1px solid #ded4f2;border-radius:999px;padding:2px 6px;line-height:1.2;letter-spacing:-.02em}
+  .dvstop[aria-pressed="true"] .rtag{color:#fff;background:var(--ok);border-color:var(--ok)}
   .dvmemo2{margin-top:8px;background:var(--brand-soft);border:1px solid #f6e6bd;border-radius:10px;padding:7px 10px;font-size:.8125rem;font-weight:700;color:#7a5a13;line-height:1.45}
   .dvmemo2 b{display:block;font-size:.625rem;font-weight:800;color:#a98b3c;margin-bottom:2px;letter-spacing:0}
   .mcmemo{margin-top:6px;background:var(--brand-soft);border:1px solid #f6e6bd;border-radius:9px;padding:6px 9px;font-size:.75rem;font-weight:700;color:#7a5a13;line-height:1.4}
@@ -527,6 +559,7 @@
           <div id="pcChips" style="display:flex;gap:7px;flex-wrap:wrap"></div>
           <span class="bhint">행을 누르면 왼쪽에서 수정합니다</span>
         </div>
+        <div class="alertstrip" id="pcAlerts"></div>
       </div>
 
       <div class="tablewrap">
@@ -693,7 +726,7 @@
       {id:'b3', date:d, time:'16:30', busNo:'5678', busType:'45인승 일반',
        driver:'박정근', customer:'○○초등학교 6학년', customerPhone:'010-7742-1190',
        pay:480000, memo:'단체 38명 · 정문 주차장에서 인솔자 만남', status:'run',
-       stops:pts('오산역 광장',['세교동 주민센터 앞','기흥휴게소'],'에버랜드 정문 주차장',0),
+       stops:pts('오산역 광장',['세교동 주민센터 앞','기흥휴게소'],'에버랜드 정문 주차장',0).concat([{kind:'return', name:'오산역 광장', done:false}]),
        startedAt:at('16:30',-2), arrivedAt:null},
       {id:'b4', date:d, time:'18:10', busNo:'1234', busType:'45인승 우등',
        driver:'김성호', customer:'삼성전자 수원 통근', customerPhone:'010-2451-7788',
@@ -778,19 +811,20 @@
       pay:Number(t.pay)||0, memo:memo,
       status:(t.status==='run'||t.status==='done')?t.status:'wait',
       startedAt:t.startedAt||'', arrivedAt:t.arrivedAt||'',
-      stops:dec.points, geo:dec.geo
+      stops:dec.points, geo:dec.geo, alert:dec.alert
     };
   }
 
-  /* ══════════ 경로(출발지·경유지·도착지) 읽기/쓰기 ══════════
+  /* ══════════ 경로(출발지·경유지·도착지·회차지) 읽기/쓰기 ══════════
      구글 시트 `stops_json` 열 하나만으로 왕복한다(앱스 스크립트 수정 없음).
        [{kind:'info',cust:'단체명',tel:'010-…'},
         {kind:'start',name:'출발지',done:false},
         {kind:'via',name:'경유지',done:false}, … ,
-        {kind:'end',name:'도착지',done:false}]                        */
+        {kind:'end',name:'도착지',done:false},
+        {kind:'return',name:'회차지',done:false}]   ← 왕복일 때만, 편도면 생략 */
   function decodeStops(raw){
     var arr = (raw instanceof Array) ? raw : [];
-    var cust = '', tel = '', pts = [], geo = null;
+    var cust = '', tel = '', pts = [], geo = null, al = null;
     arr.forEach(function(x){
       if(!x) return;
       if(x.kind==='info' || x.kind==='passenger'){
@@ -803,8 +837,15 @@
         if(isFinite(la) && isFinite(ln) && (la || ln)) geo = {lat:la, lng:ln, at:String(x.at||'')};
         return;
       }
+      if(x.kind==='alert'){
+        var tp = (x.type==='accident') ? 'accident' : (x.type==='breakdown' ? 'breakdown' : '');
+        if(tp) al = {type:tp, at:String(x.at||'')};
+        var aa = Number(x.lat), an = Number(x.lng);
+        if(al && isFinite(aa) && isFinite(an) && (aa || an)){ al.lat = aa; al.lng = an; }
+        return;
+      }
       var name = String(x.name||'').trim();
-      var kind = (x.kind==='start'||x.kind==='end'||x.kind==='via') ? x.kind : '';
+      var kind = (x.kind==='start'||x.kind==='end'||x.kind==='via'||x.kind==='return') ? x.kind : '';
       if(!name) return;
       pts.push({kind:kind, name:name, done:!!x.done});
     });
@@ -816,18 +857,27 @@
         p.kind = (i===0) ? 'start' : (i===pts.length-1 ? 'end' : 'via');
       });
       if(pts.length===1 && hasKind) pts[0].kind = pts[0].kind || 'start';
-      if(!pts.some(function(p){ return p.kind==='start'; })) pts[0].kind = 'start';
-      if(pts.length>1 && !pts.some(function(p){ return p.kind==='end'; })) pts[pts.length-1].kind = 'end';
+      if(!pts.some(function(p){ return p.kind==='start'; })){
+        for(var si=0;si<pts.length;si++){ if(pts[si].kind!=='return'){ pts[si].kind='start'; break; } }
+      }
+      if(pts.length>1 && !pts.some(function(p){ return p.kind==='end'; })){
+        for(var ei=pts.length-1;ei>=0;ei--){ if(pts[ei].kind!=='return'){ pts[ei].kind='end'; break; } }
+      }
     }
-    return {points:pts, cust:cust, tel:tel, geo:geo};
+    return {points:pts, cust:cust, tel:tel, geo:geo, alert:al};
   }
   function wireStops(t){
     var arr = [];
     if(t.customer || t.customerPhone) arr.push({kind:'info', cust:String(t.customer||''), tel:String(t.customerPhone||'')});
     (t.stops||[]).forEach(function(p){
       if(!p || !String(p.name||'').trim()) return;
-      arr.push({kind:p.kind||'via', name:String(p.name).trim(), done:(p.kind==='via')?!!p.done:false});
+      arr.push({kind:p.kind||'via', name:String(p.name).trim(), done:(p.kind==='via'||p.kind==='return')?!!p.done:false});
     });
+    if(t.alert && t.alert.type){
+      var al = {kind:'alert', type:(t.alert.type==='accident'?'accident':'breakdown'), at:String(t.alert.at||'')};
+      if(isFinite(Number(t.alert.lat)) && isFinite(Number(t.alert.lng))){ al.lat = Number(t.alert.lat); al.lng = Number(t.alert.lng); }
+      arr.push(al);
+    }
     if(t.geo && isFinite(Number(t.geo.lat)) && isFinite(Number(t.geo.lng))){
       arr.push({kind:'geo', lat:Number(t.geo.lat), lng:Number(t.geo.lng), at:String(t.geo.at||'')});
     }
@@ -851,11 +901,19 @@
   function viasOf(t){
     return ((t&&t.stops)||[]).filter(function(p){ return p.kind==='via' && String(p.name||'').trim(); });
   }
+  function returnOf(t){
+    var pts = (t&&t.stops)||[];
+    for(var i=0;i<pts.length;i++){ if(pts[i].kind==='return') return String(pts[i].name||''); }
+    return '';
+  }
   function routeText(t){
-    var o = originOf(t), d = destOf(t);
-    if(o && d) return o+' → '+d;
+    var o = originOf(t), d = destOf(t), r = returnOf(t);
+    if(o && d) return o+' → '+d+(r?' → '+r:'');
+    if(o && r) return o+' → '+r;
     if(o) return o;
+    if(d && r) return '→ '+d+' → '+r;
     if(d) return '→ '+d;
+    if(r) return '회차 '+r;
     return String((t&&t.route)||'');
   }
   function pointDone(t, p){
@@ -873,14 +931,29 @@
     var pts = (t&&t.stops)||[];
     var out = [];
     pts.forEach(function(p,i){ if(p.kind==='start') out.push({p:p, i:i}); });
-    pts.forEach(function(p,i){ if(p.kind!=='start' && p.kind!=='end') out.push({p:p, i:i}); });
+    pts.forEach(function(p,i){ if(p.kind!=='start' && p.kind!=='end' && p.kind!=='return') out.push({p:p, i:i}); });
     pts.forEach(function(p,i){ if(p.kind==='end') out.push({p:p, i:i}); });
+    pts.forEach(function(p,i){ if(p.kind==='return') out.push({p:p, i:i}); });
     return out;
   }
   function viaSummary(t){
     var v = viasOf(t);
     if(!v.length) return '';
     return '경유 '+v.length+'곳 · '+v.map(function(p){ return p.name; }).join(' · ');
+  }
+  /* ══════════ 기사님 이상 신고(고장·사고) ══════════ */
+  function alertInfo(t){
+    var a = t && t.alert;
+    if(!a || !a.type) return null;
+    var type = (a.type==='accident') ? 'accident' : 'breakdown';
+    var at = a.at ? new Date(a.at) : null;
+    if(at && isNaN(at.getTime())) at = null;
+    return {type:type, label:(type==='accident'?'사고':'고장'), at:at, hm:(at?hmOf(at):'')};
+  }
+  function alertBadgeHTML(t){
+    var a = alertInfo(t);
+    if(!a) return '';
+    return '<span class="alertbadge'+(a.type==='accident'?' ac':'')+'" title="'+a.label+' 신고 · 사무실 관제 표시">🚨 '+a.label+(a.hm?' · '+a.hm:'')+'</span>';
   }
   function telHref(v){
     var d = String(v||'').replace(/[^0-9+]/g,'');
@@ -975,10 +1048,11 @@
   function stats(date){
     var list = dayTrips(date);
     var s = {total:list.length, wait:0, run:0, done:0, started:0, onTime:0, late:0, maxLate:0,
-             stopsDone:0, stopsAll:0, pay:0};
+             stopsDone:0, stopsAll:0, pay:0, alerts:0};
     var now = new Date();
     list.forEach(function(t){
       if(t.status==='run') s.run++; else if(t.status==='done') s.done++; else s.wait++;
+      if(t.alert && t.alert.type) s.alerts++;
       s.pay += Number(t.pay)||0;
       (t.stops||[]).forEach(function(st){ s.stopsAll++; if(pointDone(t,st)) s.stopsDone++; });
       var d = delayMin(t);
@@ -1090,8 +1164,9 @@
     var cls = [];
     if(t.id===editingId) cls.push('sel');
     if(t.id===flashId) cls.push('fresh');
+    if(t.alert && t.alert.type) cls.push('alerted');
     return '<tr data-act="edit" data-id="'+t.id+'" class="'+cls.join(' ')+'">'+
-      '<td>'+statusPill(t.status)+'</td>'+
+      '<td>'+statusPill(t.status)+alertBadgeHTML(t)+'</td>'+
       '<td><div class="tm">'+esc(t.time)+'</div>'+lateTag+'</td>'+
       '<td><div class="rt ell">'+esc(routeText(t)||'—')+'</div>'+
         (t.customer?'<div class="rtm ell">손님 '+esc(t.customer)+'</div>':'')+
@@ -1103,6 +1178,17 @@
       '<td class="r-n">'+money(t.pay)+'</td>'+
       '<td><div class="seg" role="group" aria-label="상태 변경">'+seg+'</div></td>'+
     '</tr>';
+  }
+  function renderAlerts(){
+    var host = document.getElementById('pcAlerts');
+    if(!host) return;
+    var list = dayTrips(selectedDate).filter(function(t){ return t.alert && t.alert.type; });
+    if(!list.length){ host.classList.remove('on'); host.innerHTML = ''; return; }
+    host.classList.add('on');
+    host.innerHTML = '<b>🚨 이상 신고 '+list.length+'건</b>' + list.map(function(t){
+      var a = alertInfo(t);
+      return '<span>'+esc(a.label)+' · '+esc((t.busNo||'차량 미정')+' '+(t.driver||''))+(a.hm?' ('+a.hm+')':'')+'</span>';
+    }).join('');
   }
   function renderTable(){
     var s = stats(selectedDate);
@@ -1134,9 +1220,9 @@
 
   /* ══════════ 폰 관제 카드 ══════════ */
   function mbPointRow(t, p, i){
-    var pp = p.kind==='start' ? '출발' : (p.kind==='end' ? '도착' : '경유');
-    if(p.kind==='via'){
-      return '<label class="mstop"><input type="checkbox" class="msdone" data-id="'+t.id+'" data-idx="'+i+'" '+(p.done?'checked':'')+'>'+
+    var pp = p.kind==='start' ? '출발' : (p.kind==='end' ? '도착' : (p.kind==='return' ? '회차' : '경유'));
+    if(p.kind==='via' || p.kind==='return'){
+      return '<label class="mstop'+(p.kind==='return'?' ret':'')+'"><input type="checkbox" class="msdone" data-id="'+t.id+'" data-idx="'+i+'" '+(p.done?'checked':'')+'>'+
         '<span class="box" aria-hidden="true">✓</span><span class="pp">'+pp+'</span>'+
         '<span class="nm">'+esc(p.name)+'</span></label>';
     }
@@ -1158,9 +1244,10 @@
     else primary='<button type="button" class="mbtn back" data-act="status" data-id="'+t.id+'" data-st="run" aria-label="운행중으로 되돌리기">되돌리기</button>';
     var stopsHTML = orderedPoints(t).map(function(o){ return mbPointRow(t,o.p,o.i); }).join('');
     var isOpen = !!openStops[t.id];
-    return '<article class="mcard s-'+t.status+'" data-id="'+t.id+'">'+
+    return '<article class="mcard s-'+t.status+((t.alert&&t.alert.type)?' alerted':'')+'" data-id="'+t.id+'">'+
       '<div class="mc-top">'+
         '<span class="pill solid '+({wait:'w',run:'r',done:'d'}[t.status]||'w')+'">'+({wait:'출발대기',run:'운행중',done:'도착완료'}[t.status]||'출발대기')+'</span>'+
+        alertBadgeHTML(t)+
         lateTag+
         '<span class="mc-time">'+esc(t.time)+'</span>'+
       '</div>'+
@@ -1181,9 +1268,10 @@
     var s = stats(selectedDate);
     var note = document.getElementById('mbNote');
     if(note){
-      note.innerHTML = s.started
+      note.innerHTML = (s.started
         ? '정시율 <b>'+(s.rate===null?'–':s.rate+'%')+'</b> · '+(s.late?'<em>지연 '+s.late+'건</em>':'지연 없음')+' · 전체 '+s.total+'건'
-        : '출발한 배차가 아직 없습니다 · 전체 '+s.total+'건';
+        : '출발한 배차가 아직 없습니다 · 전체 '+s.total+'건')+
+        (s.alerts ? ' · <em>🚨 이상 '+s.alerts+'건</em>' : '');
     }
     var list = sorted(dayTrips(selectedDate).filter(function(t){
       return mbFilter==='all' || t.status===mbFilter;
@@ -1275,17 +1363,33 @@
     var v = m[st] || m.wait;
     return '<span class="pill solid '+v[0]+'">'+v[1]+'</span>';
   }
+  function dvAlertBanner(t){
+    var a = alertInfo(t);
+    if(!a) return '';
+    return '<div class="dvalertbar">🚨 <b>'+a.label+' 신고됨'+(a.hm?' · '+a.hm:'')+'</b> · 사무실·관리자 관제에 표시되었습니다</div>';
+  }
+  function dvAlertBtns(t){
+    var a = alertInfo(t);
+    return '<div class="dvalerts" role="group" aria-label="고장·사고 신고">'+
+      ['breakdown','accident'].map(function(tp){
+        var on = !!(a && a.type===tp);
+        var lbl = (tp==='accident') ? '사고' : '고장';
+        return '<button type="button" class="dvalert'+(on?' on':'')+'" data-act="alert" data-id="'+esc(t.id)+'" data-type="'+tp+'" aria-pressed="'+(on?'true':'false')+'">'+
+          '🚨 '+lbl+(on?' 신고됨 ('+(a.hm||'--:--')+')':'')+'</button>';
+      }).join('')+'</div>';
+  }
   function driverCard(t, seq){
     var pts = orderedPoints(t);
     var pg = progOf(t);
     var viaN = 0;
     var pointsHTML = pts.length ? pts.map(function(o){
       var p = o.p;
-      if(p.kind==='via'){
-        viaN++;
+      if(p.kind==='via' || p.kind==='return'){
+        var isRet = (p.kind==='return');
+        if(!isRet) viaN++;
         var dn = pointDone(t,p);
-        return '<button type="button" class="dvstop" data-act="dvstop" data-id="'+esc(t.id)+'" data-idx="'+o.i+'" aria-pressed="'+(dn?'true':'false')+'">'+
-          '<i aria-hidden="true">'+viaN+'</i><span>'+esc(p.name)+'</span><em>'+(dn?'도착':'대기')+'</em></button>';
+        return '<button type="button" class="dvstop'+(isRet?' ret':'')+'" data-act="dvstop" data-id="'+esc(t.id)+'" data-idx="'+o.i+'" aria-pressed="'+(dn?'true':'false')+'">'+
+          '<i aria-hidden="true">'+(isRet?'↩':viaN)+'</i>'+(isRet?'<b class="rtag">회차</b>':'')+'<span>'+esc(p.name)+'</span><em>'+(dn?'도착':'대기')+'</em></button>';
       }
       var on = pointDone(t,p);
       return '<div class="dvpoint '+p.kind+(on?' on':'')+'"><i aria-hidden="true"></i><b>'+(p.kind==='start'?'출발':'도착')+'</b><span>'+esc(p.name)+'</span></div>';
@@ -1294,7 +1398,7 @@
       var lbl = st==='wait'?'출발대기':(st==='run'?'출발':'도착');
       return '<button type="button" class="dvstage" data-act="dvstatus" data-id="'+esc(t.id)+'" data-st="'+st+'" aria-pressed="'+(t.status===st?'true':'false')+'">'+lbl+'</button>';
     }).join('');
-    return '<article class="dvcard s-'+t.status+'">'+
+    return '<article class="dvcard s-'+t.status+((t.alert&&t.alert.type)?' alerted':'')+'">'+
       '<div class="dvtop">'+dvPill(t.status)+
         '<b class="dvtime num">'+esc(t.time)+'</b>'+
         '<span class="dvseq">'+(seq>0?seq+'번째 배차':'')+'</span></div>'+
@@ -1303,8 +1407,10 @@
       (t.customer ? '<div class="custline" style="margin-top:6px"><span class="custname"><em>손님</em>'+esc(t.customer)+'</span></div>' : '')+
       (t.customerPhone || t.customer ? '<div class="dvcallwrap">'+callHTML(t,true)+'</div>' : '')+
       (t.memo ? '<div class="dvmemo2"><b>배차비고</b>'+esc(t.memo)+'</div>' : '')+
+      dvAlertBanner(t)+
       '<div class="dvroute2">'+pointsHTML+'</div>'+
       '<div class="dvbign" role="group" aria-label="운행 단계">'+stage+'</div>'+
+      dvAlertBtns(t)+
       '<div class="dvacts"><button type="button" class="dvcopy" data-act="atlancopy" data-id="'+esc(t.id)+'">경로 복사 (아틀란에 붙여넣기)</button>'+
         '<button type="button" class="dvgeo'+(geo.tripId===t.id?' on':'')+'" data-act="geotoggle" data-id="'+esc(t.id)+'" aria-pressed="'+(geo.tripId===t.id?'true':'false')+'">'+(geo.tripId===t.id?'📍 공유 중':'📍 위치')+'</button></div>'+
       ((geo.tripId===t.id)
@@ -1373,7 +1479,7 @@
     var box = form.querySelector('[data-vias]');
     var n = box ? box.querySelectorAll('.rpt.via').length : 0;
     var sum = form.querySelector('.vsum');
-    if(sum) sum.textContent = '출발지 · 경유지 '+n+'곳 · 도착지';
+    if(sum) sum.textContent = '출발지 · 경유지 '+n+'곳 · 도착지 · 회차지(선택)';
     var cnt = form.querySelector('.vcnt');
     if(cnt) cnt.textContent = n+'곳';
   }
@@ -1391,7 +1497,8 @@
     opts = opts || {};
     t = t || {};
     var isEdit = !!t.id;
-    var origin = originOf(t), dest = destOf(t);
+    var origin = originOf(t), dest = destOf(t), ret = returnOf(t);
+    var sameOn = !!(origin && ret && origin === ret);
     var vias = viasOf(t);
     var viaRows = vias.map(viaRowHTML).join('');
     var mlen = String(t.memo||'').length;
@@ -1400,12 +1507,13 @@
         '<label class="f"><span>날짜</span><input type="date" name="date" value="'+esc(t.date||selectedDate)+'" required></label>'+
         '<label class="f"><span>출발시각 <em>24시간 · 예: 18:10</em></span><input type="text" name="time" value="'+esc(t.time||defaultTime())+'" placeholder="18:10" inputmode="numeric" maxlength="5" autocomplete="off" required></label>'+
       '</div>'+
-      '<div class="f"><span>경로 <em class="vsum">출발지 · 경유지 '+vias.length+'곳 · 도착지</em></span>'+
+      '<div class="f"><span>경로 <em class="vsum">출발지 · 경유지 '+vias.length+'곳 · 도착지 · 회차지(선택)</em></span>'+
         '<div class="rpts">'+
           '<div class="rpt"><span class="tag s">출발지</span><input type="text" class="rt-name" name="origin" value="'+esc(origin)+'" placeholder="예: 오산역 광장" autocomplete="off"></div>'+
           '<div data-vias>'+viaRows+'</div>'+
           '<button type="button" class="addstop" data-act="addvia"><span aria-hidden="true">＋</span> 경유지 추가 <b class="vcnt">'+vias.length+'곳</b></button>'+
           '<div class="rpt"><span class="tag e">도착지</span><input type="text" class="rt-name" name="dest" value="'+esc(dest)+'" placeholder="예: 에버랜드 정문 주차장" autocomplete="off"></div>'+
+          '<div class="rpt"><span class="tag r">회차지</span><input type="text" class="rt-name'+(sameOn?' auto':'')+'" name="ret" value="'+esc(ret)+'" placeholder="회차지 (편도면 비워 두세요)" autocomplete="off"'+(sameOn?' readonly':'')+'><label class="samechk" title="출발지와 같은 곳으로 채우고 계속 따라갑니다"><input type="checkbox" class="retsame"'+(sameOn?' checked':'')+'><span class="box" aria-hidden="true">✓</span><span class="txt">출발지와 같음</span></label></div>'+
         '</div>'+
       '</div>'+
       '<div class="fgrid">'+
@@ -1424,7 +1532,7 @@
         '<button type="button" class="btn" data-act="formreset">새로 입력</button>'+
         (isEdit?'<button type="button" class="btn danger" data-act="formdel">삭제</button>':'')+
       '</div>'+
-      '<p class="formnote">손님 이름·연락처는 필수입니다. 기사님 폰에서 그대로 전화로 연결됩니다. 경유지는 위에서부터 순서대로 진행합니다.</p>'+
+      '<p class="formnote">손님 이름·연락처는 필수입니다. 기사님 폰에서 그대로 전화로 연결됩니다. 경유지는 위에서부터 순서대로 진행합니다. 회차지(복귀지)는 왕복일 때만 넣고, 편도면 비워 두세요.</p>'+
     '</form>';
   }
   function renderFormPC(){
@@ -1433,7 +1541,7 @@
     var t = editingId ? byId(editingId) : null;
     host.innerHTML =
       '<div class="phead"><h2>배차 입력·수정</h2>'+
-      '<span class="pbadge'+(t?' edit':'')+'">'+(t?'수정 중':'새 배차')+'</span></div>'+
+      (t?'<span class="pbadge edit">수정 중</span>':'')+'</div>'+
       tripFormHTML('pc', t);
   }
 
@@ -1463,6 +1571,14 @@
     var get = function(n){ var el=f.querySelector('[name="'+n+'"]'); return el?el.value:''; };
     var origin = String(get('origin')||'').trim();
     var dest = String(get('dest')||'').trim();
+    var ret = String(get('ret')||'').trim();
+    var sameEl = f.querySelector('.retsame');
+    if(sameEl && sameEl.checked) ret = origin;
+    var prevRetDone = false;
+    if(f.dataset.edit && byId(f.dataset.edit)){
+      var prevPts = byId(f.dataset.edit).stops || [];
+      for(var pi=0;pi<prevPts.length;pi++){ if(prevPts[pi].kind==='return') prevRetDone = !!prevPts[pi].done; }
+    }
     var stops = [];
     if(origin) stops.push({kind:'start', name:origin, done:false});
     [].forEach.call(f.querySelectorAll('[data-vias] .rpt.via'), function(r){
@@ -1472,9 +1588,10 @@
       if(v) stops.push({kind:'via', name:v, done:!!(done && done.checked)});
     });
     if(dest) stops.push({kind:'end', name:dest, done:false});
+    if(ret) stops.push({kind:'return', name:ret, done:prevRetDone});
     return {
       date: get('date'), time: normTime(get('time')),
-      route: (origin && dest) ? (origin+' → '+dest) : '', origin: origin, dest: dest,
+      route: (origin && dest) ? (origin+' → '+dest+(ret?' → '+ret:'')) : '', origin: origin, dest: dest, ret: ret,
       busNo: get('busNo').trim(), busType: get('busType').trim(), driver: get('driver').trim(),
       customer: get('customer').trim(), customerPhone: get('customerPhone').trim(),
       pay: Number(get('pay'))||0, memo: String(get('memo')).trim().slice(0,100), stops: stops
@@ -1555,6 +1672,39 @@
     toast(routeText(t)+' · '+({wait:'출발대기',run:'운행중',done:'도착완료'}[st])+'로 바꿨습니다.');
   }
 
+  /* ══════════ 이상 신고 처리 ══════════ */
+  function setAlert(id, type){
+    var t = byId(id);
+    if(!t) return;
+    var tp = (type==='accident') ? 'accident' : 'breakdown';
+    t.alert = {type:tp, at:new Date().toISOString()};
+    save(); renderAll();
+    remoteWrite('stop', {id:id, stops:wireStops(t)}, true);
+    toast((tp==='accident'?'사고':'고장')+'를 신고했습니다. 사무실·관리자 관제에 바로 표시됩니다.');
+    if(navigator.geolocation && navigator.geolocation.getCurrentPosition){
+      navigator.geolocation.getCurrentPosition(function(pos){
+        var tt = byId(id);
+        if(!tt || !tt.alert) return;
+        var c = pos.coords || {};
+        var la = Number(c.latitude), ln = Number(c.longitude);
+        if(isFinite(la) && isFinite(ln) && (la || ln)){
+          tt.alert.lat = Math.round(la*1e6)/1e6;
+          tt.alert.lng = Math.round(ln*1e6)/1e6;
+          save(); renderAll();
+          remoteWrite('stop', {id:id, stops:wireStops(tt)}, true);
+        }
+      }, function(){}, {enableHighAccuracy:true, timeout:8000, maximumAge:30000});
+    }
+  }
+  function clearAlert(id){
+    var t = byId(id);
+    if(!t) return;
+    t.alert = null;
+    save(); renderAll();
+    remoteWrite('stop', {id:id, stops:wireStops(t)});
+    toast('신고를 해제했습니다.');
+  }
+
   /* ══════════ 삭제 ══════════ */
   function removeTrip(id){
     for(var i=0;i<trips.length;i++){
@@ -1577,12 +1727,14 @@
   }
   function downloadExcel(){
     var list = sorted(dayTrips(selectedDate));
-    var rows = [['날짜','출발시각','출발지','경유지','도착지','차량번호','차종','기사님','손님(단체)','손님 연락처','상태','운행 지점','금액(원)','배차비고']];
+    var rows = [['날짜','출발시각','출발지','경유지','도착지','회차지','차량번호','차종','기사님','손님(단체)','손님 연락처','상태','이상신고','운행 지점','금액(원)','배차비고']];
     list.forEach(function(t){
       var pg = progOf(t);
-      rows.push([t.date, t.time, originOf(t), viasOf(t).map(function(p){ return p.name; }).join(' / '), destOf(t),
+      var ai = alertInfo(t);
+      rows.push([t.date, t.time, originOf(t), viasOf(t).map(function(p){ return p.name; }).join(' / '), destOf(t), returnOf(t),
         t.busNo||'', t.busType||'', t.driver||'', t.customer||'', t.customerPhone||'',
         {wait:'출발대기',run:'운행중',done:'도착완료'}[t.status]||'출발대기',
+        ai ? (ai.label+(ai.hm?' '+ai.hm:'')) : '',
         pg.done+'/'+pg.total, Number(t.pay)||0, t.memo||'']);
     });
     var csv = rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n');
@@ -1640,6 +1792,7 @@
     renderKpis();
     renderDates();
     renderChips();
+    renderAlerts();
     renderTable();
     renderMobile();
     renderDriver();
@@ -1688,6 +1841,31 @@
       return;
     }
     if(act==='atlancopy'){ copyForAtlan(el.dataset.id); return; }
+    if(act==='alert'){
+      var alId = el.dataset.id;
+      var alType = (el.dataset.type==='accident') ? 'accident' : 'breakdown';
+      var alTrip = byId(alId);
+      if(!alTrip) return;
+      var curType = (alTrip.alert && alTrip.alert.type) ? alTrip.alert.type : '';
+      var mode = curType ? (curType===alType ? 'clear' : 'switch') : 'raise';
+      var armKey = alId+':'+alType+':'+mode;
+      if(el.dataset.armed !== armKey){
+        el.dataset.armed = armKey;
+        el.classList.add('armed');
+        el.textContent = (mode==='clear') ? '한 번 더 누르면 해제'
+                       : (mode==='switch') ? ('한 번 더 누르면 '+(alType==='accident'?'사고':'고장')+'로 변경')
+                       : '한 번 더 누르면 신고';
+        var armEl = el;
+        setTimeout(function(){
+          if(armEl.isConnected && armEl.dataset.armed===armKey){ armEl.dataset.armed=''; armEl.classList.remove('armed'); renderDriver(); }
+        }, 5000);
+        return;
+      }
+      el.dataset.armed = '';
+      el.classList.remove('armed');
+      if(mode==='clear') clearAlert(alId); else setAlert(alId, alType);
+      return;
+    }
     if(act==='status'){
       e.stopPropagation();
       setStatus(el.dataset.id, el.dataset.st);
@@ -1779,6 +1957,25 @@
       return;
     }
     if(el.classList && (el.classList.contains('rt-name')||el.classList.contains('vdone'))) return;
+    if(el.classList && el.classList.contains('retsame')){
+      var rf = el.closest('form');
+      var oEl = rf ? rf.querySelector('[name="origin"]') : null;
+      var rEl = rf ? rf.querySelector('[name="ret"]') : null;
+      if(!rEl) return;
+      if(el.checked){
+        var ov = oEl ? String(oEl.value||'').trim() : '';
+        rEl.value = ov;
+        rEl.readOnly = true;
+        rEl.classList.add('auto');
+        rEl.classList.remove('bad');
+        toast(ov ? '회차지를 출발지와 같이 맞췄습니다. 출발지를 고치면 따라갑니다.' : '출발지를 입력하면 회차지에 그대로 채워집니다.');
+      } else {
+        rEl.readOnly = false;
+        rEl.classList.remove('auto');
+        toast('회차지를 직접 입력하거나 비워 둘 수 있습니다.');
+      }
+      return;
+    }
     if(el.name==='time' && el.closest('form')){
       var nt = normTime(el.value);
       if(nt){ el.value = nt; el.classList.remove('bad'); }
@@ -1797,6 +1994,12 @@
   document.addEventListener('input', function(e){
     if(e.target.classList && e.target.classList.contains('bad')) e.target.classList.remove('bad');
     if(e.target.name === 'memo') syncMemoCount(e.target);
+    if(e.target.name === 'origin'){
+      var of = e.target.closest ? e.target.closest('form') : null;
+      var cb = of ? of.querySelector('.retsame') : null;
+      var ri = of ? of.querySelector('[name="ret"]') : null;
+      if(cb && cb.checked && ri){ ri.value = e.target.value; ri.classList.remove('bad'); }
+    }
   });
 
   document.addEventListener('keydown', function(e){
