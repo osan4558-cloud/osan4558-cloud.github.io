@@ -1944,7 +1944,8 @@
       ['breakdown','accident'].map(function(tp){
         var on = !!(a && a.type===tp);
         var lbl = (tp==='accident') ? '사고' : '고장';
-        return '<button type="button" class="dvalert'+(on?' on':'')+'" data-act="alert" data-id="'+esc(t.id)+'" data-type="'+tp+'" aria-pressed="'+(on?'true':'false')+'">'+
+        return '<button type="button" class="dvalert'+(on?' on':'')+'" data-act="alert" data-id="'+esc(t.id)+'" data-type="'+tp+'" aria-pressed="'+(on?'true':'false')+'" title="'+
+          (on ? esc('다시 누르면 '+lbl+' 신고를 해제(꺼짐)') : esc(lbl+' 신고'))+'">'+
           '🚨 '+lbl+(on?' 신고됨 ('+(a.hm||'--:--')+')':'')+'</button>';
       }).join('')+'</div>';
   }
@@ -1954,7 +1955,9 @@
        기사님이 누르기 전에는 네 버튼 모두 흰색(미선택)이다. */
     var defs = [['pickup_go','탑승지 출발'],['wait','탑승중'],['run','운행중'],['done','도착']];
     return defs.map(function(p){
-      return '<button type="button" class="dvstage" data-act="dvstatus" data-id="'+esc(t.id)+'" data-st="'+p[0]+'" aria-pressed="'+(k===p[0]?'true':'false')+'">'+p[1]+'</button>';
+      var on = (k===p[0]);
+      return '<button type="button" class="dvstage" data-act="dvstatus" data-id="'+esc(t.id)+'" data-st="'+p[0]+'" aria-pressed="'+(on?'true':'false')+'" title="'+
+        (on ? esc(p[1]+' 선택됨 — 다시 누르면 취소(꺼짐)') : esc(p[1]+'로 바꾸기'))+'">'+p[1]+'</button>';
     }).join('');
   }
   function driverCard(t, seq){
@@ -2888,6 +2891,19 @@
   function setStatus(id, st){
     var t = byId(id);
     if(!t || !st) return;
+    var cur = stKey(t.status);
+    var next = stKey(st);
+    /* 이미 켜져 있는 단계 버튼을 다시 누르면 취소(꺼짐) — 처음의 미선택('none')으로 되돌린다.
+       기사님이 잘못 누른 단계를 바로 끌 수 있게, 한 번 더 누르면 곧바로 꺼진다. */
+    if(next!=='none' && cur===next){
+      applyStatusFields(t, 'none');
+      save();
+      renderAll();
+      remoteWrite('update', wireTrip(t));
+      if(geo.tripId === id) pushGeo();
+      toast(routeText(t)+' · '+stLabel(cur)+' 선택을 취소했습니다.');
+      return;
+    }
     applyStatusFields(t, st);
     save();
     renderAll();
@@ -3045,7 +3061,11 @@
     }
     if(act==='filter'){
       var f = el.dataset.f;
-      if(el.closest('.mbchips')){ mbFilter = f; } else { pcFilter = f; }
+      var isMbChip = !!el.closest('.mbchips');
+      var curF = isMbChip ? mbFilter : pcFilter;
+      /* 켜져 있는 필터 칩을 다시 누르면 '전체'로 — 잘못 고른 필터도 한 번에 풀린다. */
+      if(f && f!=='all' && curF===f) f = 'all';
+      if(isMbChip){ mbFilter = f; } else { pcFilter = f; }
       renderChips(); renderTable(); renderMobile();
       return;
     }
@@ -3094,12 +3114,19 @@
       var aiCur = alertInfo(alTrip);
       var curType = aiCur ? aiCur.type : '';
       var mode = curType ? (curType===alType ? 'clear' : 'switch') : 'raise';
+      /* 이미 켜진 신고 버튼은 다시 누르면 한 번에 해제(꺼짐).
+         신고를 올리거나 종류를 바꿀 때만 '한 번 더' 확인을 둔다. */
+      if(mode==='clear'){
+        el.dataset.armed = '';
+        el.classList.remove('armed');
+        clearAlert(alId);
+        return;
+      }
       var armKey = alId+':'+alType+':'+mode;
       if(el.dataset.armed !== armKey){
         el.dataset.armed = armKey;
         el.classList.add('armed');
-        el.textContent = (mode==='clear') ? '한 번 더 누르면 해제'
-                       : (mode==='switch') ? ('한 번 더 누르면 '+(alType==='accident'?'사고':'고장')+'로 변경')
+        el.textContent = (mode==='switch') ? ('한 번 더 누르면 '+(alType==='accident'?'사고':'고장')+'로 변경')
                        : '한 번 더 누르면 신고';
         var armEl = el;
         setTimeout(function(){
