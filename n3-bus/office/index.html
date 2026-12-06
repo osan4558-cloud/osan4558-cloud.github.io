@@ -47,6 +47,13 @@
     padding:4px 12px;text-align:center;
   }
 
+  /* ─────────── 저작권·상표 표시 (상단, 첫 화면에 바로 보이게) ─────────── */
+  .copybar{
+    background:#fff;color:#3a4250;border-bottom:1px solid var(--line2);
+    font-size:12px;font-weight:700;letter-spacing:-.01em;line-height:1.45;
+    padding:6px 12px;text-align:center;word-break:keep-all;text-wrap:balance;
+  }
+
   /* ─────────── 상단 바 ─────────── */
   .top{position:sticky;top:0;z-index:40;background:rgba(243,241,234,.97);
        -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
@@ -379,15 +386,6 @@
   .live.on i{background:#127546;box-shadow:0 0 0 3px #e6f3ec}
   .live.bad{color:#b6251c;border-color:#efd3cf}
   .live.bad i{background:#b6251c}
-
-  /* ─────────── 맨 아래 권리 표시 ─────────── */
-  .foot{
-    max-width:1440px;margin:0 auto;
-    padding:10px 16px calc(14px + env(safe-area-inset-bottom));
-    text-align:center;font-size:11.5px;font-weight:600;color:#a9a296;
-    letter-spacing:-.01em;line-height:1.5;word-break:keep-all;
-  }
-  html[data-view="driver"] .foot{max-width:540px;font-size:11px;padding-top:6px}
 
   /* ─────────── 실시간 날씨 (Open-Meteo) ─────────── */
   .wx{
@@ -760,6 +758,7 @@
 <body>
 
 <div class="notice">구글 시트 공용 장부와 실시간으로 연결됩니다. 10초마다 자동으로 새로고침되고, 바꾸면 바로 저장됩니다.</div>
+<div class="copybar" role="contentinfo">© N3 · 상표출원 제40-2026-0263428호 · 무단 복제·배포 금지</div>
 
 <header class="top">
   <div class="topInner">
@@ -944,8 +943,6 @@
     </section>
   </div>
 </div>
-
-<footer class="foot">© N3 · 상표출원 제40-2026-0263428호 · 무단 복제·배포 금지</footer>
 
 <script>
 (function(){
