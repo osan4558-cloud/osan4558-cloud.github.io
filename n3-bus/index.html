@@ -1088,6 +1088,7 @@
   var pcFilter = 'all';
   var mbFilter = 'all';
   var openStops = {};
+  var alertArm = null;        /* 고장·사고 '한 번 더' 확인 대기 — 화면이 다시 그려져도 유지한다 */
   var manualView = false;
   var ROLE = (function(){
     var p = String(location.pathname||'');
@@ -1950,9 +1951,12 @@
       ['breakdown','accident'].map(function(tp){
         var on = !!(a && a.type===tp);
         var lbl = (tp==='accident') ? '사고' : '고장';
-        return '<button type="button" class="dvalert'+(on?' on':'')+'" data-act="alert" data-id="'+esc(t.id)+'" data-type="'+tp+'" aria-pressed="'+(on?'true':'false')+'" title="'+
+        /* 확인 대기('한 번 더')는 alertArm 에 두어 10초 새로고침에도 안 풀린다. */
+        var arm = (alertArm && alertArm.id===t.id && alertArm.type===tp) ? alertArm : null;
+        var armTx = arm ? ('한 번 더 누르면 '+(arm.mode==='switch' ? (lbl+'로 변경') : '신고')) : '';
+        return '<button type="button" class="dvalert'+(on?' on':'')+(arm?' armed':'')+'" data-act="alert" data-id="'+esc(t.id)+'" data-type="'+tp+'" aria-pressed="'+(on?'true':'false')+'" title="'+
           (on ? esc('다시 누르면 '+lbl+' 신고를 해제(꺼짐)') : esc(lbl+' 신고'))+'">'+
-          '🚨 '+lbl+(on?' 신고됨 ('+(a.hm||'--:--')+')':'')+'</button>';
+          (arm ? armTx : ('🚨 '+lbl+(on?' 신고됨 ('+(a.hm||'--:--')+')':'')))+'</button>';
       }).join('')+'</div>';
   }
   function dvbignInner(t){
@@ -3129,27 +3133,18 @@
       var mode = curType ? (curType===alType ? 'clear' : 'switch') : 'raise';
       /* 이미 켜진 신고 버튼은 다시 누르면 한 번에 해제(꺼짐).
          신고를 올리거나 종류를 바꿀 때만 '한 번 더' 확인을 둔다. */
-      if(mode==='clear'){
-        el.dataset.armed = '';
-        el.classList.remove('armed');
-        clearAlert(alId);
-        return;
-      }
+      if(mode==='clear'){ alertArm = null; clearAlert(alId); return; }
       var armKey = alId+':'+alType+':'+mode;
-      if(el.dataset.armed !== armKey){
-        el.dataset.armed = armKey;
-        el.classList.add('armed');
-        el.textContent = (mode==='switch') ? ('한 번 더 누르면 '+(alType==='accident'?'사고':'고장')+'로 변경')
-                       : '한 번 더 누르면 신고';
-        var armEl = el;
+      if(!alertArm || alertArm.key!==armKey){
+        alertArm = {key:armKey, id:alId, type:alType, mode:mode};
+        renderDriver();
         setTimeout(function(){
-          if(armEl.isConnected && armEl.dataset.armed===armKey){ armEl.dataset.armed=''; armEl.classList.remove('armed'); renderDriver(); }
+          if(alertArm && alertArm.key===armKey){ alertArm = null; renderDriver(); }
         }, 5000);
         return;
       }
-      el.dataset.armed = '';
-      el.classList.remove('armed');
-      if(mode==='clear') clearAlert(alId); else setAlert(alId, alType);
+      alertArm = null;
+      setAlert(alId, alType);
       return;
     }
     if(act==='status'){
