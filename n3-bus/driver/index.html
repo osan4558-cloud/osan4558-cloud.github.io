@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="ko" data-view="pc" data-role="auto">
+<html lang="ko" data-view="driver" data-role="driver">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f3f1ea">
-<title>n3 버스 · 사무실·관리자·기사님 관제</title>
-<meta name="description" content="n3 버스 사무실 배차 입력·관제판, 관리자 스마트폰 관제, 기사님 폰 배차 화면 — 구글 시트 공용 장부와 실시간 연동">
+<title>n3 버스 · 기사님</title>
+<meta name="description" content="n3 버스 기사님 스마트폰 전용 — 내 배차·출발지/경유지/도착지·손님 연락처·위치 공유">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f0a400'/%3E%3Ctext x='32' y='45' font-family='Arial,Helvetica,sans-serif' font-size='30' font-weight='bold' text-anchor='middle' fill='%232a1c00'%3En3%3C/text%3E%3C/svg%3E">
 <style>
@@ -1300,8 +1300,8 @@
         '<span class="dvseq">'+(seq>0?seq+'번째 배차':'')+'</span></div>'+
       '<h3 class="dvroute">'+esc(routeText(t)||'경로 미정')+'</h3>'+
       '<div class="dvmeta">'+esc(t.busNo||'차량 미정')+(t.busType?' · '+esc(t.busType):'')+' · 지점 '+pg.done+'/'+pg.total+'</div>'+
-      (t.customer ? '<div class="custline" style="margin-top:6px"><span class="custname"><em>손님</em>'+esc(t.customer)+'</span>'+callHTML(t,false)+'</div>' : '')+
-      (t.customerPhone ? '<div class="dvcallwrap">'+callHTML(t,true)+'</div>' : '')+
+      (t.customer ? '<div class="custline" style="margin-top:6px"><span class="custname"><em>손님</em>'+esc(t.customer)+'</span></div>' : '')+
+      (t.customerPhone || t.customer ? '<div class="dvcallwrap">'+callHTML(t,true)+'</div>' : '')+
       (t.memo ? '<div class="dvmemo2"><b>배차비고</b>'+esc(t.memo)+'</div>' : '')+
       '<div class="dvroute2">'+pointsHTML+'</div>'+
       '<div class="dvbign" role="group" aria-label="운행 단계">'+stage+'</div>'+

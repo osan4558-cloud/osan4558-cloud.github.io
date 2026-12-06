@@ -1300,8 +1300,8 @@
         '<span class="dvseq">'+(seq>0?seq+'번째 배차':'')+'</span></div>'+
       '<h3 class="dvroute">'+esc(routeText(t)||'경로 미정')+'</h3>'+
       '<div class="dvmeta">'+esc(t.busNo||'차량 미정')+(t.busType?' · '+esc(t.busType):'')+' · 지점 '+pg.done+'/'+pg.total+'</div>'+
-      (t.customer ? '<div class="custline" style="margin-top:6px"><span class="custname"><em>손님</em>'+esc(t.customer)+'</span>'+callHTML(t,false)+'</div>' : '')+
-      (t.customerPhone ? '<div class="dvcallwrap">'+callHTML(t,true)+'</div>' : '')+
+      (t.customer ? '<div class="custline" style="margin-top:6px"><span class="custname"><em>손님</em>'+esc(t.customer)+'</span></div>' : '')+
+      (t.customerPhone || t.customer ? '<div class="dvcallwrap">'+callHTML(t,true)+'</div>' : '')+
       (t.memo ? '<div class="dvmemo2"><b>배차비고</b>'+esc(t.memo)+'</div>' : '')+
       '<div class="dvroute2">'+pointsHTML+'</div>'+
       '<div class="dvbign" role="group" aria-label="운행 단계">'+stage+'</div>'+
