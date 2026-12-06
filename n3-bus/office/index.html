@@ -130,9 +130,9 @@
   /* 입력 패널 */
   .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);
          position:sticky;top:80px;max-height:calc(100dvh - 96px);overflow:auto;overscroll-behavior:contain}
-  .phead{display:flex;align-items:center;gap:8px;padding:14px 16px 10px;border-bottom:1px solid var(--line2);position:sticky;top:0;background:#fff;z-index:2;border-radius:var(--r) var(--r) 0 0}
-  .phead h2{font-size:1rem;font-weight:800;letter-spacing:-.02em}
-  .pbadge{margin-left:auto;font-size:.6875rem;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--brand-soft);color:#7a5000;border:1px solid #f2e3bd;white-space:nowrap}
+  .phead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:14px 16px 10px;border-bottom:1px solid var(--line2);position:sticky;top:0;background:#fff;z-index:2;border-radius:var(--r) var(--r) 0 0}
+  .phead h2{grid-column:2;text-align:center;font-size:1.125rem;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+  .pbadge{grid-column:3;justify-self:end;font-size:.6875rem;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--brand-soft);color:#7a5000;border:1px solid #f2e3bd;white-space:nowrap}
   .pbadge.edit{background:var(--go-soft);color:#a33517;border-color:#f7d3c9}
 
   .tripform{padding:12px 16px 14px}
@@ -574,7 +574,7 @@
   <section class="kpis" id="kpis" aria-label="오늘 배차 요약"></section>
 
   <div class="cols">
-    <aside class="panel" aria-label="배차 입력·수정">
+    <aside class="panel" aria-label="배차입력">
       <div id="pcFormHost"></div>
     </aside>
 
@@ -1615,7 +1615,7 @@
     if(!host) return;
     var t = editingId ? byId(editingId) : null;
     host.innerHTML =
-      '<div class="phead"><h2>배차 입력·수정</h2>'+
+      '<div class="phead"><h2>배차입력</h2>'+
       (t?'<span class="pbadge edit">수정 중</span>':'')+'</div>'+
       tripFormHTML('pc', t);
   }
