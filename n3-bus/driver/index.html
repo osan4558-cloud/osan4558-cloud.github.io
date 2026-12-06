@@ -577,10 +577,10 @@
       <div id="pcFormHost"></div>
     </aside>
 
-    <section class="board" aria-label="현재 운행 현황">
+    <section class="board" aria-label="차량 관제 현황">
       <div class="bhead">
         <div class="brow1">
-          <h2>현재 운행 현황 <span class="cnt" id="boardCount">0건</span></h2>
+          <h2><span id="boardTitle">차량 관제 현황</span> <span class="cnt" id="boardCount">0건</span></h2>
           <div class="bspace"></div>
           <div class="datenav">
             <button type="button" data-act="date" data-delta="-1" aria-label="이전 날">‹</button>
@@ -699,6 +699,7 @@
   function dateObj(s){ var p=String(s).split('-'); return new Date(+p[0], (+p[1])-1, +p[2]); }
   function addDays(s,n){ var d=dateObj(s); d.setDate(d.getDate()+n); return isoOf(d); }
   function fmtDate(s){ var d=dateObj(s); return (d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WD[d.getDay()]+')'; }
+  function fmtBoardTitle(s){ var d=dateObj(s); return pad2(d.getMonth()+1)+'월 '+pad2(d.getDate())+'일 차량 관제 현황'; }
   function relDay(s){
     var diff = Math.round((dateObj(s)-dateObj(todayISO()))/86400000);
     return diff===0 ? '오늘' : diff===1 ? '내일' : diff===-1 ? '어제' : (diff>1 ? diff+'일 뒤' : (-diff)+'일 전');
@@ -1194,6 +1195,8 @@
 
   /* ══════════ 날짜 표기 ══════════ */
   function renderDates(){
+    var bt = document.getElementById('boardTitle');
+    if(bt) bt.textContent = fmtBoardTitle(selectedDate);
     var pc = document.getElementById('pcDate'), pcs = document.getElementById('pcDateSub');
     var mb = document.getElementById('mbDate'), mbs = document.getElementById('mbDateSub');
     if(pc) pc.textContent = fmtDate(selectedDate);
