@@ -402,7 +402,6 @@
   .dvbar[hidden],.dvwho[hidden],.dvsum[hidden],.dvgate[hidden]{display:none !important}
   .dvwho{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:8px}
   .dvwho b{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.8125rem;font-weight:800;letter-spacing:-.02em}
-  .dvwho .dvwhochg{border:1px solid #ded9cb;background:#fff;border-radius:999px;padding:5px 10px;font-size:.6875rem;font-weight:800;color:var(--sub)}
   .dvgate{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:20px 16px 16px}
   .dvgate h2{margin:0 0 6px;font-size:1.125rem;font-weight:800;letter-spacing:-.02em}
   .dvgate .dvgate-hint{margin:0 0 14px;font-size:.8125rem;font-weight:700;color:var(--sub);line-height:1.5}
@@ -1701,8 +1700,7 @@
     var dEl = document.getElementById('dvDate'), dSub = document.getElementById('dvDateSub');
     if(dEl) dEl.textContent = fmtDate(selectedDate);
     if(dSub) dSub.textContent = relDay(selectedDate);
-    if(who) who.innerHTML = '<b>'+esc(meLabel())+'</b>'+
-      '<button type="button" class="dvwhochg" data-act="dvwho">본인 변경</button>';
+    if(who) who.innerHTML = '<b>'+esc(meLabel())+'</b>';
 
     var list = sorted(dayTrips(selectedDate)).filter(tripMine);
     var wait = 0, run = 0, done = 0, alerts = 0;
@@ -1721,7 +1719,7 @@
     host.innerHTML = list.length
       ? list.map(function(t,i){ return driverCard(t, i+1); }).join('')
       : '<div class="dvempty"><b>'+esc(fmtDate(selectedDate))+'에 '+esc(meLabel())+' 배차가 없습니다</b>'+
-        '사무실에서 배차를 등록하면 여기에 바로 나타납니다. 이름·차량번호가 다르면 위의 ‘본인 변경’을 눌러 다시 넣어 주세요.</div>';
+        '사무실에서 배차를 등록하면 여기에 바로 나타납니다.</div>';
   }
   function copyText(text, okMsg, failMsg){
     function done(ok){
@@ -2168,7 +2166,6 @@
       return;
     }
     if(act==='refresh'){ pull(true); return; }
-    if(act==='dvwho'){ openGate(); return; }
     if(act==='dvconfirm'){ confirmMe(); return; }
     if(act==='dvgatecancel'){ cancelGate(); return; }
     if(act==='dvstatus'){ setStatus(el.dataset.id, el.dataset.st); return; }
