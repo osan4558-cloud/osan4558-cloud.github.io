@@ -294,6 +294,7 @@
   .legend{display:flex;align-items:center;gap:10px}
   .legend span{display:inline-flex;align-items:center;gap:4px}
   .legend i{width:7px;height:7px;border-radius:50%;display:inline-block}
+  .legend .lgh{color:#9c9587;font-weight:900;letter-spacing:-.02em}
 
   /* ─────────── 관리자 폰 관제 ─────────── */
   .mbmain{max-width:460px;margin:0 auto;padding:10px 12px 92px}
@@ -636,6 +637,9 @@
   .dvstage[data-st="rest"][aria-pressed="true"]{background:#2f6f9e;border-color:#2f6f9e}
   .dvstage[data-st="via"][aria-pressed="true"]{background:#6b5aa0;border-color:#6b5aa0}
   .dvstage[data-st="done"][aria-pressed="true"]{background:var(--ok);border-color:var(--ok)}
+  /* 이미 지나온 단계 — 지금 단계가 아니라 '완료'로 남는다 */
+  .dvstage[data-pass="1"]{background:#e6f4ec;border-color:#b6dcc6;color:#1c6a46}
+  .dvstage[data-pass="1"]:active{filter:brightness(.97)}
   .dvacts{display:flex;gap:6px;margin-top:8px}
   .dvcopy{flex:1 1 auto;min-height:48px;border-radius:12px;background:#fff6df;border:1.5px solid #f0d79a;color:#8a5a00;font-size:.875rem;font-weight:800}
   .dvcopy:active{background:#fdeecb}
@@ -1189,6 +1193,21 @@
   function stLabel(st){ return ST_LABEL[stKey(st)] || ''; }
   function stIsNone(t){ return stKey(t && t.status) === 'none'; }
   function isAlertStatus(st){ return st==='accident' || st==='breakdown'; }
+  /* ══════════ 단계는 누적이다 ══════════
+     0 미선택 → 1 탑승지 출발 → 2 탑승중 → 3 운행중 → 4 도착
+     한 번 지나온 단계는 계속 '완료'로 남고, 집계에도 그대로 더해진다.
+     고장·사고 중에는 신고 전(alert.back)에 지나온 단계까지만 센다. */
+  var ST_STEP = {none:0, pickup_go:1, wait:2, run:3, done:4};
+  var ST_PREV = {pickup_go:'none', wait:'pickup_go', run:'wait', done:'run'};
+  function stepOf(st){ return ST_STEP[stKey(st)] || 0; }
+  function tripStep(t){
+    var k = stKey(t && t.status);
+    if(isAlertStatus(k)){
+      var back = (t && t.alert && t.alert.back) ? stKey(t.alert.back) : (t && t.startedAt ? 'run' : 'none');
+      return ST_STEP[back] || 0;
+    }
+    return ST_STEP[k] || 0;
+  }
 
   function normTrip(t){
     t = t || {};
@@ -1486,6 +1505,7 @@
     var list = dayTrips(date);
     var s = {total:list.length, pickup:0, wait:0, run:0, done:0, none:0, started:0, onTime:0, late:0, maxLate:0,
              stopsDone:0, stopsAll:0, pay:0, alerts:0,
+             sum:{pickup_go:0, wait:0, run:0, done:0},
              st:{pickup_go:0,wait:0,run:0,rest:0,via:0,done:0,accident:0,breakdown:0,none:0}};
     var now = new Date();
     list.forEach(function(t){
@@ -1493,6 +1513,12 @@
       s.st[st] = (s.st[st]||0) + 1;
       if(st==='run') s.run++; else if(st==='done') s.done++; else if(st==='wait') s.wait++;
       else if(st==='pickup_go') s.pickup++; else if(st==='none') s.none++;
+      /* 누적 집계 — 지나온 단계는 계속 더해진다(도착이면 앞 세 단계도 1씩). */
+      var sp = tripStep(t);
+      if(sp>=1) s.sum.pickup_go++;
+      if(sp>=2) s.sum.wait++;
+      if(sp>=3) s.sum.run++;
+      if(sp>=4) s.sum.done++;
       if(isAlertStatus(st)) s.alerts++;
       s.pay += Number(t.pay)||0;
       (t.stops||[]).forEach(function(st){ s.stopsAll++; if(pointDone(t,st)) s.stopsDone++; });
@@ -1531,17 +1557,17 @@
         '<div class="kv">'+s.total+'<span>건</span></div>'+
         '<div class="ks">'+esc(fmtDate(selectedDate))+(s.none?' · 미선택 '+s.none+'건':'')+'</div></div>'+
       '<div class="kpi pickup"><div class="kl">탑승지 출발</div>'+
-        '<div class="kv">'+s.st.pickup_go+'<span>대</span></div>'+
-        '<div class="ks">탑승지로 이동 중</div></div>'+
+        '<div class="kv">'+s.sum.pickup_go+'<span>대</span></div>'+
+        '<div class="ks">누적 완료 · 지금 이 단계 '+s.st.pickup_go+'대</div></div>'+
       '<div class="kpi wait"><div class="kl">탑승중</div>'+
-        '<div class="kv">'+s.st.wait+'<span>대</span></div>'+
-        '<div class="ks">탑승을 기다리는 차량</div></div>'+
+        '<div class="kv">'+s.sum.wait+'<span>대</span></div>'+
+        '<div class="ks">누적 완료 · 지금 이 단계 '+s.st.wait+'대</div></div>'+
       '<div class="kpi run"><div class="kl">운행중</div>'+
-        '<div class="kv">'+s.st.run+'<span>대</span></div>'+
-        '<div class="ks">지금 길 위에 있는 차량</div></div>'+
+        '<div class="kv">'+s.sum.run+'<span>대</span></div>'+
+        '<div class="ks">누적 완료 · 지금 이 단계 '+s.st.run+'대</div></div>'+
       '<div class="kpi done"><div class="kl">도착</div>'+
-        '<div class="kv">'+s.st.done+'<span>대</span></div>'+
-        '<div class="ks">운행 지점 완료 '+s.stopsDone+'/'+s.stopsAll+'</div></div>'+
+        '<div class="kv">'+s.sum.done+'<span>대</span></div>'+
+        '<div class="ks">누적 완료 · 운행 지점 '+s.stopsDone+'/'+s.stopsAll+'</div></div>'+
       '<div class="kpi alert"><div class="kl">사고 · 고장</div>'+
         '<div class="kv">'+(s.st.accident+s.st.breakdown)+'<span>건</span></div>'+
         '<div class="ks">사고 '+s.st.accident+' · 고장 '+s.st.breakdown+'</div></div>';
@@ -1549,16 +1575,20 @@
 
   /* ══════════ 필터 칩 ══════════ */
   function chipsHTML(cur, s, labels){
+    /* 칩 숫자는 위 요약 카드와 같은 누적 값 — 칩을 누르면 그 단계까지 온 배차를 모두 본다. */
     var defs = [
       ['all', labels[0], s.total],
-      ['pickup_go', labels[1], s.st.pickup_go],
-      ['wait', labels[2], s.wait],
-      ['run', labels[3], s.run],
-      ['done', labels[4], s.done],
+      ['pickup_go', labels[1], s.sum.pickup_go],
+      ['wait', labels[2], s.sum.wait],
+      ['run', labels[3], s.sum.run],
+      ['done', labels[4], s.sum.done],
       ['alert', labels[5], s.st.accident+s.st.breakdown]
     ];
     return defs.map(function(d){
-      return '<button type="button" class="chip" data-act="filter" data-f="'+d[0]+'" aria-pressed="'+(cur===d[0])+'">'+
+      var tip = (d[0]==='alert') ? '사고·고장을 신고한 배차만 봅니다'
+              : (d[0]==='all' ? '전체 배차를 봅니다'
+              : d[1]+' 단계까지 온 배차를 모두 봅니다(누적)');
+      return '<button type="button" class="chip" data-act="filter" data-f="'+d[0]+'" aria-pressed="'+(cur===d[0])+'" title="'+esc(tip)+'">'+
              d[1]+' <b>'+d[2]+'</b></button>';
     }).join('');
   }
@@ -1567,7 +1597,8 @@
     var st = stKey(t.status);
     if(f==='move') return false;
     if(f==='alert') return isAlertStatus(st);
-    return st===f;
+    /* 단계 칩은 누적 — 그 단계까지 온 배차(현재 상태가 더 뒤여도)를 보여 준다. */
+    return tripStep(t) >= (ST_STEP[f] || 1);
   }
   function renderChips(){
     var s = stats(selectedDate);
@@ -1653,6 +1684,7 @@
     if(foot){
       foot.innerHTML =
         '<div class="legend">'+
+          '<span class="lgh" title="지금 이 상태인 배차 수">지금</span>'+
           '<span><i style="background:#0b5d8a"></i>탑승지 출발 '+s.st.pickup_go+'</span>'+
           '<span><i style="background:#8b93a1"></i>탑승중 '+s.st.wait+'</span>'+
           '<span><i style="background:#cf4223"></i>운행중 '+s.st.run+'</span>'+
@@ -1961,13 +1993,23 @@
   }
   function dvbignInner(t){
     var k = stKey(t.status);
+    var mine = tripStep(t);
     /* 기사 APP 단계 버튼 — 탑승지 출발 → 탑승중 → 운행중 → 도착
+       · 지금 단계: 진한 색 하나만
+       · 이미 지나온 앞 단계: 연한 초록 + ✓ (완료)
+       · 아직 안 온 단계: 흰색
        기사님이 누르기 전에는 네 버튼 모두 흰색(미선택)이다. */
     var defs = [['pickup_go','탑승지 출발'],['wait','탑승중'],['run','운행중'],['done','도착']];
     return defs.map(function(p){
       var on = (k===p[0]);
-      return '<button type="button" class="dvstage" data-act="dvstatus" data-id="'+esc(t.id)+'" data-st="'+p[0]+'" aria-pressed="'+(on?'true':'false')+'" title="'+
-        (on ? esc(p[1]+' 선택됨 — 다시 누르면 취소(꺼짐)') : esc(p[1]+'로 바꾸기'))+'">'+p[1]+'</button>';
+      var pass = !on && mine > (ST_STEP[p[0]]||0);
+      var prev = ST_PREV[p[0]] || 'none';
+      var tip = on
+        ? (prev==='none' ? p[1]+' 단계입니다 — 다시 누르면 취소(미선택)로 돌아갑니다'
+                         : p[1]+' 단계입니다 — 다시 누르면 「'+ST_LABEL[prev]+'」 단계로 돌아갑니다')
+        : (pass ? '✓ '+p[1]+' 완료 — 누르면 이 단계로 되돌립니다' : p[1]+' 단계로 진행합니다');
+      return '<button type="button" class="dvstage" data-act="dvstatus" data-id="'+esc(t.id)+'" data-st="'+p[0]+'" aria-pressed="'+(on?'true':'false')+'"'+(pass?' data-pass="1"':'')+' title="'+esc(tip)+'">'+
+        (pass?'✓ ':'')+p[1]+'</button>';
     }).join('');
   }
   function driverCard(t, seq){
@@ -2019,9 +2061,10 @@
     '</article>';
   }
   function dvSummaryHTML(total, pickup, wait, run, done, alerts){
+    /* 누적 집계 — 지나온 단계도 함께 센다. 도착한 배차는 앞 세 단계에도 1씩 들어간다. */
     var html = [['total','내 배차',total],['p','탑승지 출발',pickup],['wait','탑승중',wait],['run','운행중',run],['done','도착',done]]
       .map(function(b){
-        return '<div class="dvbox '+b[0]+'"><div class="bl">'+b[1]+'</div>'+
+        return '<div class="dvbox '+b[0]+'" title="'+(b[0]==='total'?'오늘 내 배차 전체':'누적 — 지나온 단계도 함께 셀니다')+'"><div class="bl">'+b[1]+'</div>'+
           '<div class="bv">'+b[2]+'<span>건</span></div></div>';
       }).join('');
     if(alerts>0){
@@ -2066,17 +2109,18 @@
     var pickup = 0, wait = 0, run = 0, done = 0, none = 0, alerts = 0;
     list.forEach(function(t){
       var k = stKey(t.status);
-      if(k==='pickup_go') pickup++;
-      else if(k==='wait') wait++;
-      else if(k==='run') run++;
-      else if(k==='done') done++;
-      else if(k==='none') none++;
+      if(k==='none') none++;
+      var sp = tripStep(t);
+      if(sp>=1) pickup++;
+      if(sp>=2) wait++;
+      if(sp>=3) run++;
+      if(sp>=4) done++;
       if(alertInfo(t)) alerts++;
     });
     if(sum){
       sum.innerHTML = dvSummaryHTML(list.length, pickup, wait, run, done, alerts);
       sum.setAttribute('aria-label',
-        '내 배차 '+list.length+'건 · 탑승지 출발 '+pickup+' · 탑승중 '+wait+' · 운행중 '+run+' · 도착 '+done+(alerts?' · 사고·고장 '+alerts+'건':''));
+        '내 배차 '+list.length+'건 · 탑승지 출발 '+pickup+' · 탑승중 '+wait+' · 운행중 '+run+' · 도착 '+done+' (누적)'+(alerts?' · 사고·고장 '+alerts+'건':''));
     }
     host.innerHTML = list.length
       ? list.map(function(t,i){ return driverCard(t, i+1); }).join('')
@@ -2907,24 +2951,30 @@
     if(!t || !st) return;
     var cur = stKey(t.status);
     var next = stKey(st);
-    /* 이미 켜져 있는 단계 버튼을 다시 누르면 취소(꺼짐) — 처음의 미선택('none')으로 되돌린다.
-       기사님이 잘못 누른 단계를 바로 끌 수 있게, 한 번 더 누르면 곧바로 꺼진다. */
-    if(next!=='none' && cur===next){
-      applyStatusFields(t, 'none');
-      save();
-      renderAll();
-      remoteWrite('update', wireTrip(t));
-      if(geo.tripId === id) pushGeo();
-      toast(routeText(t)+' · '+stLabel(cur)+' 선택을 취소했습니다.');
-      return;
+    var target = st;
+    var msg = '';
+    /* 지나온 단계는 그대로 완료로 남는다(누적).
+       · 지금 단계를 다시 누르면 한 단계 이전으로 — 도착→운행중→탑승중→탑승지 출발→미선택
+       · 이미 지나온 앞 단계를 누르면 그 단계로 되돌린다.
+       (잘못 눌렀을 때 앞 단계 하나가 아니라 여러 단계도 바로 되돌릴 수 있다.) */
+    if(!isAlertStatus(cur)){
+      if(next!=='none' && cur===next){
+        target = ST_PREV[cur] || 'none';
+        msg = (target==='none')
+          ? routeText(t)+' · 「'+ST_LABEL[cur]+'」을 취소했습니다. (기사님이 누르기 전 상태)'
+          : routeText(t)+' · 「'+ST_LABEL[cur]+'」을 취소해 「'+ST_LABEL[target]+'」 단계로 돌아갔습니다.';
+      } else if(next!=='none' && stepOf(next) < tripStep(t)){
+        target = next;
+        msg = routeText(t)+' · 「'+ST_LABEL[next]+'」 단계로 되돌렸습니다. (뒤 단계는 다시 눌러 주세요)';
+      }
     }
-    applyStatusFields(t, st);
+    applyStatusFields(t, target);
     save();
     renderAll();
     /* Code.gs 의 status 액션은 wait/run/done 만 허용하므로 update 로 전체 배차를 저장한다. */
     remoteWrite('update', wireTrip(t));
     if(geo.tripId === id) pushGeo();
-    toast(routeText(t)+' · '+stLabel(t.status)+' 상태로 바꿨습니다.');
+    toast(msg || (routeText(t)+' · '+stLabel(t.status)+' 상태로 바꿨습니다.'));
   }
 
   /* ══════════ 이상 신고 처리 ══════════ */
