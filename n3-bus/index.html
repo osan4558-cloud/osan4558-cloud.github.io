@@ -86,7 +86,8 @@
   /* ─────────── 사무실 관제판 ─────────── */
   .pcmain{max-width:1440px;margin:0 auto;padding:14px 24px 40px}
 
-  .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:12px}
+  .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:12px}
+  @media (max-width:1179px){ .kpis{grid-template-columns:repeat(3,minmax(0,1fr))} }
   .kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 15px 10px;box-shadow:var(--sh);position:relative;overflow:hidden}
   .kpi .kl{font-size:.71875rem;font-weight:800;color:var(--sub);letter-spacing:-.005em;display:flex;align-items:center;gap:6px}
   .kpi .kl::before{content:"";width:6px;height:6px;border-radius:50%;background:#c7c1b1}
@@ -103,13 +104,23 @@
   .kpi.done .kl::before{background:var(--ok)}
   .kpi.done .kv{color:var(--ok)}
   .kpi.rate .kl::before{background:var(--brand)}
+  .kpi.move .kl::before{background:#6b5aa0}
+  .kpi.alert .kl::before{background:#c0392b}
+  .kpi.alert .kv{color:#c0392b}
   .kbar{height:5px;border-radius:999px;background:#efeade;overflow:hidden;margin-top:6px}
   .kbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#f0a400,#f2b93d)}
 
-  .cols{display:grid;grid-template-columns:376px minmax(0,1fr);gap:16px;align-items:start}
-  @media (max-width:1279px){
-    .cols{grid-template-columns:344px minmax(0,1fr)}
-    table.sched th:nth-child(7), table.sched td:nth-child(7){display:none}
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+  @media (min-width:1180px){
+    .panel{position:static;max-height:none;overflow:visible}
+    .panel .phead{position:static}
+    .fgrid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .tripform{padding:14px 18px 16px}
+  }
+  @media (min-width:1180px){
+    table.sched{min-width:0 !important}
+    table.sched .alertbadge{font-size:.59375rem;padding:2px 4px}
+    table.sched .geoline{font-size:.59375rem;padding:2px 5px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
   }
   @media (max-width:1179px){
     .cols{grid-template-columns:minmax(0,1fr)}
@@ -133,6 +144,8 @@
     padding:0 11px;font-size:.9375rem;font-weight:600;color:var(--ink);
   }
   .f input::placeholder{color:#b3ac9e;font-weight:500}
+  .f select{width:100%;height:40px;border:1px solid #ddd8ca;border-radius:10px;background:#fff;padding:0 9px;font-size:.9375rem;font-weight:700;color:var(--ink)}
+  .f select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(240,164,0,.16);outline:none}
   .f input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(240,164,0,.16);outline:none}
   .f input.bad{border-color:var(--danger);background:#fff5f4}
   .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -174,7 +187,6 @@
   .datenav .dtext{text-align:center;padding:0 4px;min-width:112px;line-height:1.1}
   .datenav .dtext b{display:block;font-size:.8125rem;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
   .datenav .dtext span{display:block;font-size:.625rem;font-weight:800;color:var(--brand-deep);margin-top:1px}
-  .datenav .todaybtn{width:auto;padding:0 8px;font-size:.6875rem;font-weight:800;color:#6d6555;border-left:1px solid #e7e2d5;border-radius:0 8px 8px 0;margin-left:2px;height:24px}
   .xbtn{height:34px;padding:0 12px;border:1px solid #ddd8ca;border-radius:10px;font-size:.78125rem;font-weight:800;color:var(--ink2);background:#fff;display:inline-flex;align-items:center;gap:6px;box-shadow:0 1px 1px rgba(20,24,33,.04)}
   .xbtn:hover{background:#f7f9f5;border-color:#c9d8c4;color:#1d613e}
   .xbtn > span{font-size:.9375rem;line-height:1;color:#1d613e;font-weight:800}
@@ -212,12 +224,22 @@
   .pill.solid.w{background:#4a5462}
   .pill.solid.r{background:#cf4223}
   .pill.solid.d{background:#127546}
+  .pill.solid.rs{background:#2f6f9e}
+  .pill.solid.v{background:#6b5aa0}
+  .pill.solid.a{background:#8e1b12}
+  .pill.solid.b{background:#c0392b}
+  .pill.rs{background:#e6eef5;color:#255d85}
+  .pill.v{background:#efe9f7;color:#5b4a86}
+  .pill.a{background:#8e1b12;color:#fff}
+  .pill.b{background:#c0392b;color:#fff}
+  .pill.a::before,.pill.b::before{background:#fff}
   .pill.solid::before{display:none}
 
   .tm{font-size:.875rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1.2}
   .lateb{display:inline-block;margin-top:3px;font-size:.625rem;font-weight:800;color:#a33a17;background:#fdeae4;border-radius:5px;padding:1px 5px;white-space:nowrap}
   .lateb.over{color:#8a4b00;background:#fff2d6}
   .rt{font-size:.84375rem;font-weight:800;letter-spacing:-.02em;line-height:1.3}
+  .rt .rtime{display:inline-block;margin-right:5px;color:#5d6472;font-variant-numeric:tabular-nums}
   .rtm{font-size:.6875rem;font-weight:600;color:#9c9587;margin-top:2px}
   .vh{font-size:.78125rem;font-weight:800;letter-spacing:-.01em;line-height:1.3}
   .vht{font-size:.6875rem;font-weight:600;color:#9c9587;margin-top:2px}
@@ -253,7 +275,7 @@
   /* ─────────── 관리자 폰 관제 ─────────── */
   .mbmain{max-width:460px;margin:0 auto;padding:10px 12px 92px}
   .mbdate{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:5px 8px;box-shadow:var(--sh);margin-bottom:8px}
-  .mbdate button{width:34px;height:34px;border-radius:9px;font-size:1.125rem;color:#6b7382;display:inline-flex;align-items:center;justify-content:center}
+  .mbdate button{width:34px;height:34px;border-radius:9px;font-size:1.375rem;font-weight:800;color:var(--ink);display:inline-flex;align-items:center;justify-content:center}
   .mbdate button:active{background:#f0ece0}
   .mbdate .dtext{flex:1 1 auto;text-align:center;line-height:1.15;min-width:0}
   .mbdate .dtext b{display:block;font-size:.9375rem;font-weight:800;letter-spacing:-.02em}
@@ -263,14 +285,17 @@
   .mbnote b{font-weight:800;color:#5d4300}
   .mbnote em{font-style:normal;font-weight:800;color:#b03d1d}
 
-  .mbchips{display:flex;gap:6px;margin-bottom:10px}
-  .mbchips .chip{flex:1 1 0;justify-content:center;padding:8px 2px;font-size:.75rem;border-radius:11px;min-width:0}
+  .mbchips{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+  .mbchips .chip{flex:1 1 30%;justify-content:center;padding:8px 2px;font-size:.6875rem;border-radius:11px;min-width:0}
   .mbchips .chip b{padding:0 4px;font-size:.625rem}
   .mbchips .chip .n{font-weight:800;font-variant-numeric:tabular-nums}
   .mbchips .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
 
   .mcard{background:var(--panel);border:1px solid var(--line);border-left:5px solid #c3bdad;border-radius:15px;padding:13px 14px 13px 13px;box-shadow:var(--sh);margin-bottom:10px}
   .mcard.s-run{border-left-color:#cf4223}
+  .mcard.s-rest{border-left-color:#2f6f9e}
+  .mcard.s-via{border-left-color:#6b5aa0}
+  .mcard.s-accident,.mcard.s-breakdown{border-left-color:#c0392b}
   .mcard.s-done{border-left-color:#127546}
   .mcard.s-wait{border-left-color:#8b93a1}
   .mc-top{display:flex;align-items:center;gap:8px;margin-bottom:7px}
@@ -361,7 +386,7 @@
   .dvhead{padding:2px 0 10px}
   .dvbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .dvnv{display:flex;align-items:center;gap:1px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:3px}
-  .dvnv button{width:34px;height:36px;border-radius:9px;font-size:1.125rem;font-weight:800;color:#5d6472;line-height:1}
+  .dvnv button{width:34px;height:36px;border-radius:9px;font-size:1.375rem;font-weight:800;color:var(--ink);line-height:1}
   .dvnv button:active{background:#f1eee5}
   .dvnv .dvtxt{padding:0 4px;text-align:center;min-width:108px}
   .dvnv .dvtxt b{display:block;font-size:.875rem;font-weight:800;letter-spacing:-.02em}
@@ -372,6 +397,9 @@
   .dvnote{margin-top:8px;display:flex;align-items:center;gap:8px;font-size:.75rem;font-weight:700;color:var(--sub)}
   .dvcard{background:#fff;border:1px solid var(--line);border-left:5px solid #97a0ad;border-radius:16px;box-shadow:var(--sh);padding:13px 14px 14px;margin-bottom:12px}
   .dvcard.s-run{border-left-color:#cf4223}
+  .dvcard.s-rest{border-left-color:#2f6f9e}
+  .dvcard.s-via{border-left-color:#6b5aa0}
+  .dvcard.s-accident,.dvcard.s-breakdown{border-left-color:#c0392b}
   .dvcard.s-done{border-left-color:#127546}
   .dvtop{display:flex;align-items:center;gap:9px}
   .dvtime{font-size:1.5rem;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
@@ -388,11 +416,13 @@
   .dvstop[aria-pressed="true"] i{background:var(--ok);color:#fff}
   .dvstop[aria-pressed="true"] span{color:#3f6b54;text-decoration:line-through}
   .dvstop[aria-pressed="true"] em{color:#fff;background:var(--ok);border-color:var(--ok)}
-  .dvbign{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}
-  .dvstage{min-height:58px;border-radius:13px;font-size:1rem;font-weight:800;letter-spacing:-.02em;background:#fff;border:1.5px solid #ded9cb;color:#5d6472}
+  .dvbign{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:4px}
+  .dvstage{min-height:52px;border-radius:12px;font-size:.8125rem;font-weight:800;letter-spacing:-.02em;background:#fff;border:1.5px solid #ded9cb;color:#5d6472}
   .dvstage:active{filter:brightness(.97)}
   .dvstage[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
   .dvstage[data-st="run"][aria-pressed="true"]{background:var(--go);border-color:var(--go)}
+  .dvstage[data-st="rest"][aria-pressed="true"]{background:#2f6f9e;border-color:#2f6f9e}
+  .dvstage[data-st="via"][aria-pressed="true"]{background:#6b5aa0;border-color:#6b5aa0}
   .dvstage[data-st="done"][aria-pressed="true"]{background:var(--ok);border-color:var(--ok)}
   .dvacts{display:flex;gap:6px;margin-top:8px}
   .dvcopy{flex:1 1 auto;min-height:48px;border-radius:12px;background:#fff6df;border:1.5px solid #f0d79a;color:#8a5a00;font-size:.875rem;font-weight:800}
@@ -433,6 +463,8 @@
 
   /* ─────────── 회차지(복귀지) ─────────── */
   .rpt .tag.r{background:#efe9f7;color:#5b4a86}
+  .rpt .tag.a{background:#eaf0ee;color:#4d6a60;font-weight:800}
+  .rpt.addr .rt-name{height:34px;font-size:.875rem;background:#fbfcfa}
   .rpt .rt-name.auto{background:#f5f2fb;color:#5b4a86;font-weight:700}
   .rpt .samechk{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 9px;border:1px solid #d9d0ea;border-radius:9px;background:#f7f3fd;color:#6b5aa0;font-size:.75rem;font-weight:800;white-space:nowrap;letter-spacing:-.02em;cursor:pointer;-webkit-user-select:none;user-select:none}
   .rpt .samechk input{position:absolute;opacity:0;width:1px;height:1px}
@@ -481,6 +513,8 @@
   .dvpoint.end{border-left:4px solid #cf4223}
   .dvpoint.end i{background:#cf4223}
   .dvpoint.on span{color:#9aa39b;text-decoration:line-through}
+  .dvaddr{margin:-3px 0 2px 27px;font-size:.75rem;font-weight:600;color:#7d7667;line-height:1.35;letter-spacing:-.01em}
+  .dvaddr b{font-weight:800;color:#5d6b5a}
   .dvstop.ret{border-left:4px solid #6b5aa0}
   .dvstop .rtag{flex:0 0 auto;font-size:.625rem;font-weight:800;color:#5b4a86;background:#efe9f7;border:1px solid #ded4f2;border-radius:999px;padding:2px 6px;line-height:1.2;letter-spacing:-.02em}
   .dvstop[aria-pressed="true"] .rtag{color:#fff;background:var(--ok);border-color:var(--ok)}
@@ -490,11 +524,12 @@
   .mcmemo b{font-size:.625rem;color:#a98b3c;margin-right:5px}
 
   /* ─────────── 기사님 위치(공유·관제) ─────────── */
-  .geoline{margin-top:3px;font-size:.65625rem;font-weight:800;color:#14784a;white-space:nowrap;letter-spacing:-.01em}
-  .geoline a{color:#14784a;text-decoration:underline}
-  .geoline.stale{color:#9c9587}
-  .geoline.stale a{color:#9c9587}
-  .geoline.none{color:#9c9587;font-weight:700}
+  .geoline{margin-top:4px;display:inline-flex;align-items:center;gap:3px;font-size:.65625rem;font-weight:800;color:#0f6b42;background:#e6f3ec;border:1px solid #cfe4d8;border-radius:6px;padding:2px 6px;line-height:1.3;white-space:nowrap;letter-spacing:-.01em;text-decoration:none}
+  .geoline a{color:#0f6b42;text-decoration:underline}
+  .geoline.stale{color:#8d8676;background:#f4f1e8;border-color:#e4e0d4}
+  .geoline.stale a{color:#8d8676}
+  .geoline.none{color:#a9a296;background:#f7f5ee;border-color:#e7e2d5;font-weight:700}
+  .thsub{display:block;font-size:.59375rem;font-weight:800;color:#14784a;margin-top:1px;letter-spacing:0}
   .mc-geo{margin-top:5px}
   .mc-geo .geoline{font-size:.71875rem}
   .dvgeo{flex:0 0 auto;min-height:48px;border-radius:12px;background:#fff;border:1.5px solid #cfe4d8;color:#14784a;font-size:.8125rem;font-weight:800;padding:0 11px;white-space:nowrap}
@@ -542,16 +577,15 @@
       <div id="pcFormHost"></div>
     </aside>
 
-    <section class="board" aria-label="전체 차량 상황판">
+    <section class="board" aria-label="현재 운행 현황">
       <div class="bhead">
         <div class="brow1">
-          <h2>전체 차량 상황판 <span class="cnt" id="boardCount">0건</span></h2>
+          <h2>현재 운행 현황 <span class="cnt" id="boardCount">0건</span></h2>
           <div class="bspace"></div>
           <div class="datenav">
             <button type="button" data-act="date" data-delta="-1" aria-label="이전 날">‹</button>
             <div class="dtext"><b id="pcDate">—</b><span id="pcDateSub"></span></div>
             <button type="button" data-act="date" data-delta="1" aria-label="다음 날">›</button>
-            <button type="button" class="todaybtn" data-act="date" data-delta="0">오늘</button>
           </div>
           <button type="button" class="xbtn" data-act="excel"><span aria-hidden="true">↓</span> 엑셀 파일로 받기</button>
         </div>
@@ -565,19 +599,17 @@
       <div class="tablewrap">
         <table class="sched">
           <colgroup>
-            <col style="width:84px"><col style="width:76px"><col><col style="width:150px">
-            <col style="width:74px"><col style="width:108px"><col style="width:88px"><col style="width:196px">
+            <col style="width:76px"><col style="width:104px"><col><col style="width:86px">
+            <col style="width:124px"><col style="width:84px">
           </colgroup>
           <thead>
             <tr>
-              <th scope="col">상태</th>
-              <th scope="col">출발</th>
-              <th scope="col">출발지 → 도착지</th>
-              <th scope="col">차량·차종</th>
               <th scope="col">기사님</th>
-              <th scope="col">운행</th>
+              <th scope="col">차량번호</th>
+              <th scope="col">출발지 → 도착지</th>
+              <th scope="col">상태</th>
+              <th scope="col">현재 위치</th>
               <th scope="col" style="text-align:right">금액</th>
-              <th scope="col">빠른 변경</th>
             </tr>
           </thead>
           <tbody id="schedBody"></tbody>
@@ -799,19 +831,28 @@
     document.body.appendChild(s);
     setTimeout(function(){ done(new Error('timeout')); }, 15000);
   }
+  /* ══════════ 상태 7가지 ══════════ */
+  var ST_LABEL = {wait:'대기', run:'운행중', rest:'휴게소', via:'경유지', done:'도착', accident:'사고', breakdown:'고장'};
+  function stKey(st){ return ST_LABEL[st] ? st : 'wait'; }
+  function stLabel(st){ return ST_LABEL[st] || '대기'; }
+  function isAlertStatus(st){ return st==='accident' || st==='breakdown'; }
+
   function normTrip(t){
     t = t || {};
     var dec = decodeStops(t.stops);
     var memo = String(t.memo||'');
     if(memo.length>100) memo = memo.slice(0,100);
+    var st = stKey(t.status);
+    var al = dec.alert;
+    if(!al && isAlertStatus(st)) al = {type:st, at:''};
     return {
       id:String(t.id||''), date:String(t.date||''), time:normTime(t.time)||String(t.time||''),
       route:String(t.route||''), busNo:String(t.busNo||''), busType:String(t.busType||''),
       driver:String(t.driver||''), customer:String(t.customer||dec.cust||''), customerPhone:String(t.customerPhone||dec.tel||''),
       pay:Number(t.pay)||0, memo:memo,
-      status:(t.status==='run'||t.status==='done')?t.status:'wait',
+      status:st,
       startedAt:t.startedAt||'', arrivedAt:t.arrivedAt||'',
-      stops:dec.points, geo:dec.geo, alert:dec.alert
+      stops:dec.points, geo:dec.geo, alert:al
     };
   }
 
@@ -847,7 +888,7 @@
       var name = String(x.name||'').trim();
       var kind = (x.kind==='start'||x.kind==='end'||x.kind==='via'||x.kind==='return') ? x.kind : '';
       if(!name) return;
-      pts.push({kind:kind, name:name, done:!!x.done});
+      pts.push({kind:kind, name:name, done:!!x.done, addr:String(x.addr||'')});
     });
     if(pts.length){
       var hasKind = false;
@@ -871,7 +912,9 @@
     if(t.customer || t.customerPhone) arr.push({kind:'info', cust:String(t.customer||''), tel:String(t.customerPhone||'')});
     (t.stops||[]).forEach(function(p){
       if(!p || !String(p.name||'').trim()) return;
-      arr.push({kind:p.kind||'via', name:String(p.name).trim(), done:(p.kind==='via'||p.kind==='return')?!!p.done:false});
+      var item = {kind:p.kind||'via', name:String(p.name).trim(), done:(p.kind==='via'||p.kind==='return')?!!p.done:false};
+      if(p.addr && String(p.addr).trim()) item.addr = String(p.addr).trim();
+      arr.push(item);
     });
     if(t.alert && t.alert.type){
       var al = {kind:'alert', type:(t.alert.type==='accident'?'accident':'breakdown'), at:String(t.alert.at||'')};
@@ -906,6 +949,11 @@
     for(var i=0;i<pts.length;i++){ if(pts[i].kind==='return') return String(pts[i].name||''); }
     return '';
   }
+  function addrOf(t, kind){
+    var pts = (t&&t.stops)||[];
+    for(var i=0;i<pts.length;i++){ if(pts[i].kind===kind) return String(pts[i].addr||''); }
+    return '';
+  }
   function routeText(t){
     var o = originOf(t), d = destOf(t), r = returnOf(t);
     if(o && d) return o+' → '+d+(r?' → '+r:'');
@@ -918,7 +966,7 @@
   }
   function pointDone(t, p){
     if(!p) return false;
-    if(p.kind==='start') return t.status==='run' || t.status==='done' || !!p.done;
+    if(p.kind==='start') return (t.status!=='wait') || !!p.done;
     if(p.kind==='end') return t.status==='done' || !!p.done;
     return !!p.done;
   }
@@ -944,6 +992,8 @@
   /* ══════════ 기사님 이상 신고(고장·사고) ══════════ */
   function alertInfo(t){
     var a = t && t.alert;
+    var st = t ? stKey(t.status) : '';
+    if((!a || !a.type) && isAlertStatus(st)) a = {type:st, at:''};
     if(!a || !a.type) return null;
     var type = (a.type==='accident') ? 'accident' : 'breakdown';
     var at = a.at ? new Date(a.at) : null;
@@ -990,11 +1040,14 @@
   function geoCellHTML(t){
     var g = geoAt(t);
     if(!g) return '<div class="geoline none">위치 미수신</div>';
-    var label = String(t.driver||'기사님')+(t.busNo?' '+t.busNo:'')+' 위치';
-    var url = 'https://map.kakao.com/link/map/'+encodeURIComponent(label)+','+g.lat+','+g.lng;
+    var bus = String(t.busNo||'').trim();
+    var drv = String(t.driver||'').trim();
+    var pin = bus ? (bus+(drv?' ('+drv+')':'')) : (drv?drv+' 기사님':'기사님');
+    var who = bus ? bus : (drv || '차량');
+    var url = 'https://map.kakao.com/link/map/'+encodeURIComponent(pin)+','+g.lat+','+g.lng;
     var stale = !g.at || (Date.now()-g.at.getTime() > 10*60000);
     var when = g.at ? hmOf(g.at) : '--:--';
-    return '<div class="geoline'+(stale?' stale':'')+'" title="기사님 폰에서 마지막으로 받은 위치">📍 '+when+' <a href="'+url+'" target="_blank" rel="noopener" data-geo="1">위치 보기</a></div>';
+    return '<a class="geoline'+(stale?' stale':'')+'" href="'+url+'" target="_blank" rel="noopener" data-geo="1" title="'+esc(pin)+' 현재 위치 · 카카오맵에서 열기">'+esc(who)+' · 📍 '+when+' 위치</a>';
   }
   function paintSync(){
     var dot = document.getElementById('liveDot');
@@ -1048,11 +1101,14 @@
   function stats(date){
     var list = dayTrips(date);
     var s = {total:list.length, wait:0, run:0, done:0, started:0, onTime:0, late:0, maxLate:0,
-             stopsDone:0, stopsAll:0, pay:0, alerts:0};
+             stopsDone:0, stopsAll:0, pay:0, alerts:0,
+             st:{wait:0,run:0,rest:0,via:0,done:0,accident:0,breakdown:0}};
     var now = new Date();
     list.forEach(function(t){
-      if(t.status==='run') s.run++; else if(t.status==='done') s.done++; else s.wait++;
-      if(t.alert && t.alert.type) s.alerts++;
+      var st = stKey(t.status);
+      s.st[st] = (s.st[st]||0) + 1;
+      if(st==='run') s.run++; else if(st==='done') s.done++; else if(st==='wait') s.wait++;
+      if(isAlertStatus(st)) s.alerts++;
       s.pay += Number(t.pay)||0;
       (t.stops||[]).forEach(function(st){ s.stopsAll++; if(pointDone(t,st)) s.stopsDone++; });
       var d = delayMin(t);
@@ -1085,49 +1141,55 @@
     var s = stats(selectedDate);
     var host = document.getElementById('kpis');
     if(!host) return;
-    var rateTxt = s.rate===null ? '–' : s.rate+'';
-    var rateUnit = s.rate===null ? '' : '<span>%</span>';
-    var lateSub = s.late
-      ? '<b class="warn">지연 '+s.late+'건</b> · 최대 '+s.maxLate+'분'
-      : '<b class="good">지연 없음</b>';
     host.innerHTML =
-      '<div class="kpi total"><div class="kl">'+esc(relDay(selectedDate))+' 전체 배차</div>'+
+      '<div class="kpi total"><div class="kl">'+esc(relDay(selectedDate))+' 전체</div>'+
         '<div class="kv">'+s.total+'<span>건</span></div>'+
         '<div class="ks">'+esc(fmtDate(selectedDate))+'</div></div>'+
       '<div class="kpi run"><div class="kl">운행중</div>'+
-        '<div class="kv">'+s.run+'<span>대</span></div>'+
+        '<div class="kv">'+s.st.run+'<span>대</span></div>'+
         '<div class="ks">지금 길 위에 있는 차량</div></div>'+
-      '<div class="kpi wait"><div class="kl">출발대기</div>'+
-        '<div class="kv">'+s.wait+'<span>대</span></div>'+
+      '<div class="kpi wait"><div class="kl">대기</div>'+
+        '<div class="kv">'+s.st.wait+'<span>대</span></div>'+
         '<div class="ks">출발을 기다리는 차량</div></div>'+
-      '<div class="kpi done"><div class="kl">도착완료</div>'+
-        '<div class="kv">'+s.done+'<span>대</span></div>'+
+      '<div class="kpi move"><div class="kl">휴게소 · 경유지</div>'+
+        '<div class="kv">'+(s.st.rest+s.st.via)+'<span>대</span></div>'+
+        '<div class="ks">휴게소 '+s.st.rest+' · 경유지 '+s.st.via+'</div></div>'+
+      '<div class="kpi done"><div class="kl">도착</div>'+
+        '<div class="kv">'+s.st.done+'<span>대</span></div>'+
         '<div class="ks">운행 지점 완료 '+s.stopsDone+'/'+s.stopsAll+'</div></div>'+
-      '<div class="kpi rate"><div class="kl">정시율</div>'+
-        '<div class="kv">'+rateTxt+rateUnit+'</div>'+
-        '<div class="kbar"><i style="width:'+(s.rate===null?0:s.rate)+'%"></i></div>'+
-        '<div class="ks">'+lateSub+'</div></div>';
+      '<div class="kpi alert"><div class="kl">사고 · 고장</div>'+
+        '<div class="kv">'+(s.st.accident+s.st.breakdown)+'<span>건</span></div>'+
+        '<div class="ks">사고 '+s.st.accident+' · 고장 '+s.st.breakdown+'</div></div>';
   }
 
   /* ══════════ 필터 칩 ══════════ */
   function chipsHTML(cur, s, labels){
     var defs = [
       ['all', labels[0], s.total],
-      ['run', labels[1], s.run],
-      ['wait', labels[2], s.wait],
-      ['done', labels[3], s.done]
+      ['run', labels[1], s.st.run],
+      ['wait', labels[2], s.st.wait],
+      ['move', labels[3], s.st.rest+s.st.via],
+      ['done', labels[4], s.st.done],
+      ['alert', labels[5], s.st.accident+s.st.breakdown]
     ];
     return defs.map(function(d){
       return '<button type="button" class="chip" data-act="filter" data-f="'+d[0]+'" aria-pressed="'+(cur===d[0])+'">'+
              d[1]+' <b>'+d[2]+'</b></button>';
     }).join('');
   }
+  function matchFilter(t, f){
+    if(f==='all' || !f) return true;
+    var st = stKey(t.status);
+    if(f==='move') return st==='rest' || st==='via';
+    if(f==='alert') return isAlertStatus(st);
+    return st===f;
+  }
   function renderChips(){
     var s = stats(selectedDate);
     var pc = document.getElementById('pcChips');
-    if(pc) pc.innerHTML = chipsHTML(pcFilter, s, ['전체','운행중','출발대기','도착완료']);
+    if(pc) pc.innerHTML = chipsHTML(pcFilter, s, ['전체','운행중','대기','휴게소·경유지','도착','사고·고장']);
     var mb = document.getElementById('mbChips');
-    if(mb) mb.innerHTML = chipsHTML(mbFilter, s, ['전체','운행중','대기','완료']);
+    if(mb) mb.innerHTML = chipsHTML(mbFilter, s, ['전체','운행중','대기','휴게·경유','도착','사고·고장']);
   }
 
   /* ══════════ 날짜 표기 ══════════ */
@@ -1142,13 +1204,12 @@
 
   /* ══════════ 상황판 표 ══════════ */
   function statusPill(st){
-    var m = {'wait':['w','출발대기'], 'run':['r','운행중'], 'done':['d','도착완료']};
-    var v = m[st] || m.wait;
-    return '<span class="pill '+v[0]+'">'+v[1]+'</span>';
+    var cls = {wait:'w',run:'r',rest:'rs',via:'v',done:'d',accident:'a',breakdown:'b'}[stKey(st)] || 'w';
+    return '<span class="pill '+cls+'">'+stLabel(st)+'</span>';
   }
   function progressCell(t){
     var pg = progOf(t);
-    var cls = t.status==='done' ? 'pb-done' : (t.status==='run' ? 'pb-run' : 'pb-wait');
+    var cls = t.status==='done' ? 'pb-done' : (t.status==='wait' ? 'pb-wait' : 'pb-run');
     return '<div class="prog"><div class="pbar"><i class="'+cls+'" style="width:'+pg.pct+'%"></i></div><span>'+pg.done+'/'+pg.total+'</span></div>';
   }
   function rowHTML(t){
@@ -1157,32 +1218,26 @@
     var over = (d===null && t.status!=='done') ? Math.round((now - atTime(t))/60000) : -999;
     var lateTag = (d!==null && d>5) ? '<div class="lateb">'+d+'분 지연</div>'
                 : (over>5 ? '<div class="lateb over">출발 '+over+'분 지남</div>' : '');
-    var seg = ['wait','run','done'].map(function(st){
-      var lbl = st==='wait'?'출발대기':(st==='run'?'운행중':'도착완료');
-      return '<button type="button" data-act="status" data-id="'+t.id+'" data-st="'+st+'" class="'+(t.status===st?'on':'')+'" aria-pressed="'+(t.status===st)+'" title="'+lbl+'로 바꾸기">'+lbl+'</button>';
-    }).join('');
     var cls = [];
     if(t.id===editingId) cls.push('sel');
     if(t.id===flashId) cls.push('fresh');
     if(t.alert && t.alert.type) cls.push('alerted');
     return '<tr data-act="edit" data-id="'+t.id+'" class="'+cls.join(' ')+'">'+
-      '<td>'+statusPill(t.status)+alertBadgeHTML(t)+'</td>'+
-      '<td><div class="tm">'+esc(t.time)+'</div>'+lateTag+'</td>'+
-      '<td><div class="rt ell">'+esc(routeText(t)||'—')+'</div>'+
+      '<td><div class="drv ell">'+esc(t.driver||'—')+'</div></td>'+
+      '<td><div class="vh ell">'+esc(t.busNo||'—')+'</div>'+(t.busType?'<div class="vht ell">'+esc(t.busType)+'</div>':'')+'</td>'+
+      '<td><div class="rt ell"><b class="rtime">'+esc(t.time)+'</b>'+esc(routeText(t)||'—')+'</div>'+lateTag+
         (t.customer?'<div class="rtm ell">손님 '+esc(t.customer)+'</div>':'')+
         (viasOf(t).length?'<div class="rtm ell">'+esc(viaSummary(t))+'</div>':'')+
         (t.memo?'<div class="rtm ell">비고 '+esc(t.memo)+'</div>':'')+'</td>'+
-      '<td><div class="vh ell">'+esc(t.busNo||'—')+'</div>'+(t.busType?'<div class="vht ell">'+esc(t.busType)+'</div>':'')+'</td>'+
-      '<td><div class="drv ell">'+esc(t.driver||'—')+'</div>'+geoCellHTML(t)+'</td>'+
-      '<td>'+progressCell(t)+'</td>'+
+      '<td>'+statusPill(t.status)+alertBadgeHTML(t)+'</td>'+
+      '<td>'+geoCellHTML(t)+'</td>'+
       '<td class="r-n">'+money(t.pay)+'</td>'+
-      '<td><div class="seg" role="group" aria-label="상태 변경">'+seg+'</div></td>'+
     '</tr>';
   }
   function renderAlerts(){
     var host = document.getElementById('pcAlerts');
     if(!host) return;
-    var list = dayTrips(selectedDate).filter(function(t){ return t.alert && t.alert.type; });
+    var list = dayTrips(selectedDate).filter(function(t){ return isAlertStatus(stKey(t.status)); });
     if(!list.length){ host.classList.remove('on'); host.innerHTML = ''; return; }
     host.classList.add('on');
     host.innerHTML = '<b>🚨 이상 신고 '+list.length+'건</b>' + list.map(function(t){
@@ -1193,7 +1248,7 @@
   function renderTable(){
     var s = stats(selectedDate);
     var list = sorted(dayTrips(selectedDate).filter(function(t){
-      return pcFilter==='all' || t.status===pcFilter;
+      return matchFilter(t, pcFilter);
     }));
     var body = document.getElementById('schedBody');
     var cnt = document.getElementById('boardCount');
@@ -1201,15 +1256,18 @@
     if(body){
       body.innerHTML = list.length
         ? list.map(rowHTML).join('')
-        : '<tr><td colspan="8"><div class="empty"><b>'+esc(fmtDate(selectedDate))+'에는 배차가 없습니다</b>왼쪽 배차 입력판에서 새 배차를 등록해 보세요.</div></td></tr>';
+        : '<tr><td colspan="6"><div class="empty"><b>'+esc(fmtDate(selectedDate))+'에는 배차가 없습니다</b>왼쪽 배차 입력판에서 새 배차를 등록해 보세요.</div></td></tr>';
     }
     var foot = document.getElementById('schedFoot');
     if(foot){
       foot.innerHTML =
         '<div class="legend">'+
-          '<span><i style="background:#8b93a1"></i>출발대기 '+s.wait+'</span>'+
-          '<span><i style="background:#cf4223"></i>운행중 '+s.run+'</span>'+
-          '<span><i style="background:#127546"></i>도착완료 '+s.done+'</span>'+
+          '<span><i style="background:#8b93a1"></i>대기 '+s.st.wait+'</span>'+
+          '<span><i style="background:#cf4223"></i>운행중 '+s.st.run+'</span>'+
+          '<span><i style="background:#2f6f9e"></i>휴게소 '+s.st.rest+'</span>'+
+          '<span><i style="background:#6b5aa0"></i>경유지 '+s.st.via+'</span>'+
+          '<span><i style="background:#127546"></i>도착 '+s.st.done+'</span>'+
+          '<span><i style="background:#c0392b"></i>사고·고장 '+(s.st.accident+s.st.breakdown)+'</span>'+
         '</div>'+
         '<div class="right">'+
           '<span>운행 지점 완료 <b>'+s.stopsDone+'/'+s.stopsAll+'</b></span>'+
@@ -1230,7 +1288,7 @@
   }
   function mbCard(t){
     var pg = progOf(t);
-    var cls = t.status==='run' ? 'pb-run' : (t.status==='done' ? 'pb-done' : 'pb-wait');
+    var cls = (t.status==='wait') ? 'pb-wait' : (t.status==='done' ? 'pb-done' : 'pb-run');
     var d = delayMin(t);
     var now = new Date();
     var over = (d===null && t.status!=='done') ? Math.round((now-atTime(t))/60000) : -999;
@@ -1240,13 +1298,13 @@
       ? ' · '+pad2(new Date(t.arrivedAt).getHours())+':'+pad2(new Date(t.arrivedAt).getMinutes())+' 도착' : '';
     var primary;
     if(t.status==='wait') primary='<button type="button" class="mbtn go" data-act="status" data-id="'+t.id+'" data-st="run">운행 시작</button>';
-    else if(t.status==='run') primary='<button type="button" class="mbtn done" data-act="status" data-id="'+t.id+'" data-st="done">도착 완료</button>';
-    else primary='<button type="button" class="mbtn back" data-act="status" data-id="'+t.id+'" data-st="run" aria-label="운행중으로 되돌리기">되돌리기</button>';
+    else if(t.status==='done') primary='<button type="button" class="mbtn back" data-act="status" data-id="'+t.id+'" data-st="run" aria-label="운행중으로 되돌리기">되돌리기</button>';
+    else primary='<button type="button" class="mbtn done" data-act="status" data-id="'+t.id+'" data-st="done">도착 완료</button>';
     var stopsHTML = orderedPoints(t).map(function(o){ return mbPointRow(t,o.p,o.i); }).join('');
     var isOpen = !!openStops[t.id];
-    return '<article class="mcard s-'+t.status+((t.alert&&t.alert.type)?' alerted':'')+'" data-id="'+t.id+'">'+
+    return '<article class="mcard s-'+stKey(t.status)+((alertInfo(t))?' alerted':'')+'" data-id="'+t.id+'">'+
       '<div class="mc-top">'+
-        '<span class="pill solid '+({wait:'w',run:'r',done:'d'}[t.status]||'w')+'">'+({wait:'출발대기',run:'운행중',done:'도착완료'}[t.status]||'출발대기')+'</span>'+
+        '<span class="pill solid '+({wait:'w',run:'r',rest:'rs',via:'v',done:'d',accident:'a',breakdown:'b'}[stKey(t.status)]||'w')+'">'+stLabel(t.status)+'</span>'+
         alertBadgeHTML(t)+
         lateTag+
         '<span class="mc-time">'+esc(t.time)+'</span>'+
@@ -1274,7 +1332,7 @@
         (s.alerts ? ' · <em>🚨 이상 '+s.alerts+'건</em>' : '');
     }
     var list = sorted(dayTrips(selectedDate).filter(function(t){
-      return mbFilter==='all' || t.status===mbFilter;
+      return matchFilter(t, mbFilter);
     }));
     var host = document.getElementById('mbList');
     if(host){
@@ -1359,9 +1417,9 @@
     if(sel.value !== dvDriver) sel.value = dvDriver;
   }
   function dvPill(st){
-    var m = {'wait':['w','출발대기'], 'run':['r','출발'], 'done':['d','도착']};
-    var v = m[st] || m.wait;
-    return '<span class="pill solid '+v[0]+'">'+v[1]+'</span>';
+    var k = stKey(st);
+    var cls = {wait:'w',run:'r',rest:'rs',via:'v',done:'d',accident:'a',breakdown:'b'}[k] || 'w';
+    return '<span class="pill solid '+cls+'">'+stLabel(k)+'</span>';
   }
   function dvAlertBanner(t){
     var a = alertInfo(t);
@@ -1392,13 +1450,13 @@
           '<i aria-hidden="true">'+(isRet?'↩':viaN)+'</i>'+(isRet?'<b class="rtag">회차</b>':'')+'<span>'+esc(p.name)+'</span><em>'+(dn?'도착':'대기')+'</em></button>';
       }
       var on = pointDone(t,p);
-      return '<div class="dvpoint '+p.kind+(on?' on':'')+'"><i aria-hidden="true"></i><b>'+(p.kind==='start'?'출발':'도착')+'</b><span>'+esc(p.name)+'</span></div>';
+      var addrHTML = (p.addr && String(p.addr).trim() && p.kind!=='return') ? '<div class="dvaddr"><b>📍 주소</b> '+esc(String(p.addr).trim())+'</div>' : '';
+      return '<div class="dvpoint '+p.kind+(on?' on':'')+'"><i aria-hidden="true"></i><b>'+(p.kind==='start'?'출발':'도착')+'</b><span>'+esc(p.name)+'</span></div>'+addrHTML;
     }).join('') : '<div class="dvmeta">등록된 경로가 없습니다. 사무실에서 출발지·도착지를 넣어 주세요.</div>';
-    var stage = ['wait','run','done'].map(function(st){
-      var lbl = st==='wait'?'출발대기':(st==='run'?'출발':'도착');
-      return '<button type="button" class="dvstage" data-act="dvstatus" data-id="'+esc(t.id)+'" data-st="'+st+'" aria-pressed="'+(t.status===st?'true':'false')+'">'+lbl+'</button>';
+    var stage = [['wait','대기'],['run','운행중'],['rest','휴게소'],['via','경유지'],['done','도착']].map(function(p){
+      return '<button type="button" class="dvstage" data-act="dvstatus" data-id="'+esc(t.id)+'" data-st="'+p[0]+'" aria-pressed="'+(stKey(t.status)===p[0]?'true':'false')+'">'+p[1]+'</button>';
     }).join('');
-    return '<article class="dvcard s-'+t.status+((t.alert&&t.alert.type)?' alerted':'')+'">'+
+    return '<article class="dvcard s-'+stKey(t.status)+((alertInfo(t))?' alerted':'')+'">'+
       '<div class="dvtop">'+dvPill(t.status)+
         '<b class="dvtime num">'+esc(t.time)+'</b>'+
         '<span class="dvseq">'+(seq>0?seq+'번째 배차':'')+'</span></div>'+
@@ -1415,7 +1473,7 @@
         '<button type="button" class="dvgeo'+(geo.tripId===t.id?' on':'')+'" data-act="geotoggle" data-id="'+esc(t.id)+'" aria-pressed="'+(geo.tripId===t.id?'true':'false')+'">'+(geo.tripId===t.id?'📍 공유 중':'📍 위치')+'</button></div>'+
       ((geo.tripId===t.id)
         ? '<div class="dvgeoState">📍 위치 공유 중 · '+(geo.lastAt ? hmOf(new Date(geo.lastAt))+' 갱신' : '위치 받는 중')+'</div>'
-        : (t.status==='run' ? '<div class="dvgeoState off">📍 운행 중입니다. 위치를 켜면 사무실·관리자 관제에서 이 배차 위치가 보입니다.</div>' : ''))+
+        : ((t.status==='run'||t.status==='rest'||t.status==='via') ? '<div class="dvgeoState off">📍 운행 중입니다. 위치를 켜면 사무실·관리자 관제에서 이 배차 위치가 보입니다.</div>' : ''))+
     '</article>';
   }
   function renderDriver(){
@@ -1427,7 +1485,7 @@
     if(dvDriver && dvDriver !== '__all') list = list.filter(function(t){ return String(t.driver||'') === dvDriver; });
     var s = stats(selectedDate);
     var note = document.getElementById('dvNote');
-    if(note) note.textContent = '배차 '+list.length+'건 · 운행중 '+s.run+' · 도착완료 '+s.done+' · 10초마다 자동 새로고침';
+    if(note) note.textContent = '배차 '+list.length+'건 · 대기 '+s.st.wait+' · 운행중 '+s.st.run+' · 휴게소·경유지 '+(s.st.rest+s.st.via)+' · 도착 '+s.st.done+(s.alerts?' · 🚨 '+s.alerts:'')+' · 10초 자동 새로고침';
     var host = document.getElementById('dvList');
     if(!host) return;
     host.innerHTML = list.length
@@ -1444,7 +1502,12 @@
     if(t.driver) head.push(t.driver+' 기사님');
     var lines = [];
     if(head.length) lines.push(head.join(' · '));
-    var names = orderedPoints(t).map(function(o){ return String(o.p.name||'').trim(); }).filter(Boolean);
+    var names = orderedPoints(t).map(function(o){
+      var nm = String(o.p.name||'').trim();
+      if(!nm) return '';
+      var ad = String(o.p.addr||'').trim();
+      return ad ? (nm+' ('+ad+')') : nm;
+    }).filter(Boolean);
     if(names.length) lines.push(names.join(' → '));
     var text = lines.join('\n');
     function fallback(){
@@ -1498,41 +1561,49 @@
     t = t || {};
     var isEdit = !!t.id;
     var origin = originOf(t), dest = destOf(t), ret = returnOf(t);
+    var originAddr = addrOf(t,'start'), destAddr = addrOf(t,'end');
     var sameOn = !!(origin && ret && origin === ret);
     var vias = viasOf(t);
     var viaRows = vias.map(viaRowHTML).join('');
     var mlen = String(t.memo||'').length;
     return '<form class="tripform" id="'+prefix+'Form" data-edit="'+(t.id||'')+'" novalidate>'+
-      '<div class="fgrid">'+
+      '<div class="fgrid three">'+
         '<label class="f"><span>날짜</span><input type="date" name="date" value="'+esc(t.date||selectedDate)+'" required></label>'+
         '<label class="f"><span>출발시각 <em>24시간 · 예: 18:10</em></span><input type="text" name="time" value="'+esc(t.time||defaultTime())+'" placeholder="18:10" inputmode="numeric" maxlength="5" autocomplete="off" required></label>'+
+        '<label class="f"><span>상태</span><select name="status">'+
+          ['wait','run','rest','via','done','accident','breakdown'].map(function(st){
+            return '<option value="'+st+'"'+((stKey(t.status)===st)?' selected':'')+'>'+(isAlertStatus(st)?'🚨 ':'')+stLabel(st)+'</option>';
+          }).join('')+
+        '</select></label>'+
       '</div>'+
       '<div class="f"><span>경로 <em class="vsum">출발지 · 경유지 '+vias.length+'곳 · 도착지 · 회차지(선택)</em></span>'+
         '<div class="rpts">'+
           '<div class="rpt"><span class="tag s">출발지</span><input type="text" class="rt-name" name="origin" value="'+esc(origin)+'" placeholder="예: 오산역 광장" autocomplete="off"></div>'+
+          '<div class="rpt addr"><span class="tag a">출발주소</span><input type="text" class="rt-name" name="originAddr" value="'+esc(originAddr)+'" placeholder="출발지 주소 (선택) 예: 경기 오산시 역광장로 59" autocomplete="off"></div>'+
           '<div data-vias>'+viaRows+'</div>'+
           '<button type="button" class="addstop" data-act="addvia"><span aria-hidden="true">＋</span> 경유지 추가 <b class="vcnt">'+vias.length+'곳</b></button>'+
           '<div class="rpt"><span class="tag e">도착지</span><input type="text" class="rt-name" name="dest" value="'+esc(dest)+'" placeholder="예: 에버랜드 정문 주차장" autocomplete="off"></div>'+
+          '<div class="rpt addr"><span class="tag a">도착주소</span><input type="text" class="rt-name" name="destAddr" value="'+esc(destAddr)+'" placeholder="도착지 주소 (선택) 예: 경기 용인시 처인구 포곡읍 에버랜드로 199" autocomplete="off"></div>'+
           '<div class="rpt"><span class="tag r">회차지</span><input type="text" class="rt-name'+(sameOn?' auto':'')+'" name="ret" value="'+esc(ret)+'" placeholder="회차지 (편도면 비워 두세요)" autocomplete="off"'+(sameOn?' readonly':'')+'><label class="samechk" title="출발지와 같은 곳으로 채우고 계속 따라갑니다"><input type="checkbox" class="retsame"'+(sameOn?' checked':'')+'><span class="box" aria-hidden="true">✓</span><span class="txt">출발지와 같음</span></label></div>'+
         '</div>'+
       '</div>'+
-      '<div class="fgrid">'+
+      '<div class="fgrid three">'+
         '<label class="f"><span>차량번호 <em>뒤 4자리</em></span><input type="text" name="busNo" value="'+esc(t.busNo||'')+'" placeholder="예: 1234" autocomplete="off"></label>'+
         '<label class="f"><span>차종</span><input type="text" name="busType" value="'+esc(t.busType||'')+'" placeholder="예: 45인승 우등" autocomplete="off"></label>'+
+        '<label class="f"><span>기사님 이름</span><input type="text" name="driver" value="'+esc(t.driver||'')+'" placeholder="예: 김성호" autocomplete="off"></label>'+
       '</div>'+
-      '<label class="f"><span>기사님 이름</span><input type="text" name="driver" value="'+esc(t.driver||'')+'" placeholder="예: 김성호" autocomplete="off"></label>'+
-      '<div class="fgrid">'+
+      '<div class="fgrid three">'+
         '<label class="f"><span>손님(단체) 이름 <em class="req">필수</em></span><input type="text" name="customer" value="'+esc(t.customer||'')+'" placeholder="예: ○○초등학교 6학년" autocomplete="off"></label>'+
         '<label class="f"><span>손님 연락처 <em class="req">필수</em></span><input type="tel" name="customerPhone" value="'+esc(t.customerPhone||'')+'" placeholder="010-1234-5678" inputmode="tel" autocomplete="off"></label>'+
+        '<label class="f"><span>금액 <em>원</em></span><input type="number" name="pay" value="'+(t.pay||'')+'" placeholder="예: 320000" min="0" step="1000" inputmode="numeric"></label>'+
       '</div>'+
-      '<label class="f"><span>금액 <em>원</em></span><input type="number" name="pay" value="'+(t.pay||'')+'" placeholder="예: 320000" min="0" step="1000" inputmode="numeric"></label>'+
       '<label class="f"><span>배차비고 <em>100자까지</em><em class="cnt100'+(mlen>=100?' max':'')+'">'+mlen+'/100</em></span><textarea name="memo" maxlength="100" rows="2" placeholder="사무실·고객 요구사항을 자유롭게">'+esc(t.memo||'')+'</textarea></label>'+
       '<div class="factions">'+
         '<button type="submit" class="btn primary">'+(isEdit?'수정 저장':'배차 등록')+'</button>'+
         '<button type="button" class="btn" data-act="formreset">새로 입력</button>'+
         (isEdit?'<button type="button" class="btn danger" data-act="formdel">삭제</button>':'')+
       '</div>'+
-      '<p class="formnote">손님 이름·연락처는 필수입니다. 기사님 폰에서 그대로 전화로 연결됩니다. 경유지는 위에서부터 순서대로 진행합니다. 회차지(복귀지)는 왕복일 때만 넣고, 편도면 비워 두세요.</p>'+
+      '<p class="formnote">손님 이름·연락처는 필수입니다. 기사님 폰에서 그대로 전화로 연결됩니다. 경유지는 위에서부터 순서대로 진행합니다. 주소는 비워도 되고, 넣으면 기사님 폰과 아틀란 복사에 함께 나갑니다.</p>'+
     '</form>';
   }
   function renderFormPC(){
@@ -1572,6 +1643,8 @@
     var origin = String(get('origin')||'').trim();
     var dest = String(get('dest')||'').trim();
     var ret = String(get('ret')||'').trim();
+    var originAddr = String(get('originAddr')||'').trim();
+    var destAddr = String(get('destAddr')||'').trim();
     var sameEl = f.querySelector('.retsame');
     if(sameEl && sameEl.checked) ret = origin;
     var prevRetDone = false;
@@ -1580,17 +1653,17 @@
       for(var pi=0;pi<prevPts.length;pi++){ if(prevPts[pi].kind==='return') prevRetDone = !!prevPts[pi].done; }
     }
     var stops = [];
-    if(origin) stops.push({kind:'start', name:origin, done:false});
+    if(origin) stops.push({kind:'start', name:origin, done:false, addr:originAddr});
     [].forEach.call(f.querySelectorAll('[data-vias] .rpt.via'), function(r){
       var name = r.querySelector('.rt-name');
       var done = r.querySelector('.vdone');
       var v = name ? name.value.trim() : '';
       if(v) stops.push({kind:'via', name:v, done:!!(done && done.checked)});
     });
-    if(dest) stops.push({kind:'end', name:dest, done:false});
+    if(dest) stops.push({kind:'end', name:dest, done:false, addr:destAddr});
     if(ret) stops.push({kind:'return', name:ret, done:prevRetDone});
     return {
-      date: get('date'), time: normTime(get('time')),
+      date: get('date'), time: normTime(get('time')), status: stKey(get('status')||'wait'),
       route: (origin && dest) ? (origin+' → '+dest+(ret?' → '+ret:'')) : '', origin: origin, dest: dest, ret: ret,
       busNo: get('busNo').trim(), busType: get('busType').trim(), driver: get('driver').trim(),
       customer: get('customer').trim(), customerPhone: get('customerPhone').trim(),
@@ -1627,6 +1700,7 @@
       t.date=data.date; t.time=data.time; t.route=data.route; t.busNo=data.busNo; t.busType=data.busType;
       t.driver=data.driver; t.customer=data.customer; t.customerPhone=data.customerPhone;
       t.pay=data.pay; t.memo=data.memo; t.stops=data.stops;
+      if(data.status && data.status!==t.status) applyStatusFields(t, data.status);
       toast('배차를 수정했습니다.');
       flashId = t.id;
     } else {
@@ -1635,6 +1709,7 @@
         driver:data.driver, customer:data.customer, customerPhone:data.customerPhone,
         pay:data.pay, memo:data.memo, stops:data.stops,
         status:'wait', startedAt:null, arrivedAt:null});
+      applyStatusFields(byId(newId), data.status||'wait');
       toast('배차를 등록했습니다. 상황판에서 확인하세요.');
       flashId = newId;
     }
@@ -1651,25 +1726,30 @@
   }
 
   /* ══════════ 상태 변경 ══════════ */
+  function applyStatusFields(t, st){
+    if(!t || !st) return;
+    st = stKey(st);
+    var now = new Date().toISOString();
+    if(st==='done'){ if(!t.startedAt) t.startedAt = now; t.arrivedAt = now; }
+    else if(st==='wait'){ t.startedAt = null; t.arrivedAt = null; }
+    else { if(!t.startedAt) t.startedAt = now; t.arrivedAt = null; }
+    t.status = st;
+    if(isAlertStatus(st)){
+      t.alert = {type:st, at:(t.alert && t.alert.type===st && t.alert.at) ? t.alert.at : now};
+    } else {
+      t.alert = null;
+    }
+  }
   function setStatus(id, st){
     var t = byId(id);
     if(!t || !st) return;
-    var now = new Date().toISOString();
-    if(st==='run'){
-      if(!t.startedAt) t.startedAt = now;
-      t.arrivedAt = null;
-    } else if(st==='done'){
-      if(!t.startedAt) t.startedAt = now;
-      t.arrivedAt = now;
-    } else {
-      t.startedAt = null; t.arrivedAt = null;
-    }
-    t.status = st;
+    applyStatusFields(t, st);
     save();
     renderAll();
-    remoteWrite('status', {id:id, status:st});
+    /* Code.gs 의 status 액션은 wait/run/done 만 허용하므로 update 로 전체 배차를 저장한다. */
+    remoteWrite('update', wireTrip(t));
     if(geo.tripId === id) pushGeo();
-    toast(routeText(t)+' · '+({wait:'출발대기',run:'운행중',done:'도착완료'}[st])+'로 바꿨습니다.');
+    toast(routeText(t)+' · '+stLabel(t.status)+' 상태로 바꿨습니다.');
   }
 
   /* ══════════ 이상 신고 처리 ══════════ */
@@ -1677,9 +1757,9 @@
     var t = byId(id);
     if(!t) return;
     var tp = (type==='accident') ? 'accident' : 'breakdown';
-    t.alert = {type:tp, at:new Date().toISOString()};
+    applyStatusFields(t, tp);
     save(); renderAll();
-    remoteWrite('stop', {id:id, stops:wireStops(t)}, true);
+    remoteWrite('update', wireTrip(t), true);
     toast((tp==='accident'?'사고':'고장')+'를 신고했습니다. 사무실·관리자 관제에 바로 표시됩니다.');
     if(navigator.geolocation && navigator.geolocation.getCurrentPosition){
       navigator.geolocation.getCurrentPosition(function(pos){
@@ -1691,7 +1771,7 @@
           tt.alert.lat = Math.round(la*1e6)/1e6;
           tt.alert.lng = Math.round(ln*1e6)/1e6;
           save(); renderAll();
-          remoteWrite('stop', {id:id, stops:wireStops(tt)}, true);
+          remoteWrite('update', wireTrip(tt), true);
         }
       }, function(){}, {enableHighAccuracy:true, timeout:8000, maximumAge:30000});
     }
@@ -1699,9 +1779,10 @@
   function clearAlert(id){
     var t = byId(id);
     if(!t) return;
+    applyStatusFields(t, t.startedAt ? 'run' : 'wait');
     t.alert = null;
     save(); renderAll();
-    remoteWrite('stop', {id:id, stops:wireStops(t)});
+    remoteWrite('update', wireTrip(t));
     toast('신고를 해제했습니다.');
   }
 
@@ -1727,14 +1808,13 @@
   }
   function downloadExcel(){
     var list = sorted(dayTrips(selectedDate));
-    var rows = [['날짜','출발시각','출발지','경유지','도착지','회차지','차량번호','차종','기사님','손님(단체)','손님 연락처','상태','이상신고','운행 지점','금액(원)','배차비고']];
+    var rows = [['날짜','출발시각','출발지','출발지 주소','경유지','도착지','도착지 주소','회차지','차량번호','차종','기사님','손님(단체)','손님 연락처','상태','이상신고','운행 지점','금액(원)','배차비고']];
     list.forEach(function(t){
       var pg = progOf(t);
       var ai = alertInfo(t);
-      rows.push([t.date, t.time, originOf(t), viasOf(t).map(function(p){ return p.name; }).join(' / '), destOf(t), returnOf(t),
+      rows.push([t.date, t.time, originOf(t), addrOf(t,'start'), viasOf(t).map(function(p){ return p.name; }).join(' / '), destOf(t), addrOf(t,'end'), returnOf(t),
         t.busNo||'', t.busType||'', t.driver||'', t.customer||'', t.customerPhone||'',
-        {wait:'출발대기',run:'운행중',done:'도착완료'}[t.status]||'출발대기',
-        ai ? (ai.label+(ai.hm?' '+ai.hm:'')) : '',
+        stLabel(t.status),        ai ? (ai.label+(ai.hm?' '+ai.hm:'')) : '',
         pg.done+'/'+pg.total, Number(t.pay)||0, t.memo||'']);
     });
     var csv = rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n');
@@ -1846,7 +1926,8 @@
       var alType = (el.dataset.type==='accident') ? 'accident' : 'breakdown';
       var alTrip = byId(alId);
       if(!alTrip) return;
-      var curType = (alTrip.alert && alTrip.alert.type) ? alTrip.alert.type : '';
+      var aiCur = alertInfo(alTrip);
+      var curType = aiCur ? aiCur.type : '';
       var mode = curType ? (curType===alType ? 'clear' : 'switch') : 'raise';
       var armKey = alId+':'+alType+':'+mode;
       if(el.dataset.armed !== armKey){
