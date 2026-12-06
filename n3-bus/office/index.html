@@ -380,6 +380,26 @@
   .live.bad{color:#b6251c;border-color:#efd3cf}
   .live.bad i{background:#b6251c}
 
+  /* ─────────── 실시간 날씨 (Open-Meteo) ─────────── */
+  .wx{
+    display:none;align-items:center;gap:6px;border-radius:999px;
+    border:1px solid var(--line);background:#fff;color:var(--ink2);
+    padding:6px 12px;font-size:.9375rem;font-weight:800;letter-spacing:-.02em;
+    white-space:nowrap;line-height:1.25;box-shadow:0 1px 2px rgba(20,24,33,.04);
+  }
+  .wx.on{display:inline-flex}
+  .wx:active{filter:brightness(.97)}
+  .wx i{font-style:normal;font-size:1.1875rem;line-height:1}
+  .wx b{font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .wx .wxt{font-weight:800;color:var(--sub)}
+  .wx.warn{background:#fdecea;border-color:#f2b4a8}
+  .wx.warn b,.wx.warn .wxt{color:#a33517}
+  .wx.cool{background:#eaf2fb;border-color:#c9dcf2}
+  .wx.cool b,.wx.cool .wxt{color:#1d4f9e}
+  .wxtop{margin-left:2px;font-size:.8125rem;padding:4px 10px}
+  html[data-view="driver"] .wxtop{display:none !important}
+  #wxDrv{min-height:44px;padding:0 14px;font-size:1.0625rem;background:var(--soft);border-color:#e2dccd}
+
   /* ─────────── ⛽ 주유일보 (기사님 폰) ─────────── */
   .fuelbtn{
     display:none;align-items:center;justify-content:center;gap:6px;
@@ -734,6 +754,7 @@
       <b id="clock">--:--</b>
       <i id="clockDate">--</i>
     </div>
+    <button type="button" class="wx wxtop" id="wxTop" data-act="wxrefresh" aria-label="실시간 날씨 · 누르면 새로고침"></button>
     <span class="live" id="liveDot" data-act="refresh" title="눌러서 지금 새로고침"><i aria-hidden="true"></i><span id="liveTxt">연결 확인 중</span></span>
     <div class="switch" id="viewSwitch" role="group" aria-label="화면 전환">
       <button type="button" data-act="view" data-setview="pc" id="btnPc" aria-pressed="true">사무실 PC 관제</button>
@@ -1954,7 +1975,7 @@
     var dEl = document.getElementById('dvDate'), dSub = document.getElementById('dvDateSub');
     if(dEl) dEl.textContent = fmtDate(selectedDate);
     if(dSub) dSub.textContent = relDay(selectedDate);
-    if(who) who.innerHTML = '<b>'+esc(meLabel())+'</b>';
+    if(who) who.innerHTML = '<b>'+esc(meLabel())+'</b>' + wxChipHTML();
 
     var list = sorted(dayTrips(selectedDate)).filter(tripMine);
     var wait = 0, run = 0, done = 0, alerts = 0;
@@ -2355,6 +2376,145 @@
     if(w) w.hidden = true;
     document.documentElement.classList.remove('fuelmode');
     if(!fromPop && fuelHist){ fuelHist = false; try{ if(history.length>1) history.back(); }catch(e){} }
+  }
+
+  /* ══════════ 실시간 날씨 (Open-Meteo · API 키 없음) ══════════
+     기사님 폰에서는 GPS 권한이 이미 허용돼 있으면 현재 위치 기준,
+     아니면 바로 오산 기준으로 보여 준다. 10분마다 자동 갱신, 누르면 새로고침. */
+  var WX_KEY = 'n3bus:wx:v1';
+  var WX = { lat:37.1497, lon:127.0718, src:'오산', temp:null, code:null, precip:0, wind:0, at:null, ok:false, busy:false };
+  var WX_OSAN = { lat:37.1497, lon:127.0718, src:'오산' };
+  var WX_MS = 600000;
+
+  function wxCodeInfo(c){
+    c = Number(c);
+    if(c===0) return {icon:'☀️', label:'맑음', lv:''};
+    if(c===1) return {icon:'🌤️', label:'대개 맑음', lv:''};
+    if(c===2) return {icon:'⛅', label:'구름 조금', lv:''};
+    if(c===3) return {icon:'☁️', label:'흐림', lv:''};
+    if(c===45||c===48) return {icon:'🌫️', label:'안개', lv:'cool'};
+    if(c===51||c===53||c===55) return {icon:'🌦️', label:'이슬비', lv:'cool'};
+    if(c===56||c===57) return {icon:'🌧️', label:'언 이슬비', lv:'cool'};
+    if(c===61||c===63||c===65) return {icon:'🌧️', label:'비', lv:'cool'};
+    if(c===66||c===67) return {icon:'🌧️', label:'언 비', lv:'warn'};
+    if(c===71||c===73||c===75||c===77) return {icon:'🌨️', label:'눈', lv:'warn'};
+    if(c===80||c===81||c===82) return {icon:'🌦️', label:'소나기', lv:'cool'};
+    if(c===85||c===86) return {icon:'🌨️', label:'소나기 눈', lv:'warn'};
+    if(c===95||c===96||c===99) return {icon:'⛈️', label:'천둥번개', lv:'warn'};
+    return {icon:'🌡️', label:'날씨', lv:''};
+  }
+  function wxInfo(){
+    var i = wxCodeInfo(WX.code);
+    var lv = i.lv;
+    if(WX.wind >= 30 && lv!=='warn'){ lv = 'warn'; i = {icon:i.icon, label:i.label+' · 강풍', lv:'warn'}; }
+    return {icon:i.icon, label:i.label, lv:lv};
+  }
+  function wxInnerHTML(){
+    if(WX.temp==null){
+      if(WX.busy) return '<i>⛅</i> <span class="wxt">· 날씨 확인 중</span>';
+      return '<i>🌡️</i> <span class="wxt">· 날씨 확인 안 됨</span>';
+    }
+    var i = wxInfo();
+    return '<i>'+i.icon+'</i> <b>'+WX.temp+'°C</b> <span class="wxt">· '+i.label+'</span>';
+  }
+  function wxTitle(){
+    var t = '실시간 날씨 · '+(WX.src||'오산')+' 기준';
+    if(WX.at) t += ' · '+hmOf(WX.at)+' 갱신';
+    return t + ' · 누르면 새로고침';
+  }
+  function wxApply(el){
+    if(!el) return;
+    var i = wxInfo();
+    el.innerHTML = wxInnerHTML();
+    el.title = wxTitle();
+    if(WX.temp!=null || WX.busy) el.classList.add('on');
+    if(WX.temp!=null && i.lv==='warn') el.classList.add('warn'); else el.classList.remove('warn');
+    if(WX.temp!=null && i.lv==='cool') el.classList.add('cool'); else el.classList.remove('cool');
+  }
+  function paintWx(){
+    wxApply(document.getElementById('wxDrv'));
+    wxApply(document.getElementById('wxTop'));
+  }
+  function wxChipHTML(){
+    var i = wxInfo();
+    var cls = 'wx';
+    if(WX.temp!=null || WX.busy) cls += ' on';
+    if(WX.temp!=null && i.lv==='warn') cls += ' warn';
+    if(WX.temp!=null && i.lv==='cool') cls += ' cool';
+    return '<button type="button" class="'+cls+'" id="wxDrv" data-act="wxrefresh" aria-label="실시간 날씨 · 누르면 내 위치로 새로고침" title="'+esc(wxTitle())+'">'+wxInnerHTML()+'</button>';
+  }
+  function wxSave(){
+    try{ if(DISK) DISK.setItem(WX_KEY, JSON.stringify({lat:WX.lat, lon:WX.lon, src:WX.src, temp:WX.temp, code:WX.code, precip:WX.precip, wind:WX.wind, at:(WX.at?WX.at.toISOString():'')})); }catch(e){}
+  }
+  function wxLoadCache(){
+    try{
+      var raw = DISK && DISK.getItem(WX_KEY);
+      if(!raw) return;
+      var v = JSON.parse(raw);
+      if(!v || typeof v.temp!=='number') return;
+      WX.lat = Number(v.lat)||WX_OSAN.lat; WX.lon = Number(v.lon)||WX_OSAN.lon; WX.src = v.src||WX_OSAN.src;
+      WX.temp = v.temp; WX.code = v.code; WX.precip = v.precip||0; WX.wind = v.wind||0;
+      WX.at = v.at ? new Date(v.at) : null; WX.ok = true;
+    }catch(e){}
+  }
+  function wxLocate(forceGps, cb){
+    var fallback = function(){ cb(WX.lat||WX_OSAN.lat, WX.lon||WX_OSAN.lon, WX.src||WX_OSAN.src); };
+    if(!navigator.geolocation){ fallback(); return; }
+    var go = function(){
+      var done = false;
+      try{
+        navigator.geolocation.getCurrentPosition(function(p){
+          if(done) return; done = true;
+          cb(p.coords.latitude, p.coords.longitude, '내 위치');
+        }, function(){ if(!done){ done = true; fallback(); } },
+        {timeout:6000, maximumAge:600000, enableHighAccuracy:false});
+      }catch(e){ if(!done){ done = true; fallback(); } }
+    };
+    if(forceGps){ go(); return; }
+    if(navigator.permissions && navigator.permissions.query){
+      try{
+        navigator.permissions.query({name:'geolocation'}).then(function(st){
+          if(st && st.state==='granted') go(); else fallback();
+        }, fallback);
+        return;
+      }catch(e){}
+    }
+    fallback();
+  }
+  function wxLoad(opts){
+    opts = opts || {};
+    if(WX.busy) return;
+    WX.busy = true; paintWx();
+    wxLocate(!!opts.forceGps, function(lat, lon, src){
+      WX.lat = lat; WX.lon = lon; WX.src = src;
+      if(typeof fetch !== 'function'){ WX.busy=false; WX.ok=false; paintWx(); return; }
+      var url = 'https://api.open-meteo.com/v1/forecast?latitude='+Number(lat).toFixed(4)+
+                '&longitude='+Number(lon).toFixed(4)+
+                '&current=temperature_2m,weather_code,precipitation,wind_speed_10m&timezone=Asia%2FSeoul';
+      var ctrl = (typeof AbortController==='function') ? new AbortController() : null;
+      var to = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} }, 12000);
+      var opt = {credentials:'omit', cache:'no-store', mode:'cors'};
+      if(ctrl) opt.signal = ctrl.signal;
+      fetch(url, opt).then(function(r){
+        if(!r.ok) throw new Error('http '+r.status);
+        return r.json();
+      }).then(function(d){
+        clearTimeout(to);
+        var c = d && d.current;
+        if(!c || typeof c.temperature_2m !== 'number') throw new Error('bad-weather');
+        WX.temp = Math.round(c.temperature_2m);
+        WX.code = Number(c.weather_code)||0;
+        WX.precip = Number(c.precipitation)||0;
+        WX.wind = Number(c.wind_speed_10m)||0;
+        WX.at = new Date(); WX.ok = true; WX.busy = false;
+        wxSave(); paintWx();
+      }).catch(function(e){
+        clearTimeout(to);
+        WX.busy = false; WX.ok = false;
+        paintWx();
+        if(opts.tap) toast('날씨를 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
+      });
+    });
   }
 
   function copyText(text, okMsg, failMsg){
@@ -2813,6 +2973,7 @@
       return;
     }
     if(act==='refresh'){ pull(true); return; }
+    if(act==='wxrefresh'){ wxLoad({forceGps:true, tap:true}); return; }
     if(act==='fuelopen'){ openFuel(); return; }
     if(act==='fuelclose'){ closeFuel(false); return; }
     if(act==='fuelsave'){ fuelSubmit(); return; }
@@ -3033,6 +3194,7 @@
   me = meRead();
   applyUrlMe();
   fuelLoad();
+  wxLoadCache();
   autoView();
   renderFormPC();
   renderAll();
@@ -3042,7 +3204,9 @@
   resumeGeo();
   setInterval(function(){ tick(); }, 20000);
   setInterval(function(){ if(document.visibilityState !== 'hidden') pull(); }, POLL_MS);
-  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible'){ pull(); if(geo.tripId) pushGeo(); } });
+  wxLoad();
+  setInterval(function(){ if(document.visibilityState !== 'hidden') wxLoad(); }, WX_MS);
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible'){ pull(); if(geo.tripId) pushGeo(); if(!WX.at || (Date.now()-WX.at.getTime())>WX_MS) wxLoad(); } });
   window.addEventListener('online', function(){ pull(true); });
   window.addEventListener('hashchange', autoView);
 })();
