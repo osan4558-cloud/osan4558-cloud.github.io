@@ -1237,6 +1237,7 @@
       if(x.kind==='alert'){
         var tp = (x.type==='accident') ? 'accident' : (x.type==='breakdown' ? 'breakdown' : '');
         if(tp) al = {type:tp, at:String(x.at||'')};
+        if(al && x.back && (x.back==='none' || ST_LABEL[x.back])) al.back = String(x.back);
         var aa = Number(x.lat), an = Number(x.lng);
         if(al && isFinite(aa) && isFinite(an) && (aa || an)){ al.lat = aa; al.lng = an; }
         return;
@@ -1279,6 +1280,7 @@
     });
     if(t.alert && t.alert.type){
       var al = {kind:'alert', type:(t.alert.type==='accident'?'accident':'breakdown'), at:String(t.alert.at||'')};
+      if(t.alert.back) al.back = String(t.alert.back);
       if(isFinite(Number(t.alert.lat)) && isFinite(Number(t.alert.lng))){ al.lat = Number(t.alert.lat); al.lng = Number(t.alert.lng); }
       arr.push(al);
     }
@@ -2879,6 +2881,7 @@
   /* ══════════ 상태 변경 ══════════ */
   function applyStatusFields(t, st){
     if(!t || !st) return;
+    var prev = stKey(t.status);
     st = stKey(st);
     var now = new Date().toISOString();
     if(st==='done'){ if(!t.startedAt) t.startedAt = now; t.arrivedAt = now; }
@@ -2887,7 +2890,10 @@
     else { if(!t.startedAt) t.startedAt = now; t.arrivedAt = null; }
     t.status = st;
     if(isAlertStatus(st)){
+      /* 신고 전 상태를 기억해 둔다 — 신고를 끄면 그 상태(미선택 포함)로 돌아간다. */
+      var back = isAlertStatus(prev) ? String((t.alert && t.alert.back) || '') : prev;
       t.alert = {type:st, at:(t.alert && t.alert.type===st && t.alert.at) ? t.alert.at : now};
+      if(back==='none' || ST_LABEL[back]) t.alert.back = back;
     } else {
       t.alert = null;
     }
@@ -2944,7 +2950,10 @@
   function clearAlert(id){
     var t = byId(id);
     if(!t) return;
-    applyStatusFields(t, t.startedAt ? 'run' : 'none');
+    /* 신고를 올리기 전 상태로 되돌린다 — 미선택이었으면 미선택으로. */
+    var back = (t.alert && t.alert.back) ? t.alert.back : (t.startedAt ? 'run' : 'none');
+    t.alert = null;
+    applyStatusFields(t, (back==='none' || !ST_LABEL[back]) ? 'none' : back);
     t.alert = null;
     save(); renderAll();
     remoteWrite('update', wireTrip(t));
