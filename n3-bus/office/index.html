@@ -865,9 +865,9 @@
     setTimeout(function(){ done(new Error('timeout')); }, 15000);
   }
   /* ══════════ 상태 7가지 ══════════ */
-  var ST_LABEL = {wait:'대기', run:'운행중', rest:'휴게소', via:'경유지', done:'도착', accident:'사고', breakdown:'고장'};
+  var ST_LABEL = {wait:'탑승중', run:'운행중', rest:'휴게소', via:'경유지', done:'도착', accident:'사고', breakdown:'고장'};
   function stKey(st){ return ST_LABEL[st] ? st : 'wait'; }
-  function stLabel(st){ return ST_LABEL[st] || '대기'; }
+  function stLabel(st){ return ST_LABEL[st] || '탑승중'; }
   function isAlertStatus(st){ return st==='accident' || st==='breakdown'; }
 
   function normTrip(t){
@@ -1179,7 +1179,7 @@
       '<div class="kpi run"><div class="kl">운행중</div>'+
         '<div class="kv">'+s.st.run+'<span>대</span></div>'+
         '<div class="ks">지금 길 위에 있는 차량</div></div>'+
-      '<div class="kpi wait"><div class="kl">대기</div>'+
+      '<div class="kpi wait"><div class="kl">탑승중</div>'+
         '<div class="kv">'+s.st.wait+'<span>대</span></div>'+
         '<div class="ks">출발을 기다리는 차량</div></div>'+
       '<div class="kpi move"><div class="kl">휴게소 · 경유지</div>'+
@@ -1218,9 +1218,9 @@
   function renderChips(){
     var s = stats(selectedDate);
     var pc = document.getElementById('pcChips');
-    if(pc) pc.innerHTML = chipsHTML(pcFilter, s, ['전체','운행중','대기','휴게소·경유지','도착','사고·고장']);
+    if(pc) pc.innerHTML = chipsHTML(pcFilter, s, ['전체','운행중','탑승중','휴게소·경유지','도착','사고·고장']);
     var mb = document.getElementById('mbChips');
-    if(mb) mb.innerHTML = chipsHTML(mbFilter, s, ['전체','운행중','대기','휴게·경유','도착','사고·고장']);
+    if(mb) mb.innerHTML = chipsHTML(mbFilter, s, ['전체','운행중','탑승중','휴게·경유','도착','사고·고장']);
   }
 
   /* ══════════ 날짜 표기 ══════════ */
@@ -1295,7 +1295,7 @@
     if(foot){
       foot.innerHTML =
         '<div class="legend">'+
-          '<span><i style="background:#8b93a1"></i>대기 '+s.st.wait+'</span>'+
+          '<span><i style="background:#8b93a1"></i>탑승중 '+s.st.wait+'</span>'+
           '<span><i style="background:#cf4223"></i>운행중 '+s.st.run+'</span>'+
           '<span><i style="background:#2f6f9e"></i>휴게소 '+s.st.rest+'</span>'+
           '<span><i style="background:#6b5aa0"></i>경유지 '+s.st.via+'</span>'+
@@ -1565,7 +1565,7 @@
       var addrHTML = (p.addr && String(p.addr).trim() && p.kind!=='return') ? '<div class="dvaddr"><b>📍 주소</b> '+esc(String(p.addr).trim())+'</div>' : '';
       return '<div class="dvpoint '+p.kind+(on?' on':'')+'"><i aria-hidden="true"></i><b>'+(p.kind==='start'?'출발':'도착')+'</b><span>'+esc(p.name)+'</span></div>'+addrHTML;
     }).join('') : '<div class="dvmeta">등록된 경로가 없습니다. 사무실에서 출발지·도착지를 넣어 주세요.</div>';
-    var stage = [['wait','대기'],['run','운행중'],['rest','휴게소'],['via','경유지'],['done','도착']].map(function(p){
+    var stage = [['wait','탑승중'],['run','운행중'],['rest','휴게소'],['via','경유지'],['done','도착']].map(function(p){
       return '<button type="button" class="dvstage" data-act="dvstatus" data-id="'+esc(t.id)+'" data-st="'+p[0]+'" aria-pressed="'+(stKey(t.status)===p[0]?'true':'false')+'">'+p[1]+'</button>';
     }).join('');
     return '<article class="dvcard s-'+stKey(t.status)+((alertInfo(t))?' alerted':'')+'">'+
