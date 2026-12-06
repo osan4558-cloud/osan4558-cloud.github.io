@@ -17,6 +17,8 @@
     --go:#d14526; --go-soft:#fdeae4;
     /* 배차 등록(저장) 버튼 — 주의해서 누르라는 뜻의 분홍 */
     --pink:#EC4899; --pink-deep:#DB2777;
+    /* 기존 배차 수정 모드의 '수정 저장' — 신규 등록과 구분되는 파랑 */
+    --blue:#2563EB; --blue-deep:#1D4ED8;
     --ok:#14784a; --ok-soft:#e6f3ec;
     --danger:#b6251c;
     --r:14px; --r2:11px;
@@ -171,6 +173,9 @@
   .btn:hover{background:#fbfaf6}
   .btn.primary{background:var(--pink);border-color:var(--pink);color:#fff;flex:1 1 130px}
   .btn.primary:hover{background:var(--pink-deep);border-color:var(--pink-deep)}
+  /* 수정 모드(폼에 editing)에서만 '수정 저장'을 파랑으로 — 신규 '배차 등록'은 분홍 유지 */
+  .tripform.editing .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  .tripform.editing .btn.primary:hover, .tripform.editing .btn.primary:active{background:var(--blue-deep);border-color:var(--blue-deep)}
   .btn.danger{color:var(--danger);border-color:#efd6d2;background:#fffaf9}
   .btn.danger:hover{background:#fdeeea}
   .btn.danger.armed{background:var(--danger);border-color:var(--danger);color:#fff}
@@ -1572,7 +1577,7 @@
     var vias = viasOf(t);
     var viaRows = vias.map(viaRowHTML).join('');
     var mlen = String(t.memo||'').length;
-    return '<form class="tripform" id="'+prefix+'Form" data-edit="'+(t.id||'')+'" novalidate>'+
+    return '<form class="tripform'+(isEdit?' editing':'')+'" id="'+prefix+'Form" data-edit="'+(t.id||'')+'" novalidate>'+
       '<div class="fgrid">'+
         '<label class="f"><span>날짜</span><input type="date" name="date" value="'+esc(t.date||selectedDate)+'" required></label>'+
         '<label class="f"><span>출발시각 <em>24시간 · 예: 18:10</em></span><input type="text" name="time" value="'+esc(t.time||defaultTime())+'" placeholder="18:10" inputmode="numeric" maxlength="5" autocomplete="off" required></label>'+
