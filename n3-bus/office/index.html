@@ -794,8 +794,13 @@
   .msharw{width:36px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;background:#fff;border:1px solid var(--line);color:var(--ink2)}
   .msharw .mshar{font-size:1.375rem;line-height:1;font-weight:800;margin-top:-3px}
   .msharw:active{background:#f2efe6}
-  .mshx{width:36px;height:36px;border-radius:10px;font-size:1.5rem;line-height:1;color:var(--sub);display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .mshx{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;height:38px;padding:0 11px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--ink2);font-size:.875rem;font-weight:800;letter-spacing:-.02em}
+  .mshx i{font-style:normal;font-size:1.0625rem;line-height:1;font-weight:800}
   .mshx:hover{background:#f2efe6;color:var(--ink)}
+  .mshx:active{background:#e9e5da}
+  .mshfoot{flex:0 0 auto;padding:7px 10px calc(7px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff}
+  .mshclose{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink2);font-size:.9375rem;font-weight:800;letter-spacing:-.02em}
+  .mshclose:active{background:#f2efe6}
 
   /* 달력 위 콤팩트 요약 — 이 달 전체 · 지난 · 예정 · (사무실)운임 · 주유 */
   .mshstats{display:flex;flex-wrap:wrap;gap:5px;padding:7px 10px;background:var(--soft);border-bottom:1px solid var(--line2)}
@@ -841,6 +846,8 @@
   /* 달력 아래 — 고른 날짜의 배차·주유 */
   .mshdet{flex:1 1 auto;min-height:0;overflow:auto;border-top:2px solid var(--line);background:#fff;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
   .mshdeth{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;padding:7px 12px;background:var(--soft);border-bottom:1px solid var(--line2)}
+  .mshdeth.flash{animation:mshflash .7s ease-out}
+  @keyframes mshflash{0%{background:#ffe9a8}100%{background:var(--soft)}}
   .mshdeth b{font-size:.8125rem;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
   .mshdeth .rel{font-size:.6875rem;font-weight:700;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .mshdeth .mshgo{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;height:26px;padding:0 9px;border-radius:999px;background:var(--brand);color:#2a1c00;font-size:.6875rem;font-weight:800;white-space:nowrap}
@@ -877,6 +884,8 @@
     .msh{padding:0;align-items:flex-end}
     .mshpanel{width:100%;max-width:100%;max-height:94vh;border-radius:18px 18px 0 0}
     .mshhead h2{font-size:1rem}
+    .mshx{height:40px;padding:0 12px;font-size:.9375rem}
+    .mshclose{height:50px;font-size:1rem}
     .mshcell{min-height:68px;padding:2px 2px 3px}
   }
   @media(max-width:600px){
@@ -1008,7 +1017,7 @@
       <button type="button" class="msharw" data-act="monthprev" aria-label="이전 달 보기"><span class="mshar" aria-hidden="true">‹</span></button>
       <h2 id="mshMonth">—</h2>
       <button type="button" class="msharw" data-act="monthnext" aria-label="다음 달 보기"><span class="mshar" aria-hidden="true">›</span></button>
-      <button type="button" class="mshx" data-act="monthclose" aria-label="월간 현황 닫기">×</button>
+      <button type="button" class="mshx" data-act="monthclose" aria-label="달력 닫기"><span>닫기</span><i aria-hidden="true">✕</i></button>
     </div>
     <div class="mshstats" id="mshStats"></div>
     <div class="mshcal">
@@ -1016,6 +1025,9 @@
       <div class="mshgrid" id="mshGrid" role="group" aria-label="월간 달력 — 날짜를 누르면 아래에 그 날 배차가 나옵니다"></div>
     </div>
     <div class="mshdet" id="mshDet"></div>
+    <div class="mshfoot">
+      <button type="button" class="mshclose" data-act="monthclose"><span aria-hidden="true">✕</span> 달력 닫기</button>
+    </div>
   </div>
 </div>
 
@@ -2543,6 +2555,8 @@
     monthLastHTML = '';
     renderMonth();
     var det = document.getElementById('mshDet'); if(det) det.scrollTop = 0;
+    var hh = document.querySelector('#mshDet .mshdeth');
+    if(hh){ hh.classList.remove('flash'); void hh.offsetWidth; hh.classList.add('flash'); }
   }
   function monthGo(date){
     date = String(date||'');
