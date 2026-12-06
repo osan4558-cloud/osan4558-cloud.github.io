@@ -462,7 +462,7 @@
   .geoline a{color:#14784a;text-decoration:underline}
   .geoline.stale{color:#9c9587}
   .geoline.stale a{color:#9c9587}
-  .geoline.none{color:#b3ac9e;font-weight:700}
+  .geoline.none{color:#9c9587;font-weight:700}
   .mc-geo{margin-top:5px}
   .mc-geo .geoline{font-size:.71875rem}
   .dvgeo{flex:0 0 auto;min-height:48px;border-radius:12px;background:#fff;border:1.5px solid #cfe4d8;color:#14784a;font-size:.8125rem;font-weight:800;padding:0 11px;white-space:nowrap}
@@ -1307,11 +1307,9 @@
       '<div class="dvbign" role="group" aria-label="운행 단계">'+stage+'</div>'+
       '<div class="dvacts"><button type="button" class="dvcopy" data-act="atlancopy" data-id="'+esc(t.id)+'">경로 복사 (아틀란에 붙여넣기)</button>'+
         '<button type="button" class="dvgeo'+(geo.tripId===t.id?' on':'')+'" data-act="geotoggle" data-id="'+esc(t.id)+'" aria-pressed="'+(geo.tripId===t.id?'true':'false')+'">'+(geo.tripId===t.id?'📍 공유 중':'📍 위치')+'</button></div>'+
-      '<div class="dvgeoState'+(geo.tripId===t.id?'':' off')+'">'+
-        (geo.tripId===t.id
-          ? '📍 위치 공유 중 · '+(geo.lastAt ? hmOf(new Date(geo.lastAt))+' 갱신' : '위치 받는 중')
-          : '📍 위치를 켜면 사무실·관리자 관제에서 이 배차 위치가 보입니다.')+
-      '</div>'+
+      ((geo.tripId===t.id)
+        ? '<div class="dvgeoState">📍 위치 공유 중 · '+(geo.lastAt ? hmOf(new Date(geo.lastAt))+' 갱신' : '위치 받는 중')+'</div>'
+        : (t.status==='run' ? '<div class="dvgeoState off">📍 운행 중입니다. 위치를 켜면 사무실·관리자 관제에서 이 배차 위치가 보입니다.</div>' : ''))+
     '</article>';
   }
   function renderDriver(){
