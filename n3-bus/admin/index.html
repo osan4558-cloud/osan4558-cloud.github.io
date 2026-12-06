@@ -380,6 +380,127 @@
   .live.bad{color:#b6251c;border-color:#efd3cf}
   .live.bad i{background:#b6251c}
 
+  /* ─────────── ⛽ 주유일보 (기사님 폰) ─────────── */
+  .fuelbtn{
+    display:none;align-items:center;justify-content:center;gap:6px;
+    height:54px;padding:0 18px;border-radius:13px;
+    background:var(--brand);border:1px solid #d99400;color:#2a1c00;
+    font-size:1.0625rem;font-weight:800;letter-spacing:-.02em;white-space:nowrap;
+    box-shadow:0 3px 0 #c98700;
+  }
+  .fuelbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #c98700}
+  .fuelbtn > span{font-size:1.25rem;line-height:1}
+  html[data-view="driver"] .fuelbtn{display:inline-flex}
+  html[data-view="driver"] .fuelbtn[hidden]{display:none !important}
+
+  /* 기사님 폰 상단 — 좁은 화면에서도 안 깨지게 2줄 고정
+     1줄: 브랜드 · 시계 / 2줄: 실시간 연결 · ⛽ 주유일보 */
+  html[data-view="driver"] .topInner{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"brand clock" "live fuel";
+    align-items:center;gap:8px 10px;
+  }
+  html[data-view="driver"] .brand{grid-area:brand;min-width:0}
+  html[data-view="driver"] .clock{grid-area:clock;margin-left:0;text-align:right}
+  html[data-view="driver"] .live{grid-area:live;justify-self:start;min-width:0;max-width:100%;overflow:hidden;height:54px;padding:0 13px;font-size:.8125rem;border-radius:13px}
+  html[data-view="driver"] #liveTxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html[data-view="driver"] .fuelbtn{grid-area:fuel;justify-self:end}
+  html[data-view="driver"] .switch{grid-column:1 / -1;grid-row:3}
+
+  /* 주유일보 — 전체 화면 */
+  html.fuelmode, html.fuelmode body{overflow:hidden}
+  .fuelwrap{position:fixed;top:0;right:0;bottom:0;left:0;z-index:95;background:var(--bg);display:flex;flex-direction:column;overscroll-behavior:contain}
+  .fuelwrap[hidden]{display:none !important}
+  .fuelbar{
+    flex:0 0 auto;display:flex;align-items:center;gap:10px;
+    background:var(--brand);color:#2a1c00;
+    padding:calc(8px + env(safe-area-inset-top)) 12px 8px;
+    box-shadow:0 2px 10px -6px rgba(20,24,33,.6);
+  }
+  .fuelbar h2{font-size:1.375rem;font-weight:800;letter-spacing:-.03em;display:flex;align-items:center;gap:6px}
+  .fuelclose{
+    margin-left:auto;height:52px;padding:0 18px;border-radius:13px;
+    background:#2a1c00;color:#fff;font-size:1.0625rem;font-weight:800;letter-spacing:-.02em;
+  }
+  .fuelclose:active{filter:brightness(1.15)}
+  .fuelbody{
+    flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;
+    padding:12px 12px calc(30px + env(safe-area-inset-bottom));
+    width:100%;max-width:540px;margin:0 auto;
+  }
+  .fwho{font-size:.9375rem;font-weight:800;color:var(--sub);margin:0 2px 10px}
+  .fwho b{color:var(--ink);font-size:1.0625rem}
+  .fuelcard{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:14px 14px 16px}
+  .fctitle{font-size:1.1875rem;font-weight:800;letter-spacing:-.02em;margin-bottom:2px}
+  .flabel{display:block;font-size:1.0625rem;font-weight:800;color:var(--ink2);margin:16px 0 7px;letter-spacing:-.01em}
+  .flabel b{color:var(--brand-deep)}
+  .fwrap{position:relative}
+  .finput{
+    display:block;width:100%;height:64px;border:2px solid #d6d0c1;border-radius:14px;background:#fff;
+    padding:0 54px 0 16px;font-size:1.75rem;font-weight:800;letter-spacing:-.01em;color:var(--ink);
+    font-variant-numeric:tabular-nums;-webkit-appearance:none;appearance:none;
+  }
+  input.findate{font-size:1.5rem;padding-right:12px}
+  .finput:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-soft);background:#fff}
+  .finput.bad{border-color:var(--danger);background:#fff5f4}
+  .finput::placeholder{color:#bdb6a7;font-weight:700}
+  .funit{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:1.25rem;font-weight:800;color:#a29a8a;pointer-events:none}
+  .fwarn{display:none;margin-top:14px;background:#fdecea;border:2px solid #f2b5ab;border-radius:14px;padding:12px 14px;font-size:1.1875rem;font-weight:800;color:var(--danger);line-height:1.35}
+  .fwarn.on{display:block}
+  .fpreview{margin-top:14px;font-size:1.0625rem;font-weight:800;color:#1d613e;background:var(--ok-soft);border:1px solid #cfe4d8;border-radius:14px;padding:12px 14px;line-height:1.5}
+  .fpreview:empty{display:none}
+  .fpreview b{font-size:1.375rem;font-variant-numeric:tabular-nums}
+  .fuelsave{
+    display:flex;align-items:center;justify-content:center;width:100%;height:66px;margin-top:16px;
+    border-radius:15px;background:var(--brand);color:#2a1c00;font-size:1.3125rem;font-weight:800;letter-spacing:-.02em;
+    box-shadow:0 4px 0 #c98700;
+  }
+  .fuelsave:active{transform:translateY(2px);box-shadow:0 2px 0 #c98700}
+  .fuelsec{margin-top:18px}
+  .fsech{font-size:1.125rem;font-weight:800;letter-spacing:-.02em;margin:0 2px 9px;display:flex;align-items:center;gap:6px}
+  .fsech span{font-size:.9375rem;font-weight:800;color:var(--sub)}
+  .finfo{background:var(--brand-soft);border:1px solid #f2e3bd;border-radius:14px;padding:13px 14px;font-size:1.0625rem;font-weight:800;color:#7a5000;line-height:1.5;margin-bottom:12px}
+  .finfo.onok{background:var(--ok-soft);border-color:#bfe0cd;color:#14784a}
+  .fbig{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:12px 14px;margin-bottom:10px}
+  .fbig .lb{font-size:.9375rem;font-weight:800;color:var(--sub)}
+  .fbig .vl{font-size:2.125rem;font-weight:800;line-height:1.15;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:2px}
+  .fbig .vl small{font-size:1rem;font-weight:800;color:var(--sub);margin-left:5px}
+  .fbig .lb2{font-size:.875rem;font-weight:700;color:var(--faint);margin-top:5px;line-height:1.45}
+  .fmonth{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:12px 14px;margin-bottom:10px}
+  .fmhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .fmhead b{font-size:1.1875rem;font-weight:800;letter-spacing:-.02em}
+  .fmn{font-size:.8125rem;font-weight:800;color:var(--sub);background:#f1eee4;border:1px solid #e5e0d2;border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .fmgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+  .fmcell{background:var(--soft);border:1px solid var(--line2);border-radius:12px;padding:8px 4px;text-align:center;min-width:0}
+  .fmcell .l{font-size:.75rem;font-weight:800;color:var(--sub);line-height:1.25}
+  .fmcell .v{font-size:1.5rem;font-weight:800;line-height:1.2;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:1px}
+  .fmcell .v small{font-size:.75rem;font-weight:800;color:var(--faint);margin-left:2px}
+  .fdiff{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .fdiff > span{font-size:.9375rem;font-weight:800;border-radius:999px;padding:6px 12px;background:#f1eee4;color:#5d6472;border:1px solid #e5e0d2;line-height:1.3}
+  .fdiff > span.up{background:#fdecea;border-color:#f2c4bc;color:#a33517}
+  .fdiff > span.down{background:#e8f0fb;border-color:#c9d9f3;color:#1d4f9e}
+  .fdiff > span.good{background:var(--ok-soft);border-color:#bfe0cd;color:#14784a}
+  .fdiff > span.bad{background:#fdecea;border-color:#f2c4bc;color:#a33517}
+  .frec{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:8px;box-shadow:var(--sh)}
+  .fmain{flex:1 1 auto;min-width:0}
+  .fr1{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .fr1 b{font-size:1.0625rem;font-weight:800;letter-spacing:-.02em}
+  .fsend{font-size:.75rem;font-weight:800;color:#8a5a00;background:var(--brand-soft);border:1px solid #f2e3bd;border-radius:999px;padding:2px 8px}
+  .fr2{font-size:.9375rem;font-weight:700;color:var(--ink2);margin-top:3px}
+  .fr2 b{font-weight:800;font-variant-numeric:tabular-nums}
+  .fr3{font-size:1rem;font-weight:800;color:#14784a;margin-top:3px;font-variant-numeric:tabular-nums}
+  .feff{font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums}
+  .feff small{font-size:.75rem;font-weight:800;color:var(--sub)}
+  .feff.base{color:var(--sub);font-size:1rem}
+  .fdel{
+    flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    width:64px;height:60px;border-radius:12px;background:#fbf8f3;border:1px solid #e6e0d2;color:#a33517;
+    font-size:1.125rem;font-weight:800;line-height:1;
+  }
+  .fdel span{font-size:.6875rem;font-weight:800;color:#8d8678}
+  .fdel.on{background:#fdecea;border-color:#f2b5ab;color:#b6251c;font-size:.875rem}
+  .fempty{background:#fff;border:1px dashed #ddd8ca;border-radius:14px;padding:22px 14px;text-align:center;color:#9c9587;font-size:.9375rem;font-weight:700;line-height:1.5}
+
   /* ─────────── 기사님 폰 ─────────── */
   html[data-view="pc"] .dvmain, html[data-view="mobile"] .dvmain{display:none}
   html[data-view="driver"] .pcmain, html[data-view="driver"] .mbmain{display:none}
@@ -615,6 +736,9 @@
       <button type="button" data-act="view" data-setview="mobile" id="btnMb" aria-pressed="false">관리자 폰 관제</button>
       <button type="button" data-act="view" data-setview="driver" id="btnDv" aria-pressed="false">기사님 폰</button>
     </div>
+    <button type="button" class="fuelbtn" id="fuelBtn" data-act="fuelopen" aria-haspopup="dialog" aria-controls="fuelWrap" hidden>
+      <span aria-hidden="true">⛽</span> 주유일보
+    </button>
   </div>
 </header>
 
@@ -721,6 +845,56 @@
   </section>
   <div id="dvList"></div>
 </main>
+
+<!-- ══════════ ⛽ 주유일보 (기사님 폰) ══════════ -->
+<div class="fuelwrap" id="fuelWrap" hidden role="dialog" aria-modal="true" aria-labelledby="fuelTitle">
+  <div class="fuelbar">
+    <h2 id="fuelTitle"><span aria-hidden="true">⛽</span> 주유일보</h2>
+    <button type="button" class="fuelclose" data-act="fuelclose" aria-label="주유일보 닫고 운행 화면으로 돌아가기">닫기 ✕</button>
+  </div>
+  <div class="fuelbody" id="fuelBody">
+    <div class="fwho" id="fuelWho">—</div>
+
+    <section class="fuelcard" aria-label="주유 기록 입력">
+      <div class="fctitle">✍️ 주유 기록 넣기</div>
+      <div id="fuelHint"></div>
+
+      <label class="flabel" for="fuelDate">주유 날짜</label>
+      <input class="finput findate" id="fuelDate" type="date" aria-label="주유 날짜">
+
+      <label class="flabel" for="fuelL">주유량 <b>(리터 L)</b></label>
+      <div class="fwrap">
+        <input class="finput" id="fuelL" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" enterkeyhint="next" placeholder="예: 100" aria-describedby="fuelWarn">
+        <span class="funit" aria-hidden="true">L</span>
+      </div>
+
+      <label class="flabel" for="fuelOdo">전체 키로수 <b>(km)</b></label>
+      <div class="fwrap">
+        <input class="finput" id="fuelOdo" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="예: 150,350" aria-describedby="fuelWarn">
+        <span class="funit" aria-hidden="true">km</span>
+      </div>
+
+      <div class="fwarn" id="fuelWarn" role="alert"></div>
+      <div class="fpreview" id="fuelPreview" aria-live="polite"></div>
+      <button type="button" class="fuelsave" id="fuelSaveBtn" data-act="fuelsave">저장</button>
+    </section>
+
+    <section class="fuelsec" id="fuelSumSec" hidden aria-label="연비 현황">
+      <h3 class="fsech">📊 연비 현황</h3>
+      <div id="fuelSum"></div>
+    </section>
+
+    <section class="fuelsec" id="fuelMonthSec" hidden aria-label="월별 주유 증감">
+      <h3 class="fsech">📅 월별 주유 증감 현황</h3>
+      <div id="fuelMonths"></div>
+    </section>
+
+    <section class="fuelsec" aria-label="주유 기록">
+      <h3 class="fsech">🧾 주유 기록 <span id="fuelCount"></span></h3>
+      <div id="fuelList"></div>
+    </section>
+  </div>
+</div>
 
 <script>
 (function(){
@@ -1190,7 +1364,19 @@
         return;
       }
       if(d.trips instanceof Array){
-        trips = d.trips.map(normTrip);
+        /* 주유일보 행은 배차(trips)와 갈라 둔다 — 사무실·관리자 배차 목록에 절대 섞이지 않게 */
+        var tri = [], fts = [];
+        d.trips.forEach(function(raw){
+          if(isFuelRow(raw)){
+            var fr = fuelFromRow(raw);
+            if(fr && me && fuelMineOf(fr)) fts.push(fr);
+          } else {
+            tri.push(normTrip(raw));
+          }
+        });
+        trips = tri;
+        fuelRemote = fts;
+        if(me) fuelMerge();
         save();
       }
       sync.ok = true; sync.err = ''; sync.at = new Date();
@@ -1575,6 +1761,7 @@
     if(e) e.textContent = msg||'';
   }
   function openGate(){
+    closeFuel(true);
     gateOpen = true;
     var inp = document.getElementById('dvGateInput');
     if(inp) inp.value = '';
@@ -1741,6 +1928,9 @@
     if(gate) gate.hidden = !locked;
     if(!host) return;
 
+    var fb = document.getElementById('fuelBtn');
+    if(fb) fb.hidden = locked;
+
     if(locked){
       host.innerHTML = '';
       var hint = document.getElementById('dvGateHint');
@@ -1776,6 +1966,382 @@
       : '<div class="dvempty"><b>'+esc(fmtDate(selectedDate))+'에 '+esc(meLabel())+' 배차가 없습니다</b>'+
         '사무실에서 배차를 등록하면 여기에 바로 나타납니다.</div>';
   }
+  /* ══════════ ⛽ 주유일보 ══════════
+     기사님이 폰에서 '주유량(L)'과 '전체 키로수(km)'만 넣으면
+     구간 연비 · 누적 평균 연비 · 월별 주유 증감을 저절로 계산해 보여 준다.
+     저장은 ① 이 폰(localStorage) ② 구글 시트 공용 장부 둘 다.
+     시트에는 date='FUEL' 인 한 줄로 들어가기 때문에, 날짜로 조회하는
+     사무실·관리자 배차 목록(건수·관제 현황)에는 절대 섞이지 않는다. */
+  var FUEL_KEY = 'n3bus:fuel:v1';
+  var FUEL_TAG = '⛽ 주유일보';
+  var fuel = [], fuelRemote = [], fuelOpen = false, fuelHist = false;
+
+  function fuelNum(v){
+    var s = String(v==null?'':v).replace(/[^0-9.]/g,'');
+    if(!s || s==='.') return null;
+    var n = Number(s);
+    return isFinite(n) ? n : null;
+  }
+  function fmtL(n){
+    var v = Math.round((Number(n)||0)*10)/10;
+    return (Math.abs(v-Math.round(v))<0.05) ? String(Math.round(v)) : v.toFixed(1);
+  }
+  function fmtKm(n){ return Math.round(Number(n)||0).toLocaleString('ko-KR'); }
+  function fmtEff(n){ return Number(n).toFixed(2); }
+  function fuelDateLabel(s){
+    var p = String(s||'').split('-');
+    if(p.length!==3 || !p[0]) return String(s||'');
+    var d = dateObj(s);
+    return (+p[1])+'월 '+(+p[2])+'일 ('+WD[d.getDay()]+')';
+  }
+  function fuelMonthLabel(m){
+    var p = String(m||'').split('-');
+    if(p.length!==2) return String(m||'');
+    return p[0]+'년 '+(+p[1])+'월';
+  }
+
+  /* ── 기록 읽기/저장 ── */
+  function fuelNorm(r){
+    if(!r) return null;
+    var L = fuelNum(r.L!=null ? r.L : r.liters);
+    var odo = fuelNum(r.odo!=null ? r.odo : r.km);
+    if(!(L>0) || !(odo>0)) return null;
+    var d = String(r.d||r.date||'').slice(0,10);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) d = todayISO();
+    var id = String(r.id || ('FUEL-'+String(Date.now())+'-'+String(Math.floor(Math.random()*1e6))));
+    return { id:id, d:d, L:Math.round(L*100)/100, odo:Math.round(odo*100)/100,
+             driver:String(r.driver||''), bus:String(r.bus||r.busNo||''),
+             at:String(r.at||''), pending:!!r.pending };
+  }
+  function fuelLoad(){
+    var arr = [];
+    try{ var raw = DISK && DISK.getItem(FUEL_KEY); if(raw) arr = JSON.parse(raw); }catch(e){ arr = []; }
+    fuel = [];
+    if(arr instanceof Array){ arr.forEach(function(x){ var r = fuelNorm(x); if(r) fuel.push(r); }); }
+  }
+  function fuelSaveLocal(){
+    try{ if(DISK) DISK.setItem(FUEL_KEY, JSON.stringify(fuel)); }catch(e){}
+  }
+  function fuelMineOf(r){
+    if(!me || !r) return false;
+    if(me.name && normName(r.driver)===me.name) return true;
+    if(me.bus && busTail(r.bus)===me.bus) return true;
+    return false;
+  }
+  function fuelById(id){
+    for(var i=0;i<fuel.length;i++){ if(fuel[i].id===id) return fuel[i]; }
+    return null;
+  }
+  /* 시트 한 줄이 주유일보인지 — 배차와 절대 섞이지 않게 표식으로 알아본다 */
+  function isFuelRow(t){
+    if(!t) return false;
+    return /^FUEL-/i.test(String(t.id||'')) || String(t.date||'')==='FUEL' ||
+           String(t.status||'')==='fuel' || String(t.route||'').indexOf('주유일보')>=0;
+  }
+  function fuelFromRow(t){
+    var rec = null;
+    if(t.stops instanceof Array){
+      for(var i=0;i<t.stops.length;i++){
+        var x = t.stops[i];
+        if(x && x.kind==='fuel'){ rec = x; break; }
+      }
+    }
+    if(!rec && t.memo){
+      try{ var m = JSON.parse(t.memo); if(m && m.L && m.odo) rec = m; }catch(e){}
+    }
+    if(!rec) return null;
+    return fuelNorm({ id:t.id, d:rec.d, L:rec.L, odo:rec.odo, at:rec.at||t.startedAt,
+                      driver:t.driver, bus:t.busNo, pending:false });
+  }
+  /* 시트에서 받은 내 기록 + 아직 못 올린 내 기록 */
+  function fuelMerge(){
+    var map = {}, out = [];
+    fuel.forEach(function(r){ if(r && r.pending) map[r.id] = r; });
+    fuelRemote.forEach(function(r){ if(r) map[r.id] = r; });
+    for(var k in map){ if(Object.prototype.hasOwnProperty.call(map,k)) out.push(map[k]); }
+    fuel = out;
+    fuelSaveLocal();
+  }
+
+  /* ── 계산 ── */
+  function fuelSorted(list){
+    return list.slice().sort(function(a,b){
+      if(a.odo!==b.odo) return a.odo-b.odo;
+      var x = String(a.d)+String(a.at), y = String(b.d)+String(b.at);
+      return x<y ? -1 : (x>y ? 1 : 0);
+    });
+  }
+  function fuelCalc(){
+    var s = fuelSorted(fuel.filter(fuelMineOf));
+    var segs = [], i, k;
+    for(i=0;i<s.length;i++){
+      var r = s[i], p = i>0 ? s[i-1] : null;
+      var dist = p ? (r.odo-p.odo) : null;
+      var eff = (p && r.L>0 && dist>0) ? (dist/r.L) : null;
+      segs.push({r:r, prev:p, dist:dist, eff:eff});
+    }
+    var totalDist = s.length>1 ? (s[s.length-1].odo - s[0].odo) : 0;
+    var sumL = 0;
+    for(k=1;k<s.length;k++) sumL += s[k].L;
+    var avg = (sumL>0 && totalDist>0) ? (totalDist/sumL) : null;
+    return {sorted:s, segs:segs, totalDist:totalDist, sumL:sumL, avg:avg, last:s.length?s[s.length-1]:null};
+  }
+  function fuelMonthsOf(calc){
+    var map = {}, arr = [], k;
+    calc.segs.forEach(function(g){
+      if(!g.prev) return;                       /* 첫 기록은 기준점 */
+      var m = String(g.r.d).slice(0,7);
+      if(!/^\d{4}-\d{2}$/.test(m)) return;
+      var o = map[m] || (map[m] = {m:m, L:0, dist:0, n:0});
+      o.L += g.r.L;
+      o.dist += (g.dist>0 ? g.dist : 0);
+      o.n++;
+    });
+    for(k in map){ if(Object.prototype.hasOwnProperty.call(map,k)) arr.push(map[k]); }
+    arr.sort(function(a,b){ return a.m<b.m ? 1 : (a.m>b.m ? -1 : 0); });
+    for(var i=0;i<arr.length;i++){
+      var o = arr[i], p = arr[i+1] || null;
+      o.eff = o.L>0 ? (o.dist/o.L) : null;
+      o.prevM = p;
+      o.dL = p ? (o.L-p.L) : null;
+      o.dLpct = (p && p.L>0) ? ((o.L-p.L)/p.L*100) : null;
+      o.dEff = (p && o.eff!=null && p.eff!=null) ? (o.eff-p.eff) : null;
+    }
+    return arr;
+  }
+
+  /* ── 그리기 ── */
+  function fuelHintHTML(calc){
+    if(!calc.sorted.length){
+      return '<div class="finfo">첫 주유를 넣어 주세요. <b>처음 한 번은 기준점</b>이라 주유량과 전체 키로수만 저장하고, <b>두 번째 주유부터 연비를 저절로 계산</b>합니다.</div>';
+    }
+    if(calc.sorted.length===1){
+      return '<div class="finfo onok">✅ 기준 등록 완료 · 다음 주유부터 연비 자동 계산</div>';
+    }
+    return '';
+  }
+  function fuelSumHTML(calc){
+    var last = calc.segs.length ? calc.segs[calc.segs.length-1] : null;
+    var eff = (last && last.eff!=null) ? last.eff : null;
+    return '<div class="fbig">'+
+        '<div class="lb">'+(eff!=null?'이번 구간 연비':'기준 등록 완료')+'</div>'+
+        '<div class="vl">'+(eff!=null?fmtEff(eff):'—')+(eff!=null?'<small>km/L</small>':'')+'</div>'+
+        '<div class="lb2">'+(eff!=null
+          ? ('주행거리 '+fmtKm(last.dist)+' km ÷ 주유량 '+fmtL(last.r.L)+' L')
+          : '첫 기록은 비교 기준점입니다 · 다음 주유부터 연비가 자동으로 계산됩니다')+'</div>'+
+      '</div>'+
+      '<div class="fbig">'+
+        '<div class="lb">누적 평균 연비</div>'+
+        '<div class="vl">'+(calc.avg!=null?fmtEff(calc.avg):'—')+(calc.avg!=null?'<small>km/L</small>':'')+'</div>'+
+        '<div class="lb2">총 주행 '+fmtKm(calc.totalDist)+' km · 첫 기록 이후 주유 '+fmtL(calc.sumL)+' L</div>'+
+      '</div>';
+  }
+  function fuelMonthHTML(o){
+    var diff = '';
+    if(o.prevM){
+      var up = o.dL >= 0;
+      var t1 = (up?'▲ +':'▼ −')+fmtL(Math.abs(o.dL))+' L';
+      if(o.dLpct!=null) t1 += ' ('+(up?'+':'−')+Math.abs(o.dLpct).toFixed(1)+'%)';
+      diff += '<span class="'+(o.dL>0?'up':'down')+'">주유량 전월 대비 '+t1+'</span>';
+      if(o.dEff!=null){
+        diff += '<span class="'+(o.dEff>=0?'good':'bad')+'">연비 '+(o.dEff>=0?'▲ +':'▼ −')+fmtEff(Math.abs(o.dEff))+' km/L</span>';
+      }
+    } else {
+      diff += '<span>첫 달이라 비교할 전월 기록이 없습니다</span>';
+    }
+    return '<div class="fmonth">'+
+        '<div class="fmhead"><b>'+esc(fuelMonthLabel(o.m))+'</b><span class="fmn">'+o.n+'회 주유</span></div>'+
+        '<div class="fmgrid">'+
+          '<div class="fmcell"><div class="l">총 주유량</div><div class="v">'+fmtL(o.L)+'<small>L</small></div></div>'+
+          '<div class="fmcell"><div class="l">주행거리</div><div class="v">'+fmtKm(o.dist)+'<small>km</small></div></div>'+
+          '<div class="fmcell"><div class="l">월 평균연비</div><div class="v">'+(o.eff!=null?fmtEff(o.eff):'—')+'<small>km/L</small></div></div>'+
+        '</div>'+
+        '<div class="fdiff">'+diff+'</div>'+
+      '</div>';
+  }
+  function fuelListHTML(calc){
+    if(!calc.sorted.length){
+      return '<div class="fempty">아직 주유 기록이 없습니다.<br>위에서 첫 주유를 넣어 주세요.</div>';
+    }
+    return calc.segs.slice().reverse().map(function(g){
+      var r = g.r;
+      var eff = (g.eff!=null)
+        ? ('<b class="feff">'+fmtEff(g.eff)+' <small>km/L</small></b>')
+        : '<b class="feff base">기준점</b>';
+      return '<div class="frec">'+
+          '<div class="fmain">'+
+            '<div class="fr1"><b>'+esc(fuelDateLabel(r.d))+'</b>'+(r.pending?'<span class="fsend">전송 대기</span>':'')+'</div>'+
+            '<div class="fr2">주유 <b>'+fmtL(r.L)+' L</b> · 전체 <b>'+fmtKm(r.odo)+' km</b></div>'+
+            '<div class="fr3">'+(g.eff!=null?('주행 '+fmtKm(g.dist)+' km · '):'')+eff+'</div>'+
+          '</div>'+
+          '<button type="button" class="fdel" data-act="fueldel" data-id="'+esc(r.id)+'" aria-label="'+esc(fuelDateLabel(r.d))+' 주유 기록 지우기">🗑<span>지우기</span></button>'+
+        '</div>';
+    }).join('');
+  }
+  function renderFuel(){
+    var body = document.getElementById('fuelBody');
+    if(!body) return;
+    var who = document.getElementById('fuelWho');
+    if(who) who.innerHTML = me ? ('<b>'+esc(meLabel())+'</b> 의 주유 기록') : '본인 확인을 하면 주유일보를 쓸 수 있습니다.';
+    var calc = fuelCalc();
+    var hint = document.getElementById('fuelHint');
+    if(hint) hint.innerHTML = fuelHintHTML(calc);
+    var sumSec = document.getElementById('fuelSumSec'), sum = document.getElementById('fuelSum');
+    if(sum){ sum.innerHTML = fuelSumHTML(calc); }
+    if(sumSec){ sumSec.hidden = !calc.sorted.length; }
+    var months = fuelMonthsOf(calc);
+    var mSec = document.getElementById('fuelMonthSec'), mBox = document.getElementById('fuelMonths');
+    if(mBox) mBox.innerHTML = months.map(fuelMonthHTML).join('');
+    if(mSec) mSec.hidden = !months.length;
+    var list = document.getElementById('fuelList');
+    if(list) list.innerHTML = fuelListHTML(calc);
+    var cnt = document.getElementById('fuelCount');
+    if(cnt) cnt.textContent = calc.sorted.length ? ('· '+calc.sorted.length+'건') : '';
+  }
+
+  /* ── 입력 중 미리보기 ── */
+  function fuelInputVal(id){
+    var el = document.getElementById(id);
+    return el ? fuelNum(el.value) : null;
+  }
+  function fuelShowWarn(msg){
+    var w = document.getElementById('fuelWarn');
+    if(!w) return;
+    if(msg){ w.textContent = msg; w.classList.add('on'); }
+    else { w.textContent = ''; w.classList.remove('on'); }
+    var l = document.getElementById('fuelL'), o = document.getElementById('fuelOdo');
+    if(l) l.classList.remove('bad');
+    if(o) o.classList.remove('bad');
+  }
+  function fuelPreview(){
+    var L = fuelInputVal('fuelL'), odo = fuelInputVal('fuelOdo');
+    var pv = document.getElementById('fuelPreview');
+    var calc = fuelCalc();
+    var base = calc.last;                 /* 가장 큰(최근) 키로수 기록 */
+    var warn = '';
+    if(L!=null && !(L>0)) warn = '주유량은 0보다 큰 숫자로 넣어 주세요.';
+    if(odo!=null && base){
+      if(odo < base.odo) warn = '직전 기록('+fmtKm(base.odo)+' km)보다 작습니다. 전체 키로수를 다시 확인해 주세요.';
+      else if(odo === base.odo) warn = '직전 기록과 같은 키로수입니다. 다시 확인해 주세요.';
+    }
+    fuelShowWarn(warn);
+    if(warn && odo!=null && base && odo<base.odo){
+      var oEl = document.getElementById('fuelOdo'); if(oEl) oEl.classList.add('bad');
+    }
+    var msg = '';
+    if(!warn && L>0 && odo!=null){
+      if(base && odo>base.odo){
+        var dist = odo-base.odo;
+        msg = '이번 주행거리 <b>'+fmtKm(dist)+' km</b> ÷ 주유량 '+fmtL(L)+' L = <b>'+fmtEff(dist/L)+' km/L</b>';
+      } else if(!base){
+        msg = '첫 기록입니다 · 기준점으로 저장됩니다.';
+      }
+    }
+    if(pv) pv.innerHTML = msg;
+  }
+
+  /* ── 구글 시트 공용 장부와 주고받기 ── */
+  function fuelWire(r){
+    return {
+      id:r.id, date:'FUEL', time:'', route:FUEL_TAG,
+      busNo:r.bus||'', busType:'', driver:r.driver||'',
+      status:'fuel', pay:0,
+      memo:'주유 '+r.d+' · '+fmtL(r.L)+'L · '+fmtKm(r.odo)+'km',
+      startedAt:r.at||'', arrivedAt:'',
+      stops:[{kind:'fuel', d:r.d, L:r.L, odo:r.odo, at:r.at||''}]
+    };
+  }
+  function fuelSync(action, payload, quiet){
+    apiCall({action:action, payload:JSON.stringify(payload||{})}, function(err, d){
+      if(err || !d || d.ok!==true){
+        var pid = payload && (payload.id || (payload.trip && payload.trip.id));
+        var r = fuelById(pid);
+        if(r) r.pending = true;
+        fuelSaveLocal();
+        if(!quiet) toast('폰에는 저장했습니다. 구글 장부는 연결되면 다시 올립니다.');
+        renderFuel();
+        return;
+      }
+      pull();
+    });
+  }
+
+  /* ── 저장 ── */
+  function fuelSubmit(){
+    if(!me){
+      toast('본인 확인을 먼저 해 주세요.');
+      closeFuel(true); openGate();
+      return;
+    }
+    var L = fuelInputVal('fuelL'), odo = fuelInputVal('fuelOdo');
+    var dEl = document.getElementById('fuelDate');
+    var d = String((dEl && dEl.value) || '').slice(0,10);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) d = todayISO();
+    if(!(L>0)){ fuelShowWarn('주유량을 숫자로 넣어 주세요. (예: 100)'); var a=document.getElementById('fuelL'); if(a){a.classList.add('bad'); a.focus();} return; }
+    if(!(odo>0)){ fuelShowWarn('전체 키로수를 숫자로 넣어 주세요. (예: 150,350)'); var b=document.getElementById('fuelOdo'); if(b){b.classList.add('bad'); b.focus();} return; }
+    var calc = fuelCalc();
+    var base = calc.last;
+    if(base && odo <= base.odo){
+      fuelShowWarn('직전 기록('+fmtKm(base.odo)+' km)보다 큰 전체 키로수를 넣어 주세요.');
+      var c = document.getElementById('fuelOdo'); if(c){ c.classList.add('bad'); c.focus(); }
+      return;
+    }
+    var rec = fuelNorm({
+      id:'FUEL-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase(),
+      d:d, L:L, odo:odo,
+      driver:(me&&me.name)||'', bus:(me&&me.bus)||'', at:new Date().toISOString(), pending:true
+    });
+    if(!rec) return;
+    fuel.push(rec);
+    fuelSaveLocal();
+    var lEl = document.getElementById('fuelL'), oEl = document.getElementById('fuelOdo');
+    if(lEl) lEl.value = '';
+    if(oEl) oEl.value = '';
+    if(dEl) dEl.value = todayISO();
+    fuelShowWarn('');
+    var pv = document.getElementById('fuelPreview'); if(pv) pv.innerHTML = '';
+    renderFuel();
+    var after = fuelCalc();
+    if(after.sorted.length===1){ toast('기준 등록 완료 · 다음 주유부터 연비 자동 계산'); }
+    else { toast('주유일보를 저장했습니다'+(after.avg!=null?(' · 평균 '+fmtEff(after.avg)+' km/L'):'')); }
+    fuelSync('add', {trip:fuelWire(rec)});
+    var bd = document.getElementById('fuelBody'); if(bd) bd.scrollTop = 0;
+  }
+  function fuelDelete(id){
+    var before = fuel.length;
+    fuel = fuel.filter(function(r){ return r.id!==id; });
+    if(fuel.length===before) return;
+    fuelSaveLocal();
+    renderFuel();
+    toast('주유 기록을 지웠습니다.');
+    fuelSync('delete', {id:id}, true);
+  }
+
+  /* ── 열기/닫기 (휴대폰 뒤로가기 포함) ── */
+  function openFuel(){
+    if(!me){ toast('본인 확인을 먼저 해 주세요.'); openGate(); return; }
+    var w = document.getElementById('fuelWrap');
+    if(!w) return;
+    fuelOpen = true;
+    w.hidden = false;
+    document.documentElement.classList.add('fuelmode');
+    var dEl = document.getElementById('fuelDate');
+    if(dEl && !dEl.value) dEl.value = todayISO();
+    fuelShowWarn('');
+    var pv = document.getElementById('fuelPreview'); if(pv) pv.innerHTML = '';
+    renderFuel();
+    try{ history.pushState({n3fuel:1}, ''); fuelHist = true; }catch(e){ fuelHist = false; }
+    var bd = document.getElementById('fuelBody'); if(bd) bd.scrollTop = 0;
+  }
+  function closeFuel(fromPop){
+    if(!fuelOpen) return;
+    fuelOpen = false;
+    var w = document.getElementById('fuelWrap');
+    if(w) w.hidden = true;
+    document.documentElement.classList.remove('fuelmode');
+    if(!fromPop && fuelHist){ fuelHist = false; try{ if(history.length>1) history.back(); }catch(e){} }
+  }
+
   function copyText(text, okMsg, failMsg){
     function done(ok){
       toast(ok ? (okMsg||'목적지를 복사했습니다.')
@@ -2203,6 +2769,7 @@
     renderTable();
     renderMobile();
     renderDriver();
+    renderFuel();
     tick();
   }
 
@@ -2231,6 +2798,20 @@
       return;
     }
     if(act==='refresh'){ pull(true); return; }
+    if(act==='fuelopen'){ openFuel(); return; }
+    if(act==='fuelclose'){ closeFuel(false); return; }
+    if(act==='fuelsave'){ fuelSubmit(); return; }
+    if(act==='fueldel'){
+      var fuId = el.dataset.id;
+      if(el.dataset.armed==='1'){ el.dataset.armed=''; el.classList.remove('on'); fuelDelete(fuId); return; }
+      el.dataset.armed='1';
+      el.classList.add('on');
+      el.innerHTML = '한 번 더';
+      setTimeout(function(){
+        if(el.isConnected && el.dataset.armed==='1'){ el.dataset.armed=''; el.classList.remove('on'); el.innerHTML='🗑<span>지우기</span>'; }
+      }, 4000);
+      return;
+    }
     if(act==='dvconfirm'){ confirmMe(); return; }
     if(act==='dvgatecancel'){ cancelGate(); return; }
     if(act==='dvstatus'){ setStatus(el.dataset.id, el.dataset.st); return; }
@@ -2406,6 +2987,14 @@
   });
 
   document.addEventListener('input', function(e){
+    if(e.target.id==='fuelOdo' || e.target.id==='fuelL'){
+      var raw = String(e.target.value);
+      var clean = (e.target.id==='fuelOdo') ? raw.replace(/[^0-9]/g,'') : raw.replace(/[^0-9.]/g,'').replace(/(\..*)\./,'$1');
+      if(clean!==raw) e.target.value = clean;
+      if(e.target.classList) e.target.classList.remove('bad');
+      fuelPreview();
+      return;
+    }
     if(e.target.classList && e.target.classList.contains('bad')) e.target.classList.remove('bad');
     if(e.target.name === 'memo') syncMemoCount(e.target);
     if(e.target.name === 'origin'){
@@ -2417,14 +3006,17 @@
   });
 
   document.addEventListener('keydown', function(e){
-    if(e.key==='Escape'){ closeSheet(); }
+    if(e.key==='Escape'){ if(fuelOpen) closeFuel(false); else closeSheet(); }
   });
+
+  window.addEventListener('popstate', function(){ if(fuelOpen){ fuelHist = false; closeFuel(true); } });
 
   window.addEventListener('resize', autoView);
 
   /* ══════════ 시작 ══════════ */
   me = meRead();
   applyUrlMe();
+  fuelLoad();
   autoView();
   renderFormPC();
   renderAll();
