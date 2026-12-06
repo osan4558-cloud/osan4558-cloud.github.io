@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="ko" data-view="pc" data-role="office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f1ea">
+<title>n3 버스 · 사무실</title>
+<meta name="description" content="n3 버스 사무실 PC 전용 — 배차 입력·수정과 전체 차량 상황판">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f0a400'/%3E%3Ctext x='32' y='45' font-family='Arial,Helvetica,sans-serif' font-size='30' font-weight='bold' text-anchor='middle' fill='%232a1c00'%3En3%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f3f1ea; --panel:#ffffff; --ink:#141821; --ink2:#39414f; --sub:#6b7382; --faint:#98a0ad;
+    --line:#e4e0d4; --line2:#efece3; --soft:#faf8f2;
+    --brand:#f0a400; --brand-deep:#8a5a00; --brand-soft:#fff6df;
+    --wait:#4a5462; --wait-soft:#edeff2;
+    --go:#d14526; --go-soft:#fdeae4;
+    --ok:#14784a; --ok-soft:#e6f3ec;
+    --danger:#b6251c;
+    --r:14px; --r2:11px;
+    --sh:0 1px 2px rgba(20,24,33,.05), 0 10px 26px -20px rgba(20,24,33,.45);
+    --num:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,sans-serif;
+    font-size:15px;line-height:1.45;word-break:keep-all;
+    -webkit-tap-highlight-color:transparent;
+  }
+  h1,h2,h3,p,figure{margin:0}
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+  input,select,textarea{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--brand-deep);outline-offset:2px}
+  .ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .num{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+  /* ─────────── 맨 위 안내 1줄 ─────────── */
+  .notice{
+    background:#e9e6db;color:#717885;border-bottom:1px solid #ded9cb;
+    font-size:11.5px;font-weight:600;letter-spacing:-.01em;line-height:1.35;
+    padding:4px 12px;text-align:center;
+  }
+
+  /* ─────────── 상단 바 ─────────── */
+  .top{position:sticky;top:0;z-index:40;background:rgba(243,241,234,.97);
+       -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .topInner{max-width:1440px;margin:0 auto;height:64px;padding:0 24px;display:flex;align-items:center;gap:16px}
+  .brand{display:flex;align-items:center;gap:9px;min-width:0}
+  .logo{
+    display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:27px;
+    border-radius:8px;background:var(--brand);color:#2a1c00;padding:0 6px;
+    font-family:var(--num);font-size:1.3rem;font-weight:800;letter-spacing:.01em;line-height:1;
+  }
+  .bname{font-size:1.0625rem;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+  .bdiv{width:1px;height:16px;background:#d8d3c5;margin:0 3px}
+  .bview{font-size:.8125rem;font-weight:700;color:var(--sub);white-space:nowrap}
+  .clock{margin-left:auto;text-align:right;line-height:1.05}
+  .clock b{display:block;font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .clock i{display:block;font-style:normal;font-size:.6875rem;font-weight:700;color:var(--sub);margin-top:3px}
+
+  .switch{display:flex;gap:2px;background:#e8e4d8;border:1px solid #ded9cb;border-radius:11px;padding:3px;flex:0 0 auto}
+  .switch button{
+    border-radius:8px;padding:7px 13px;font-size:.78125rem;font-weight:800;color:#5d6472;
+    white-space:nowrap;line-height:1.2;transition:background .12s,color .12s;
+  }
+  .switch button:hover{color:var(--ink)}
+  .switch button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(20,24,33,.14)}
+
+  /* ─────────── 화면 전환 ─────────── */
+  html[data-view="pc"] .mbmain{display:none}
+  html[data-view="mobile"] .pcmain{display:none}
+  html[data-view="mobile"] .topInner{max-width:460px;height:auto;padding:8px 12px 9px;flex-wrap:wrap;gap:8px}
+  html[data-view="mobile"] .brand{gap:7px}
+  html[data-view="mobile"] .logo{min-width:32px;height:23px;font-size:1.0625rem;border-radius:7px}
+  html[data-view="mobile"] .bname{font-size:.9375rem}
+  html[data-view="mobile"] .bview{font-size:.75rem}
+  html[data-view="mobile"] .bdiv{display:none}
+  html[data-view="mobile"] .bview::before{content:"· ";color:var(--faint)}
+  html[data-view="mobile"] .clock b{font-size:1rem}
+  html[data-view="mobile"] .clock i{font-size:.625rem}
+  html[data-view="mobile"] .switch{order:3;width:100%;padding:3px}
+  html[data-view="mobile"] .switch button{flex:1 1 0;padding:7px 4px;font-size:.75rem}
+
+  /* ─────────── 사무실 관제판 ─────────── */
+  .pcmain{max-width:1440px;margin:0 auto;padding:14px 24px 40px}
+
+  .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:12px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 15px 10px;box-shadow:var(--sh);position:relative;overflow:hidden}
+  .kpi .kl{font-size:.71875rem;font-weight:800;color:var(--sub);letter-spacing:-.005em;display:flex;align-items:center;gap:6px}
+  .kpi .kl::before{content:"";width:6px;height:6px;border-radius:50%;background:#c7c1b1}
+  .kpi .kv{font-size:1.75rem;font-weight:800;line-height:1.12;margin-top:3px;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+  .kpi .kv span{font-size:.8125rem;font-weight:800;color:var(--sub);margin-left:2px;letter-spacing:0}
+  .kpi .ks{font-size:.6875rem;font-weight:700;color:var(--faint);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kpi .ks b{font-weight:800}
+  .kpi .ks .warn{color:var(--go)}
+  .kpi .ks .good{color:var(--ok)}
+  .kpi.total .kl::before{background:var(--ink)}
+  .kpi.run .kl::before{background:var(--go)}
+  .kpi.run .kv{color:var(--go)}
+  .kpi.wait .kl::before{background:var(--wait)}
+  .kpi.done .kl::before{background:var(--ok)}
+  .kpi.done .kv{color:var(--ok)}
+  .kpi.rate .kl::before{background:var(--brand)}
+  .kbar{height:5px;border-radius:999px;background:#efeade;overflow:hidden;margin-top:6px}
+  .kbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#f0a400,#f2b93d)}
+
+  .cols{display:grid;grid-template-columns:376px minmax(0,1fr);gap:16px;align-items:start}
+  @media (max-width:1279px){
+    .cols{grid-template-columns:344px minmax(0,1fr)}
+    table.sched th:nth-child(7), table.sched td:nth-child(7){display:none}
+  }
+  @media (max-width:1179px){
+    .cols{grid-template-columns:minmax(0,1fr)}
+    .panel{position:static !important;max-height:none !important;overflow:visible !important}
+  }
+
+  /* 입력 패널 */
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);
+         position:sticky;top:80px;max-height:calc(100dvh - 96px);overflow:auto;overscroll-behavior:contain}
+  .phead{display:flex;align-items:center;gap:8px;padding:14px 16px 10px;border-bottom:1px solid var(--line2);position:sticky;top:0;background:#fff;z-index:2;border-radius:var(--r) var(--r) 0 0}
+  .phead h2{font-size:1rem;font-weight:800;letter-spacing:-.02em}
+  .pbadge{margin-left:auto;font-size:.6875rem;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--brand-soft);color:#7a5000;border:1px solid #f2e3bd;white-space:nowrap}
+  .pbadge.edit{background:var(--go-soft);color:#a33517;border-color:#f7d3c9}
+
+  .tripform{padding:12px 16px 14px}
+  .f{display:block;margin-bottom:9px;min-width:0}
+  .f > span{display:block;font-size:.71875rem;font-weight:800;color:var(--sub);margin-bottom:5px;letter-spacing:-.005em}
+  .f > span em{font-style:normal;font-weight:700;color:#a9a296;font-size:.6875rem;margin-left:4px}
+  .f input[type="text"],.f input[type="time"],.f input[type="date"],.f input[type="number"]{
+    width:100%;height:40px;border:1px solid #ddd8ca;border-radius:10px;background:#fff;
+    padding:0 11px;font-size:.9375rem;font-weight:600;color:var(--ink);
+  }
+  .f input::placeholder{color:#b3ac9e;font-weight:500}
+  .f input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(240,164,0,.16);outline:none}
+  .f input.bad{border-color:var(--danger);background:#fff5f4}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .fspan{grid-column:1 / -1}
+
+  .stops{display:flex;flex-direction:column;gap:6px}
+  .stoprow{display:flex;align-items:center;gap:6px;min-width:0}
+  .stoprow .sd{position:relative;flex:0 0 auto;display:flex;align-items:center}
+  .stoprow .sd input{position:absolute;opacity:0;width:1px;height:1px}
+  .stoprow .sd span{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;border:1.5px solid #d6d0c1;background:#fff;color:transparent;font-size:.8125rem;font-weight:800;line-height:1}
+  .stoprow .sd input:checked + span{background:var(--ok);border-color:var(--ok);color:#fff}
+  .stoprow .sd input:focus-visible + span{outline:2px solid var(--brand-deep);outline-offset:2px}
+  .stoprow .sname{flex:1 1 auto;min-width:0;height:36px;border:1px solid #e3ded1;border-radius:9px;background:#fdfcf8;padding:0 9px;font-size:.875rem;font-weight:600}
+  .stoprow .sdel{flex:0 0 auto;width:28px;height:28px;border-radius:8px;color:#a49c8d;font-size:1.125rem;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+  .stoprow .sdel:hover{background:#f6eee7;color:var(--danger)}
+  .addstop{margin-top:7px;display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 11px;border:1px dashed #cfc8b7;border-radius:9px;font-size:.78125rem;font-weight:800;color:#6d6555;background:#fbf9f3}
+  .addstop:hover{border-color:var(--brand);color:#7a5000;background:var(--brand-soft)}
+
+  .factions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;padding-top:11px;border-top:1px dashed var(--line)}
+  .btn{min-height:42px;padding:0 14px;border-radius:10px;font-size:.875rem;font-weight:800;border:1px solid #ddd8ca;background:#fff;color:var(--ink2);display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+  .btn:hover{background:#fbfaf6}
+  .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff;flex:1 1 130px}
+  .btn.primary:hover{background:#242a36}
+  .btn.danger{color:var(--danger);border-color:#efd6d2;background:#fffaf9}
+  .btn.danger:hover{background:#fdeeea}
+  .btn.danger.armed{background:var(--danger);border-color:var(--danger);color:#fff}
+  .formnote{font-size:.6875rem;font-weight:600;color:#9c9587;line-height:1.45;margin-top:7px}
+
+  /* 상황판 */
+  .board{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;min-width:0}
+  .bhead{border-bottom:1px solid var(--line2)}
+  .brow1{display:flex;align-items:center;gap:12px;padding:12px 16px 9px;flex-wrap:wrap}
+  .brow1 h2{font-size:1.0625rem;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .cnt{font-size:.75rem;font-weight:800;color:#6d6555;background:#f1eee4;border:1px solid #e5e0d2;border-radius:999px;padding:2px 9px;letter-spacing:0}
+  .bspace{flex:1 1 auto}
+  .datenav{display:flex;align-items:center;gap:2px;background:#f7f5ee;border:1px solid #e7e2d5;border-radius:10px;padding:2px}
+  .datenav > button{width:28px;height:30px;border-radius:8px;color:#6b7382;font-size:1.0625rem;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+  .datenav > button:hover{background:#ece8dc;color:var(--ink)}
+  .datenav .dtext{text-align:center;padding:0 4px;min-width:112px;line-height:1.1}
+  .datenav .dtext b{display:block;font-size:.8125rem;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+  .datenav .dtext span{display:block;font-size:.625rem;font-weight:800;color:var(--brand-deep);margin-top:1px}
+  .datenav .todaybtn{width:auto;padding:0 8px;font-size:.6875rem;font-weight:800;color:#6d6555;border-left:1px solid #e7e2d5;border-radius:0 8px 8px 0;margin-left:2px;height:24px}
+  .xbtn{height:34px;padding:0 12px;border:1px solid #ddd8ca;border-radius:10px;font-size:.78125rem;font-weight:800;color:var(--ink2);background:#fff;display:inline-flex;align-items:center;gap:6px;box-shadow:0 1px 1px rgba(20,24,33,.04)}
+  .xbtn:hover{background:#f7f9f5;border-color:#c9d8c4;color:#1d613e}
+  .xbtn > span{font-size:.9375rem;line-height:1;color:#1d613e;font-weight:800}
+
+  .brow2{display:flex;align-items:center;gap:7px;padding:0 16px 11px;flex-wrap:wrap}
+  .chip{border:1px solid #e0dbcd;background:#fff;border-radius:999px;padding:5px 11px;font-size:.75rem;font-weight:800;color:#5d6472;display:inline-flex;align-items:center;gap:5px;line-height:1.3}
+  .chip b{font-weight:800;font-size:.6875rem;color:#8d8676;background:#f2efe6;border-radius:999px;padding:1px 5px}
+  .chip:hover{border-color:#cfc8b7;color:var(--ink)}
+  .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .chip[aria-pressed="true"] b{background:rgba(255,255,255,.18);color:#fff}
+  .bhint{margin-left:auto;font-size:.6875rem;font-weight:700;color:#a9a296;white-space:nowrap}
+
+  .tablewrap{overflow-x:auto}
+  table.sched{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;min-width:700px}
+  table.sched th{
+    background:var(--soft);text-align:left;font-size:.6875rem;font-weight:800;color:#8d8676;
+    letter-spacing:0;padding:9px 10px;border-bottom:1px solid var(--line2);white-space:nowrap;
+  }
+  table.sched td{padding:11px 10px;border-bottom:1px solid var(--line2);vertical-align:middle;font-size:.8125rem}
+  table.sched tr:last-child td{border-bottom:0}
+  table.sched tbody tr{cursor:pointer}
+  table.sched tbody tr:hover td{background:#fdfbf5}
+  table.sched tbody tr.sel td{background:#fffaeb}
+  table.sched tbody tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--brand)}
+  table.sched tbody tr.fresh td{animation:fresh 1.6s ease-out}
+  @keyframes fresh{0%{background:#fff3cf}100%{background:transparent}}
+  table.sched .r-n{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  .pill{display:inline-flex;align-items:center;gap:5px;font-size:.6875rem;font-weight:800;padding:3px 8px;border-radius:7px;white-space:nowrap;line-height:1.3}
+  .pill::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 auto}
+  .pill.w{background:var(--wait-soft);color:#3c4552}
+  .pill.r{background:var(--go-soft);color:#ad3819}
+  .pill.d{background:var(--ok-soft);color:#116b41}
+  .pill.solid{color:#fff}
+  .pill.solid.w{background:#4a5462}
+  .pill.solid.r{background:#cf4223}
+  .pill.solid.d{background:#127546}
+  .pill.solid::before{display:none}
+
+  .tm{font-size:.875rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1.2}
+  .lateb{display:inline-block;margin-top:3px;font-size:.625rem;font-weight:800;color:#a33a17;background:#fdeae4;border-radius:5px;padding:1px 5px;white-space:nowrap}
+  .lateb.over{color:#8a4b00;background:#fff2d6}
+  .rt{font-size:.84375rem;font-weight:800;letter-spacing:-.02em;line-height:1.3}
+  .rtm{font-size:.6875rem;font-weight:600;color:#9c9587;margin-top:2px}
+  .vh{font-size:.78125rem;font-weight:800;letter-spacing:-.01em;line-height:1.3}
+  .vht{font-size:.6875rem;font-weight:600;color:#9c9587;margin-top:2px}
+  .drv{font-size:.8125rem;font-weight:700}
+  .prog{display:flex;align-items:center;gap:6px}
+  .pbar{flex:1 1 auto;height:6px;border-radius:999px;background:#efeade;overflow:hidden;min-width:22px}
+  .pbar i{display:block;height:100%;border-radius:999px}
+  .pb-wait{background:#c3bdad}
+  .pb-run{background:var(--go)}
+  .pb-done{background:var(--ok)}
+  .prog span{font-size:.6875rem;font-weight:800;color:#6d6555;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  .seg{display:inline-flex;border:1px solid #e0dbcd;border-radius:9px;overflow:hidden;background:#fff}
+  .seg button{padding:6px 6px;font-size:.65625rem;font-weight:800;color:#8d8676;background:#fff;line-height:1.2;white-space:nowrap;letter-spacing:-.02em}
+  .seg button + button{border-left:1px solid var(--line2)}
+  .seg button:hover{background:#f8f6ef;color:var(--ink)}
+  .seg button.on{color:#fff}
+  .seg button.on[data-st="wait"]{background:#5a6472}
+  .seg button.on[data-st="run"]{background:#cf4223}
+  .seg button.on[data-st="done"]{background:#127546}
+  .seg button.on:hover{filter:brightness(1.05)}
+
+  .empty{padding:34px 18px;text-align:center;color:#9c9587;font-size:.8125rem;font-weight:600;line-height:1.6}
+  .empty b{display:block;color:var(--ink2);font-size:.9375rem;font-weight:800;margin-bottom:4px}
+
+  .bfoot{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--soft);border-top:1px solid var(--line2);font-size:.71875rem;font-weight:700;color:#7d7667;flex-wrap:wrap}
+  .bfoot b{color:var(--ink2);font-weight:800}
+  .bfoot .right{margin-left:auto;display:flex;align-items:center;gap:14px}
+  .legend{display:flex;align-items:center;gap:10px}
+  .legend span{display:inline-flex;align-items:center;gap:4px}
+  .legend i{width:7px;height:7px;border-radius:50%;display:inline-block}
+
+  /* ─────────── 관리자 폰 관제 ─────────── */
+  .mbmain{max-width:460px;margin:0 auto;padding:10px 12px 92px}
+  .mbdate{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:5px 8px;box-shadow:var(--sh);margin-bottom:8px}
+  .mbdate button{width:34px;height:34px;border-radius:9px;font-size:1.125rem;color:#6b7382;display:inline-flex;align-items:center;justify-content:center}
+  .mbdate button:active{background:#f0ece0}
+  .mbdate .dtext{flex:1 1 auto;text-align:center;line-height:1.15;min-width:0}
+  .mbdate .dtext b{display:block;font-size:.9375rem;font-weight:800;letter-spacing:-.02em}
+  .mbdate .dtext span{display:block;font-size:.6875rem;font-weight:800;color:var(--brand-deep);margin-top:1px}
+
+  .mbnote{background:var(--brand-soft);border:1px solid #f2e3bd;border-radius:11px;padding:8px 11px;font-size:.75rem;font-weight:700;color:#7a5a13;margin-bottom:8px;line-height:1.4}
+  .mbnote b{font-weight:800;color:#5d4300}
+  .mbnote em{font-style:normal;font-weight:800;color:#b03d1d}
+
+  .mbchips{display:flex;gap:6px;margin-bottom:10px}
+  .mbchips .chip{flex:1 1 0;justify-content:center;padding:8px 2px;font-size:.75rem;border-radius:11px;min-width:0}
+  .mbchips .chip b{padding:0 4px;font-size:.625rem}
+  .mbchips .chip .n{font-weight:800;font-variant-numeric:tabular-nums}
+  .mbchips .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+
+  .mcard{background:var(--panel);border:1px solid var(--line);border-left:5px solid #c3bdad;border-radius:15px;padding:13px 14px 13px 13px;box-shadow:var(--sh);margin-bottom:10px}
+  .mcard.s-run{border-left-color:#cf4223}
+  .mcard.s-done{border-left-color:#127546}
+  .mcard.s-wait{border-left-color:#8b93a1}
+  .mc-top{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+  .mc-time{margin-left:auto;font-size:1.375rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+  .mc-route{font-size:1.03125rem;font-weight:800;letter-spacing:-.025em;line-height:1.3;margin-bottom:5px}
+  .mc-meta{font-size:.78125rem;font-weight:600;color:#6b7382;line-height:1.45}
+  .mc-meta b{font-weight:800;color:var(--ink2)}
+  .mc-prog{display:flex;align-items:center;gap:9px;margin:11px 0 12px}
+  .mc-prog .pbar{height:8px}
+  .mc-prog span{font-size:.75rem;font-weight:800;color:#5d6472;white-space:nowrap}
+  .mc-acts{display:flex;gap:7px}
+  .mbtn{min-height:46px;border-radius:12px;font-size:.90625rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 12px;flex:1 1 auto;letter-spacing:-.02em;white-space:nowrap;border:1px solid transparent}
+  .mbtn.go{background:#cf4223;color:#fff}
+  .mbtn.done{background:#127546;color:#fff}
+  .mbtn.back{background:#fff;color:#5d6472;border-color:#dcd6c7;font-size:.875rem;flex:0 1 auto}
+  .mbtn.ghost{background:#fff;color:#5d6472;border-color:#dcd6c7;flex:0 0 auto;padding:0 11px;font-size:.8125rem}
+  .mbtn:active{filter:brightness(.96)}
+  .mc-stops{display:none;margin-top:11px;border-top:1px dashed var(--line);padding-top:9px}
+  .mc-stops.open{display:block}
+  .mstop{display:flex;align-items:center;gap:9px;min-height:42px}
+  .mstop input{position:absolute;opacity:0;width:1px;height:1px}
+  .mstop .box{width:24px;height:24px;border-radius:7px;border:1.5px solid #d6d0c1;background:#fff;display:inline-flex;align-items:center;justify-content:center;color:transparent;font-size:.75rem;font-weight:800;flex:0 0 auto}
+  .mstop input:checked + .box{background:#127546;border-color:#127546;color:#fff}
+  .mstop input:focus-visible + .box{outline:2px solid var(--brand-deep);outline-offset:2px}
+  .mstop span.nm{font-size:.875rem;font-weight:700;color:var(--ink2);line-height:1.3}
+  .mstop input:checked ~ span.nm{color:#9aa39b;text-decoration:line-through}
+  .mstop:last-child{padding-bottom:2px}
+  .mstop .ord{font-size:.625rem;font-weight:800;color:#a9a296;width:14px;flex:0 0 auto;text-align:center}
+  .mstop .pp{font-size:.5625rem;font-weight:800;color:#8d8678;width:26px;flex:0 0 auto;text-align:center;letter-spacing:-.02em}
+
+  .mbempty{background:#fff;border:1px dashed #ddd8ca;border-radius:14px;padding:28px 16px;text-align:center;color:#9c9587;font-size:.8125rem;font-weight:600;line-height:1.6}
+  .mbempty b{display:block;color:var(--ink2);font-size:.9375rem;font-weight:800;margin-bottom:4px}
+
+  .fab{
+    position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+    width:min(436px,calc(100% - 24px));height:54px;border-radius:14px;background:var(--ink);color:#fff;
+    font-size:1rem;font-weight:800;letter-spacing:-.02em;box-shadow:0 10px 24px -10px rgba(20,24,33,.6);
+    display:flex;align-items:center;justify-content:center;gap:6px;z-index:50;
+  }
+  .fab:active{background:#242a36}
+
+  /* 시트 */
+  .sheet{position:fixed;inset:0;z-index:70;display:none}
+  .sheet.open{display:block}
+  .sheet .backdrop{position:absolute;inset:0;background:rgba(14,17,22,.46)}
+  .sheetbody{
+    position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:min(460px,100%);
+    max-height:90dvh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;
+    padding:0 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px -12px rgba(14,17,22,.4);
+    animation:up .18s ease-out;
+  }
+  @keyframes up{from{transform:translate(-50%,14px);opacity:.6}to{transform:translate(-50%,0);opacity:1}}
+  .shead{display:flex;align-items:center;gap:10px;padding:14px 0 10px;position:sticky;top:0;background:#fff;z-index:2;border-bottom:1px solid var(--line2)}
+  .shead h2{font-size:1rem;font-weight:800;letter-spacing:-.02em}
+  .xclose{margin-left:auto;width:36px;height:36px;border-radius:10px;font-size:1.375rem;line-height:1;color:#7d7667;display:inline-flex;align-items:center;justify-content:center;background:#f6f3ea}
+  .sheetbody .tripform{padding:12px 2px 4px}
+  .sheetbody .factions{position:sticky;bottom:0;background:#fff;padding-bottom:4px}
+
+  /* 알림 */
+  #toast{
+    position:fixed;left:50%;bottom:24px;transform:translate(-50%,14px);z-index:90;
+    background:#141821;color:#fff;font-size:.8125rem;font-weight:700;padding:10px 16px;border-radius:999px;
+    box-shadow:0 10px 24px -10px rgba(14,17,22,.6);opacity:0;pointer-events:none;transition:opacity .16s,transform .16s;
+    max-width:calc(100% - 32px);text-align:center;
+  }
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+  html[data-view="mobile"] #toast{bottom:calc(78px + env(safe-area-inset-bottom))}
+
+  /* ─────────── 실시간 연결 표시 ─────────── */
+  .live{display:inline-flex;align-items:center;gap:5px;font-size:.6875rem;font-weight:800;color:var(--sub);background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 9px;white-space:nowrap;line-height:1.2}
+  .live i{width:7px;height:7px;border-radius:50%;background:#c7c1b1;flex:0 0 auto}
+  .live.on{color:#14784a;border-color:#cfe4d8}
+  .live.on i{background:#127546;box-shadow:0 0 0 3px #e6f3ec}
+  .live.bad{color:#b6251c;border-color:#efd3cf}
+  .live.bad i{background:#b6251c}
+
+  /* ─────────── 기사님 폰 ─────────── */
+  html[data-view="pc"] .dvmain, html[data-view="mobile"] .dvmain{display:none}
+  html[data-view="driver"] .pcmain, html[data-view="driver"] .mbmain{display:none}
+  html[data-view="driver"] .topInner{max-width:540px;height:auto;padding:8px 12px 9px;flex-wrap:wrap;gap:8px}
+  html[data-view="driver"] .bdiv{display:none}
+  html[data-view="driver"] .bview::before{content:"· ";color:var(--faint)}
+  html[data-view="driver"] .clock b{font-size:1rem}
+  html[data-view="driver"] .clock i{font-size:.625rem}
+  html[data-view="driver"] .switch{order:3;width:100%;padding:3px}
+  html[data-view="driver"] .switch button{flex:1 1 0;padding:7px 3px;font-size:.71875rem}
+  .dvmain{max-width:540px;margin:0 auto;padding:12px 12px calc(30px + env(safe-area-inset-bottom))}
+  .dvhead{padding:2px 0 10px}
+  .dvbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .dvnv{display:flex;align-items:center;gap:1px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:3px}
+  .dvnv button{width:34px;height:36px;border-radius:9px;font-size:1.125rem;font-weight:800;color:#5d6472;line-height:1}
+  .dvnv button:active{background:#f1eee5}
+  .dvnv .dvtxt{padding:0 4px;text-align:center;min-width:108px}
+  .dvnv .dvtxt b{display:block;font-size:.875rem;font-weight:800;letter-spacing:-.02em}
+  .dvnv .dvtxt span{display:block;font-size:.6875rem;font-weight:700;color:var(--sub);margin-top:1px}
+  .dvpick{margin-left:auto;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 8px 4px 10px}
+  .dvpick span{font-size:.75rem;font-weight:800;color:var(--sub);white-space:nowrap}
+  .dvpick select{border:0;background:transparent;font-size:.875rem;font-weight:800;padding:5px 0;max-width:132px}
+  .dvnote{margin-top:8px;display:flex;align-items:center;gap:8px;font-size:.75rem;font-weight:700;color:var(--sub)}
+  .dvcard{background:#fff;border:1px solid var(--line);border-left:5px solid #97a0ad;border-radius:16px;box-shadow:var(--sh);padding:13px 14px 14px;margin-bottom:12px}
+  .dvcard.s-run{border-left-color:#cf4223}
+  .dvcard.s-done{border-left-color:#127546}
+  .dvtop{display:flex;align-items:center;gap:9px}
+  .dvtime{font-size:1.5rem;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
+  .dvseq{margin-left:auto;font-size:.6875rem;font-weight:800;color:var(--faint);white-space:nowrap}
+  .dvroute{font-size:1.0625rem;font-weight:800;line-height:1.3;margin:7px 0 3px;letter-spacing:-.02em}
+  .dvmeta{font-size:.8125rem;font-weight:700;color:var(--sub);line-height:1.35}
+  .dvmemo{margin-top:6px;font-size:.78125rem;font-weight:800;color:var(--brand-deep);background:var(--brand-soft);border:1px solid #f6e6bd;border-radius:8px;padding:5px 9px;display:inline-block}
+  .dvstops{margin:12px 0 10px;display:flex;flex-direction:column;gap:6px}
+  .dvstop{display:flex;align-items:center;gap:10px;min-height:48px;border:1px solid #e6e1d4;border-radius:12px;background:#fcfbf7;padding:0 11px;text-align:left;width:100%}
+  .dvstop i{width:23px;height:23px;border-radius:50%;background:#e3dfd4;color:#5d6472;font-style:normal;font-size:.6875rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .dvstop span{flex:1 1 auto;font-size:.9375rem;font-weight:700;color:var(--ink2);line-height:1.25}
+  .dvstop em{font-style:normal;font-size:.6875rem;font-weight:800;color:#8d8678;border:1px solid #ddd8ca;border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .dvstop[aria-pressed="true"]{background:var(--ok-soft);border-color:#bfe0cd}
+  .dvstop[aria-pressed="true"] i{background:var(--ok);color:#fff}
+  .dvstop[aria-pressed="true"] span{color:#3f6b54;text-decoration:line-through}
+  .dvstop[aria-pressed="true"] em{color:#fff;background:var(--ok);border-color:var(--ok)}
+  .dvbign{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}
+  .dvstage{min-height:58px;border-radius:13px;font-size:1rem;font-weight:800;letter-spacing:-.02em;background:#fff;border:1.5px solid #ded9cb;color:#5d6472}
+  .dvstage:active{filter:brightness(.97)}
+  .dvstage[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .dvstage[data-st="run"][aria-pressed="true"]{background:var(--go);border-color:var(--go)}
+  .dvstage[data-st="done"][aria-pressed="true"]{background:var(--ok);border-color:var(--ok)}
+  .dvacts{display:flex;gap:6px;margin-top:8px}
+  .dvcopy{flex:1 1 auto;min-height:48px;border-radius:12px;background:#fff6df;border:1.5px solid #f0d79a;color:#8a5a00;font-size:.875rem;font-weight:800}
+  .dvcopy:active{background:#fdeecb}
+  .dvempty{background:#fff;border:1px dashed #ddd8ca;border-radius:14px;padding:30px 16px;text-align:center;color:#9c9587;font-size:.8125rem;font-weight:600;line-height:1.6}
+  .dvempty b{display:block;color:var(--ink2);font-size:.9375rem;font-weight:800;margin-bottom:4px}
+
+  /* ─────────── 역할 전용 화면 (다른 역할 전환 탭 숨김) ─────────── */
+  html[data-role="office"] .switch,
+  html[data-role="admin"] .switch,
+  html[data-role="driver"] .switch,
+  html.solo .switch{display:none !important}
+
+  /* ─────────── 경로 입력 (출발지 · 경유지 · 도착지) ─────────── */
+  .rpts{display:flex;flex-direction:column;gap:6px}
+  .rpt{display:flex;align-items:center;gap:6px;min-width:0}
+  .rpt .tag{flex:0 0 auto;min-width:46px;text-align:center;font-size:.6875rem;font-weight:800;padding:5px 3px;border-radius:7px;line-height:1.2;letter-spacing:-.01em}
+  .rpt .tag.s{background:#e9edf3;color:#3c4552}
+  .rpt .tag.v{background:#f1eee4;color:#7d7460}
+  .rpt .tag.e{background:#fdeae4;color:#a63b1d}
+  .rpt .rt-name{flex:1 1 auto;min-width:0;height:38px;border:1px solid #ddd8ca;border-radius:9px;background:#fff;padding:0 10px;font-size:.9375rem;font-weight:600}
+  .rpt .rt-name:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(240,164,0,.16);outline:none}
+  .rpt .rt-name.bad{border-color:var(--danger);background:#fff5f4}
+  .rpt.via .vd{position:relative;flex:0 0 auto;display:flex;align-items:center}
+  .rpt.via .vd input{position:absolute;opacity:0;width:1px;height:1px}
+  .rpt.via .vd span{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;border:1.5px solid #d6d0c1;background:#fff;color:transparent;font-size:.8125rem;font-weight:800;line-height:1}
+  .rpt.via .vd input:checked + span{background:var(--ok);border-color:var(--ok);color:#fff}
+  .rpt.via .vd input:focus-visible + span{outline:2px solid var(--brand-deep);outline-offset:2px}
+  .rpt .rdel{flex:0 0 auto;width:28px;height:28px;border-radius:8px;color:#a49c8d;font-size:1.125rem;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+  .rpt .rdel:hover{background:#f6eee7;color:var(--danger)}
+  .f em.vsum{font-style:normal;font-weight:800;color:var(--brand-deep)}
+  .f em.req{font-style:normal;font-weight:800;color:#b03d1d;background:#fdeae4;border-radius:5px;padding:1px 4px;margin-left:4px;font-size:.625rem}
+  .f textarea{width:100%;border:1px solid #ddd8ca;border-radius:10px;background:#fff;padding:8px 11px;font-size:.9375rem;font-weight:600;line-height:1.45;resize:vertical;min-height:54px;font-family:inherit}
+  .f textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(240,164,0,.16);outline:none}
+  .f textarea::placeholder{color:#b3ac9e;font-weight:500}
+  .f .cnt100{float:right;font-style:normal;font-size:.6875rem;font-weight:800;color:#a9a296;font-variant-numeric:tabular-nums;letter-spacing:0}
+  .f .cnt100.max{color:var(--go)}
+
+  /* ─────────── 손님(단체) · 전화 걸기 ─────────── */
+  .custline{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .custname{font-size:.84375rem;font-weight:800;color:#2f3a4a;min-width:0}
+  .custname em{font-style:normal;font-weight:800;color:#8d8676;font-size:.6875rem;margin-right:4px}
+  .callbtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:0 11px;border-radius:9px;background:#eef6f0;border:1px solid #cfe4d8;color:#14784a;font-size:.78125rem;font-weight:800;text-decoration:none;white-space:nowrap}
+  .callbtn:hover{background:#e3f1e8}
+  .callbtn.big{min-height:48px;width:100%;border-radius:12px;font-size:.96875rem;margin-top:9px;gap:7px}
+  .callbtn.none{background:#f6f3ea;border-color:#e4e0d4;color:#9c9587;pointer-events:none;font-weight:700}
+  .dvcallwrap{margin-top:8px}
+
+  /* ─────────── 기사님 화면 경로 (출발지·경유지·도착지) ─────────── */
+  .dvroute2{display:flex;flex-direction:column;gap:6px;margin:10px 0 8px}
+  .dvpoint{display:flex;align-items:center;gap:9px;min-height:46px;border:1px solid #e6e1d4;border-radius:12px;background:#fcfbf7;padding:0 11px}
+  .dvpoint i{width:22px;height:22px;border-radius:50%;background:#e3dfd4;flex:0 0 auto}
+  .dvpoint b{flex:0 0 auto;font-size:.625rem;font-weight:800;color:#8d8678;letter-spacing:-.01em;min-width:24px}
+  .dvpoint span{flex:1 1 auto;font-size:.9375rem;font-weight:800;color:var(--ink2);line-height:1.25}
+  .dvpoint.start{border-left:4px solid #6b7382}
+  .dvpoint.start i{background:#6b7382}
+  .dvpoint.end{border-left:4px solid #cf4223}
+  .dvpoint.end i{background:#cf4223}
+  .dvpoint.on span{color:#9aa39b;text-decoration:line-through}
+  .dvmemo2{margin-top:8px;background:var(--brand-soft);border:1px solid #f6e6bd;border-radius:10px;padding:7px 10px;font-size:.8125rem;font-weight:700;color:#7a5a13;line-height:1.45}
+  .dvmemo2 b{display:block;font-size:.625rem;font-weight:800;color:#a98b3c;margin-bottom:2px;letter-spacing:0}
+  .mcmemo{margin-top:6px;background:var(--brand-soft);border:1px solid #f6e6bd;border-radius:9px;padding:6px 9px;font-size:.75rem;font-weight:700;color:#7a5a13;line-height:1.4}
+  .mcmemo b{font-size:.625rem;color:#a98b3c;margin-right:5px}
+
+  /* ─────────── 기사님 위치(공유·관제) ─────────── */
+  .geoline{margin-top:3px;font-size:.65625rem;font-weight:800;color:#14784a;white-space:nowrap;letter-spacing:-.01em}
+  .geoline a{color:#14784a;text-decoration:underline}
+  .geoline.stale{color:#9c9587}
+  .geoline.stale a{color:#9c9587}
+  .geoline.none{color:#b3ac9e;font-weight:700}
+  .mc-geo{margin-top:5px}
+  .mc-geo .geoline{font-size:.71875rem}
+  .dvgeo{flex:0 0 auto;min-height:48px;border-radius:12px;background:#fff;border:1.5px solid #cfe4d8;color:#14784a;font-size:.8125rem;font-weight:800;padding:0 11px;white-space:nowrap}
+  .dvgeo.on{background:#127546;border-color:#127546;color:#fff}
+  .dvgeoState{margin-top:7px;font-size:.71875rem;font-weight:800;color:#14784a;line-height:1.4}
+  .dvgeoState.off{color:#a9a296;font-weight:700}
+  .dvgeoState b{font-variant-numeric:tabular-nums}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important}
+  }
+</style>
+</head>
+<body>
+
+<div class="notice">구글 시트 공용 장부와 실시간으로 연결됩니다. 10초마다 자동으로 새로고침되고, 바꾸면 바로 저장됩니다.</div>
+
+<header class="top">
+  <div class="topInner">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">n3</span>
+      <span class="bname">버스</span>
+      <span class="bdiv" aria-hidden="true"></span>
+      <span class="bview" id="viewLabel">사무실 관제판</span>
+    </div>
+    <div class="clock">
+      <b id="clock">--:--</b>
+      <i id="clockDate">--</i>
+    </div>
+    <span class="live" id="liveDot" data-act="refresh" title="눌러서 지금 새로고침"><i aria-hidden="true"></i><span id="liveTxt">연결 확인 중</span></span>
+    <div class="switch" id="viewSwitch" role="group" aria-label="화면 전환">
+      <button type="button" data-act="view" data-setview="pc" id="btnPc" aria-pressed="true">사무실 PC 관제</button>
+      <button type="button" data-act="view" data-setview="mobile" id="btnMb" aria-pressed="false">관리자 폰 관제</button>
+      <button type="button" data-act="view" data-setview="driver" id="btnDv" aria-pressed="false">기사님 폰</button>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════ 사무실 PC 관제판 ══════════ -->
+<main class="pcmain">
+  <section class="kpis" id="kpis" aria-label="오늘 배차 요약"></section>
+
+  <div class="cols">
+    <aside class="panel" aria-label="배차 입력·수정">
+      <div id="pcFormHost"></div>
+    </aside>
+
+    <section class="board" aria-label="전체 차량 상황판">
+      <div class="bhead">
+        <div class="brow1">
+          <h2>전체 차량 상황판 <span class="cnt" id="boardCount">0건</span></h2>
+          <div class="bspace"></div>
+          <div class="datenav">
+            <button type="button" data-act="date" data-delta="-1" aria-label="이전 날">‹</button>
+            <div class="dtext"><b id="pcDate">—</b><span id="pcDateSub"></span></div>
+            <button type="button" data-act="date" data-delta="1" aria-label="다음 날">›</button>
+            <button type="button" class="todaybtn" data-act="date" data-delta="0">오늘</button>
+          </div>
+          <button type="button" class="xbtn" data-act="excel"><span aria-hidden="true">↓</span> 엑셀 파일로 받기</button>
+        </div>
+        <div class="brow2">
+          <div id="pcChips" style="display:flex;gap:7px;flex-wrap:wrap"></div>
+          <span class="bhint">행을 누르면 왼쪽에서 수정합니다</span>
+        </div>
+      </div>
+
+      <div class="tablewrap">
+        <table class="sched">
+          <colgroup>
+            <col style="width:84px"><col style="width:76px"><col><col style="width:150px">
+            <col style="width:74px"><col style="width:108px"><col style="width:88px"><col style="width:196px">
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col">상태</th>
+              <th scope="col">출발</th>
+              <th scope="col">출발지 → 도착지</th>
+              <th scope="col">차량·차종</th>
+              <th scope="col">기사님</th>
+              <th scope="col">운행</th>
+              <th scope="col" style="text-align:right">금액</th>
+              <th scope="col">빠른 변경</th>
+            </tr>
+          </thead>
+          <tbody id="schedBody"></tbody>
+        </table>
+      </div>
+      <div class="bfoot" id="schedFoot"></div>
+    </section>
+  </div>
+</main>
+
+<!-- ══════════ 관리자 폰 관제 ══════════ -->
+<main class="mbmain">
+  <div class="mbdate">
+    <button type="button" data-act="date" data-delta="-1" aria-label="이전 날">‹</button>
+    <div class="dtext"><b id="mbDate">—</b><span id="mbDateSub"></span></div>
+    <button type="button" data-act="date" data-delta="1" aria-label="다음 날">›</button>
+  </div>
+  <div class="mbnote" id="mbNote"></div>
+  <div class="mbchips" id="mbChips"></div>
+  <div id="mbList"></div>
+  <button type="button" class="fab" data-act="openadd">＋ 배차 추가</button>
+
+  <div class="sheet" id="sheet" aria-hidden="true">
+    <div class="backdrop" data-act="closesheet"></div>
+    <div class="sheetbody" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="shead">
+        <h2 id="sheetTitle">간편 배차 추가</h2>
+        <button type="button" class="xclose" data-act="closesheet" aria-label="닫기">×</button>
+      </div>
+      <div id="sheetBody"></div>
+    </div>
+  </div>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- ══════════ 기사님 폰 ══════════ -->
+<main class="dvmain">
+  <div class="dvhead">
+    <div class="dvbar">
+      <div class="dvnv">
+        <button type="button" data-act="date" data-delta="-1" aria-label="이전 날">‹</button>
+        <div class="dvtxt"><b id="dvDate">—</b><span id="dvDateSub"></span></div>
+        <button type="button" data-act="date" data-delta="1" aria-label="다음 날">›</button>
+      </div>
+      <label class="dvpick"><span>기사님</span><select id="dvDriver" aria-label="기사님 고르기"></select></label>
+    </div>
+    <div class="dvnote"><span id="dvNote">오늘 배차를 불러오는 중입니다.</span></div>
+  </div>
+  <div id="dvList"></div>
+</main>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ══════════ 저장 (이 기기) ══════════ */
+  var KEY = 'n3bus:control:v1';
+  var DISK = null;
+  try{ DISK = window['local' + 'Storage']; }catch(e){ DISK = null; }
+  var store = (function(){
+    var mem = null, ok = !!DISK;
+    try{ var k='__n3t'; DISK.setItem(k,'1'); DISK.removeItem(k); }
+    catch(e){ ok = false; }
+    return {
+      read: function(){
+        try{ if(ok){ var raw = DISK.getItem(KEY); if(raw) return JSON.parse(raw); } }catch(e){}
+        return mem;
+      },
+      write: function(v){
+        mem = v;
+        try{ if(ok) DISK.setItem(KEY, JSON.stringify(v)); }catch(e){}
+      }
+    };
+  })();
+
+  /* ══════════ 실시간 연동 (구글 시트 공용 장부 · 앱스 스크립트 웹 앱) ══════════ */
+  var API_URL = 'https://script.google.com/macros/s/AKfycbyVVs4AfKa3LYHDa8iKUjbfahRlsAuzTL0NnUObq36vFwfdRI4RN8CAXNQOkNeHFBQg_Q/exec';
+  var POLL_MS = 10000;
+  var sync = { ok:false, at:null, err:'', busy:false, seq:0 };
+
+  /* ══════════ 날짜·숫자 도우미 ══════════ */
+  var WD = ['일','월','화','수','목','금','토'];
+  function pad2(n){ return (n<10?'0':'')+n; }
+  function isoOf(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+  function todayISO(){ return isoOf(new Date()); }
+  function dateObj(s){ var p=String(s).split('-'); return new Date(+p[0], (+p[1])-1, +p[2]); }
+  function addDays(s,n){ var d=dateObj(s); d.setDate(d.getDate()+n); return isoOf(d); }
+  function fmtDate(s){ var d=dateObj(s); return (d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WD[d.getDay()]+')'; }
+  function relDay(s){
+    var diff = Math.round((dateObj(s)-dateObj(todayISO()))/86400000);
+    return diff===0 ? '오늘' : diff===1 ? '내일' : diff===-1 ? '어제' : (diff>1 ? diff+'일 뒤' : (-diff)+'일 전');
+  }
+  function atTime(t){
+    var p=String(t.time||'00:00').split(':');
+    var d=dateObj(t.date); d.setHours(+p[0]||0, +p[1]||0, 0, 0); return d;
+  }
+  function delayMin(t){
+    if(!t.startedAt) return null;
+    return Math.round((new Date(t.startedAt) - atTime(t))/60000);
+  }
+  function money(n){ return (Number(n)||0).toLocaleString('ko-KR'); }
+  function esc(s){
+    return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function defaultTime(){
+    var d=new Date(); d.setMinutes(d.getMinutes()+30); d.setMinutes(Math.floor(d.getMinutes()/10)*10, 0, 0);
+    return pad2(d.getHours())+':'+pad2(d.getMinutes());
+  }
+  function normTime(s){
+    var v = String(s==null?'':s).replace(/[^0-9]/g,'');
+    if(!v) return '';
+    if(v.length===3) v = '0'+v;
+    if(v.length!==4) return '';
+    var h = +v.slice(0,2), m = +v.slice(2,4);
+    if(h>23 || m>59) return '';
+    return pad2(h)+':'+pad2(m);
+  }
+
+  /* ══════════ 예시 배차 5건 ══════════ */
+  function seed(){
+    var d = todayISO();
+    function at(time, offsetMin){
+      var p=time.split(':'), dt=dateObj(d); dt.setHours(+p[0], +p[1], 0, 0);
+      return new Date(dt.getTime() + offsetMin*60000).toISOString();
+    }
+    function pts(origin, vias, dest, doneVias){
+      var out = [{kind:'start', name:origin, done:false}];
+      vias.forEach(function(n,i){ out.push({kind:'via', name:n, done:i<doneVias}); });
+      out.push({kind:'end', name:dest, done:false});
+      return out;
+    }
+    return [
+      {id:'b1', date:d, time:'06:50', busNo:'1234', busType:'45인승 우등',
+       driver:'김성호', customer:'삼성전자 수원 통근', customerPhone:'010-2451-7788',
+       pay:320000, memo:'사업장 출입증 확인', status:'done',
+       stops:pts('오산역 광장',['세교동 주민센터 앞','수원역 4번 출구'],'삼성전자 수원사업장 정문',2),
+       startedAt:at('06:50',-4), arrivedAt:at('06:50',58)},
+      {id:'b2', date:d, time:'08:30', busNo:'2211', busType:'25인승 소형',
+       driver:'이만수', customer:'삼성전자 기흥 통근', customerPhone:'010-3319-2044',
+       pay:240000, memo:'', status:'done',
+       stops:pts('세교동 주민센터 앞',['병점역 버스정류장'],'삼성전자 기흥캠퍼스 정문',1),
+       startedAt:at('08:30',9), arrivedAt:at('08:30',71)},
+      {id:'b3', date:d, time:'16:30', busNo:'5678', busType:'45인승 일반',
+       driver:'박정근', customer:'○○초등학교 6학년', customerPhone:'010-7742-1190',
+       pay:480000, memo:'단체 38명 · 정문 주차장에서 인솔자 만남', status:'run',
+       stops:pts('오산역 광장',['세교동 주민센터 앞','기흥휴게소'],'에버랜드 정문 주차장',0),
+       startedAt:at('16:30',-2), arrivedAt:null},
+      {id:'b4', date:d, time:'18:10', busNo:'1234', busType:'45인승 우등',
+       driver:'김성호', customer:'삼성전자 수원 통근', customerPhone:'010-2451-7788',
+       pay:320000, memo:'', status:'wait',
+       stops:pts('기흥역 버스정류장',['수원역 4번 출구'],'오산역 광장',0),
+       startedAt:null, arrivedAt:null},
+      {id:'b5', date:d, time:'19:40', busNo:'5678', busType:'45인승 일반',
+       driver:'박정근', customer:'□□교회 단체', customerPhone:'010-5588-3412',
+       pay:280000, memo:'단체 45명', status:'wait',
+       stops:pts('수원역 4번 출구',[],'오산역 광장',0),
+       startedAt:null, arrivedAt:null}
+    ];
+  }
+
+  /* ══════════ 상태 ══════════ */
+  var saved = store.read();
+  var trips = (saved && saved.trips && saved.trips.length) ? saved.trips : seed();
+  var selectedDate = (saved && saved.selectedDate) || todayISO();
+  var dvDriver = (saved && saved.dvDriver) || '__all';
+  var editingId = null;
+  var flashId = null;
+  var pcFilter = 'all';
+  var mbFilter = 'all';
+  var openStops = {};
+  var manualView = false;
+  var ROLE = (function(){
+    var p = String(location.pathname||'');
+    if(/\/office\/?(index\.html)?$/i.test(p)) return 'office';
+    if(/\/admin\/?(index\.html)?$/i.test(p)) return 'admin';
+    if(/\/driver\/?(index\.html)?$/i.test(p)) return 'driver';
+    var a = document.documentElement.getAttribute('data-role');
+    return (a==='office'||a==='admin'||a==='driver') ? a : 'auto';
+  })();
+  if(ROLE !== 'auto') document.documentElement.setAttribute('data-role', ROLE);
+  var GEOSTEP = 15000;
+  var geo = {tripId:'', lastAt:'', timer:null, busy:false};
+  try{ geo.tripId = (DISK && DISK.getItem('n3bus:geoid')) || ''; }catch(e){}
+
+  function save(){
+    store.write({trips:trips, selectedDate:selectedDate, dvDriver:dvDriver});
+  }
+  function byId(id){
+    for(var i=0;i<trips.length;i++){ if(trips[i].id===id) return trips[i]; }
+    return null;
+  }
+  function sorted(list){
+    return list.slice().sort(function(a,b){
+      return (a.time||'').localeCompare(b.time||'') || (a.route||'').localeCompare(b.route||'');
+    });
+  }
+  function dayTrips(date){ return trips.filter(function(t){ return t.date===date; }); }
+  /* ══════════ 구글 시트 공용 장부와 주고받기 ══════════ */
+  function jsonp(params, cb){
+    var name = '__n3cb' + (++sync.seq);
+    var parts = [];
+    for(var k in params){ if(Object.prototype.hasOwnProperty.call(params,k)) parts.push(encodeURIComponent(k)+'='+encodeURIComponent(params[k])); }
+    parts.push('callback='+name);
+    var s = document.createElement('script');
+    var finished = false;
+    function done(err, d){
+      if(finished) return;
+      finished = true;
+      try{ delete window[name]; }catch(e){ window[name] = undefined; }
+      if(s.parentNode) s.parentNode.removeChild(s);
+      cb(err, d);
+    }
+    window[name] = function(d){ done(null, d); };
+    s.onerror = function(){ done(new Error('network')); };
+    s.src = API_URL + (API_URL.indexOf('?')<0?'?':'&') + parts.join('&') + '&t=' + Date.now();
+    document.body.appendChild(s);
+    setTimeout(function(){ done(new Error('timeout')); }, 15000);
+  }
+  function normTrip(t){
+    t = t || {};
+    var dec = decodeStops(t.stops);
+    var memo = String(t.memo||'');
+    if(memo.length>100) memo = memo.slice(0,100);
+    return {
+      id:String(t.id||''), date:String(t.date||''), time:normTime(t.time)||String(t.time||''),
+      route:String(t.route||''), busNo:String(t.busNo||''), busType:String(t.busType||''),
+      driver:String(t.driver||''), customer:String(t.customer||dec.cust||''), customerPhone:String(t.customerPhone||dec.tel||''),
+      pay:Number(t.pay)||0, memo:memo,
+      status:(t.status==='run'||t.status==='done')?t.status:'wait',
+      startedAt:t.startedAt||'', arrivedAt:t.arrivedAt||'',
+      stops:dec.points, geo:dec.geo
+    };
+  }
+
+  /* ══════════ 경로(출발지·경유지·도착지) 읽기/쓰기 ══════════
+     구글 시트 `stops_json` 열 하나만으로 왕복한다(앱스 스크립트 수정 없음).
+       [{kind:'info',cust:'단체명',tel:'010-…'},
+        {kind:'start',name:'출발지',done:false},
+        {kind:'via',name:'경유지',done:false}, … ,
+        {kind:'end',name:'도착지',done:false}]                        */
+  function decodeStops(raw){
+    var arr = (raw instanceof Array) ? raw : [];
+    var cust = '', tel = '', pts = [], geo = null;
+    arr.forEach(function(x){
+      if(!x) return;
+      if(x.kind==='info' || x.kind==='passenger'){
+        if(!cust) cust = String(x.cust||x.customer||'');
+        if(!tel) tel = String(x.tel||x.phone||x.customerPhone||'');
+        return;
+      }
+      if(x.kind==='geo'){
+        var la = Number(x.lat), ln = Number(x.lng);
+        if(isFinite(la) && isFinite(ln) && (la || ln)) geo = {lat:la, lng:ln, at:String(x.at||'')};
+        return;
+      }
+      var name = String(x.name||'').trim();
+      var kind = (x.kind==='start'||x.kind==='end'||x.kind==='via') ? x.kind : '';
+      if(!name) return;
+      pts.push({kind:kind, name:name, done:!!x.done});
+    });
+    if(pts.length){
+      var hasKind = false;
+      pts.forEach(function(p){ if(p.kind) hasKind = true; });
+      pts.forEach(function(p,i){
+        if(p.kind) return;
+        p.kind = (i===0) ? 'start' : (i===pts.length-1 ? 'end' : 'via');
+      });
+      if(pts.length===1 && hasKind) pts[0].kind = pts[0].kind || 'start';
+      if(!pts.some(function(p){ return p.kind==='start'; })) pts[0].kind = 'start';
+      if(pts.length>1 && !pts.some(function(p){ return p.kind==='end'; })) pts[pts.length-1].kind = 'end';
+    }
+    return {points:pts, cust:cust, tel:tel, geo:geo};
+  }
+  function wireStops(t){
+    var arr = [];
+    if(t.customer || t.customerPhone) arr.push({kind:'info', cust:String(t.customer||''), tel:String(t.customerPhone||'')});
+    (t.stops||[]).forEach(function(p){
+      if(!p || !String(p.name||'').trim()) return;
+      arr.push({kind:p.kind||'via', name:String(p.name).trim(), done:(p.kind==='via')?!!p.done:false});
+    });
+    if(t.geo && isFinite(Number(t.geo.lat)) && isFinite(Number(t.geo.lng))){
+      arr.push({kind:'geo', lat:Number(t.geo.lat), lng:Number(t.geo.lng), at:String(t.geo.at||'')});
+    }
+    return arr;
+  }
+  function wireTrip(t){
+    return {id:t.id, date:t.date, time:t.time, route:routeText(t), busNo:t.busNo, busType:t.busType,
+            driver:t.driver, status:t.status, startedAt:t.startedAt||'', arrivedAt:t.arrivedAt||'',
+            pay:Number(t.pay)||0, memo:String(t.memo||'').slice(0,100), stops:wireStops(t)};
+  }
+  function originOf(t){
+    var pts = (t&&t.stops)||[];
+    for(var i=0;i<pts.length;i++){ if(pts[i].kind==='start') return String(pts[i].name||''); }
+    return '';
+  }
+  function destOf(t){
+    var pts = (t&&t.stops)||[];
+    for(var i=pts.length-1;i>=0;i--){ if(pts[i].kind==='end') return String(pts[i].name||''); }
+    return '';
+  }
+  function viasOf(t){
+    return ((t&&t.stops)||[]).filter(function(p){ return p.kind==='via' && String(p.name||'').trim(); });
+  }
+  function routeText(t){
+    var o = originOf(t), d = destOf(t);
+    if(o && d) return o+' → '+d;
+    if(o) return o;
+    if(d) return '→ '+d;
+    return String((t&&t.route)||'');
+  }
+  function pointDone(t, p){
+    if(!p) return false;
+    if(p.kind==='start') return t.status==='run' || t.status==='done' || !!p.done;
+    if(p.kind==='end') return t.status==='done' || !!p.done;
+    return !!p.done;
+  }
+  function progOf(t){
+    var pts = (t&&t.stops)||[];
+    var done = pts.filter(function(p){ return pointDone(t,p); }).length;
+    return {done:done, total:pts.length, pct:pts.length?Math.round(done/pts.length*100):0};
+  }
+  function orderedPoints(t){
+    var pts = (t&&t.stops)||[];
+    var out = [];
+    pts.forEach(function(p,i){ if(p.kind==='start') out.push({p:p, i:i}); });
+    pts.forEach(function(p,i){ if(p.kind!=='start' && p.kind!=='end') out.push({p:p, i:i}); });
+    pts.forEach(function(p,i){ if(p.kind==='end') out.push({p:p, i:i}); });
+    return out;
+  }
+  function viaSummary(t){
+    var v = viasOf(t);
+    if(!v.length) return '';
+    return '경유 '+v.length+'곳 · '+v.map(function(p){ return p.name; }).join(' · ');
+  }
+  function telHref(v){
+    var d = String(v||'').replace(/[^0-9+]/g,'');
+    if(!d) return '';
+    if(d.indexOf('+')>0) d = d.replace(/\+/g,'');
+    return 'tel:'+d;
+  }
+  function telShow(v){
+    var d = String(v||'').replace(/[^0-9]/g,'');
+    if(!d) return '';
+    if(d.indexOf('02')===0 && d.length>=9) return d.slice(0,d.length-4)+'-'+d.slice(-4);
+    if(d.length===11) return d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7);
+    if(d.length===10) return d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6);
+    return d;
+  }
+  function callHTML(t, big){
+    var href = telHref(t.customerPhone);
+    if(!href) return '<span class="callbtn none'+(big?' big':'')+'">연락처 없음</span>';
+    return '<a class="callbtn'+(big?' big':'')+'" href="'+href+'" aria-label="손님 연락처로 전화 걸기">'+
+      '<span aria-hidden="true">☎</span> '+esc(telShow(t.customerPhone))+'</a>';
+  }
+
+  /* ══════════ 기사님 위치 ══════════ */
+  function geoAt(t){
+    var g = t && t.geo;
+    if(!g) return null;
+    var la = Number(g.lat), ln = Number(g.lng);
+    if(!isFinite(la) || !isFinite(ln) || (!la && !ln)) return null;
+    var at = g.at ? new Date(g.at) : null;
+    if(at && isNaN(at.getTime())) at = null;
+    return {lat:la, lng:ln, at:at};
+  }
+  function hmOf(d){ return pad2(d.getHours())+':'+pad2(d.getMinutes()); }
+  function geoCellHTML(t){
+    var g = geoAt(t);
+    if(!g) return '<div class="geoline none">위치 미수신</div>';
+    var label = String(t.driver||'기사님')+(t.busNo?' '+t.busNo:'')+' 위치';
+    var url = 'https://map.kakao.com/link/map/'+encodeURIComponent(label)+','+g.lat+','+g.lng;
+    var stale = !g.at || (Date.now()-g.at.getTime() > 10*60000);
+    var when = g.at ? hmOf(g.at) : '--:--';
+    return '<div class="geoline'+(stale?' stale':'')+'" title="기사님 폰에서 마지막으로 받은 위치">📍 '+when+' <a href="'+url+'" target="_blank" rel="noopener" data-geo="1">위치 보기</a></div>';
+  }
+  function paintSync(){
+    var dot = document.getElementById('liveDot');
+    var txt = document.getElementById('liveTxt');
+    var d = sync.at;
+    if(dot){
+      dot.classList.toggle('on', !!sync.ok);
+      dot.classList.toggle('bad', !sync.ok && !!sync.err);
+    }
+    if(!txt) return;
+    if(sync.ok && d) txt.textContent = '실시간 연결 · '+pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds());
+    else if(sync.err) txt.textContent = '연결 끊김 · 이 기기 저장';
+    else txt.textContent = '연결 확인 중';
+  }
+  function pull(manual){
+    if(sync.busy) return;
+    sync.busy = true;
+    jsonp({action:'list'}, function(err, d){
+      sync.busy = false;
+      if(err || !d || d.ok !== true){
+        sync.ok = false; sync.err = err ? (err.message||'오류') : '응답 오류';
+        paintSync();
+        if(manual) toast('구글 시트에 연결하지 못했습니다. 이 기기에 저장된 배차를 보여 줍니다.');
+        return;
+      }
+      if(d.trips instanceof Array){
+        trips = d.trips.map(normTrip);
+        var names = driverNames();
+        if(dvDriver && dvDriver !== '__all' && names.indexOf(dvDriver) < 0) dvDriver = '__all';
+        save();
+      }
+      sync.ok = true; sync.err = ''; sync.at = new Date();
+      paintSync();
+      renderAll();
+    });
+  }
+  function remoteWrite(action, payload, quiet){
+    jsonp({action:action, payload: JSON.stringify(payload||{})}, function(err, d){
+      if(err || !d || d.ok !== true){
+        sync.ok = false; sync.err = (err && err.message) || (d && d.error) || '저장 실패';
+        paintSync();
+        if(!quiet) toast('구글 시트에 저장하지 못했습니다. 연결을 확인해 주세요.');
+        return;
+      }
+      sync.at = new Date();
+      pull();
+    });
+  }
+
+  /* ══════════ 집계 ══════════ */
+  function stats(date){
+    var list = dayTrips(date);
+    var s = {total:list.length, wait:0, run:0, done:0, started:0, onTime:0, late:0, maxLate:0,
+             stopsDone:0, stopsAll:0, pay:0};
+    var now = new Date();
+    list.forEach(function(t){
+      if(t.status==='run') s.run++; else if(t.status==='done') s.done++; else s.wait++;
+      s.pay += Number(t.pay)||0;
+      (t.stops||[]).forEach(function(st){ s.stopsAll++; if(pointDone(t,st)) s.stopsDone++; });
+      var d = delayMin(t);
+      if(d!==null){
+        s.started++;
+        if(d<=5) s.onTime++; else { s.late++; if(d>s.maxLate) s.maxLate=d; }
+      } else if(t.status!=='done'){
+        var over = Math.round((now - atTime(t))/60000);
+        if(over>5){ s.late++; if(over>s.maxLate) s.maxLate=over; }
+      }
+    });
+    s.rate = s.started ? Math.round(s.onTime/s.started*100) : null;
+    return s;
+  }
+
+  /* ══════════ 상단 시계 ══════════ */
+  function tick(){
+    var d=new Date();
+    var c=document.getElementById('clock');
+    var cd=document.getElementById('clockDate');
+    if(c) c.textContent = pad2(d.getHours())+':'+pad2(d.getMinutes());
+    if(cd) cd.textContent = (d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WD[d.getDay()]+')';
+    var md=document.getElementById('mbDate'), ms=document.getElementById('mbDateSub');
+    if(md){ md.textContent = fmtDate(selectedDate); }
+    if(ms){ ms.textContent = relDay(selectedDate); }
+  }
+
+  /* ══════════ 요약 카드 ══════════ */
+  function renderKpis(){
+    var s = stats(selectedDate);
+    var host = document.getElementById('kpis');
+    if(!host) return;
+    var rateTxt = s.rate===null ? '–' : s.rate+'';
+    var rateUnit = s.rate===null ? '' : '<span>%</span>';
+    var lateSub = s.late
+      ? '<b class="warn">지연 '+s.late+'건</b> · 최대 '+s.maxLate+'분'
+      : '<b class="good">지연 없음</b>';
+    host.innerHTML =
+      '<div class="kpi total"><div class="kl">'+esc(relDay(selectedDate))+' 전체 배차</div>'+
+        '<div class="kv">'+s.total+'<span>건</span></div>'+
+        '<div class="ks">'+esc(fmtDate(selectedDate))+'</div></div>'+
+      '<div class="kpi run"><div class="kl">운행중</div>'+
+        '<div class="kv">'+s.run+'<span>대</span></div>'+
+        '<div class="ks">지금 길 위에 있는 차량</div></div>'+
+      '<div class="kpi wait"><div class="kl">출발대기</div>'+
+        '<div class="kv">'+s.wait+'<span>대</span></div>'+
+        '<div class="ks">출발을 기다리는 차량</div></div>'+
+      '<div class="kpi done"><div class="kl">도착완료</div>'+
+        '<div class="kv">'+s.done+'<span>대</span></div>'+
+        '<div class="ks">운행 지점 완료 '+s.stopsDone+'/'+s.stopsAll+'</div></div>'+
+      '<div class="kpi rate"><div class="kl">정시율</div>'+
+        '<div class="kv">'+rateTxt+rateUnit+'</div>'+
+        '<div class="kbar"><i style="width:'+(s.rate===null?0:s.rate)+'%"></i></div>'+
+        '<div class="ks">'+lateSub+'</div></div>';
+  }
+
+  /* ══════════ 필터 칩 ══════════ */
+  function chipsHTML(cur, s, labels){
+    var defs = [
+      ['all', labels[0], s.total],
+      ['run', labels[1], s.run],
+      ['wait', labels[2], s.wait],
+      ['done', labels[3], s.done]
+    ];
+    return defs.map(function(d){
+      return '<button type="button" class="chip" data-act="filter" data-f="'+d[0]+'" aria-pressed="'+(cur===d[0])+'">'+
+             d[1]+' <b>'+d[2]+'</b></button>';
+    }).join('');
+  }
+  function renderChips(){
+    var s = stats(selectedDate);
+    var pc = document.getElementById('pcChips');
+    if(pc) pc.innerHTML = chipsHTML(pcFilter, s, ['전체','운행중','출발대기','도착완료']);
+    var mb = document.getElementById('mbChips');
+    if(mb) mb.innerHTML = chipsHTML(mbFilter, s, ['전체','운행중','대기','완료']);
+  }
+
+  /* ══════════ 날짜 표기 ══════════ */
+  function renderDates(){
+    var pc = document.getElementById('pcDate'), pcs = document.getElementById('pcDateSub');
+    var mb = document.getElementById('mbDate'), mbs = document.getElementById('mbDateSub');
+    if(pc) pc.textContent = fmtDate(selectedDate);
+    if(pcs) pcs.textContent = relDay(selectedDate);
+    if(mb) mb.textContent = fmtDate(selectedDate);
+    if(mbs) mbs.textContent = relDay(selectedDate);
+  }
+
+  /* ══════════ 상황판 표 ══════════ */
+  function statusPill(st){
+    var m = {'wait':['w','출발대기'], 'run':['r','운행중'], 'done':['d','도착완료']};
+    var v = m[st] || m.wait;
+    return '<span class="pill '+v[0]+'">'+v[1]+'</span>';
+  }
+  function progressCell(t){
+    var pg = progOf(t);
+    var cls = t.status==='done' ? 'pb-done' : (t.status==='run' ? 'pb-run' : 'pb-wait');
+    return '<div class="prog"><div class="pbar"><i class="'+cls+'" style="width:'+pg.pct+'%"></i></div><span>'+pg.done+'/'+pg.total+'</span></div>';
+  }
+  function rowHTML(t){
+    var d = delayMin(t);
+    var now = new Date();
+    var over = (d===null && t.status!=='done') ? Math.round((now - atTime(t))/60000) : -999;
+    var lateTag = (d!==null && d>5) ? '<div class="lateb">'+d+'분 지연</div>'
+                : (over>5 ? '<div class="lateb over">출발 '+over+'분 지남</div>' : '');
+    var seg = ['wait','run','done'].map(function(st){
+      var lbl = st==='wait'?'출발대기':(st==='run'?'운행중':'도착완료');
+      return '<button type="button" data-act="status" data-id="'+t.id+'" data-st="'+st+'" class="'+(t.status===st?'on':'')+'" aria-pressed="'+(t.status===st)+'" title="'+lbl+'로 바꾸기">'+lbl+'</button>';
+    }).join('');
+    var cls = [];
+    if(t.id===editingId) cls.push('sel');
+    if(t.id===flashId) cls.push('fresh');
+    return '<tr data-act="edit" data-id="'+t.id+'" class="'+cls.join(' ')+'">'+
+      '<td>'+statusPill(t.status)+'</td>'+
+      '<td><div class="tm">'+esc(t.time)+'</div>'+lateTag+'</td>'+
+      '<td><div class="rt ell">'+esc(routeText(t)||'—')+'</div>'+
+        (t.customer?'<div class="rtm ell">손님 '+esc(t.customer)+'</div>':'')+
+        (viasOf(t).length?'<div class="rtm ell">'+esc(viaSummary(t))+'</div>':'')+
+        (t.memo?'<div class="rtm ell">비고 '+esc(t.memo)+'</div>':'')+'</td>'+
+      '<td><div class="vh ell">'+esc(t.busNo||'—')+'</div>'+(t.busType?'<div class="vht ell">'+esc(t.busType)+'</div>':'')+'</td>'+
+      '<td><div class="drv ell">'+esc(t.driver||'—')+'</div>'+geoCellHTML(t)+'</td>'+
+      '<td>'+progressCell(t)+'</td>'+
+      '<td class="r-n">'+money(t.pay)+'</td>'+
+      '<td><div class="seg" role="group" aria-label="상태 변경">'+seg+'</div></td>'+
+    '</tr>';
+  }
+  function renderTable(){
+    var s = stats(selectedDate);
+    var list = sorted(dayTrips(selectedDate).filter(function(t){
+      return pcFilter==='all' || t.status===pcFilter;
+    }));
+    var body = document.getElementById('schedBody');
+    var cnt = document.getElementById('boardCount');
+    if(cnt) cnt.textContent = s.total+'건';
+    if(body){
+      body.innerHTML = list.length
+        ? list.map(rowHTML).join('')
+        : '<tr><td colspan="8"><div class="empty"><b>'+esc(fmtDate(selectedDate))+'에는 배차가 없습니다</b>왼쪽 배차 입력판에서 새 배차를 등록해 보세요.</div></td></tr>';
+    }
+    var foot = document.getElementById('schedFoot');
+    if(foot){
+      foot.innerHTML =
+        '<div class="legend">'+
+          '<span><i style="background:#8b93a1"></i>출발대기 '+s.wait+'</span>'+
+          '<span><i style="background:#cf4223"></i>운행중 '+s.run+'</span>'+
+          '<span><i style="background:#127546"></i>도착완료 '+s.done+'</span>'+
+        '</div>'+
+        '<div class="right">'+
+          '<span>운행 지점 완료 <b>'+s.stopsDone+'/'+s.stopsAll+'</b></span>'+
+          '<span>운임 합계 <b>'+money(s.pay)+'원</b></span>'+
+        '</div>';
+    }
+  }
+
+  /* ══════════ 폰 관제 카드 ══════════ */
+  function mbPointRow(t, p, i){
+    var pp = p.kind==='start' ? '출발' : (p.kind==='end' ? '도착' : '경유');
+    if(p.kind==='via'){
+      return '<label class="mstop"><input type="checkbox" class="msdone" data-id="'+t.id+'" data-idx="'+i+'" '+(p.done?'checked':'')+'>'+
+        '<span class="box" aria-hidden="true">✓</span><span class="pp">'+pp+'</span>'+
+        '<span class="nm">'+esc(p.name)+'</span></label>';
+    }
+    return '<div class="mstop'+(pointDone(t,p)?' on':'')+'"><span class="pp">'+pp+'</span><span class="nm">'+esc(p.name)+'</span></div>';
+  }
+  function mbCard(t){
+    var pg = progOf(t);
+    var cls = t.status==='run' ? 'pb-run' : (t.status==='done' ? 'pb-done' : 'pb-wait');
+    var d = delayMin(t);
+    var now = new Date();
+    var over = (d===null && t.status!=='done') ? Math.round((now-atTime(t))/60000) : -999;
+    var lateTag = (d!==null&&d>5) ? '<span class="lateb">'+d+'분 지연</span>'
+                : (over>5 ? '<span class="lateb over">출발 '+over+'분 지남</span>' : '');
+    var arrived = (t.status==='done'&&t.arrivedAt)
+      ? ' · '+pad2(new Date(t.arrivedAt).getHours())+':'+pad2(new Date(t.arrivedAt).getMinutes())+' 도착' : '';
+    var primary;
+    if(t.status==='wait') primary='<button type="button" class="mbtn go" data-act="status" data-id="'+t.id+'" data-st="run">운행 시작</button>';
+    else if(t.status==='run') primary='<button type="button" class="mbtn done" data-act="status" data-id="'+t.id+'" data-st="done">도착 완료</button>';
+    else primary='<button type="button" class="mbtn back" data-act="status" data-id="'+t.id+'" data-st="run" aria-label="운행중으로 되돌리기">되돌리기</button>';
+    var stopsHTML = orderedPoints(t).map(function(o){ return mbPointRow(t,o.p,o.i); }).join('');
+    var isOpen = !!openStops[t.id];
+    return '<article class="mcard s-'+t.status+'" data-id="'+t.id+'">'+
+      '<div class="mc-top">'+
+        '<span class="pill solid '+({wait:'w',run:'r',done:'d'}[t.status]||'w')+'">'+({wait:'출발대기',run:'운행중',done:'도착완료'}[t.status]||'출발대기')+'</span>'+
+        lateTag+
+        '<span class="mc-time">'+esc(t.time)+'</span>'+
+      '</div>'+
+      '<h3 class="mc-route">'+esc(routeText(t)||'경로 미정')+'</h3>'+
+      '<div class="mc-meta">'+esc(t.busNo||'차량 미정')+(t.busType?' · '+esc(t.busType):'')+' · <b>'+esc(t.driver||'기사 미정')+'</b> 기사님'+arrived+'</div>'+
+      (t.customer ? '<div class="mc-meta custline" style="margin-top:4px"><span class="custname"><em>손님</em>'+esc(t.customer)+'</span>'+callHTML(t,false)+'</div>' : '')+
+      (t.memo ? '<div class="mcmemo"><b>배차비고</b>'+esc(t.memo)+'</div>' : '')+
+      '<div class="mc-geo">'+geoCellHTML(t)+'</div>'+
+      '<div class="mc-prog"><div class="pbar"><i class="'+cls+'" style="width:'+pg.pct+'%"></i></div><span>지점 '+pg.done+'/'+pg.total+'</span></div>'+
+      '<div class="mc-acts">'+primary+
+        '<button type="button" class="mbtn ghost" data-act="togglestops" data-id="'+t.id+'" aria-expanded="'+isOpen+'">경로 '+(isOpen?'▴':'▾')+'</button>'+
+        '<button type="button" class="mbtn ghost" data-act="mbedit" data-id="'+t.id+'">수정</button>'+
+      '</div>'+
+      '<div class="mc-stops'+(isOpen?' open':'')+'">'+stopsHTML+'</div>'+
+    '</article>';
+  }
+  function renderMobile(){
+    var s = stats(selectedDate);
+    var note = document.getElementById('mbNote');
+    if(note){
+      note.innerHTML = s.started
+        ? '정시율 <b>'+(s.rate===null?'–':s.rate+'%')+'</b> · '+(s.late?'<em>지연 '+s.late+'건</em>':'지연 없음')+' · 전체 '+s.total+'건'
+        : '출발한 배차가 아직 없습니다 · 전체 '+s.total+'건';
+    }
+    var list = sorted(dayTrips(selectedDate).filter(function(t){
+      return mbFilter==='all' || t.status===mbFilter;
+    }));
+    var host = document.getElementById('mbList');
+    if(host){
+      host.innerHTML = list.length
+        ? list.map(mbCard).join('')
+        : '<div class="mbempty"><b>'+esc(fmtDate(selectedDate))+'에는 배차가 없습니다</b>아래 [＋ 배차 추가]로 바로 등록할 수 있습니다.</div>';
+    }
+  }
+
+  function geoSupported(){ return !!(navigator.geolocation && navigator.geolocation.getCurrentPosition); }
+  function armGeoTimer(){
+    if(geo.timer) clearInterval(geo.timer);
+    geo.timer = setInterval(function(){
+      if(document.visibilityState !== 'hidden') pushGeo();
+    }, GEOSTEP);
+  }
+  function startGeo(id, quiet){
+    if(!geoSupported()){ toast('이 브라우저에서는 위치를 보낼 수 없습니다.'); return; }
+    geo.tripId = String(id||'');
+    try{ if(DISK) DISK.setItem('n3bus:geoid', geo.tripId); }catch(e){}
+    armGeoTimer();
+    pushGeo();
+    renderDriver();
+    if(!quiet) toast('위치 공유를 켰습니다. 사무실 관제에 표시됩니다.');
+  }
+  function stopGeo(silent){
+    geo.tripId = '';
+    geo.busy = false;
+    if(geo.timer){ clearInterval(geo.timer); geo.timer = null; }
+    try{ if(DISK) DISK.removeItem('n3bus:geoid'); }catch(e){}
+    renderDriver();
+    if(!silent) toast('위치 공유를 껐습니다.');
+  }
+  function resumeGeo(){
+    if(!geo.tripId) return;
+    if(!byId(geo.tripId)){ geo.tripId=''; try{ if(DISK) DISK.removeItem('n3bus:geoid'); }catch(e){} return; }
+    armGeoTimer();
+    pushGeo();
+  }
+  function pushGeo(){
+    if(!geo.tripId) return;
+    var t = byId(geo.tripId);
+    if(!t){ stopGeo(true); return; }
+    if(!geoSupported() || geo.busy) return;
+    geo.busy = true;
+    navigator.geolocation.getCurrentPosition(function(pos){
+      geo.busy = false;
+      var tr = byId(geo.tripId);
+      if(!tr){ stopGeo(true); return; }
+      var c = pos.coords || {};
+      tr.geo = {lat:Math.round(Number(c.latitude)*1e6)/1e6, lng:Math.round(Number(c.longitude)*1e6)/1e6, at:new Date().toISOString()};
+      geo.lastAt = tr.geo.at;
+      save();
+      remoteWrite('stop', {id:tr.id, stops:wireStops(tr)}, true);
+      renderDriver();
+    }, function(err){
+      geo.busy = false;
+      if(err && err.code===1){
+        toast('위치 권한이 꺼져 있습니다. 브라우저 주소창의 위치 권한을 허용해 주세요.');
+        stopGeo(true);
+      }
+    }, {enableHighAccuracy:true, timeout:9000, maximumAge:15000});
+  }
+
+  /* ══════════ 기사님 폰 화면 ══════════ */
+  function driverNames(){
+    var seen = {}, out = [];
+    trips.forEach(function(t){
+      var n = String(t.driver||'').trim();
+      if(n && !seen[n]){ seen[n] = 1; out.push(n); }
+    });
+    return out.sort(function(a,b){ return a.localeCompare(b); });
+  }
+  function renderDriverOptions(){
+    var sel = document.getElementById('dvDriver');
+    if(!sel) return;
+    var names = driverNames();
+    if(dvDriver !== '__all' && names.indexOf(dvDriver) < 0) dvDriver = '__all';
+    var html = '<option value="__all">전체 보기</option>';
+    names.forEach(function(n){ html += '<option value="'+esc(n)+'">'+esc(n)+' 기사님</option>'; });
+    if(sel.innerHTML !== html) sel.innerHTML = html;
+    if(sel.value !== dvDriver) sel.value = dvDriver;
+  }
+  function dvPill(st){
+    var m = {'wait':['w','출발대기'], 'run':['r','출발'], 'done':['d','도착']};
+    var v = m[st] || m.wait;
+    return '<span class="pill solid '+v[0]+'">'+v[1]+'</span>';
+  }
+  function driverCard(t, seq){
+    var pts = orderedPoints(t);
+    var pg = progOf(t);
+    var viaN = 0;
+    var pointsHTML = pts.length ? pts.map(function(o){
+      var p = o.p;
+      if(p.kind==='via'){
+        viaN++;
+        var dn = pointDone(t,p);
+        return '<button type="button" class="dvstop" data-act="dvstop" data-id="'+esc(t.id)+'" data-idx="'+o.i+'" aria-pressed="'+(dn?'true':'false')+'">'+
+          '<i aria-hidden="true">'+viaN+'</i><span>'+esc(p.name)+'</span><em>'+(dn?'도착':'대기')+'</em></button>';
+      }
+      var on = pointDone(t,p);
+      return '<div class="dvpoint '+p.kind+(on?' on':'')+'"><i aria-hidden="true"></i><b>'+(p.kind==='start'?'출발':'도착')+'</b><span>'+esc(p.name)+'</span></div>';
+    }).join('') : '<div class="dvmeta">등록된 경로가 없습니다. 사무실에서 출발지·도착지를 넣어 주세요.</div>';
+    var stage = ['wait','run','done'].map(function(st){
+      var lbl = st==='wait'?'출발대기':(st==='run'?'출발':'도착');
+      return '<button type="button" class="dvstage" data-act="dvstatus" data-id="'+esc(t.id)+'" data-st="'+st+'" aria-pressed="'+(t.status===st?'true':'false')+'">'+lbl+'</button>';
+    }).join('');
+    return '<article class="dvcard s-'+t.status+'">'+
+      '<div class="dvtop">'+dvPill(t.status)+
+        '<b class="dvtime num">'+esc(t.time)+'</b>'+
+        '<span class="dvseq">'+(seq>0?seq+'번째 배차':'')+'</span></div>'+
+      '<h3 class="dvroute">'+esc(routeText(t)||'경로 미정')+'</h3>'+
+      '<div class="dvmeta">'+esc(t.busNo||'차량 미정')+(t.busType?' · '+esc(t.busType):'')+' · 지점 '+pg.done+'/'+pg.total+'</div>'+
+      (t.customer ? '<div class="custline" style="margin-top:6px"><span class="custname"><em>손님</em>'+esc(t.customer)+'</span>'+callHTML(t,false)+'</div>' : '')+
+      (t.customerPhone ? '<div class="dvcallwrap">'+callHTML(t,true)+'</div>' : '')+
+      (t.memo ? '<div class="dvmemo2"><b>배차비고</b>'+esc(t.memo)+'</div>' : '')+
+      '<div class="dvroute2">'+pointsHTML+'</div>'+
+      '<div class="dvbign" role="group" aria-label="운행 단계">'+stage+'</div>'+
+      '<div class="dvacts"><button type="button" class="dvcopy" data-act="atlancopy" data-id="'+esc(t.id)+'">경로 복사 (아틀란에 붙여넣기)</button>'+
+        '<button type="button" class="dvgeo'+(geo.tripId===t.id?' on':'')+'" data-act="geotoggle" data-id="'+esc(t.id)+'" aria-pressed="'+(geo.tripId===t.id?'true':'false')+'">'+(geo.tripId===t.id?'📍 공유 중':'📍 위치')+'</button></div>'+
+      '<div class="dvgeoState'+(geo.tripId===t.id?'':' off')+'">'+
+        (geo.tripId===t.id
+          ? '📍 위치 공유 중 · '+(geo.lastAt ? hmOf(new Date(geo.lastAt))+' 갱신' : '위치 받는 중')
+          : '📍 위치를 켜면 사무실·관리자 관제에서 이 배차 위치가 보입니다.')+
+      '</div>'+
+    '</article>';
+  }
+  function renderDriver(){
+    renderDriverOptions();
+    var dEl = document.getElementById('dvDate'), dSub = document.getElementById('dvDateSub');
+    if(dEl) dEl.textContent = fmtDate(selectedDate);
+    if(dSub) dSub.textContent = relDay(selectedDate);
+    var list = sorted(dayTrips(selectedDate));
+    if(dvDriver && dvDriver !== '__all') list = list.filter(function(t){ return String(t.driver||'') === dvDriver; });
+    var s = stats(selectedDate);
+    var note = document.getElementById('dvNote');
+    if(note) note.textContent = '배차 '+list.length+'건 · 운행중 '+s.run+' · 도착완료 '+s.done+' · 10초마다 자동 새로고침';
+    var host = document.getElementById('dvList');
+    if(!host) return;
+    host.innerHTML = list.length
+      ? list.map(function(t,i){ return driverCard(t, i+1); }).join('')
+      : '<div class="dvempty"><b>'+esc(fmtDate(selectedDate))+'에 배차가 없습니다</b>'+
+        (dvDriver==='__all' ? '사무실에서 배차를 등록하면 여기에 바로 나타납니다.' : '다른 기사님을 골라 보세요.')+'</div>';
+  }
+  function copyForAtlan(id){
+    var t = byId(id);
+    if(!t) return;
+    var head = [];
+    if(t.time) head.push(t.time);
+    if(t.busNo) head.push(t.busNo);
+    if(t.driver) head.push(t.driver+' 기사님');
+    var lines = [];
+    if(head.length) lines.push(head.join(' · '));
+    var names = orderedPoints(t).map(function(o){ return String(o.p.name||'').trim(); }).filter(Boolean);
+    if(names.length) lines.push(names.join(' → '));
+    var text = lines.join('\n');
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly','');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px';
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+      document.body.removeChild(ta);
+      toast(ok ? '경로를 복사했습니다. 아틀란 검색창에 붙여넣으세요.' : '복사하지 못했습니다. 경로 이름을 길게 눌러 직접 복사해 주세요.');
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        toast('경로를 복사했습니다. 아틀란 검색창에 붙여넣으세요.');
+      }, fallback);
+    } else fallback();
+  }
+
+  /* ══════════ 입력 폼 ══════════ */
+  function viaRowHTML(v){
+    v = v || {};
+    return '<div class="rpt via">'+
+      '<span class="tag v">경유</span>'+
+      '<input type="text" class="rt-name" value="'+esc(v.name||'')+'" placeholder="경유지 (예: 기흥휴게소)" aria-label="경유지 이름">'+
+      '<label class="vd" title="도착한 경유지는 체크"><input type="checkbox" class="vdone" '+(v.done?'checked':'')+'><span aria-hidden="true">✓</span></label>'+
+      '<button type="button" class="rdel" data-act="delvia" aria-label="경유지 삭제">×</button>'+
+    '</div>';
+  }
+  function syncViaCount(form){
+    if(!form) return;
+    var box = form.querySelector('[data-vias]');
+    var n = box ? box.querySelectorAll('.rpt.via').length : 0;
+    var sum = form.querySelector('.vsum');
+    if(sum) sum.textContent = '출발지 · 경유지 '+n+'곳 · 도착지';
+    var cnt = form.querySelector('.vcnt');
+    if(cnt) cnt.textContent = n+'곳';
+  }
+  function syncMemoCount(el){
+    if(!el) return;
+    var form = el.closest ? el.closest('form') : null;
+    if(!form) return;
+    var span = form.querySelector('.cnt100');
+    if(!span) return;
+    var n = String(el.value||'').length;
+    span.textContent = n+'/100';
+    span.classList.toggle('max', n>=100);
+  }
+  function tripFormHTML(prefix, t, opts){
+    opts = opts || {};
+    t = t || {};
+    var isEdit = !!t.id;
+    var origin = originOf(t), dest = destOf(t);
+    var vias = viasOf(t);
+    var viaRows = vias.map(viaRowHTML).join('');
+    var mlen = String(t.memo||'').length;
+    return '<form class="tripform" id="'+prefix+'Form" data-edit="'+(t.id||'')+'" novalidate>'+
+      '<div class="fgrid">'+
+        '<label class="f"><span>날짜</span><input type="date" name="date" value="'+esc(t.date||selectedDate)+'" required></label>'+
+        '<label class="f"><span>출발시각 <em>24시간 · 예: 18:10</em></span><input type="text" name="time" value="'+esc(t.time||defaultTime())+'" placeholder="18:10" inputmode="numeric" maxlength="5" autocomplete="off" required></label>'+
+      '</div>'+
+      '<div class="f"><span>경로 <em class="vsum">출발지 · 경유지 '+vias.length+'곳 · 도착지</em></span>'+
+        '<div class="rpts">'+
+          '<div class="rpt"><span class="tag s">출발지</span><input type="text" class="rt-name" name="origin" value="'+esc(origin)+'" placeholder="예: 오산역 광장" autocomplete="off"></div>'+
+          '<div data-vias>'+viaRows+'</div>'+
+          '<button type="button" class="addstop" data-act="addvia"><span aria-hidden="true">＋</span> 경유지 추가 <b class="vcnt">'+vias.length+'곳</b></button>'+
+          '<div class="rpt"><span class="tag e">도착지</span><input type="text" class="rt-name" name="dest" value="'+esc(dest)+'" placeholder="예: 에버랜드 정문 주차장" autocomplete="off"></div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="fgrid">'+
+        '<label class="f"><span>차량번호 <em>뒤 4자리</em></span><input type="text" name="busNo" value="'+esc(t.busNo||'')+'" placeholder="예: 1234" autocomplete="off"></label>'+
+        '<label class="f"><span>차종</span><input type="text" name="busType" value="'+esc(t.busType||'')+'" placeholder="예: 45인승 우등" autocomplete="off"></label>'+
+      '</div>'+
+      '<label class="f"><span>기사님 이름</span><input type="text" name="driver" value="'+esc(t.driver||'')+'" placeholder="예: 김성호" autocomplete="off"></label>'+
+      '<div class="fgrid">'+
+        '<label class="f"><span>손님(단체) 이름 <em class="req">필수</em></span><input type="text" name="customer" value="'+esc(t.customer||'')+'" placeholder="예: ○○초등학교 6학년" autocomplete="off"></label>'+
+        '<label class="f"><span>손님 연락처 <em class="req">필수</em></span><input type="tel" name="customerPhone" value="'+esc(t.customerPhone||'')+'" placeholder="010-1234-5678" inputmode="tel" autocomplete="off"></label>'+
+      '</div>'+
+      '<label class="f"><span>금액 <em>원</em></span><input type="number" name="pay" value="'+(t.pay||'')+'" placeholder="예: 320000" min="0" step="1000" inputmode="numeric"></label>'+
+      '<label class="f"><span>배차비고 <em>100자까지</em><em class="cnt100'+(mlen>=100?' max':'')+'">'+mlen+'/100</em></span><textarea name="memo" maxlength="100" rows="2" placeholder="사무실·고객 요구사항을 자유롭게">'+esc(t.memo||'')+'</textarea></label>'+
+      '<div class="factions">'+
+        '<button type="submit" class="btn primary">'+(isEdit?'수정 저장':'배차 등록')+'</button>'+
+        '<button type="button" class="btn" data-act="formreset">새로 입력</button>'+
+        (isEdit?'<button type="button" class="btn danger" data-act="formdel">삭제</button>':'')+
+      '</div>'+
+      '<p class="formnote">손님 이름·연락처는 필수입니다. 기사님 폰에서 그대로 전화로 연결됩니다. 경유지는 위에서부터 순서대로 진행합니다.</p>'+
+    '</form>';
+  }
+  function renderFormPC(){
+    var host = document.getElementById('pcFormHost');
+    if(!host) return;
+    var t = editingId ? byId(editingId) : null;
+    host.innerHTML =
+      '<div class="phead"><h2>배차 입력·수정</h2>'+
+      '<span class="pbadge'+(t?' edit':'')+'">'+(t?'수정 중':'새 배차')+'</span></div>'+
+      tripFormHTML('pc', t);
+  }
+
+  /* ══════════ 시트 ══════════ */
+  function openSheet(id){
+    var sheet = document.getElementById('sheet');
+    var title = document.getElementById('sheetTitle');
+    var body = document.getElementById('sheetBody');
+    if(!sheet || !body) return;
+    var t = id ? byId(id) : null;
+    if(title) title.textContent = t ? '배차 수정' : '간편 배차 추가';
+    body.innerHTML = tripFormHTML('mb', t);
+    sheet.classList.add('open');
+    sheet.setAttribute('aria-hidden','false');
+  }
+  function closeSheet(){
+    var sheet = document.getElementById('sheet');
+    if(!sheet) return;
+    sheet.classList.remove('open');
+    sheet.setAttribute('aria-hidden','true');
+    var body = document.getElementById('sheetBody');
+    if(body) body.innerHTML = '';
+  }
+
+  /* ══════════ 폼 읽기 ══════════ */
+  function readForm(f){
+    var get = function(n){ var el=f.querySelector('[name="'+n+'"]'); return el?el.value:''; };
+    var origin = String(get('origin')||'').trim();
+    var dest = String(get('dest')||'').trim();
+    var stops = [];
+    if(origin) stops.push({kind:'start', name:origin, done:false});
+    [].forEach.call(f.querySelectorAll('[data-vias] .rpt.via'), function(r){
+      var name = r.querySelector('.rt-name');
+      var done = r.querySelector('.vdone');
+      var v = name ? name.value.trim() : '';
+      if(v) stops.push({kind:'via', name:v, done:!!(done && done.checked)});
+    });
+    if(dest) stops.push({kind:'end', name:dest, done:false});
+    return {
+      date: get('date'), time: normTime(get('time')),
+      route: (origin && dest) ? (origin+' → '+dest) : '', origin: origin, dest: dest,
+      busNo: get('busNo').trim(), busType: get('busType').trim(), driver: get('driver').trim(),
+      customer: get('customer').trim(), customerPhone: get('customerPhone').trim(),
+      pay: Number(get('pay'))||0, memo: String(get('memo')).trim().slice(0,100), stops: stops
+    };
+  }
+
+  /* ══════════ 저장 처리 ══════════ */
+  function onSubmit(e){
+    var f = e.target;
+    if(!f || !f.classList || !f.classList.contains('tripform')) return;
+    e.preventDefault();
+    var data = readForm(f);
+    var labels = {date:'날짜', time:'출발시각', origin:'출발지', dest:'도착지', customer:'손님(단체) 이름', customerPhone:'손님 연락처'};
+    var missing = [];
+    if(!data.date) missing.push('date');
+    if(!data.time) missing.push('time');
+    if(!data.origin) missing.push('origin');
+    if(!data.dest) missing.push('dest');
+    if(!data.customer) missing.push('customer');
+    if(!data.customerPhone) missing.push('customerPhone');
+    if(missing.length){
+      missing.forEach(function(n){ var el=f.querySelector('[name="'+n+'"]'); if(el) el.classList.add('bad'); });
+      toast(labels[missing[0]]+' 칸을 채워 주세요.');
+      var first = f.querySelector('[name="'+missing[0]+'"]');
+      if(first && first.focus) first.focus();
+      return;
+    }
+    var editId = f.dataset.edit;
+    var newId;
+    if(editId){
+      var t = byId(editId);
+      if(!t){ toast('수정할 배차를 찾지 못했습니다.'); return; }
+      t.date=data.date; t.time=data.time; t.route=data.route; t.busNo=data.busNo; t.busType=data.busType;
+      t.driver=data.driver; t.customer=data.customer; t.customerPhone=data.customerPhone;
+      t.pay=data.pay; t.memo=data.memo; t.stops=data.stops;
+      toast('배차를 수정했습니다.');
+      flashId = t.id;
+    } else {
+      newId = 'b'+Date.now();
+      trips.push({id:newId, date:data.date, time:data.time, route:data.route, busNo:data.busNo, busType:data.busType,
+        driver:data.driver, customer:data.customer, customerPhone:data.customerPhone,
+        pay:data.pay, memo:data.memo, stops:data.stops,
+        status:'wait', startedAt:null, arrivedAt:null});
+      toast('배차를 등록했습니다. 상황판에서 확인하세요.');
+      flashId = newId;
+    }
+    selectedDate = data.date;
+    editingId = null;
+    pcFilter = 'all'; mbFilter = 'all';
+    save();
+    var synced = byId(editId || newId);
+    if(synced) remoteWrite(editId ? 'update' : 'add', wireTrip(synced));
+    if(f.id==='mbForm') closeSheet();
+    renderFormPC();
+    renderAll();
+    setTimeout(function(){ if(flashId){ flashId=null; renderAll(); } }, 1800);
+  }
+
+  /* ══════════ 상태 변경 ══════════ */
+  function setStatus(id, st){
+    var t = byId(id);
+    if(!t || !st) return;
+    var now = new Date().toISOString();
+    if(st==='run'){
+      if(!t.startedAt) t.startedAt = now;
+      t.arrivedAt = null;
+    } else if(st==='done'){
+      if(!t.startedAt) t.startedAt = now;
+      t.arrivedAt = now;
+    } else {
+      t.startedAt = null; t.arrivedAt = null;
+    }
+    t.status = st;
+    save();
+    renderAll();
+    remoteWrite('status', {id:id, status:st});
+    if(geo.tripId === id) pushGeo();
+    toast(routeText(t)+' · '+({wait:'출발대기',run:'운행중',done:'도착완료'}[st])+'로 바꿨습니다.');
+  }
+
+  /* ══════════ 삭제 ══════════ */
+  function removeTrip(id){
+    for(var i=0;i<trips.length;i++){
+      if(trips[i].id===id){ trips.splice(i,1); break; }
+    }
+    if(editingId===id) editingId=null;
+    save();
+    remoteWrite('delete', {id:id});
+    renderFormPC();
+    renderAll();
+    closeSheet();
+    toast('배차를 삭제했습니다.');
+  }
+
+  /* ══════════ 엑셀 파일 ══════════ */
+  function csvCell(v){
+    var s = String(v==null?'':v);
+    if(/[",\n\r]/.test(s)) return '"'+s.replace(/"/g,'""')+'"';
+    return s;
+  }
+  function downloadExcel(){
+    var list = sorted(dayTrips(selectedDate));
+    var rows = [['날짜','출발시각','출발지','경유지','도착지','차량번호','차종','기사님','손님(단체)','손님 연락처','상태','운행 지점','금액(원)','배차비고']];
+    list.forEach(function(t){
+      var pg = progOf(t);
+      rows.push([t.date, t.time, originOf(t), viasOf(t).map(function(p){ return p.name; }).join(' / '), destOf(t),
+        t.busNo||'', t.busType||'', t.driver||'', t.customer||'', t.customerPhone||'',
+        {wait:'출발대기',run:'운행중',done:'도착완료'}[t.status]||'출발대기',
+        pg.done+'/'+pg.total, Number(t.pay)||0, t.memo||'']);
+    });
+    var csv = rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n');
+    var blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8;'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'n3버스_배차표_'+selectedDate.replace(/-/g,'')+'.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1200);
+    toast('엑셀에서 열 수 있는 파일로 내려받았습니다.');
+  }
+
+  /* ══════════ 알림 ══════════ */
+  var toastT = null;
+  function toast(msg){
+    var el = document.getElementById('toast');
+    if(!el) return;
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(toastT);
+    toastT = setTimeout(function(){ el.classList.remove('on'); }, 2400);
+  }
+
+  /* ══════════ 화면 전환 ══════════ */
+  function applyView(v, manual){
+    document.documentElement.setAttribute('data-view', v);
+    var bp = document.getElementById('btnPc'), bm = document.getElementById('btnMb'), bd = document.getElementById('btnDv');
+    if(bp) bp.setAttribute('aria-pressed', v==='pc' ? 'true':'false');
+    if(bm) bm.setAttribute('aria-pressed', v==='mobile' ? 'true':'false');
+    if(bd) bd.setAttribute('aria-pressed', v==='driver' ? 'true':'false');
+    var lbl = document.getElementById('viewLabel');
+    if(lbl) lbl.textContent = v==='pc' ? '사무실 관제판' : (v==='mobile' ? '관리자 폰 관제' : '기사님 폰');
+    if(manual) manualView = true;
+    if(v==='driver') renderDriver();
+  }
+  function autoView(){
+    if(ROLE==='office'){ applyView('pc', false); return; }
+    if(ROLE==='admin'){ applyView('mobile', false); return; }
+    if(ROLE==='driver'){ applyView('driver', false); return; }
+    if(manualView) return;
+    if(/^#(driver|gisa)/.test(location.hash)){
+      document.documentElement.classList.add('solo');
+      applyView('driver', false);
+      return;
+    }
+    document.documentElement.classList.remove('solo');
+    applyView(window.innerWidth >= 960 ? 'pc' : 'mobile', false);
+  }
+
+  /* ══════════ 전체 그리기 ══════════ */
+  function renderAll(){
+    renderKpis();
+    renderDates();
+    renderChips();
+    renderTable();
+    renderMobile();
+    renderDriver();
+    tick();
+  }
+
+  /* ══════════ 이벤트 ══════════ */
+  document.addEventListener('click', function(e){
+    if(e.target.closest && e.target.closest('[data-geo]')) return;
+    var el = e.target.closest ? e.target.closest('[data-act]') : null;
+    if(!el) return;
+    var act = el.dataset.act;
+
+    if(act==='view'){
+      applyView(el.dataset.setview, true);
+      return;
+    }
+    if(act==='date'){
+      var delta = Number(el.dataset.delta);
+      selectedDate = delta===0 ? todayISO() : addDays(selectedDate, delta);
+      pcFilter='all'; mbFilter='all';
+      save(); renderAll();
+      return;
+    }
+    if(act==='filter'){
+      var f = el.dataset.f;
+      if(el.closest('.mbchips')){ mbFilter = f; } else { pcFilter = f; }
+      renderChips(); renderTable(); renderMobile();
+      return;
+    }
+    if(act==='refresh'){ pull(true); return; }
+    if(act==='dvstatus'){ setStatus(el.dataset.id, el.dataset.st); return; }
+    if(act==='dvstop'){
+      var dvid = el.dataset.id, dvix = Number(el.dataset.idx);
+      var dvt = byId(dvid);
+      if(dvt && dvt.stops && dvt.stops[dvix]){
+        dvt.stops[dvix].done = !dvt.stops[dvix].done;
+        save(); renderAll();
+        remoteWrite('stop', {id:dvid, stops:wireStops(dvt)});
+      }
+      return;
+    }
+    if(act==='geotoggle'){
+      var gtid = el.dataset.id;
+      if(geo.tripId === gtid) stopGeo(false); else startGeo(gtid, false);
+      return;
+    }
+    if(act==='atlancopy'){ copyForAtlan(el.dataset.id); return; }
+    if(act==='status'){
+      e.stopPropagation();
+      setStatus(el.dataset.id, el.dataset.st);
+      return;
+    }
+    if(act==='edit'){
+      // 행 전체 클릭
+      var id = el.dataset.id;
+      if(!id) return;
+      editingId = id;
+      renderFormPC();
+      renderTable();
+      var panel = document.querySelector('.panel');
+      if(panel && window.innerWidth < 1180 && panel.scrollIntoView) panel.scrollIntoView({behavior:'smooth', block:'start'});
+      return;
+    }
+    if(act==='excel'){ downloadExcel(); return; }
+    if(act==='addvia'){
+      var vf = el.closest('form');
+      var vbox = vf ? vf.querySelector('[data-vias]') : null;
+      if(vbox){
+        var vd = document.createElement('div');
+        vd.innerHTML = viaRowHTML({name:'',done:false});
+        vbox.appendChild(vd.firstChild);
+        syncViaCount(vf);
+        var vin = vbox.querySelectorAll('.rpt.via .rt-name');
+        if(vin.length && vin[vin.length-1].focus) vin[vin.length-1].focus();
+      }
+      return;
+    }
+    if(act==='delvia'){
+      var vform = el.closest('form');
+      var vrow = el.closest('.rpt.via');
+      if(vrow){ vrow.remove(); syncViaCount(vform); }
+      return;
+    }
+    if(act==='formreset'){
+      editingId = null;
+      var fm = el.closest('form');
+      if(fm && fm.id==='mbForm'){ openSheet(null); }
+      else { renderFormPC(); }
+      return;
+    }
+    if(act==='formdel'){
+      var fdel = el.closest('form');
+      var did = fdel ? fdel.dataset.edit : '';
+      if(!did) return;
+      if(el.dataset.armed==='1'){
+        removeTrip(did);
+      } else {
+        el.dataset.armed='1';
+        el.textContent='한 번 더 누르면 삭제';
+        el.classList.add('armed');
+        setTimeout(function(){
+          if(el.isConnected){ el.dataset.armed='0'; el.textContent='삭제'; el.classList.remove('armed'); }
+        }, 4000);
+      }
+      return;
+    }
+    if(act==='openadd'){ openSheet(null); return; }
+    if(act==='closesheet'){ closeSheet(); return; }
+    if(act==='mbedit'){ openSheet(el.dataset.id); return; }
+    if(act==='togglestops'){
+      var sid = el.dataset.id;
+      openStops[sid] = !openStops[sid];
+      renderMobile();
+      return;
+    }
+  });
+
+  document.addEventListener('change', function(e){
+    var el = e.target;
+    if(!el) return;
+    if(el.id === 'dvDriver'){
+      dvDriver = el.value || '__all';
+      save();
+      renderDriver();
+      return;
+    }
+    if(el.classList && el.classList.contains('msdone')){
+      var t = byId(el.dataset.id);
+      var idx = Number(el.dataset.idx);
+      if(t && t.stops && t.stops[idx]){
+        t.stops[idx].done = !!el.checked;
+        save();
+        renderAll();
+        remoteWrite('stop', {id:el.dataset.id, stops:wireStops(t)});
+      }
+      return;
+    }
+    if(el.classList && (el.classList.contains('rt-name')||el.classList.contains('vdone'))) return;
+    if(el.name==='time' && el.closest('form')){
+      var nt = normTime(el.value);
+      if(nt){ el.value = nt; el.classList.remove('bad'); }
+      else if(el.value.trim()){ el.classList.add('bad'); toast('출발시각은 24시간으로 18:10처럼 적어 주세요.'); }
+      return;
+    }
+    if(el.name==='date' && el.closest('form')){
+      // 날짜를 바꾸면 그 날짜의 상황판을 보여 준다
+      var v = el.value;
+      if(v && v!==selectedDate){ selectedDate = v; save(); renderAll(); }
+    }
+  });
+
+  document.addEventListener('submit', onSubmit);
+
+  document.addEventListener('input', function(e){
+    if(e.target.classList && e.target.classList.contains('bad')) e.target.classList.remove('bad');
+    if(e.target.name === 'memo') syncMemoCount(e.target);
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key==='Escape'){ closeSheet(); }
+  });
+
+  window.addEventListener('resize', autoView);
+
+  /* ══════════ 시작 ══════════ */
+  autoView();
+  renderFormPC();
+  renderAll();
+  paintSync();
+  save();
+  pull();
+  resumeGeo();
+  setInterval(function(){ tick(); }, 20000);
+  setInterval(function(){ if(document.visibilityState !== 'hidden') pull(); }, POLL_MS);
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible'){ pull(); if(geo.tripId) pushGeo(); } });
+  window.addEventListener('online', function(){ pull(true); });
+  window.addEventListener('hashchange', autoView);
+})();
+</script>
+</body>
+</html>
