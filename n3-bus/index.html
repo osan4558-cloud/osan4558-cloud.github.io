@@ -533,11 +533,7 @@
   .callbtn:hover{background:#e3f1e8}
   .callbtn.big{min-height:48px;width:100%;border-radius:12px;font-size:.96875rem;margin-top:9px;gap:7px}
   .callbtn.none{background:#f6f3ea;border-color:#e4e0d4;color:#9c9587;pointer-events:none;font-weight:700}
-  .callbtn.mgr{background:#eaf0fe;border-color:#c9d8f8;color:#1d4ed8}
-  .callbtn.mgr:hover{background:#dfe8fd}
   .dvcallwrap{margin-top:8px}
-  .dvmgrwrap{margin-top:8px}
-  .dvmgrwrap .callbtn.big{margin-top:0}
   /* ─────────── 기사님 카드 — 내비 바로 열기 ─────────── */
   .dvnav{margin-top:8px;border:1px solid #e6e1d4;border-radius:12px;background:#fcfbf7;padding:8px 8px 9px}
   .dvnavhead{display:flex;align-items:center;gap:4px;font-size:.6875rem;font-weight:800;color:var(--sub);margin-bottom:6px;line-height:1.3;min-width:0}
@@ -744,7 +740,7 @@
     };
   })();
 
-  /* 배차 담당자(사무실) 연락처 — 마지막에 넣은 번호를 이 폰에 기억해 새 배차지에 미리 넣는다. */
+  /* 배차 담당자(사무실) 연락처 — 배차입력 폼에서는 뺐지만, 예전 장부(stops_json)에 남은 값을 읽어 두는 자리. */
   var MGR_KEY = 'n3bus:mgrTel';
   var LAST_MGR = (function(){ try{ return (DISK && DISK.getItem(MGR_KEY)) || ''; }catch(e){ return ''; } })();
 
@@ -1132,8 +1128,8 @@
   function callHTML(t, big){
     var href = telHref(t.customerPhone);
     if(!href) return '<span class="callbtn none'+(big?' big':'')+'">연락처 없음</span>';
-    return '<a class="callbtn'+(big?' big':'')+'" href="'+href+'" aria-label="손님 연락처로 전화 걸기">'+
-      '<span aria-hidden="true">☎</span> '+esc(telShow(t.customerPhone))+'</a>';
+    return '<a class="callbtn'+(big?' big':'')+'" href="'+href+'" aria-label="인솔자에게 전화 걸기">'+
+      '<span aria-hidden="true">☎</span> 인솔자 '+esc(telShow(t.customerPhone))+'</a>';
   }
 
   /* ══════════ 기사님 위치 ══════════ */
@@ -1627,12 +1623,6 @@
         '<button type="button" class="navbtn tm" data-act="tmap" data-id="'+esc(t.id)+'" aria-label="티맵에서 '+lbl+' 찾기">티맵</button>'+
       '</div></div>';
   }
-  function dvMgrHTML(t){
-    var href = telHref(t.mgrTel);
-    if(!href) return '<div class="dvmgrwrap"><span class="callbtn none">☎ 배차 담당자 연락처 없음</span></div>';
-    return '<div class="dvmgrwrap"><a class="callbtn mgr big" href="'+href+'" aria-label="배차 담당자에게 전화 걸기">'+
-      '<span aria-hidden="true">☎</span> 배차 담당자 '+esc(telShow(t.mgrTel))+'</a></div>';
-  }
   function dvPill(st){
     var k = stKey(st);
     var cls = {wait:'w',run:'r',rest:'rs',via:'v',done:'d',accident:'a',breakdown:'b'}[k] || 'w';
@@ -1683,7 +1673,6 @@
       '<div class="dvmeta">'+esc(t.busNo||'차량 미정')+(t.busType?' · '+esc(t.busType):'')+' · 지점 '+pg.done+'/'+pg.total+'</div>'+
       (t.customer ? '<div class="custline" style="margin-top:6px"><span class="custname"><em>손님</em>'+esc(t.customer)+'</span></div>' : '')+
       (t.customerPhone || t.customer ? '<div class="dvcallwrap">'+callHTML(t,true)+'</div>' : '')+
-      dvMgrHTML(t)+
       (t.memo ? '<div class="dvmemo2"><b>배차비고</b>'+esc(t.memo)+'</div>' : '')+
       dvAlertBanner(t)+
       '<div class="dvroute2">'+pointsHTML+'</div>'+
@@ -1857,7 +1846,6 @@
     var vias = viasOf(t);
     var viaRows = vias.map(viaRowHTML).join('');
     var mlen = String(t.memo||'').length;
-    var mgrVal = String(t.mgrTel||'') || (isEdit ? '' : LAST_MGR);
     return '<form class="tripform'+(isEdit?' editing':'')+'" id="'+prefix+'Form" data-edit="'+(t.id||'')+'" novalidate>'+
       '<div class="fgrid">'+
         '<label class="f"><span>날짜</span><input type="date" name="date" value="'+esc(t.date||selectedDate)+'" required></label>'+
@@ -1884,7 +1872,6 @@
         '<label class="f"><span>손님 연락처 <em class="req">필수</em></span><input type="tel" name="customerPhone" value="'+esc(t.customerPhone||'')+'" placeholder="010-1234-5678" inputmode="tel" autocomplete="off"></label>'+
         '<label class="f"><span>금액 <em>원</em></span><input type="number" name="pay" value="'+(t.pay||'')+'" placeholder="예: 320000" min="0" step="1000" inputmode="numeric"></label>'+
       '</div>'+
-      '<div class="fgrid"><label class="f fspan"><span>배차 담당자(사무실) 연락처 <em>선택 · 기사님 폰에 전화 버튼</em></span><input type="tel" name="mgrTel" value="'+esc(mgrVal)+'" placeholder="예: 010-1234-5678" inputmode="tel" autocomplete="off"></label></div>'+
       '<label class="f"><span>배차비고 <em>100자까지</em><em class="cnt100'+(mlen>=100?' max':'')+'">'+mlen+'/100</em></span><textarea name="memo" maxlength="100" rows="2" placeholder="사무실·고객 요구사항을 자유롭게">'+esc(t.memo||'')+'</textarea></label>'+
       '<div class="factions">'+
         '<button type="submit" class="btn primary">'+(isEdit?'수정 저장':'배차 등록')+'</button>'+
