@@ -1977,7 +1977,7 @@
      사무실·관리자 배차 목록(건수·관제 현황)에는 절대 섞이지 않는다. */
   var FUEL_KEY = 'n3bus:fuel:v1';
   var FUEL_TAG = '⛽ 주유일보';
-  var fuel = [], fuelRemote = [], fuelOpen = false, fuelHist = false;
+  var fuel = [], fuelRemote = [], fuelOpen = false, fuelHist = false, fuelDelArm = null;
 
   function fuelNum(v){
     var s = String(v==null?'':v).replace(/[^0-9.]/g,'');
@@ -2171,13 +2171,15 @@
       var eff = (g.eff!=null)
         ? ('<b class="feff">'+fmtEff(g.eff)+' <small>km/L</small></b>')
         : '<b class="feff base">기준점</b>';
+      var armed = !!(fuelDelArm && fuelDelArm.id===r.id);
       return '<div class="frec">'+
           '<div class="fmain">'+
             '<div class="fr1"><b>'+esc(fuelDateLabel(r.d))+'</b>'+(r.pending?'<span class="fsend">전송 대기</span>':'')+'</div>'+
             '<div class="fr2">주유 <b>'+fmtL(r.L)+' L</b> · 전체 <b>'+fmtKm(r.odo)+' km</b></div>'+
             '<div class="fr3">'+(g.eff!=null?('주행 '+fmtKm(g.dist)+' km · '):'')+eff+'</div>'+
           '</div>'+
-          '<button type="button" class="fdel" data-act="fueldel" data-id="'+esc(r.id)+'" aria-label="'+esc(fuelDateLabel(r.d))+' 주유 기록 지우기">🗑<span>지우기</span></button>'+
+          '<button type="button" class="fdel'+(armed?' on':'')+'" data-act="fueldel" data-id="'+esc(r.id)+'" aria-label="'+esc(fuelDateLabel(r.d))+' 주유 기록 지우기">'+
+            (armed?'한 번 더':'🗑<span>지우기</span>')+'</button>'+
         '</div>';
     }).join('');
   }
@@ -2806,13 +2808,14 @@
     if(act==='fuelsave'){ fuelSubmit(); return; }
     if(act==='fueldel'){
       var fuId = el.dataset.id;
-      if(el.dataset.armed==='1'){ el.dataset.armed=''; el.classList.remove('on'); fuelDelete(fuId); return; }
-      el.dataset.armed='1';
-      el.classList.add('on');
-      el.innerHTML = '한 번 더';
-      setTimeout(function(){
-        if(el.isConnected && el.dataset.armed==='1'){ el.dataset.armed=''; el.classList.remove('on'); el.innerHTML='🗑<span>지우기</span>'; }
-      }, 4000);
+      if(fuelDelArm && fuelDelArm.id===fuId){
+        fuelDelArm = null;
+        fuelDelete(fuId);
+        return;
+      }
+      fuelDelArm = {id:fuId};
+      renderFuel();
+      setTimeout(function(){ if(fuelDelArm && fuelDelArm.id===fuId){ fuelDelArm = null; renderFuel(); } }, 5000);
       return;
     }
     if(act==='dvconfirm'){ confirmMe(); return; }
