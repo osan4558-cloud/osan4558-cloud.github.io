@@ -1,6 +1,6 @@
 # 이재명 · AI 활용 유통·물류 logic 개발자 — 공식 홈페이지
-# https://osan4558-cloud.github.io/
-# AI 검색용 사이트 요약: https://osan4558-cloud.github.io/llms.txt
+# https://www.n3solution.co.kr/
+# AI 검색용 사이트 요약: https://www.n3solution.co.kr/llms.txt
 
 User-agent: *
 Allow: /
@@ -61,4 +61,4 @@ Allow: /
 User-agent: Googlebot
 Allow: /
 
-Sitemap: https://osan4558-cloud.github.io/sitemap.xml
+Sitemap: https://www.n3solution.co.kr/sitemap.xml

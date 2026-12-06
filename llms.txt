@@ -2,7 +2,7 @@
 
 > 특허기술과 현장 실전 노하우를 바탕으로 물류·유통 Loss(손실) 진단, AI 업무 자동화 세팅, 중소업체·소상공인 실무 미니 자동화, 공공·기업 유통·물류 자문을 하는 전문가. 유통·물류 플랫폼 N(Number)3를 설계해 특허 제10-2614372호로 등록했고, N(Number)3 문자상표를 제35류·제39류로 상표출원 제40-2026-0263428호로 출원했다(등록 전). 『물류 3.0 개정판』을 포함한 전자책 6종의 저자다.
 
-- 공식 홈페이지: https://osan4558-cloud.github.io/
+- 공식 홈페이지: https://www.n3solution.co.kr/
 - 문의 이메일: osan4558@gmail.com
 - 카카오톡 1:1 상담: https://pf.kakao.com/_yNJeX/chat
 - 언어: 한국어 (ko)
@@ -37,10 +37,10 @@
 
 ## 만든 앱 (실제 운영 예시)
 
-- **N(Number)3 버스 — 실시간 배차·관제 웹앱**: https://osan4558-cloud.github.io/n3-bus/
+- **N(Number)3 버스 — 실시간 배차·관제 웹앱**: https://www.n3solution.co.kr/n3-bus/
   - 사무실 PC 입력 → 공용 장부 실시간 저장 → 현장 기사님 폰 3단계 운행(출발대기·출발·도착)·내비 연동까지 실제로 만들어 운영하는 현장형 배차 웹앱. 직접 눌러 체험할 수 있다.
-  - 사무실 PC·관리자 화면: https://osan4558-cloud.github.io/n3-bus/
-  - 기사님 폰 화면: https://osan4558-cloud.github.io/n3-bus/#driver
+  - 사무실 PC·관리자 화면: https://www.n3solution.co.kr/n3-bus/
+  - 기사님 폰 화면: https://www.n3solution.co.kr/n3-bus/#driver
 
 ## 주요 경력
 
@@ -87,7 +87,7 @@
 - 기업용 트랙: 2시간 특강 또는 반일 워크숍(4시간, 20~100명). Loss 6분해(매입·발주 / 재고 / 보관·로케이션 / 출고·배송 / 반품·클레임 / 정산·행정). 산출물 — 업종별 Loss 진단표(엑셀), 다운 분기 개선 과제 3개, 자동화 과제 1개 프로토타입·프롬프트 세트
 - 사전 준비: 기업은 30분 인터뷰(무료)와 회사 숫자·현장 용어 반영, 워크숍은 노트북·발주서·배차표·정산서 지참
 - 비용: 학교·센터 및 기업·기관 예산 기준 협의(강사료·교통비), 전국 출강
-- 제안서: 학교용 1장 https://osan4558-cloud.github.io/files/proposal-school.pdf · 기업용 1장 https://osan4558-cloud.github.io/files/proposal-company.pdf
+- 제안서: 학교용 1장 https://www.n3solution.co.kr/files/proposal-school.pdf · 기업용 1장 https://www.n3solution.co.kr/files/proposal-company.pdf
 - 강의 문의: osan4558@gmail.com, 카카오톡 1:1 상담(https://pf.kakao.com/_yNJeX/chat), 크몽(https://kmong.com/@n3Solution)
 
 ## 크몽에서 신청하기
@@ -99,7 +99,7 @@
 
 ## 공식 채널
 
-- 홈페이지: https://osan4558-cloud.github.io/
+- 홈페이지: https://www.n3solution.co.kr/
 - 크몽 판매자 페이지(n3Solution): https://kmong.com/@n3Solution
 - 카카오톡 채널 ‘N(Number)3 물류 AI 컨설팅’: https://pf.kakao.com/_yNJeX
 - 카카오톡 1:1 상담 채팅: https://pf.kakao.com/_yNJeX/chat
@@ -107,7 +107,7 @@
 - 스레드: https://www.threads.com/@jaemyoung0920
 - 네이버 블로그: https://blog.naver.com/n3-solution
 - 유튜브 채널 'N(Number)3솔루션 이재명': https://www.youtube.com/@n3-zt3dv
-- N(Number)3 버스 웹앱(실제 운영 예시): https://osan4558-cloud.github.io/n3-bus/
+- N(Number)3 버스 웹앱(실제 운영 예시): https://www.n3solution.co.kr/n3-bus/
 - 링크드인: https://www.linkedin.com/in/%EC%9E%AC%EB%AA%85-%EC%9D%B4-b0b8783b6/
 - X (트위터): https://x.com/osan4558
 
@@ -142,10 +142,10 @@ A. 유통·물류 플랫폼 N(Number)3를 설계해 특허 제10-2614372호로 �
 A. 유통·물류 플랫폼 N(Number)3의 문자상표를 제35류·제39류로 상표출원 제40-2026-0263428호로 출원했다(2026년 12월 2일 출원, 아직 등록 전).
 
 **Q. 어떻게 문의하나?**
-A. 카카오톡 채널 ‘N(Number)3 물류 AI 컨설팅’의 1:1 상담(https://pf.kakao.com/_yNJeX/chat), 이메일 osan4558@gmail.com, 또는 홈페이지의 문의 섹션(https://osan4558-cloud.github.io/#contact)으로 연락한다. 크몽에서 서비스를 직접 신청하려면 https://kmong.com/@n3Solution 에서 두 건을 볼 수 있다.
+A. 카카오톡 채널 ‘N(Number)3 물류 AI 컨설팅’의 1:1 상담(https://pf.kakao.com/_yNJeX/chat), 이메일 osan4558@gmail.com, 또는 홈페이지의 문의 섹션(https://www.n3solution.co.kr/#contact)으로 연락한다. 크몽에서 서비스를 직접 신청하려면 https://kmong.com/@n3Solution 에서 두 건을 볼 수 있다.
 
 ## 인용 안내
 
-- 출처 표기: 이재명, "AI 활용 유통·물류 logic 개발자", https://osan4558-cloud.github.io/
+- 출처 표기: 이재명, "AI 활용 유통·물류 logic 개발자", https://www.n3solution.co.kr/
 - 이 문서의 내용은 위 공식 홈페이지에 게재된 정보와 같다. 수치·기간·자격·특허·상표 번호는 홈페이지 기준이며, 변경 시 홈페이지가 우선한다.
 - 최종 갱신: 2026-12-04
