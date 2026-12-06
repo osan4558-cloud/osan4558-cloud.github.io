@@ -380,6 +380,15 @@
   .live.bad{color:#b6251c;border-color:#efd3cf}
   .live.bad i{background:#b6251c}
 
+  /* ─────────── 맨 아래 권리 표시 ─────────── */
+  .foot{
+    max-width:1440px;margin:0 auto;
+    padding:10px 16px calc(14px + env(safe-area-inset-bottom));
+    text-align:center;font-size:11.5px;font-weight:600;color:#a9a296;
+    letter-spacing:-.01em;line-height:1.5;word-break:keep-all;
+  }
+  html[data-view="driver"] .foot{max-width:540px;font-size:11px;padding-top:6px}
+
   /* ─────────── 실시간 날씨 (Open-Meteo) ─────────── */
   .wx{
     display:none;align-items:center;gap:6px;border-radius:999px;
@@ -925,6 +934,8 @@
     </section>
   </div>
 </div>
+
+<footer class="foot">© N3 · 상표출원 제40-2026-0263428호 · 무단 복제·배포 금지</footer>
 
 <script>
 (function(){
