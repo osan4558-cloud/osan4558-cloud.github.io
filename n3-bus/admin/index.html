@@ -536,6 +536,17 @@
   .dvcallwrap{margin-top:8px}
   .dvmgrwrap{margin-top:8px}
   .dvmgrwrap .callbtn.big{margin-top:0}
+  /* ─────────── 기사님 카드 — 내비 바로 열기 ─────────── */
+  .dvnav{margin-top:8px;border:1px solid #e6e1d4;border-radius:12px;background:#fcfbf7;padding:8px 8px 9px}
+  .dvnavhead{display:flex;align-items:center;gap:4px;font-size:.6875rem;font-weight:800;color:var(--sub);margin-bottom:6px;line-height:1.3;min-width:0}
+  .dvnavhead b{flex:0 0 auto;color:var(--ink2);font-weight:800}
+  .dvnavhead span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#7d7667;font-weight:700}
+  .dvnavgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .navbtn{display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:10px;border:1.5px solid #ded9cb;background:#fff;font-size:.78125rem;font-weight:800;letter-spacing:-.02em;line-height:1.15;text-decoration:none;color:var(--ink2);padding:0 4px;text-align:center;white-space:nowrap}
+  .navbtn:active{filter:brightness(.96)}
+  .navbtn.nv{background:#e8f8ee;border-color:#bfe8cd;color:#0b7a37}
+  .navbtn.kk{background:#fffbe0;border-color:#f0df85;color:#7a5c00}
+  .navbtn.tm{background:#e9f0fe;border-color:#c6d7fb;color:#1d4ed8}
 
   /* ─────────── 기사님 화면 경로 (출발지·경유지·도착지) ─────────── */
   .dvroute2{display:flex;flex-direction:column;gap:6px;margin:10px 0 8px}
@@ -1550,6 +1561,34 @@
     toast(n ? meLabel()+' 배차만 보입니다.'
             : meLabel()+' 배차가 아직 없습니다. 사무실에 등록한 이름·차량번호와 같은지 확인해 주세요.');
   }
+  function navTarget(t){
+    var pts = (t && t.stops) || [];
+    var end = null, ret = null;
+    for(var i=0;i<pts.length;i++){
+      if(pts[i].kind==='end') end = pts[i];
+      else if(pts[i].kind==='return') ret = pts[i];
+    }
+    var p = (end && !pointDone(t,end)) ? end
+          : ((ret && !pointDone(t,ret)) ? ret
+          : (end || ret || (pts.length ? pts[pts.length-1] : null)));
+    if(!p) return null;
+    var name = String(p.name||'').trim();
+    var addr = String(p.addr||'').trim();
+    if(!name && !addr) return null;
+    return {q:(addr||name), label:(name||addr)};
+  }
+  function dvNavHTML(t){
+    var nt = navTarget(t);
+    if(!nt) return '';
+    var q = encodeURIComponent(nt.q);
+    var lbl = esc(nt.label);
+    return '<div class="dvnav"><div class="dvnavhead">🧭 <b>내비 열기</b><span>· '+lbl+'</span></div>'+
+      '<div class="dvnavgrid">'+
+        '<a class="navbtn nv" href="https://map.naver.com/v5/search/'+q+'" aria-label="네이버지도에서 '+lbl+' 찾기">네이버지도</a>'+
+        '<a class="navbtn kk" href="https://map.kakao.com/link/search/'+q+'" aria-label="카카오맵에서 '+lbl+' 찾기">카카오맵</a>'+
+        '<button type="button" class="navbtn tm" data-act="tmap" data-id="'+esc(t.id)+'" aria-label="티맵에서 '+lbl+' 찾기">티맵</button>'+
+      '</div></div>';
+  }
   function dvMgrHTML(t){
     var href = telHref(t.mgrTel);
     if(!href) return '<div class="dvmgrwrap"><span class="callbtn none">☎ 배차 담당자 연락처 없음</span></div>';
@@ -1612,6 +1651,7 @@
       dvAlertBtns(t)+
       '<div class="dvacts"><button type="button" class="dvcopy" data-act="atlancopy" data-id="'+esc(t.id)+'">경로 복사 (아틀란에 붙여넣기)</button>'+
         '<button type="button" class="dvgeo'+(geo.tripId===t.id?' on':'')+'" data-act="geotoggle" data-id="'+esc(t.id)+'" aria-pressed="'+(geo.tripId===t.id?'true':'false')+'">'+(geo.tripId===t.id?'📍 공유 중':'📍 위치')+'</button></div>'+
+      dvNavHTML(t)+
       ((geo.tripId===t.id)
         ? '<div class="dvgeoState">📍 위치 공유 중 · '+(geo.lastAt ? hmOf(new Date(geo.lastAt))+' 갱신' : '위치 받는 중')+'</div>'
         : ((t.status==='run'||t.status==='rest'||t.status==='via') ? '<div class="dvgeoState off">📍 운행 중입니다. 위치를 켜면 사무실·관리자 관제에서 이 배차 위치가 보입니다.</div>' : ''))+
@@ -1677,6 +1717,33 @@
       ? list.map(function(t,i){ return driverCard(t, i+1); }).join('')
       : '<div class="dvempty"><b>'+esc(fmtDate(selectedDate))+'에 '+esc(meLabel())+' 배차가 없습니다</b>'+
         '사무실에서 배차를 등록하면 여기에 바로 나타납니다. 이름·차량번호가 다르면 위의 ‘본인 변경’을 눌러 다시 넣어 주세요.</div>';
+  }
+  function copyText(text, okMsg, failMsg){
+    function done(ok){
+      toast(ok ? (okMsg||'목적지를 복사했습니다.')
+               : (failMsg||'복사하지 못했습니다. 주소를 길게 눌러 직접 복사해 주세요.'));
+    }
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly','');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px';
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+      document.body.removeChild(ta);
+      done(ok);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, fallback);
+    } else fallback();
+  }
+  function openTmap(id){
+    var t = byId(id);
+    var nt = navTarget(t);
+    if(!nt){ toast('도착지가 없어 내비를 열 수 없습니다. 사무실에 도착지를 넣어 달라고 해 주세요.'); return; }
+    copyText(nt.q, '티맵을 엽니다. 앱이 안 열리면 목적지가 복사되어 있으니 검색창에 붙여넣으세요.');
+    var url = 'tmap://search?name=' + encodeURIComponent(nt.q);
+    setTimeout(function(){ try{ window.location.href = url; }catch(e){} }, 250);
   }
   function copyForAtlan(id){
     var t = byId(id);
@@ -2116,6 +2183,7 @@
       return;
     }
     if(act==='atlancopy'){ copyForAtlan(el.dataset.id); return; }
+    if(act==='tmap'){ openTmap(el.dataset.id); return; }
     if(act==='alert'){
       var alId = el.dataset.id;
       var alType = (el.dataset.type==='accident') ? 'accident' : 'breakdown';
