@@ -1219,6 +1219,11 @@
   .paymsg.bad{color:var(--danger)}
   .payxls{height:38px;padding:0 13px;border-radius:10px;border:1px solid #0F5F58;background:#0F766E;color:#fff;font-size:.8125rem;font-weight:800;white-space:nowrap}
   .payxls:active{transform:translateY(1px)}
+  /* 모달 상단 — 닫기 바로 왼쪽 '회계 차변·대변 엑셀' */
+  .payxls2{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 11px;border-radius:10px;border:1px solid #0F5F58;background:#0F766E;color:#fff;font-size:.71875rem;font-weight:800;white-space:nowrap}
+  .payxls2:hover{background:#0B5F58}
+  .payxls2:active{transform:translateY(1px)}
+  .payxls2 .sh{display:none}
 
   .paynote{font-size:.6875rem;font-weight:700;color:var(--sub);line-height:1.55;background:#fff;border:1px solid var(--line);border-radius:11px;padding:8px 10px;margin-bottom:9px}
   .paynote b{color:var(--ink);font-weight:800}
@@ -1344,6 +1349,9 @@
     .payhead{padding:8px 9px 8px 11px;gap:6px}
     .payhead h2{font-size:.9375rem}
     .payx{height:32px;font-size:.75rem;padding:0 9px}
+    .payxls2{height:32px;padding:0 9px;font-size:.6875rem}
+    .payxls2 .full{display:none}
+    .payxls2 .sh{display:inline}
     .paynav{gap:5px;padding:7px 9px}
     .paynav b{font-size:1rem;min-width:96px}
     .paylive{order:9;margin-left:0;width:100%;text-align:center}
@@ -1611,6 +1619,7 @@
   <div class="paypanel" role="dialog" aria-modal="true" aria-labelledby="payTitle">
     <div class="payhead">
       <h2 id="payTitle"><span aria-hidden="true">📊</span> 매출현황 · 기사별 급여</h2>
+      <button type="button" class="payxls2" id="payXlsTop" data-act="payxlsx" title="이 달 회계 차변·대변 장부 + 손익 요약 + 기사별 급여 3장을 엑셀로 내려받습니다"><span class="full">📊 회계 차변·대변 엑셀 (.xlsx)</span><span class="sh">📊 회계 엑셀</span></button>
       <button type="button" class="payx" data-act="payclose" aria-label="매출현황 닫기">닫기 ✕</button>
     </div>
     <div class="paynav">
@@ -1629,7 +1638,6 @@
     <div class="paybody" id="payBody"></div>
     <div class="payfoot">
       <span class="paymsg" id="payMsg" role="status" aria-live="polite"></span>
-      <button type="button" class="payxls" id="payXlsBtn" data-act="payxlsx">📥 급여·손익·회계장부 엑셀 (.xlsx)</button>
     </div>
   </div>
 </div>
@@ -5456,8 +5464,6 @@
       else body.innerHTML = payChartHTML();
       body.scrollTop = 0;
     }
-    var xls = document.getElementById('payXlsBtn');
-    if(xls) xls.style.display = payIsEditor() ? '' : 'none';
   }
   function payRefreshNumbers(){
     var o = payCalc(payMonthKey(), true);
@@ -5707,7 +5713,7 @@
     return { ws:ws, debit:dr, credit:cr };
   }
   function exportPay(){
-    if(!payIsEditor()) return;
+    if(ROLE === 'driver') return;      /* 사무실·관리자 모두 같은 3장 엑셀을 내려받는다 */
     payMsg('급여·손익 엑셀을 만드는 중…');
     withXlsx(function(){
       try{

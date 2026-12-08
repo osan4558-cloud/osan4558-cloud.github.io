@@ -5224,8 +5224,6 @@
       else body.innerHTML = payChartHTML();
       body.scrollTop = 0;
     }
-    var xls = document.getElementById('payXlsBtn');
-    if(xls) xls.style.display = payIsEditor() ? '' : 'none';
   }
   function payRefreshNumbers(){
     var o = payCalc(payMonthKey(), true);
@@ -5475,7 +5473,7 @@
     return { ws:ws, debit:dr, credit:cr };
   }
   function exportPay(){
-    if(!payIsEditor()) return;
+    if(ROLE === 'driver') return;      /* 사무실·관리자 모두 같은 3장 엑셀을 내려받는다 */
     payMsg('급여·손익 엑셀을 만드는 중…');
     withXlsx(function(){
       try{
