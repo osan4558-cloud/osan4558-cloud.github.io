@@ -871,7 +871,7 @@
   .dvgeoState.off{color:#64748B;font-weight:700}
   .dvgeoState b{font-variant-numeric:tabular-nums}
 
-  /* ─────────── 🚌 기사·차량 관리 (사무실·관리자 전용 / 기사님 화면에는 없음) ───────────
+  /* ─────────── 🚌 기사·차량 입력 (사무실·관리자 전용 / 기사님 화면에는 없음) ───────────
      차량번호 뒤 4자리 ↔ 차종·기사님 이름을 등록해 두고, 배차입력에서 4자리를 치면
      차종·기사님 이름이 저절로 채워지게 하는 기준 목록. */
   .fleetopen{
@@ -1244,7 +1244,7 @@
   <section class="mbkpis" id="mbKpis" aria-label="배차 현황 요약"></section>
   <div class="mbnote" id="mbNote"></div>
   <div class="mbfleet">
-    <button type="button" class="fleetopen lt" data-act="fleetopen" aria-haspopup="dialog" aria-controls="fleetModal"><span aria-hidden="true">🚌</span> 기사·차량 관리</button>
+    <button type="button" class="fleetopen lt" data-act="fleetopen" aria-haspopup="dialog" aria-controls="fleetModal"><span aria-hidden="true">🚌</span> 기사·차량 입력</button>
   </div>
   <div class="mbchips" id="mbChips"></div>
   <div class="drvrow" id="mbDrivers" aria-label="기사명 배차 빠른 선택"></div>
@@ -1264,13 +1264,13 @@
   </div>
 </main>
 
-<!-- ══════════ 🚌 기사·차량 관리 — 차량번호 뒤 4자리 → 차종·기사님 이름 자동 채움 기준 목록 ══════════ -->
+<!-- ══════════ 🚌 기사·차량 입력 — 회사정보등록 · 기사등록 두 탭 ══════════ -->
 <div class="flt" id="fleetModal" aria-hidden="true">
   <div class="fltbk" data-act="fleetclose"></div>
   <div class="fltpanel" role="dialog" aria-modal="true" aria-labelledby="fleetTitle">
     <div class="flthead">
-      <h2 id="fleetTitle"><span aria-hidden="true">🚌</span> 기사·차량 관리</h2>
-      <button type="button" class="fltclose" data-act="fleetclose" aria-label="기사·차량 관리 닫기">닫기 ✕</button>
+      <h2 id="fleetTitle"><span aria-hidden="true">🚌</span> 기사·차량 입력</h2>
+      <button type="button" class="fltclose" data-act="fleetclose" aria-label="기사·차량 입력 닫기">닫기 ✕</button>
     </div>
     <div class="fltbody" id="fleetBody"></div>
   </div>
@@ -1542,7 +1542,7 @@
     var dead = document.getElementById('dlbar');
     if(dead && dead.parentNode) dead.parentNode.removeChild(dead);
   })();
-  /* 🚌 기사·차량 관리 버튼 — 사무실(/office/)에만. 기사님·관리자 화면에서는 아예 지운다 */
+  /* 🚌 기사·차량 입력 버튼 — 사무실(/office/)에만. 기사님·관리자 화면에서는 아예 지운다 */
   (function(){
     if(ROLE!=='driver' && ROLE!=='admin') return;
     var bars = document.querySelectorAll('.mbfleet');
@@ -3591,7 +3591,7 @@
   var FLEET_SEED_KEY = 'n3bus:fleetSeed:v1';
   var FLEET_TAG = '🚌 기사·차량';
   var fleet = [], fleetRemote = [], fleetOpen = false, fleetEditId = '', fleetDelArm = null, fleetHist = false;
-  var fleetTab = 'manage';   /* 'manage' 차량 등록·목록 / 'status' 🔄 기사 현황 */
+  var fleetTab = 'corp';     /* 'corp' 🏢 회사정보등록(기본) / 'manage' 🚌 기사등록 / 'driver' 기사님 한 사람 배차 */
   var fleetSeeded = (function(){ try{ return !!(DISK && DISK.getItem(FLEET_SEED_KEY)); }catch(e){ return false; } })();
 
   function fleetNorm(r){
@@ -3691,7 +3691,7 @@
       added++;
       fleetSync('add', {trip:fleetWire(rec)}, true);
     }
-    if(added){ fleetSaveLocal(); if(fleetOpen){ if(fleetTab==='status') renderFleetStatus(); else renderFleetList(); } }
+    if(added){ fleetSaveLocal(); if(fleetOpen){ renderFleetList(); } }
     return added;
   }
   /* 처음 한 번은 저절로 — 시트에 이미 쓰인 차량·기사 매핑을 목록에 올린다 */
@@ -3729,7 +3729,7 @@
     var drvEl = form.querySelector('[name="driver"]');
     var rec = fleetMatch(tail);
     if(!rec){
-      fleetTip(form, '등록된 차량이 없습니다 · 이대로 배차를 등록하면 기사·차량 관리에 함께 올라갑니다.', 'miss');
+      fleetTip(form, '등록된 차량이 없습니다 · 이대로 배차를 등록하면 기사·차량 입력에 함께 올라갑니다.', 'miss');
       return;
     }
     var got = [];
@@ -3759,7 +3759,7 @@
         if(r) r.pending = true;
         fleetSaveLocal();
         if(!quiet) toast('폰에는 저장했습니다. 구글 장부는 연결되면 다시 올립니다.');
-        if(fleetOpen){ if(fleetTab==='status') renderFleetStatus(); else renderFleetList(); }
+        if(fleetOpen){ renderFleetList(); }
         return;
       }
       pull();
@@ -3879,133 +3879,6 @@
     return h;
   }
 
-  /* ── 🔄 기사 현황 — 등록된 기사님 + 배차 이력이 있는 기사님 ──
-     오늘 배차 건수·현재 상태, 이번 달 배차 건수, 이번 달 주유 건수·최근 연비를
-     구글 시트의 배차표·주유일보로 그때그때 계산해 보여 준다(별도 저장 없음). */
-  function fleetRoster(){
-    var list = [], seen = {}, i, k, map = {};
-    fleetSorted().forEach(function(r){
-      if(seen[r.bus]) return;
-      seen[r.bus] = 1;
-      list.push({bus:r.bus, type:r.type, driver:r.driver, tel:r.tel, id:r.id, reg:true});
-    });
-    for(i=0;i<trips.length;i++){
-      var t = trips[i], b = busTail(t.busNo||'');
-      if(b.length !== 4 || seen[b]) continue;
-      if(!String(t.driver||'').trim() && !String(t.busType||'').trim()) continue;
-      var cur = map[b];
-      if(!cur || String(t.date||'') > String(cur.date||'')) map[b] = {bus:b, type:String(t.busType||''), driver:String(t.driver||''), tel:'', reg:false};
-    }
-    for(k in map){ if(Object.prototype.hasOwnProperty.call(map,k)) list.push(map[k]); }
-    list.sort(function(a,b){ return String(a.bus).localeCompare(String(b.bus)); });
-    return list;
-  }
-  function fleetTripMatch(t, row){
-    if(!t || !row) return false;
-    var b = busTail(t.busNo||'');
-    if(b) return !!(row.bus && b === row.bus);          /* 차량번호가 있으면 그 차 기준 */
-    return !!(row.driver && normName(t.driver) && normName(t.driver) === normName(row.driver));
-  }
-  function fleetFuelOf(row){
-    var map = {}, out = [], k;
-    function ok(r){
-      if(!r) return false;
-      if(row.driver && normName(r.driver) && normName(r.driver) === normName(row.driver)) return true;
-      if(row.bus && busTail(r.bus) === row.bus) return true;
-      return false;
-    }
-    fuelAll.concat(fuel).forEach(function(r){ if(ok(r)) map[r.id] = r; });
-    for(k in map){ if(Object.prototype.hasOwnProperty.call(map,k)) out.push(map[k]); }
-    return out;
-  }
-  /* 최근 연비 — 가장 최근 두 번의 주유(키로수 차이 ÷ 이번 주유량) */
-  function fleetLastEff(list){
-    var s = list.slice().sort(function(a,b){
-      if(a.odo !== b.odo) return a.odo - b.odo;
-      return String(a.d+String(a.at||'')).localeCompare(String(b.d+String(b.at||'')));
-    });
-    if(s.length < 2) return null;
-    var a = s[s.length-2], b = s[s.length-1];
-    var dist = Number(b.odo) - Number(a.odo);
-    return (b.L>0 && dist>0) ? (dist/b.L) : null;
-  }
-  function fleetStatsOf(row){
-    var today = todayISO(), month = today.slice(0,7);
-    var todayN = 0, monthN = 0, total = 0, st = {}, i, t;
-    for(i=0;i<trips.length;i++){
-      t = trips[i];
-      if(!fleetTripMatch(t, row)) continue;
-      total++;
-      if(String(t.date||'').slice(0,7) === month) monthN++;
-      if(t.date === today){
-        todayN++;
-        var k = stKey(t.status);
-        st[k] = (st[k]||0) + 1;
-      }
-    }
-    var fl = fleetFuelOf(row);
-    var fMonth = fl.filter(function(r){ return String(r.d||'').slice(0,7) === month; });
-    return {todayN:todayN, monthN:monthN, total:total, st:st, fuelMonth:fMonth.length, fuelAll:fl.length, eff:fleetLastEff(fl)};
-  }
-  var FLT_ST_ORDER = ['run','wait','pickup_go','done','accident','breakdown','none'];
-  function fleetStChips(st){
-    var out = [];
-    FLT_ST_ORDER.forEach(function(k){
-      if(!st[k]) return;
-      var cls = (k==='pickup_go') ? 'wait' : (k==='none' ? 'none' : k);
-      var nm = (k==='none') ? '미선택' : (ST_LABEL[k]||k);
-      out.push('<span class="fltchip '+cls+'">'+esc(nm)+' <b>'+st[k]+'</b></span>');
-    });
-    return out.join('');
-  }
-  function fleetStatusHTML(){
-    var rows = fleetRoster();
-    if(!rows.length){
-      return '<div class="fltempty">아직 기사·차량 자료가 없습니다.<span>배차를 등록하거나 위 <b>기존 배차에서 불러오기</b>를 눌러 주세요.</span></div>';
-    }
-    var tot = {today:0, run:0, month:0, fuel:0, reg:0}, i;
-    var cards = rows.map(function(row){
-      var s = fleetStatsOf(row);
-      tot.today += s.todayN;
-      tot.run += (s.st.run||0) + (s.st.wait||0);
-      tot.month += s.monthN;
-      tot.fuel += s.fuelMonth;
-      if(row.reg) tot.reg++;
-      var chips = s.todayN ? fleetStChips(s.st) : '<span class="fltchip none">오늘 배차 없음</span>';
-      var tel = String(row.tel||'').replace(/[^0-9+]/g,'');
-      var meta = '이번 달 <b>'+s.monthN+'건</b> 배차 · 주유 <b>'+s.fuelMonth+'건</b>'+
-                 (s.eff!=null ? ' · 최근 연비 <b>'+fmtEff(s.eff)+' km/L</b>' : ' · 연비 <i>기록 2회부터</i>')+
-                 ' · 전체 <i>'+s.total+'건</i>';
-      return '<div class="fltstat">'+
-        '<div class="fltrow">'+
-          '<div class="fltno">'+esc(row.bus)+'</div>'+
-          '<div class="fltmain" data-act="fleetdrv" data-bus="'+esc(row.bus)+'" data-driver="'+esc(row.driver||'')+'" title="'+esc((row.driver||'기사님')+' 배차 내역 보기')+'" style="cursor:pointer"><b class="fltname">'+esc(row.driver || '기사님 미지정')+' 기사님'+(row.reg?'':'<i style="font-style:normal;font-size:.6875rem;font-weight:800;color:#B45309;margin-left:5px">미등록</i>')+'</b>'+
-            '<span>'+esc(row.type || '차종 미지정')+(row.tel?' · '+esc(row.tel):'')+'</span></div>'+
-          (row.reg ? '' : '<button type="button" class="fltreg" data-act="fleetreg" data-bus="'+esc(row.bus)+'" data-type="'+esc(row.type||'')+'" data-driver="'+esc(row.driver||'')+'">등록</button>')+
-          (tel ? '<a class="fltbtn" href="tel:'+esc(tel)+'" aria-label="'+esc(row.driver||row.bus)+' 기사님께 전화">☎</a>' : '')+
-        '</div>'+
-        '<div class="fltchips"><span class="fltchip" style="background:#0F172A;border-color:#0F172A;color:#fff">오늘 <b>'+s.todayN+'</b>건</span>'+chips+'</div>'+
-        '<div class="fltstat-meta">'+meta+'</div>'+
-      '</div>';
-    }).join('');
-    return '<div class="fltactsline">'+
-        '<button type="button" class="fltimport" data-act="fleetimport">📋 기존 배차에서 불러오기</button>'+
-        '<button type="button" class="fltreload" data-act="fleetrefresh">🔄 새로고침</button>'+
-      '</div>'+
-      '<div class="fltstatbar">'+
-        '<span class="fltpill">기사 <b>'+rows.length+'</b>명</span>'+
-        '<span class="fltpill">등록 <b>'+tot.reg+'</b>대</span>'+
-        '<span class="fltpill hot">오늘 <b>'+tot.today+'</b>건</span>'+
-        '<span class="fltpill">이번 달 <b>'+tot.month+'</b>건</span>'+
-        '<span class="fltpill">이번 달 주유 <b>'+tot.fuel+'</b>건</span>'+
-      '</div>'+
-      '<div class="fltsub">🔄 기사 현황은 구글 시트 장부(배차표·주유일보)를 그때그때 계산한 값입니다. '+'</div>'+
-      cards;
-  }
-  function renderFleetStatus(){
-    var host = document.getElementById('fleetStatus');
-    if(host) host.innerHTML = fleetStatusHTML();
-  }
   function renderFleet(){
     var body = document.getElementById('fleetBody');
     if(!body) return;
@@ -4013,16 +3886,11 @@
       body.innerHTML = fleetDriverHTML();
       return;
     }
-    var tabs = '<div class="flttabs" role="group" aria-label="기사·차량 관리 보기 전환">'+
-      '<button type="button" class="flttab'+(fleetTab==='manage'?' on':'')+'" data-act="fleettab" data-tab="manage" aria-pressed="'+(fleetTab==='manage')+'">🚌 차량 등록·목록</button>'+
-      '<button type="button" class="flttab'+(fleetTab==='status'?' on':'')+'" data-act="fleettab" data-tab="status" aria-pressed="'+(fleetTab==='status')+'">🔄 기사 현황</button>'+
-      '<button type="button" class="flttab'+(fleetTab==='corp'?' on':'')+'" data-act="fleettab" data-tab="corp" aria-pressed="'+(fleetTab==='corp')+'">🏢 회사 정보</button>'+
+    var tabs = '<div class="flttabs" role="group" aria-label="기사·차량 입력 보기 전환">'+
+      '<button type="button" class="flttab'+(fleetTab==='corp'?' on':'')+'" data-act="fleettab" data-tab="corp" aria-pressed="'+(fleetTab==='corp')+'">🏢 회사정보등록</button>'+
+      '<button type="button" class="flttab'+(fleetTab==='manage'?' on':'')+'" data-act="fleettab" data-tab="manage" aria-pressed="'+(fleetTab==='manage')+'">🚌 기사등록</button>'+
     '</div>';
     if(fleetTab === 'corp'){ renderCorp(); return; }
-    if(fleetTab === 'status'){
-      body.innerHTML = tabs + '<div id="fleetStatus">'+fleetStatusHTML()+'</div>';
-      return;
-    }
     if(fleetTab === 'driver'){
       body.innerHTML = fleetDriverHTML();
       return;
@@ -4039,14 +3907,14 @@
     if(!m) return;
     if(fuelOpen) closeFuel(true);
     fleetOpen = true; fleetEditId = ''; fleetDelArm = null;
-    if(fleetTab==='driver') fleetTab = 'manage';
+    fleetTab = 'corp';   /* 열면 늘 1번 탭(🏢 회사정보등록)부터 */
     m.classList.add('open');
     m.setAttribute('aria-hidden','false');
     document.documentElement.classList.add('fleetmode');
     renderFleet();
     var b = document.getElementById('fleetBody'); if(b) b.scrollTop = 0;
     try{ history.pushState({n3fleet:1},''); fleetHist = true; }catch(e){ fleetHist = false; }
-    if(window.innerWidth >= 960) setTimeout(function(){ var i=document.getElementById('fleetBus'); if(i){ try{ i.focus(); }catch(e){} } }, 80);
+    if(window.innerWidth >= 960) setTimeout(function(){ var i=document.getElementById('corpName') || document.getElementById('fleetBus'); if(i){ try{ i.focus(); }catch(e){} } }, 80);
   }
   function closeFleet(fromPop){    if(!fleetOpen) return;
     fleetOpen = false; fleetEditId = ''; fleetDelArm = null;
@@ -4111,7 +3979,7 @@
     var m = document.getElementById('fleetModal');
     if(!m) return;
     if(fuelOpen) closeFuel(true);
-    fleetBackTab = (fleetTab === 'driver') ? fleetBackTab : (fleetTab === 'status' ? 'status' : 'manage');
+    fleetBackTab = (fleetTab === 'driver') ? fleetBackTab : (fleetTab === 'corp' ? 'corp' : 'manage');
     fleetDetail = {bus:busTail(bus||''), name:String(name||'').trim()};
     fleetTab = 'driver';
     fleetEditId = ''; fleetDelArm = null;
@@ -4134,7 +4002,7 @@
     if(!rec) return false;
     fleet.push(rec);
     fleetSaveLocal();
-    if(fleetOpen){ if(fleetTab==='status') renderFleetStatus(); else renderFleetList(); }
+    if(fleetOpen){ renderFleetList(); }
     fleetSync('add', {trip:fleetWire(rec)}, true);
     toast('차량 '+b+' · '+String(driver).trim()+' 기사님을 등록했습니다.');
     return true;
@@ -4232,10 +4100,9 @@
     var body = document.getElementById('fleetBody');
     if(!body) return;
     body.innerHTML =
-      '<div class="flttabs" role="group" aria-label="기사·차량 관리 보기 전환">'+
-        '<button type="button" class="flttab" data-act="fleettab" data-tab="manage">🚌 차량·기사</button>'+
-        '<button type="button" class="flttab" data-act="fleettab" data-tab="status">🔄 기사 현황</button>'+
-        '<button type="button" class="flttab on" data-act="fleettab" data-tab="corp" aria-pressed="true">🏢 회사 정보</button>'+
+      '<div class="flttabs" role="group" aria-label="기사·차량 입력 보기 전환">'+
+        '<button type="button" class="flttab on" data-act="fleettab" data-tab="corp" aria-pressed="true">🏢 회사정보등록</button>'+
+        '<button type="button" class="flttab" data-act="fleettab" data-tab="manage">🚌 기사등록</button>'+
       '</div>'+
       corpFormHTML();
   }
@@ -4559,7 +4426,7 @@
     var t = editingId ? byId(editingId) : null;
     host.innerHTML =
       '<div class="phead">'+
-      (ROLE==='driver' ? '' : '<button type="button" class="fleetopen" data-act="fleetopen" aria-haspopup="dialog" aria-controls="fleetModal"><span aria-hidden="true">🚌</span> 기사·차량 관리</button>')+
+      (ROLE==='driver' ? '' : '<button type="button" class="fleetopen" data-act="fleetopen" aria-haspopup="dialog" aria-controls="fleetModal"><span aria-hidden="true">🚌</span> 기사·차량 입력</button>')+
       '<h2>배차입력</h2>'+
       (t?'<span class="pbadge edit">수정 중</span>':'')+'</div>'+
       tripFormHTML('pc', t);
@@ -5123,7 +4990,7 @@
     renderDriver();
     if(monthOpen) renderMonth();
     renderFuel();
-    if(fleetOpen){ if(fleetTab==='status') renderFleetStatus(); else if(fleetTab==='driver') renderFleet(); else if(fleetTab!=='corp') renderFleetList(); }
+    if(fleetOpen){ if(fleetTab==='driver') renderFleet(); else if(fleetTab!=='corp') renderFleetList(); }
     tick();
   }
 
@@ -5291,7 +5158,7 @@
     if(act==='fleetopen'){ openFleet(); return; }
     if(act==='fleetclose'){ closeFleet(false); return; }
     if(act==='fleetdrv'){ openFleetDriver(el.dataset.bus, el.dataset.driver); return; }
-    if(act==='fleetdrvback'){ fleetTab = (fleetBackTab==='status') ? 'status' : 'manage'; renderFleet(); var db=document.getElementById('fleetBody'); if(db) db.scrollTop=0; return; }
+    if(act==='fleetdrvback'){ fleetTab = (fleetBackTab==='corp') ? 'corp' : 'manage'; renderFleet(); var db=document.getElementById('fleetBody'); if(db) db.scrollTop=0; return; }
     if(act==='drvfilter'){
       var dkf = el.dataset.key || '';
       driverFilter = (dkf && driverFilter === dkf) ? '' : dkf;
@@ -5314,16 +5181,10 @@
     if(act==='fleetsave'){ fleetSubmit(); return; }
     if(act==='fleettab'){
       var tabN = el.dataset.tab;
-      fleetTab = (tabN==='status') ? 'status' : (tabN==='corp' ? 'corp' : 'manage');
+      fleetTab = (tabN==='corp') ? 'corp' : 'manage';
       fleetEditId = ''; fleetDelArm = null;
       renderFleet();
       var tb = document.getElementById('fleetBody'); if(tb) tb.scrollTop = 0;
-      return;
-    }
-    if(act==='fleetrefresh'){
-      pull(true);
-      toast('기사 현황을 구글 시트 장부에서 다시 불러왔습니다.');
-      renderFleetStatus();
       return;
     }
     if(act==='fleetreg'){
