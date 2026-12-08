@@ -933,7 +933,8 @@
   .fltgrid .wide{grid-column:1 / -1}
   .fltmain .fltbank{color:#0F766E;font-variant-numeric:tabular-nums}
   /* 기사등록 — 스페아 기사(소득세 3.3%) 체크와 목록 배지 */
-  .fltspare{position:relative;display:flex;align-items:center;gap:8px;margin:10px 0 2px;padding:9px 11px;border:1px solid #CBD5E1;border-radius:11px;background:#F8FAFC;font-size:.8125rem;font-weight:800;color:#475569;cursor:pointer;line-height:1.25}
+  .fltspare2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 2px}
+  .fltspare{position:relative;display:flex;align-items:center;gap:8px;margin:0;padding:9px 11px;border:1px solid #CBD5E1;border-radius:11px;background:#F8FAFC;font-size:.8125rem;font-weight:800;color:#475569;cursor:pointer;line-height:1.25}
   .fltspare input{position:absolute;left:0;top:0;opacity:0;width:1px;height:1px;margin:0}
   .fltspare .bx{flex:0 0 auto;width:19px;height:19px;border:1.5px solid #94A3B8;border-radius:5px;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:900;color:transparent;line-height:1}
   .fltspare.on,.fltspare:has(input:checked){border-color:#FDBA74;background:#FFF7ED;color:#9A3412}
@@ -4112,10 +4113,14 @@
       '<div class="fltgrid">'+
         '<label class="f wide"><span>급여통장 (은행 · 계좌번호) <em>선택</em></span><input type="text" id="fleetBank" value="'+esc(r?r.bank:'')+'" placeholder="예: 농협 352-1234-5678-00" autocomplete="off" maxlength="40"></label>'+
       '</div>'+
-      /* 스페아 기사 — 여기서 체크해 두면 📊 매출현황 · 기사별 급여에서 총 지급액의 3.3%(소득세)를 뺀다 */
-      '<label class="fltspare'+((r&&r.spare)?' on':'')+'"><input type="checkbox" id="fleetSpare"'+((r&&r.spare)?' checked':'')+'>'+
-        '<span class="bx" aria-hidden="true">✓</span><span class="tx">스페아 기사 <em>소득세 3.3% 적용</em></span></label>'+
-      '<p class="fltsparehint">체크하면 <b>📊 매출현황 · 기사별 급여</b>에서 <b>스페아 지급액 한 칸</b>만 넣으면 <b>3.3%</b>를 소득세로 빼고 총 지급액·실수령액을 계산합니다. (기본급·4대보험 칸은 사라집니다)</p>'+
+      /* 기사 구분 — 고정기사(4대보험) / 스페아기사(소득세 3.3%). 둘 중 하나만 켜진다 (기본 고정기사) */
+      '<div class="fltspare2" role="group" aria-label="기사 구분">'+
+        '<label class="fltspare'+((r&&r.spare)?'':' on')+'"><input type="checkbox" id="fleetFixed"'+((r&&r.spare)?'':' checked')+'>'+
+          '<span class="bx" aria-hidden="true">✓</span><span class="tx">고정기사 <em>4대보험</em></span></label>'+
+        '<label class="fltspare'+((r&&r.spare)?' on':'')+'"><input type="checkbox" id="fleetSpare"'+((r&&r.spare)?' checked':'')+'>'+
+          '<span class="bx" aria-hidden="true">✓</span><span class="tx">스페아기사 <em>소득세 3.3%</em></span></label>'+
+      '</div>'+
+      '<p class="fltsparehint"><b>고정기사</b>는 기본급·4대보험·추가수당으로, <b>스페아기사</b>는 지급액에서 소득세 3.3%만 차감해 실수령액을 계산합니다.</p>'+
       '<div class="fltacts2">'+
         '<button type="button" class="btn primary" data-act="fleetsave">'+(r?'수정 저장':'등록')+'</button>'+
         (r?'<button type="button" class="btn" data-act="fleeteditcancel">취소</button>':'')+
@@ -6887,10 +6892,16 @@
       if(feOn && feOn.checked) fixPreview(feForm);
       return;
     }
-    /* 🚌 기사등록 — 스페아 기사 체크를 켜고 끄는 순간 라벨 색이 따라 바뀐다 */
-    if(el.id === 'fleetSpare'){
-      var flb = el.closest ? el.closest('.fltspare') : null;
-      if(flb) flb.classList.toggle('on', !!el.checked);
+    /* 🚌 기사등록 — 고정기사 / 스페아기사 중 하나만 켜진다. 켜고 끄는 순간 라벨 색도 따라 바뀐다 */
+    if(el.id === 'fleetSpare' || el.id === 'fleetFixed'){
+      var fOther = document.getElementById(el.id === 'fleetSpare' ? 'fleetFixed' : 'fleetSpare');
+      if(el.checked && fOther) fOther.checked = false;
+      if(!el.checked && !(fOther && fOther.checked)) el.checked = true;   /* 둘 다 꺼지지 않게 */
+      ['fleetFixed','fleetSpare'].forEach(function(fid){
+        var inp = document.getElementById(fid);
+        var lab = inp && inp.closest ? inp.closest('.fltspare') : null;
+        if(lab) lab.classList.toggle('on', !!(inp && inp.checked));
+      });
       return;
     }
     /* 📊 매출현황 — 4대보험 공제 방식(% ↔ 원) */
