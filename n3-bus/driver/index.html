@@ -4902,6 +4902,17 @@
     if(k.slice(0,2) === 'b:') return fleetLookup(k.slice(2));
     return null;
   }
+  /* 스페아 기사 — '지급액' 한 칸(perTrip)만 쓴다. 기본급은 0, 소득세는 늘 3.3%(총 지급액 기준).
+     예전 기타 추가수당(extra)에만 금액이 있던 기록은 그 금액을 지급액 칸으로 옮겨 준다. */
+  function paySpareFix(r){
+    if(!r) return r;
+    r.base = 0;
+    if(!r.perTrip && r.extra) r.perTrip = r.extra;
+    r.extra = 0;
+    r.mode = 'rate';
+    r.rate = SPARE_RATE;
+    return r;
+  }
   /* 스페아면 소득세 3.3%, 정직원이면 4대보험 9.404% — 사람이 직접 넣은 다른 율은 그대로 둔다 */
   function payRateFor(spare, rate){
     var r = (rate==null || rate==='') ? null : payRateNum(rate);
@@ -4940,6 +4951,7 @@
         base:(s?s.base:0), perTrip:(s?s.perTrip:0), extra:(s?s.extra:0),
         mode:(s?s.mode:'rate'), rate:payRateFor(sp, s?s.rate:null), deduct:(s?s.deduct:0),
         spare:sp, bank:(s?String(s.bank||''):''), at:(s?s.at:'') });
+      if(sp) paySpareFix(payDraft[key]);
     }
     return payDraft[key];
   }
@@ -4978,6 +4990,7 @@
                 mode:((s&&s.mode==='amount')?'amount':'rate'),
                 rate:payRateFor(sp, (s && s.rate!=null) ? s.rate : null), deduct:(s?s.deduct:0),
                 spare:sp, bank:String(s && s.bank || '') };
+      if(sp) paySpareFix(g.rec);
       /* 급여통장도 기사등록(VEHICLE)의 값을 먼저 보고, 없으면 급여 기준(PAYROLL) 값으로 */
       g.bank = payFleetBank(g) || g.rec.bank;
       g.count = g.trips.length;
@@ -5101,10 +5114,17 @@
     if(r.spare) return ' · 소득세 = 총 지급액 '+money(g.gross)+'원 × '+r.rate+'% = '+money(Math.round(g.gross*r.rate/100))+'원';
     return ' · 4대보험 = 기본급 '+money(r.base)+'원 × '+r.rate+'% = '+money(Math.round(r.base*r.rate/100))+'원';
   }
+  /* 카드 아래 계산 근거 — 스페아는 '지급액' 한 칸, 정직원은 기본급+추가수당 */
+  function payMetaText(r, g){
+    var head = r.spare
+      ? ('스페아 지급액 '+money(r.perTrip)+'원')
+      : ('기본급 '+money(r.base)+'원 + 추가수당 '+money(r.perTrip)+'원');
+    return head+' = 총 지급액 '+money(g.gross)+'원'+payCutNote(r, g);
+  }
   function payPeopleHTML(o){
     var ed = payIsEditor();
     var top = '<div class="paynote">'+(ed
-      ? '기사별 <b>기본급 · 추가수당</b>과 <b>공제</b>를 넣습니다. 기본 <b>'+PAY_RATE+'%</b> = 국민연금 4.5 + 건강 3.545 + 장기요양 0.459 + 고용 0.9 — 정직원은 <b>4대보험을 기본급에서만</b> 떼고(추가수당 제외), <b>스페아 기사</b>는 <b>총 지급액 전체에서 소득세 3.3%</b>(사업소득세 3% + 지방소득세 0.3%)를 뺍니다. <b>스페아 여부는 🚌 회사·차량 입력 → 기사등록</b>에서 정합니다. 공제는 기사님별로 % 또는 직접 금액(원)으로 바꿀 수 있습니다.'
+      ? '기사별 <b>기본급 · 추가수당</b>과 <b>공제</b>를 넣습니다. 기본 <b>'+PAY_RATE+'%</b> = 국민연금 4.5 + 건강 3.545 + 장기요양 0.459 + 고용 0.9 — 정직원은 <b>4대보험을 기본급에서만</b> 떼고(추가수당 제외), <b>스페아 기사</b>는 <b>총 지급액 전체에서 소득세 3.3%</b>(사업소득세 3% + 지방소득세 0.3%)를 뺍니다. <b>스페아 여부는 🚌 회사·차량 입력 → 기사등록</b>에서 정합니다. <b>스페아 기사</b>는 <b>지급액 한 칸</b>만 넣으면 총 지급액의 3.3%를 소득세로 빼고 실수령액을 계산하고, 정직원만 공제를 % 또는 직접 금액(원)으로 바꿀 수 있습니다.'
       : '관리자 앱은 <b>읽기 전용</b>입니다. 사무실 관제판에서 저장한 급여 기준이 그대로 보입니다.')+'</div>';
     if(!o.groups.length){
       return top+'<div class="fltempty">이 달에 등록된 기사·배차가 없습니다.<span>사무실 <b>🚌 회사·차량 입력</b>에서 기사를 등록하거나 배차를 넣으면 여기에 나옵니다.</span></div>';
@@ -5121,22 +5141,30 @@
           : '');
       var fields;
       if(ed){
-        fields = '<div class="pcg">'+
-          '<label><em>기본급 (원)</em><input type="text" inputmode="numeric" data-payf="base" data-won="1" data-i="'+i+'" value="'+money(r.base)+'" aria-label="'+esc(g.name||'기사')+' 기본급"></label>'+
-          '<label><em>'+(r.spare?'소득세 공제 (3.3%)':'4대보험 공제')+'</em><span class="pc4"><select data-payf="mode" data-i="'+i+'" aria-label="'+esc(g.name||'기사')+' 공제 방식"><option value="rate"'+(r.mode==='rate'?' selected':'')+'>%</option><option value="amount"'+(r.mode==='amount'?' selected':'')+'>원</option></select>'+
-            '<input type="text" inputmode="'+(r.mode==='amount'?'numeric':'decimal')+'"'+(r.mode==='amount'?' data-won="1"':'')+' data-payf="'+(r.mode==='amount'?'deduct':'rate')+'" data-i="'+i+'" value="'+(r.mode==='amount'? money(r.deduct) : r.rate)+'" aria-label="'+esc(g.name||'기사')+' 공제 값"></span></label>'+
-          '<label><em>(수작업)추가수당(원)</em><input type="text" inputmode="numeric" data-payf="perTrip" data-won="1" data-i="'+i+'" value="'+money(r.perTrip)+'" aria-label="'+esc(g.name||'기사')+' 추가수당"></label>'+
-        '</div>' +
+        /* 스페아 기사는 '지급액' 한 칸만 — 기본급·4대보험 공제 칸은 두지 않는다.
+           금액은 기존 (수작업)추가수당과 같은 칸(perTrip)에 담아 예전 값도 그대로 이어진다. */
+        fields = (r.spare
+          ? '<div class="pcg one">'+
+              '<label><em>스페아 지급액 (원)</em><input type="text" inputmode="numeric" data-payf="perTrip" data-won="1" data-i="'+i+'" value="'+money(r.perTrip)+'" aria-label="'+esc(g.name||'기사')+' 스페아 지급액"></label>'+
+            '</div>'
+          : '<div class="pcg">'+
+              '<label><em>기본급 (원)</em><input type="text" inputmode="numeric" data-payf="base" data-won="1" data-i="'+i+'" value="'+money(r.base)+'" aria-label="'+esc(g.name||'기사')+' 기본급"></label>'+
+              '<label><em>4대보험 공제</em><span class="pc4"><select data-payf="mode" data-i="'+i+'" aria-label="'+esc(g.name||'기사')+' 공제 방식"><option value="rate"'+(r.mode==='rate'?' selected':'')+'>%</option><option value="amount"'+(r.mode==='amount'?' selected':'')+'>원</option></select>'+
+                '<input type="text" inputmode="'+(r.mode==='amount'?'numeric':'decimal')+'"'+(r.mode==='amount'?' data-won="1"':'')+' data-payf="'+(r.mode==='amount'?'deduct':'rate')+'" data-i="'+i+'" value="'+(r.mode==='amount'? money(r.deduct) : r.rate)+'" aria-label="'+esc(g.name||'기사')+' 공제 값"></span></label>'+
+              '<label><em>(수작업)추가수당(원)</em><input type="text" inputmode="numeric" data-payf="perTrip" data-won="1" data-i="'+i+'" value="'+money(r.perTrip)+'" aria-label="'+esc(g.name||'기사')+' 추가수당"></label>'+
+            '</div>') +
         payBankHTML(g) +
-        '<div class="pcmeta">기본급 '+money(r.base)+'원 + 추가수당 '+money(r.perTrip)+'원 = 총 지급액 '+money(g.gross)+'원'+payCutNote(r, g)+'</div>';
+        '<div class="pcmeta">'+payMetaText(r, g)+'</div>';
       } else {
-        fields = '<div class="pcg ro">'+
-          '<div><em>기본급</em><b>'+money(r.base)+'원</b></div>'+
-          '<div><em>'+(r.spare?'소득세 공제':'4대보험 공제')+'</em><b>'+(r.mode==='amount' ? (money(r.deduct)+'원 직접') : (r.rate+'%'))+'</b></div>'+
-          '<div><em>(수작업)추가수당(원)</em><b>'+money(r.perTrip)+'원</b></div>'+
-        '</div>' +
+        fields = (r.spare
+          ? '<div class="pcg ro one"><div><em>스페아 지급액</em><b>'+money(r.perTrip)+'원</b></div></div>'
+          : '<div class="pcg ro">'+
+              '<div><em>기본급</em><b>'+money(r.base)+'원</b></div>'+
+              '<div><em>4대보험 공제</em><b>'+(r.mode==='amount' ? (money(r.deduct)+'원 직접') : (r.rate+'%'))+'</b></div>'+
+              '<div><em>(수작업)추가수당(원)</em><b>'+money(r.perTrip)+'원</b></div>'+
+            '</div>') +
         payBankHTML(g) +
-        '<div class="pcmeta">기본급 '+money(r.base)+'원 + 추가수당 '+money(r.perTrip)+'원 = 총 지급액 '+money(g.gross)+'원'+payCutNote(r, g)+'</div>';
+        '<div class="pcmeta">'+payMetaText(r, g)+'</div>';
       }
       var lines = '<div class="pcl">'+
         '<div><i>총 지급액</i><b data-out="gross">'+money(g.gross)+'원</b></div>'+
@@ -5270,7 +5298,7 @@
         var metaEl = card.querySelector('.pcmeta');
         if(metaEl){
           var rr = payDraftFor(g.key);
-          metaEl.textContent = '기본급 '+money(rr.base)+'원 + 추가수당 '+money(rr.perTrip)+'원 = 총 지급액 '+money(g.gross)+'원'+payCutNote(rr, g);
+          metaEl.textContent = payMetaText(rr, g);
         }
       });
     }
@@ -5333,10 +5361,11 @@
     /* 스페아 여부는 기사등록이 기준 — 시트 메모·엑셀 '고용 구분'까지 같은 값으로 나간다 */
     var fr = payFleetRec(g);
     var sp = fr ? !!fr.spare : !!(r && r.spare);
-    return payNorm({ key:g.key, name:(g.name || (r?r.name:'')), bus:(g.buses[0] || (r?r.bus:'')),
+    var rec = payNorm({ key:g.key, name:(g.name || (r?r.name:'')), bus:(g.buses[0] || (r?r.bus:'')),
       base:(r?r.base:0), perTrip:(r?r.perTrip:0), extra:(r?r.extra:0),
       mode:(r?r.mode:'rate'), rate:payRateFor(sp, r?r.rate:null), deduct:(r?r.deduct:0),
       spare:sp, bank:(g.bank || (r?String(r.bank||''):'')), at:new Date().toISOString() });
+    return sp ? paySpareFix(rec) : rec;
   }
   function paySaveOne(i){
     var g = (payCache && payCache.groups) ? payCache.groups[i] : null;
