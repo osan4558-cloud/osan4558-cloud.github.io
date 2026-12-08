@@ -4115,7 +4115,7 @@
       /* 스페아 기사 — 여기서 체크해 두면 📊 매출현황 · 기사별 급여에서 총 지급액의 3.3%(소득세)를 뺀다 */
       '<label class="fltspare'+((r&&r.spare)?' on':'')+'"><input type="checkbox" id="fleetSpare"'+((r&&r.spare)?' checked':'')+'>'+
         '<span class="bx" aria-hidden="true">✓</span><span class="tx">스페아 기사 <em>소득세 3.3% 적용</em></span></label>'+
-      '<p class="fltsparehint">체크하면 <b>📊 매출현황 · 기사별 급여</b>에서 <b>총 지급액(기본급+추가수당)의 3.3%</b>를 소득세로 빼고 실수령액을 계산합니다.</p>'+
+      '<p class="fltsparehint">체크하면 <b>📊 매출현황 · 기사별 급여</b>에서 <b>스페아 지급액 한 칸</b>만 넣으면 <b>3.3%</b>를 소득세로 빼고 총 지급액·실수령액을 계산합니다. (기본급·4대보험 칸은 사라집니다)</p>'+
       '<div class="fltacts2">'+
         '<button type="button" class="btn primary" data-act="fleetsave">'+(r?'수정 저장':'등록')+'</button>'+
         (r?'<button type="button" class="btn" data-act="fleeteditcancel">취소</button>':'')+
@@ -4816,8 +4816,9 @@
   function payWire(r){
     var at = r.at || new Date().toISOString();
     var memo = '급여 ' + (r.name||'기사') + ' · ' + (r.spare ? '스페아' : '정직원') +
-               ' · 기본급 ' + fmtWon(r.base) + '원 · 건당 ' + fmtWon(r.perTrip) +
-               '원 · ' + (r.spare ? '소득세 ' : '4대보험 ') +
+               (r.spare ? (' · 스페아 지급액 ' + fmtWon(r.perTrip) + '원')
+                        : (' · 기본급 ' + fmtWon(r.base) + '원 · 추가수당 ' + fmtWon(r.perTrip) + '원')) +
+               ' · ' + (r.spare ? '소득세 ' : '4대보험 ') +
                (r.mode==='amount' ? (fmtWon(r.deduct)+'원 직접') : (r.rate+'%')) +
                (r.bank ? (' · 급여통장 ' + r.bank) : '');
     return { id:'PAYROLL-' + String(r.key).replace(/^[nb]:/,'').slice(0,24), date:'PAYROLL', time:'', route:PAY_TAG,
