@@ -3771,10 +3771,13 @@
     var reg = d.bus ? fleetLookup(d.bus) : null;
     var nm = d.name || (reg && reg.driver) || '';
     var tp = reg ? (reg.type||'차종 미지정') : (d.bus ? '등록 전 차량' : '차량 미지정');
+    /* 기사님 한 사람 기준으로 모으되, 그 차(차량번호)로 뛴 건수를 함께 알려 준다 */
+    var busN = 0;
+    if(d.bus) list.forEach(function(t){ if(busTail(t.busNo) === d.bus) busN++; });
     var h = '<div class="fltdhead">'+
       '<button type="button" class="fltback" data-act="fleetdrvback">‹ 목록</button>'+
       '<div class="who"><b>'+esc(nm||'기사님')+' 기사님'+(d.bus?' · '+esc(d.bus):'')+'</b>'+
-        '<span>'+esc(tp)+' · 오늘 '+todayL.length+'건 · 전체 '+list.length+'건</span></div>'+
+        '<span>'+esc(tp)+(d.bus?' · 이 차 '+busN+'건':'')+' · 오늘 '+todayL.length+'건 · 전체 '+list.length+'건</span></div>'+
       (reg ? '<button type="button" class="fltbtn" data-act="fleeteditset" data-id="'+esc(reg.id)+'">수정</button>' : '')+
     '</div>';
     if(!list.length){
