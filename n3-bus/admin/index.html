@@ -1196,7 +1196,15 @@
   .paylive.bad{color:#B91C1C;background:#FEF2F2;border-color:#FECACA}
 
   .paysum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px 12px 0}
-  .payk{position:relative;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px 8px 12px;box-shadow:var(--sh)}
+  /* 색 구분 — 🟦 자동 계산·연동 / 🟨 직접 입력(수작업) */
+  .paylegend{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 0}
+  .paylegend .lg{display:inline-flex;align-items:center;gap:5px;font-size:.6875rem;font-weight:800;border-radius:999px;padding:3px 9px;border:1px solid;white-space:nowrap}
+  .paylegend .lg i{display:inline-block;width:12px;height:12px;border-radius:3px}
+  .paylegend .lg.auto{background:#EFF6FF;border-color:#93C5FD;color:#1E40AF}
+  .paylegend .lg.auto i{background:#EFF6FF;border:1.5px solid #93C5FD}
+  .paylegend .lg.man{background:#FEFCE8;border-color:#FCD34D;color:#92400E}
+  .paylegend .lg.man i{background:#FEFCE8;border:1.5px solid #FBBF24}
+  .payk{position:relative;overflow:hidden;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:8px 10px 8px 12px;box-shadow:var(--sh)}
   .payk i{display:block;font-style:normal;font-size:.6875rem;font-weight:800;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .payk b{display:block;margin-top:2px;font-size:1.0625rem;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .payk span{display:block;margin-top:1px;font-size:.625rem;font-weight:700;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1236,7 +1244,7 @@
   .payfix .lb b{display:block;font-size:.8125rem;font-weight:800;color:var(--ink);letter-spacing:-.01em}
   .payfix .lb span{display:block;font-size:.6875rem;font-weight:700;color:var(--faint);margin-top:1px;line-height:1.45}
   .payfix input{
-    width:150px;height:38px;border:1px solid #CBD5E1;border-radius:10px;background:#fff;padding:0 10px;
+    width:150px;height:38px;border:1px solid #FBBF24;border-radius:10px;background:#FEFCE8;padding:0 10px;
     font-size:.9375rem;font-weight:800;font-variant-numeric:tabular-nums;text-align:right
   }
   .payfix .won{font-size:.8125rem;font-weight:800;color:#475569;margin-left:-4px}
@@ -1278,7 +1286,7 @@
   .pcch{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin-bottom:8px}
   .pcch b{font-size:1rem;font-weight:800;letter-spacing:-.02em}
   .pcch span{font-size:.75rem;font-weight:700;color:var(--sub)}
-  .pcch em{margin-left:auto;font-style:normal;font-size:.65625rem;font-weight:800;color:#C2410C;background:var(--brand-soft);border:1px solid #FED7AA;border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .pcch em{margin-left:auto;font-style:normal;font-size:.65625rem;font-weight:800;color:#1D4ED8;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:999px;padding:2px 8px;white-space:nowrap}
   /* 스페아 기사(소득세 3.3%) 체크 — 기사 카드 머리 아래 */
   .pcspare{display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0 0 9px;padding:5px 9px;border:1px solid #CBD5E1;border-radius:9px;background:#F8FAFC;font-size:.75rem;font-weight:800;color:#475569;line-height:1.2}
   .pcspare:hover{background:#F1F5F9}
@@ -1292,20 +1300,24 @@
   .pcbank{display:block;margin:0 0 8px}
   .pcbank em{display:block;font-style:normal;font-size:.6875rem;font-weight:800;color:#475569;margin-bottom:3px}
   .pcbank input{width:100%;height:36px;border:1px solid #CBD5E1;border-radius:9px;background:#fff;padding:0 10px;font-size:.8125rem;font-weight:700}
+  .pcbank.ro{background:#EFF6FF;border:1px solid #BFDBFE;border-radius:9px;padding:6px 9px}
+  .pcbank.ro em{color:#1E40AF}
   .pcbank.ro b{display:block;font-size:.8125rem;font-weight:800;color:var(--ink)}
+  .pcbank.ro.miss{background:#F8FAFC;border-color:#E2E8F0}
+  .pcbank.ro.miss em{color:#64748B}
   .pcbank.ro.miss b{color:#94A3B8;font-weight:700}
   .pcg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:9px}
   .pcg{grid-template-columns:repeat(3,minmax(0,1fr))}
   .pcg.one{grid-template-columns:minmax(0,1fr)}
   .pcg label,.pcg>div{display:block;min-width:0}
   .pcg em{display:block;font-style:normal;font-size:.640625rem;font-weight:800;color:var(--faint);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pcg input,.pcg select{width:100%;height:38px;border:1px solid #CBD5E1;border-radius:9px;background:#fff;padding:0 8px;font-size:.875rem;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+  .pcg input,.pcg select{width:100%;height:38px;border:1px solid #FBBF24;border-radius:9px;background:#FEFCE8;padding:0 8px;font-size:.875rem;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
   .pcg select{text-align:left;font-weight:700;padding:0 4px}
   .pcg .pc4{display:flex;gap:4px}
   .pcg .pc4 select{flex:0 0 58px;width:58px}
   .pcg.ro>div b{display:block;font-size:.875rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink);height:24px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pcmeta{font-size:.65625rem;font-weight:700;color:var(--faint);margin:-3px 0 8px;font-variant-numeric:tabular-nums}
-  .pcl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;background:#F8FAFC;border:1px solid var(--line2);border-radius:11px;padding:8px 9px}
+  .pcl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:11px;padding:8px 9px}
   .pcl div{min-width:0}
   .pcl i{display:block;font-style:normal;font-size:.640625rem;font-weight:800;color:var(--faint);white-space:nowrap}
   .pcl b{display:block;font-size:.9375rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1635,6 +1647,10 @@
     <div class="paytabs" id="payTabs" role="group" aria-label="매출현황 보기 전환">
       <button type="button" class="paytab on" data-act="paytab" data-tab="people" aria-pressed="true">💰 기사별 급여</button>
       <button type="button" class="paytab" data-act="paytab" data-tab="chart" aria-pressed="false">📈 월별 그래프</button>
+    </div>
+    <div class="paylegend" id="payLegend" aria-label="색 구분 — 자동 계산과 직접 입력">
+      <span class="lg auto"><i class="a" aria-hidden="true"></i>자동 계산·연동</span>
+      <span class="lg man"><i class="m" aria-hidden="true"></i>직접 입력(수작업)</span>
     </div>
     <div class="paybody" id="payBody"></div>
     <div class="payfoot">
