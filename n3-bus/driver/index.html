@@ -1129,7 +1129,7 @@
 </head>
 <body>
 
-<div class="notice">구글 시트 공용 장부와 실시간으로 연결됩니다. 10초마다 자동으로 새로고침되고, 바꾸면 바로 저장됩니다.</div>
+<div class="notice">구글 시트 공용 장부와 실시간으로 연결됩니다. 8초마다 자동으로 새로고침되고, 바꾸면 바로 저장됩니다.</div>
 <div class="copybar" role="contentinfo">© N3 · 상표출원 제40-2026-0263428호 · 무단 복제·배포 금지</div>
 
 <header class="top">
@@ -1427,8 +1427,8 @@
 
   /* ══════════ 실시간 연동 (구글 시트 공용 장부 · 앱스 스크립트 웹 앱) ══════════ */
   var API_URL = 'https://script.google.com/macros/s/AKfycbyVVs4AfKa3LYHDa8iKUjbfahRlsAuzTL0NnUObq36vFwfdRI4RN8CAXNQOkNeHFBQg_Q/exec';
-  var POLL_MS = 5000;   /* 사무실에서 배차하고 몇 초 안에 관리자 폰 관제에 뜨도록 5초마다 */
-  var sync = { ok:false, at:null, err:'', busy:false, busyAt:0, pending:0, seq:0 };
+  var POLL_MS = 8000;   /* 평소 8초마다 — 폰을 다시 열면(복귀·focus) 기다리지 않고 바로 한 번 */
+  var sync = { ok:false, at:null, err:'', busy:false, busyAt:0, pending:0, seq:0, fails:0, lastWriteAt:0 };
 
   /* ══════════ 날짜·숫자 도우미 ══════════ */
   var WD = ['일','월','화','수','목','금','토'];
@@ -1591,7 +1591,7 @@
     var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
     var finished = false, timer = null;
     function done(err, d){ if(finished) return; finished = true; if(timer) clearTimeout(timer); cb(err, d); }
-    timer = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} done(new Error('timeout')); }, 15000);
+    timer = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} done(new Error('timeout')); }, 8000);
     var opt = {credentials:'omit', cache:'no-store', redirect:'follow', mode:'cors'};
     if(ctrl) opt.signal = ctrl.signal;
     fetch(apiQuery(params) + '&t=' + Date.now(), opt)
@@ -1628,8 +1628,12 @@
   }
   /* 읽기·쓰기 모두 fetch(쿠키 없이) → 실패할 때만 JSONP */
   function apiCall(params, cb){
+    if(params && params.action && params.action !== 'list') sync.lastWriteAt = Date.now();
     apiFetch(params, function(err, d){
       if(!err){ cb(null, d); return; }
+      /* 네트워크가 느려 시간이 끊긴 것(timeout)이면 JSONP로 또 8초를 기다리지 않는다 —
+         같은 네트워크라 결과도 같고, 기다리는 동안 연결이 멈춰 보인다. */
+      if(err.message === 'timeout'){ cb(err); return; }
       jsonp(params, cb);
     });
   }
@@ -1910,17 +1914,31 @@
   function pull(manual){
     /* 방금 누른 변경이 아직 시트에 닿기 전(저장 중)이면 자동 새로고침을 잠긴다.
        안 그러면 방금 끈 버튼이 저장 전 예전 상태로 잠깐 되살아나 보인다. */
-    if(sync.busy && sync.busyAt && (Date.now() - sync.busyAt) > 20000) sync.busy = false;
+    /* 오래 잠겨 있으면 풀어 준다(15초). 요청 자체는 8초에 끊기므로 끝나 있어야 한다. */
+    if(sync.busy && sync.busyAt && (Date.now() - sync.busyAt) > 15000) sync.busy = false;
+    /* 저장 중 표시가 30초나 남아 있으면(응답이 사라졌을 때) 풀어 준다 —
+       안 그러면 자동 새로고침이 영영 멈춰 빨간불로 굳는다. */
+    if(sync.pending>0 && sync.lastWriteAt && (Date.now() - sync.lastWriteAt) > 30000) sync.pending = 0;
     if(sync.busy || (sync.pending>0 && !manual)) return;
     sync.busy = true; sync.busyAt = Date.now();
     apiCall({action:'list'}, function(err, d){
       sync.busy = false;
       if(err || !d || d.ok !== true){
-        sync.ok = false; sync.err = err ? (err.message||'오류') : '응답 오류';
+        var msg = err ? (err.message||'오류') : '응답 오류';
+        /* 한 번 실패로 바로 빨간불로 바꾸지 않는다 — 잠깐 끊긴 것일 수 있으니
+           초록불과 마지막 성공 시각은 그대로 두고 잠시 뒤 한 번 더 받아 본다.
+           두 번 연달아 실패했을 때만 '연결 끊김'으로 표시한다(다음에 성공하면 바로 초록). */
+        sync.fails = (sync.fails||0) + 1;
+        if(sync.fails < 2){
+          setTimeout(function(){ pull(manual); }, 1500);
+          return;
+        }
+        sync.ok = false; sync.err = msg;
         paintSync();
         if(manual) toast('구글 시트에 연결하지 못했습니다. 이 기기에 저장된 배차를 보여 줍니다.');
         return;
       }
+      sync.fails = 0;
       if(d.trips instanceof Array){
         /* 주유일보·기사·차량 행은 배차(trips)와 갈라 둔다 — 사무실·관리자 배차 목록에 절대 섞이지 않게 */
         var tri = [], fts = [], fals = [], vhs = [], corpRow = null;
