@@ -1158,14 +1158,15 @@
     padding:24px;overflow:auto;background:radial-gradient(120% 90% at 50% 0%,#1E293B 0%,#0F172A 60%,#0B1220 100%)}
   .n3gate[hidden]{display:none}
   .n3gcard{width:100%;max-width:432px;background:#fff;border-radius:18px;border:1px solid #334155;
-    box-shadow:0 30px 70px -30px rgba(0,0,0,.9);padding:26px 26px 20px}
-  .n3glogo{display:flex;align-items:center;gap:8px;margin-bottom:18px}
-  .n3glogo .lg{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:29px;border-radius:9px;
-    background:var(--brand);color:#fff;font-family:var(--num);font-size:1.375rem;font-weight:800;line-height:1;padding:0 6px}
-  .n3glogo b{font-size:1.0625rem;font-weight:800;letter-spacing:-.02em}
-  .n3glogo span{font-size:.75rem;font-weight:800;color:var(--faint)}
-  .n3gcard h1{font-size:1.3125rem;font-weight:800;letter-spacing:-.03em;line-height:1.3}
+    box-shadow:0 30px 70px -30px rgba(0,0,0,.9);padding:28px 26px 20px}
+  /* 카드 맨 위 — 'N3 버스' 가운데 크게 */
+  .n3ghero{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 10px}
+  .n3ghero .lg{display:inline-flex;align-items:center;justify-content:center;min-width:58px;height:42px;border-radius:12px;
+    background:var(--brand);color:#fff;font-family:var(--num);font-size:2rem;font-weight:800;line-height:1;padding:0 9px;
+    box-shadow:0 5px 14px -8px rgba(234,88,12,.9)}
+  .n3ghero b{font-size:2rem;font-weight:800;letter-spacing:-.045em;line-height:1}
   .n3gsub{font-size:.8125rem;font-weight:700;color:var(--sub);margin-top:6px;line-height:1.5}
+  .n3gsub.c{text-align:center;margin-top:0}
   .n3gsub b{color:var(--ink);font-weight:800}
   .n3gform{display:block;margin-top:18px}
   .n3gf{display:block;margin-bottom:12px}
@@ -1190,6 +1191,7 @@
     padding-top:13px;border-top:1px solid var(--line2)}
   .n3gnote b{color:var(--sub);font-weight:800}
   .n3gwait{display:flex;align-items:center;gap:9px;font-size:.875rem;font-weight:800;color:var(--sub);margin-top:18px}
+  .n3gwait.c{justify-content:center;margin-top:16px}
   .n3gwait i{width:16px;height:16px;border-radius:50%;border:2.5px solid #E2E8F0;border-top-color:var(--brand);
     animation:n3spin .8s linear infinite}
   @keyframes n3spin{to{transform:rotate(360deg)}}
@@ -4522,23 +4524,21 @@
     var c = corp || {};
     var nm = c.name ? esc(c.name) : '';
     var real = !!gatePw();            /* 사업자번호·비밀번호를 실제로 정해 두었는가 */
-    var head = '<div class="n3glogo"><span class="lg" aria-hidden="true">N3</span><b>버스</b><span>사무실 관제판</span></div>';
+    var hero = '<div class="n3ghero"><span class="lg" aria-hidden="true">N3</span><b>버스</b></div>';
     if(mode === 'check'){
       if((sync.fails||0) >= 3 && !sync.ok){
-        return head + '<h1>구글 장부에 연결하지 못했습니다</h1>' +
-          '<p class="n3gsub">사무실 잠금 상태를 확인해야 열 수 있습니다. 인터넷 연결을 확인하고 한 번 더 눌러 주세요.</p>' +
+        return hero + '<p class="n3gsub c">구글 장부에 연결하지 못했습니다.<br>사무실 잠금 상태를 확인해야 열 수 있습니다. 인터넷 연결을 확인하고 한 번 더 눌러 주세요.</p>' +
           '<form class="n3gform" novalidate><button type="submit" class="n3gbtn">다시 확인</button></form>';
       }
-      return head + '<h1>사무실 관제판</h1>' +
-        '<p class="n3gsub">구글 장부에서 회사 정보를 받아 오고 있습니다.</p>' +
-        '<div class="n3gwait"><i aria-hidden="true"></i><span>잠시만 기다려 주세요</span></div>';
+      return hero + '<p class="n3gsub c">구글 장부에서 회사 정보를 받아 오고 있습니다.</p>' +
+        '<div class="n3gwait c"><i aria-hidden="true"></i><span>잠시만 기다려 주세요</span></div>';
     }
     var idVal = c.bizno ? esc(c.bizno) : DEF_ID_TXT;
     var note = real
       ? 'ID는 <b>사업자번호</b>(하이픈 없이 넣어도 됩니다), PW는 사무실에서 정한 비밀번호입니다. 비밀번호를 잊으면 구글 시트 <b>배차표</b>의 <b>COMPANY</b> 행을 지우면 임시 계정(ID '+DEF_ID_TXT+' / PW '+DEF_PW+')으로 다시 들어올 수 있습니다.'
       : '임시 계정: <b>ID '+DEF_ID_TXT+' ('+DEF_ID+') / PW '+DEF_PW+'</b> · 로그인 후 <b>[기사·차량 입력 → 회사정보등록]</b>에서 실제 사업자번호와 비밀번호로 변경할 수 있습니다.';
-    return head + '<h1>사무실 관제판 로그인</h1>' +
-      '<p class="n3gsub">' + (nm ? '<b>'+nm+'</b> · ' : '') + '사업자번호(ID)와 비밀번호(PW)를 넣어 주세요.</p>' +
+    return hero +
+      '<p class="n3gsub c">' + (nm ? '<b>'+nm+'</b> · ' : '') + '사업자번호(ID)와 비밀번호(PW)를 넣어 주세요.</p>' +
       '<form class="n3gform" novalidate>' +
         '<label class="n3gf"><em>사업자번호 (ID)</em><input type="text" name="biz" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="'+DEF_ID_TXT+'" value="'+idVal+'"></label>' +
         '<label class="n3gf"><em>비밀번호 (PW)</em><input type="password" name="pw" autocomplete="current-password" maxlength="64" placeholder="비밀번호"></label>' +
