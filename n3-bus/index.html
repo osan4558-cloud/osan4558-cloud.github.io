@@ -1150,7 +1150,7 @@
   }
 
   /* ⛔ PAYCSS */
-  /* ─────────── 📊 매출현황 · 회계장부 · 기사별 급여 (사무실·관리자 / 기사님 화면에는 없음) ─────────── */
+  /* ─────────── 📊 매출현황 · 기사별 급여 (사무실·관리자 / 기사님 화면에는 없음) ─────────── */
   .paytop{
     display:none;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 14px;border-radius:11px;
     background:#0F766E;border:1px solid #0F5F58;color:#fff;font-size:.84375rem;font-weight:800;letter-spacing:-.02em;white-space:nowrap;
@@ -1379,7 +1379,7 @@
       <span class="bview" id="viewLabel">사무실 관제판</span>
     </div>
     <!-- ⛔ PAYBTN -->
-    <button type="button" class="paytop" id="payBtn" data-act="payopen" aria-haspopup="dialog" aria-controls="payModal" title="매출현황 · 회계장부 · 기사별 급여">
+    <button type="button" class="paytop" id="payBtn" data-act="payopen" aria-haspopup="dialog" aria-controls="payModal" title="매출현황 · 기사별 급여">
       <span aria-hidden="true">📊</span> 매출현황
     </button>
     <!-- /PAYBTN -->
@@ -1423,7 +1423,7 @@
       </button>
       <button type="button" class="dlbtn pay" data-act="payopen" aria-haspopup="dialog" aria-controls="payModal">
         <span class="dlico" aria-hidden="true">📊</span>
-        <span class="dltxt"><b>매출현황 · 회계장부</b><i>기사별 급여·4대보험 · 월 손익</i></span>
+        <span class="dltxt"><b>매출현황 · 기사별 급여</b><i>기사별 급여·4대보험·소득세 · 월 매출</i></span>
         <span class="dltag" aria-hidden="true">정산</span>
       </button>
     </div>
@@ -1548,12 +1548,12 @@
 <div id="toast" role="status" aria-live="polite"></div>
 
 <!-- ⛔ PAYUI -->
-<!-- ══════════ 📊 매출현황 · 회계장부 · 기사별 급여 (사무실·관리자 전용 / 기사님 화면에는 아예 없음) ══════════ -->
+<!-- ══════════ 📊 매출현황 · 기사별 급여 (사무실·관리자 전용 / 기사님 화면에는 아예 없음) ══════════ -->
 <div class="paywrap" id="payModal" aria-hidden="true">
   <div class="paybk" data-act="payclose"></div>
   <div class="paypanel" role="dialog" aria-modal="true" aria-labelledby="payTitle">
     <div class="payhead">
-      <h2 id="payTitle"><span aria-hidden="true">📊</span> 매출현황 · 회계장부</h2>
+      <h2 id="payTitle"><span aria-hidden="true">📊</span> 매출현황 · 기사별 급여</h2>
       <a class="paysheet" id="paySheetLink" href="https://docs.google.com/spreadsheets/d/1oLGsHT9TWwA9qWPE23bkT7FLza9KZKcC2w3_TJdl1w4/edit" target="_blank" rel="noopener noreferrer"><span class="full">구글 시트 장부 바로 열기</span><span class="sh">시트 장부</span> ↗</a>
       <button type="button" class="payx" data-act="payclose" aria-label="매출현황 닫기">닫기 ✕</button>
     </div>
@@ -1567,8 +1567,7 @@
     </div>
     <div class="paysum" id="paySum"></div>
     <div class="paytabs" id="payTabs" role="group" aria-label="매출현황 보기 전환">
-      <button type="button" class="paytab on" data-act="paytab" data-tab="ledger" aria-pressed="true">📒 회계장부</button>
-      <button type="button" class="paytab" data-act="paytab" data-tab="people" aria-pressed="false">💰 기사별 급여</button>
+      <button type="button" class="paytab on" data-act="paytab" data-tab="people" aria-pressed="true">💰 기사별 급여</button>
       <button type="button" class="paytab" data-act="paytab" data-tab="chart" aria-pressed="false">📈 월별 그래프</button>
     </div>
     <div class="paybody" id="payBody"></div>
@@ -4558,7 +4557,7 @@
     corpSync(corpWire(corp));
   }
 
-  /* ══════════ 📊 매출현황 · 회계장부 · 기사별 급여 ══════════
+  /* ══════════ 📊 매출현황 · 기사별 급여 (회계장부 탭은 2026-12-08 빼앗다) ══════════
      사무실(/office/)은 입력·저장, 관리자(/admin/)는 완전 읽기 전용,
      기사님(/driver/)에는 단추도 모달도 만들지 않는다.
      저장은 '배차표' 시트에 date='PAYROLL'(기사 한 사람당 한 줄) · date='FINANCE'(고정비 한 줄)로
@@ -4576,7 +4575,7 @@
   /* 월 고정매출 — 통근·셔틀처럼 매달 같은 금액으로 들어오는 계약 매출. 고정비와 같은 'FINANCE-FIXED' 행에
      stops[{kind:'finance', fixed, fixedRev}] 로 같이 저장해 모든 달에 적용한다. */
   var payFixedRev = 0, payFixedRevRemote = null, payFixedRevDraft = null;
-  var payOpen = false, payTab = 'ledger', payMonth = '', payDraft = {}, payHist = false, payReloadPending = false;
+  var payOpen = false, payTab = 'people', payMonth = '', payDraft = {}, payHist = false, payReloadPending = false;
   var payCache = null, payQueue = [], payBusy = false;
 
   function payIsEditor(){ return ROLE !== 'admin' && ROLE !== 'driver'; }
@@ -5024,9 +5023,8 @@
     }
     var body = document.getElementById('payBody');
     if(body){
-      if(payTab === 'people') body.innerHTML = payPeopleHTML(o);
-      else if(payTab === 'chart') body.innerHTML = payChartHTML();
-      else body.innerHTML = payFixedHTML(o) + '<div id="payLedger">' + payLedgerHTML(o) + '</div>';
+      if(payTab === 'people') body.innerHTML = payFixedHTML(o) + payPeopleHTML(o);
+      else body.innerHTML = payChartHTML();
       body.scrollTop = 0;
     }
     var xls = document.getElementById('payXlsBtn');
@@ -5046,10 +5044,6 @@
         if(cEl) cEl.textContent = (g.cut ? ('-'+money(g.cut)) : money(0))+'원';
         if(nEl) nEl.textContent = money(g.net)+'원';
       });
-    }
-    if(payTab === 'ledger'){
-      var holder = document.getElementById('payLedger');
-      if(holder) holder.innerHTML = payLedgerHTML(o);
     }
   }
   function openPay(){
@@ -5167,7 +5161,7 @@
     var m = payMonthKey(), o = payCalc(m, true);
     var F = '#,##0';
     var s1 = [
-      ['n3 버스 · 매출현황 · 회계장부 ('+monthLabel(m)+')'],
+      ['n3 버스 · 매출현황 · 기사별 급여 ('+monthLabel(m)+')'],
       ['내려받은 시각 '+xlsxNow()+' · 구글 시트 「n3 버스 실시간 배차 장부」 기준 · 정직원 4대보험 '+PAY_RATE+'% (국민연금 4.5 + 건강 3.545 + 장기요양 0.459 + 고용 0.9) · 스페아 소득세 3.3%'],
       [],
       ['계정과목','금액 (원)','비고'],
@@ -5192,22 +5186,6 @@
     [4,5,6,7,8,9,10].forEach(function(r){ xlsxSetZ(ws1, r, 1, F); });
     for(var i=0;i<6;i++){ xlsxSetZ(ws1, 14+i, 3, F); }
 
-    var rows = payLedgerRows(o);
-    var s2 = [
-      ['n3 버스 · 회계장부 ('+monthLabel(m)+')'],
-      ['날짜 · 구분(수입/지출) · 계정과목 · 내역 · 금액 — 운송매출(배차 운임+월 고정매출)·급여·수당·보험료·공제·소득세·차량유지비를 그대로 옮겼습니다. '+xlsxNow()],
-      ['날짜','구분','계정과목','내역','금액 (원)']
-    ];
-    rows.forEach(function(r){ s2.push([r.d, r.kind, r.acct, r.label, r.amount]); });
-    s2.push([]);
-    s2.push(['','','총 수입 — 운송매출','배차 운임 '+o.fare+' + 월 고정매출 '+o.fixedRev, o.revenue]);
-    s2.push(['','','총 지출','급여·수당 '+o.payrollNet+' + 보험료·공제·소득세 '+o.payrollCut+' + 차량유지비 '+o.fuelCost, -o.expense]);
-    s2.push(['','','당기순이익','', o.net]);
-    var ws2 = XLSX.utils.aoa_to_sheet(s2);
-    ws2['!cols'] = [{wch:12},{wch:8},{wch:14},{wch:58},{wch:16}];
-    ws2['!merges'] = [{s:{r:0,c:0},e:{r:0,c:4}},{s:{r:1,c:0},e:{r:1,c:4}}];
-    for(var j=3;j<s2.length;j++) xlsxSetZ(ws2, j, 4, '#,##0;[Red]-#,##0');
-
     var s3 = [
       ['n3 버스 · 기사별 급여 ('+monthLabel(m)+')'],
       ['총 지급액 = 기본급 + (배차 건수 × 건당 수당) · 정직원 4대보험 = 기본급 × 공제율(건당 수당 제외) · 스페아 기사 소득세 = 총 지급액 × 3.3% · 실수령액 = 총 지급액 − 공제. '+xlsxNow()],
@@ -5230,7 +5208,6 @@
 
     var wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws1, '손익 요약');
-    XLSX.utils.book_append_sheet(wb, ws2, '회계장부');
     XLSX.utils.book_append_sheet(wb, ws3, '기사별 급여');
     return { wb:wb, month:m, groups:o.groups.length };
   }
@@ -5241,7 +5218,7 @@
       try{
         var out = buildPayBook();
         xlsxSave(out.wb, 'N3버스_급여손익_'+String(out.month).replace('-','')+'_'+xlsxStamp()+'.xlsx');
-        payMsg('✅ '+monthLabel(out.month)+' 회계장부·기사별 급여('+out.groups+'명)를 엑셀(.xlsx)로 내려받았습니다.');
+        payMsg('✅ '+monthLabel(out.month)+' 손익 요약·기사별 급여('+out.groups+'명)를 엑셀(.xlsx)로 내려받았습니다.');
         toast('급여·손익 엑셀을 내려받았습니다.');
       }catch(err){ payMsg('엑셀 파일을 만들지 못했습니다. ('+((err&&err.message)||'오류')+')', true); }
     });
@@ -5256,12 +5233,12 @@
     if(act === 'paynow'){ payMonth = monthKeyOf(todayISO()); payDraft = {}; payFixedDraft = null; payFixedRevDraft = null; payMsg(''); renderPay(); return true; }
     if(act === 'payrefresh'){ payReloadPending = true; payDraft = {}; payFixedDraft = null; payFixedRevDraft = null; payMsg('구글 장부에서 다시 받아 오는 중…'); pull(true); return true; }
     if(act === 'paytab'){
-      payTab = (el.dataset.tab === 'people' || el.dataset.tab === 'chart') ? el.dataset.tab : 'ledger';
+      payTab = (el.dataset.tab === 'chart') ? 'chart' : 'people';
       payMsg(''); renderPay(); return true;
     }
     if(act === 'paymonth'){
       var m = String(el.dataset.m||'');
-      if(/^\d{4}-\d{2}$/.test(m)){ payMonth = m; payTab = 'ledger'; payDraft = {}; payFixedDraft = null; payFixedRevDraft = null; payMsg(''); renderPay(); }
+      if(/^\d{4}-\d{2}$/.test(m)){ payMonth = m; payTab = 'people'; payDraft = {}; payFixedDraft = null; payFixedRevDraft = null; payMsg(''); renderPay(); }
       return true;
     }
     if(act === 'paysave'){ paySaveOne(Number(el.dataset.i)); return true; }
@@ -6346,7 +6323,7 @@
     var el = e.target.closest ? e.target.closest('[data-act]') : null;
     if(!el) return;
     var act = el.dataset.act;
-    /* 📊 매출현황·회계장부·급여는 한곳에서 처리한다 */
+    /* 📊 매출현황·기사별 급여는 한곳에서 처리한다 */
     if(act && act.indexOf('pay') === 0){ if(payAction(act, el)) return; }
 
     if(act==='view'){
