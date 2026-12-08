@@ -1556,7 +1556,7 @@
   <section class="mbkpis" id="mbKpis" aria-label="배차 현황 요약"></section>
   <div class="mbnote" id="mbNote"></div>
   <div class="mbfleet">
-    <button type="button" class="fleetopen lt" data-act="fleetopen" aria-haspopup="dialog" aria-controls="fleetModal"><span aria-hidden="true">🚌</span> 기사·차량 입력</button>
+    <button type="button" class="fleetopen lt" data-act="fleetopen" aria-haspopup="dialog" aria-controls="fleetModal"><span aria-hidden="true">🚌</span> 회사·차량 입력</button>
   </div>
   <div class="mbchips" id="mbChips"></div>
   <div class="drvrow" id="mbDrivers" aria-label="기사명 배차 빠른 선택"></div>
@@ -1576,13 +1576,13 @@
   </div>
 </main>
 
-<!-- ══════════ 🚌 기사·차량 입력 — 회사정보등록 · 기사등록 두 탭 ══════════ -->
+<!-- ══════════ 🚌 회사·차량 입력 — 회사정보등록 · 기사등록 두 탭 ══════════ -->
 <div class="flt" id="fleetModal" aria-hidden="true">
   <div class="fltbk" data-act="fleetclose"></div>
   <div class="fltpanel" role="dialog" aria-modal="true" aria-labelledby="fleetTitle">
     <div class="flthead">
-      <h2 id="fleetTitle"><span aria-hidden="true">🚌</span> 기사·차량 입력</h2>
-      <button type="button" class="fltclose" data-act="fleetclose" aria-label="기사·차량 입력 닫기">닫기 ✕</button>
+      <h2 id="fleetTitle"><span aria-hidden="true">🚌</span> 회사·차량 입력</h2>
+      <button type="button" class="fltclose" data-act="fleetclose" aria-label="회사·차량 입력 닫기">닫기 ✕</button>
     </div>
     <div class="fltbody" id="fleetBody"></div>
   </div>
@@ -4437,7 +4437,7 @@
       body.innerHTML = fleetDriverHTML();
       return;
     }
-    var tabs = '<div class="flttabs" role="group" aria-label="기사·차량 입력 보기 전환">'+
+    var tabs = '<div class="flttabs" role="group" aria-label="회사·차량 입력 보기 전환">'+
       '<button type="button" class="flttab'+(fleetTab==='corp'?' on':'')+'" data-act="fleettab" data-tab="corp" aria-pressed="'+(fleetTab==='corp')+'">🏢 회사정보등록</button>'+
       '<button type="button" class="flttab'+(fleetTab==='manage'?' on':'')+'" data-act="fleettab" data-tab="manage" aria-pressed="'+(fleetTab==='manage')+'">🚌 기사등록</button>'+
     '</div>';
@@ -4690,7 +4690,7 @@
     var body = document.getElementById('fleetBody');
     if(!body) return;
     body.innerHTML =
-      '<div class="flttabs" role="group" aria-label="기사·차량 입력 보기 전환">'+
+      '<div class="flttabs" role="group" aria-label="회사·차량 입력 보기 전환">'+
         '<button type="button" class="flttab on" data-act="fleettab" data-tab="corp" aria-pressed="true">🏢 회사정보등록</button>'+
         '<button type="button" class="flttab" data-act="fleettab" data-tab="manage">🚌 기사등록</button>'+
       '</div>'+
@@ -4840,7 +4840,7 @@
     var idVal = c.bizno ? esc(c.bizno) : DEF_ID_TXT;
     var note = real
       ? 'ID는 <b>사업자번호</b>(하이픈 없이 넣어도 됩니다), PW는 사무실에서 정한 비밀번호입니다. 비밀번호를 잊으면 구글 시트 <b>배차표</b>의 <b>COMPANY</b> 행을 지우면 임시 계정(ID '+DEF_ID+' / PW '+DEF_PW+')으로 다시 들어올 수 있습니다.'
-      : '임시 계정: <b>ID '+DEF_ID+' ('+DEF_ID_TXT+') / PW '+DEF_PW+'</b> · 로그인 후 <b>[기사·차량 입력 → 회사정보등록]</b>에서 실제 사업자번호와 비밀번호로 변경할 수 있습니다.';
+      : '임시 계정: <b>ID '+DEF_ID+' ('+DEF_ID_TXT+') / PW '+DEF_PW+'</b> · 로그인 후 <b>[회사·차량 입력 → 회사정보등록]</b>에서 실제 사업자번호와 비밀번호로 변경할 수 있습니다.';
     return hero +
       '<p class="n3gsub c">' + (nm ? '<b>'+nm+'</b> · ' : '') + '사업자번호(ID)와 비밀번호(PW)를 넣어 주세요.</p>' +
       '<form class="n3gform" novalidate>' +
@@ -5140,7 +5140,7 @@
   function payBankHTML(g){
     var b = String((g && g.bank) || '');
     if(b) return '<div class="pcbank ro"><em>급여통장</em><b>'+esc(b)+'</b></div>';
-    return '<div class="pcbank ro miss"><em>급여통장</em><b>급여통장 미등록 (기사·차량 입력에서 등록)</b></div>';
+    return '<div class="pcbank ro miss"><em>급여통장</em><b>급여통장 미등록 (회사·차량 입력에서 등록)</b></div>';
   }
   function payDraftFor(key){
     if(!payDraft[key]){
@@ -5315,10 +5315,10 @@
   function payPeopleHTML(o){
     var ed = payIsEditor();
     var top = '<div class="paynote">'+(ed
-      ? '기사별 <b>기본급 · 추가수당</b>과 <b>공제</b>를 넣습니다. 기본 <b>'+PAY_RATE+'%</b> = 국민연금 4.5 + 건강 3.545 + 장기요양 0.459 + 고용 0.9 — 정직원은 <b>4대보험을 기본급에서만</b> 떼고(추가수당 제외), <b>스페아 기사</b>는 <b>총 지급액 전체에서 소득세 3.3%</b>(사업소득세 3% + 지방소득세 0.3%)를 뺍니다. <b>스페아 여부는 🚌 기사·차량 입력 → 기사등록</b>에서 정합니다. 공제는 기사님별로 % 또는 직접 금액(원)으로 바꿀 수 있습니다.'
+      ? '기사별 <b>기본급 · 추가수당</b>과 <b>공제</b>를 넣습니다. 기본 <b>'+PAY_RATE+'%</b> = 국민연금 4.5 + 건강 3.545 + 장기요양 0.459 + 고용 0.9 — 정직원은 <b>4대보험을 기본급에서만</b> 떼고(추가수당 제외), <b>스페아 기사</b>는 <b>총 지급액 전체에서 소득세 3.3%</b>(사업소득세 3% + 지방소득세 0.3%)를 뺍니다. <b>스페아 여부는 🚌 회사·차량 입력 → 기사등록</b>에서 정합니다. 공제는 기사님별로 % 또는 직접 금액(원)으로 바꿀 수 있습니다.'
       : '관리자 앱은 <b>읽기 전용</b>입니다. 사무실 관제판에서 저장한 급여 기준이 그대로 보입니다.')+'</div>';
     if(!o.groups.length){
-      return top+'<div class="fltempty">이 달에 등록된 기사·배차가 없습니다.<span>사무실 <b>🚌 기사·차량 입력</b>에서 기사를 등록하거나 배차를 넣으면 여기에 나옵니다.</span></div>';
+      return top+'<div class="fltempty">이 달에 등록된 기사·배차가 없습니다.<span>사무실 <b>🚌 회사·차량 입력</b>에서 기사를 등록하거나 배차를 넣으면 여기에 나옵니다.</span></div>';
     }
     if(ed) top += '<div class="payacts"><button type="button" class="paysaveall" data-act="paysaveall">💰 입력한 급여 모두 저장</button><span>기사별로 저장하거나 한 번에 저장하세요</span></div>';
     var cards = o.groups.map(function(g,i){
@@ -5328,7 +5328,7 @@
         '<em>배차 '+g.count+'건 · 운임 '+money(g.fare)+'원</em></div>'+
         /* 스페아 여부는 🚌 기사등록에서 체크한다 — 여기서는 읽기만 한다 */
         (r.spare
-          ? '<div class="pcspare ro" title="🚌 기사·차량 입력 → 기사등록에서 지정합니다"><span class="tx">스페아 기사 · 소득세 3.3%</span>'+(ed?'<em>기사등록에서 지정</em>':'')+'</div>'
+          ? '<div class="pcspare ro" title="🚌 회사·차량 입력 → 기사등록에서 지정합니다"><span class="tx">스페아 기사 · 소득세 3.3%</span>'+(ed?'<em>기사등록에서 지정</em>':'')+'</div>'
           : '');
       var fields;
       if(ed){
@@ -6087,7 +6087,7 @@
     var t = editingId ? byId(editingId) : null;
     host.innerHTML =
       '<div class="phead">'+
-      (ROLE==='driver' ? '' : '<button type="button" class="fleetopen" data-act="fleetopen" aria-haspopup="dialog" aria-controls="fleetModal"><span aria-hidden="true">🚌</span> 기사·차량 입력</button>')+
+      (ROLE==='driver' ? '' : '<button type="button" class="fleetopen" data-act="fleetopen" aria-haspopup="dialog" aria-controls="fleetModal"><span aria-hidden="true">🚌</span> 회사·차량 입력</button>')+
       '<h2>배차입력</h2>'+
       (t?'<span class="pbadge edit">수정 중</span>':'')+'</div>'+
       tripFormHTML('pc', t);
