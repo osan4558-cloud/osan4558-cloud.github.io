@@ -1467,7 +1467,7 @@
     <div class="dlrow">
       <button type="button" class="dlbtn cons" data-act="xlconsult">
         <span class="dlico" aria-hidden="true">📋</span>
-        <span class="dltxt"><b>고객 상담일지 엑셀</b><i>배차 장부 전체 · 손님·연락처·금액</i></span>
+        <span class="dltxt"><b>전체 배차 내역 엑셀</b><i>운행일 · 노선 · 기사 · 단체 · 금액</i></span>
         <span class="dltag" aria-hidden="true">.xlsx</span>
       </button>
       <button type="button" class="dlbtn fuel" data-act="xlfuel">
@@ -6365,7 +6365,7 @@
     });
   }
 
-  /* ── ① 고객 상담일지 엑셀 ── */
+  /* ── ① 전체 배차 내역 엑셀 ── */
   function buildConsultBook(){
     var list = trips.slice().sort(function(a,b){
       return String(a.date+''+(a.time||'')).localeCompare(String(b.date+''+(b.time||'')));
@@ -6386,7 +6386,7 @@
               t.memo||'', t.driver||'', t.busNo||'', stLabel(t.status)||'미선택'];
     });
     var aoa = [
-      ['n3 버스 · 관광·전세버스 고객 상담일지'],
+      ['n3 버스 · 전체 배차 내역'],
       ['총 '+list.length+'건 · 배차완료 '+done+'건 · 예약확정 '+fixed+'건 · 확정 금액 '+sum.toLocaleString('ko-KR')+'원 · 내려받은 시각 '+xlsxNow()],
       ['구글 시트 「n3 버스 실시간 배차 장부」의 배차 기록을 그대로 옮겼습니다. 인원·포함조건은 앱에 입력칸이 없어 비어 있습니다.'],
       head
@@ -6404,7 +6404,7 @@
       xlsxSetZ(ws, row, 15, '#,##0');
     });
     var wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, '고객 상담일지');
+    XLSX.utils.book_append_sheet(wb, ws, '전체 배차 내역');
     return {wb:wb, count:list.length, sum:sum};
   }
 
@@ -6512,13 +6512,13 @@
 
   function exportConsult(){
     if(!trips.length){ dlMsg('아직 장부에 배차가 없습니다. 구글 시트 「배차표」에 배차를 넣은 뒤 다시 눌러 주세요.', true); return; }
-    dlMsg('고객 상담일지 엑셀을 만드는 중…');
+    dlMsg('전체 배차 내역 엑셀을 만드는 중…');
     withXlsx(function(){
       try{
         var out = buildConsultBook();
-        xlsxSave(out.wb, 'N3버스_고객상담일지_'+xlsxStamp()+'.xlsx');
-        dlMsg('✅ 고객 상담일지 '+out.count+'건 · 금액 '+out.sum.toLocaleString('ko-KR')+'원 → 엑셀(.xlsx)로 내려받았습니다.');
-        toast('고객 상담일지 엑셀을 내려받았습니다.');
+        xlsxSave(out.wb, 'N3버스_전체배차내역_'+xlsxStamp()+'.xlsx');
+        dlMsg('✅ 전체 배차 내역 '+out.count+'건 · 금액 '+out.sum.toLocaleString('ko-KR')+'원 → 엑셀(.xlsx)로 내려받았습니다.');
+        toast('전체 배차 내역 엑셀을 내려받았습니다.');
       }catch(err){ dlMsg('엑셀 파일을 만들지 못했습니다. ('+(err && err.message ? err.message : '오류')+')', true); }
     });
   }
