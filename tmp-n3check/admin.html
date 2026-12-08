@@ -847,7 +847,7 @@
   .alclose{margin-left:auto;border:1px solid #FCA5A5;background:#fff;color:#991B1B;border-radius:9px;font-weight:800;font-size:.75rem;padding:6px 10px;cursor:pointer}
   .albody{overflow:auto;padding:10px 12px 14px}
   .alrow{padding:9px 10px;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;background:#fff}
-  .alrow .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .alrow .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .alrow .bus{font-weight:900;font-size:.9375rem;color:#0F172A}
   .alrow .who{font-weight:800;color:#334155;font-size:.8125rem}
   .alrow .hm{margin-left:auto;font-size:.6875rem;font-weight:800;color:#94A3B8}
@@ -1353,10 +1353,10 @@
   /* 좁은 폰에서는 급여통장 박스를 다시 화면 폭 전체로 */
   @media(max-width:560px){ .pcbank.ro{width:100%} }
   .pcbank.ro em{color:#92400E}
-  .pcbank.ro b{display:block;font-size:.8125rem;font-weight:800;color:var(--ink)}
+  .pcbank.ro b{display:block;font-size:1.1875rem;font-weight:800;color:#0F172A;letter-spacing:.4px;line-height:1.25}
   .pcbank.ro.miss{background:#F8FAFC;border-color:#E2E8F0}
   .pcbank.ro.miss em{color:#64748B}
-  .pcbank.ro.miss b{color:#94A3B8;font-weight:700}
+  .pcbank.ro.miss b{color:#94A3B8;font-weight:700;font-size:.8125rem;letter-spacing:0}
   .pcg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:9px}
   .pcg{grid-template-columns:repeat(3,minmax(0,1fr))}
   .pcg.one{grid-template-columns:minmax(0,1fr)}
@@ -3137,7 +3137,7 @@
       var map = alertMapHref(t, a);
       var route = (originOf(t)||'출발지')+' → '+(destOf(t)||'도착지');
       return '<div class="alrow">'+
-        '<div class="top"><b class="bus">'+esc(t.busNo||'차량 미정')+'</b>'+
+        '<div class="hd"><b class="bus">'+esc(t.busNo||'차량 미정')+'</b>'+
           '<span class="who">'+esc(t.driver||'기사님 미지정')+' 기사님</span>'+
           '<span class="hm">'+(a.hm ? (esc(a.hm)+' 신고') : '')+'</span></div>'+
         '<div class="loc">'+icon+' '+label+' 위치 · '+

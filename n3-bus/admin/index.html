@@ -124,7 +124,8 @@
   .mbkpi.done::after{background:#059669}
   .mbkpi.alert::after{background:#B91C1C}
 
-  .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:12px}
+  .kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-bottom:12px}
+  @media (max-width:1439px){ .kpis{grid-template-columns:repeat(4,minmax(0,1fr))} }
   @media (max-width:1179px){ .kpis{grid-template-columns:repeat(3,minmax(0,1fr))} }
   .kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 15px 10px;box-shadow:var(--sh);position:relative;overflow:hidden}
   .kpi .kl{font-size:.71875rem;font-weight:800;color:var(--sub);letter-spacing:-.005em;display:flex;align-items:center;gap:6px}
@@ -826,6 +827,50 @@
   .alertstrip.on{display:flex}
   .alertstrip b{font-weight:800;white-space:nowrap}
   .alertstrip span{font-weight:700;color:#991B1B;white-space:nowrap}
+  /* 🚨 사고·고장 경고 배너 — 사무실·관리자 상단, 사이렌 끄기(확인) 단추 */
+  .alertbar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:#B91C1C;color:#fff;font-size:.8125rem;font-weight:800;line-height:1.4;flex-wrap:wrap;animation:ablink 1.2s ease-in-out infinite}
+  .alertbar[hidden]{display:none}
+  @keyframes ablink{0%,100%{background:#B91C1C}50%{background:#DC2626}}
+  .alertbar .abmsg{flex:1 1 auto;min-width:0}
+  .alertbar .abmsg b{font-weight:900;margin-right:6px}
+  .alertbar .abmsg span{font-weight:700;color:#FEE2E2;margin-right:12px;white-space:nowrap}
+  .alertbar .abbtn{flex:0 0 auto;border:0;border-radius:9px;background:#fff;color:#991B1B;font-weight:900;font-size:.75rem;padding:7px 11px;cursor:pointer;white-space:nowrap}
+  .alertbar .abbtn.off{background:rgba(255,255,255,.2);color:#fff}
+  html[data-view="driver"] .alertbar{display:none}
+  /* 🚨 사고·고장 상세 패널 */
+  .alpanel{position:fixed;inset:0;z-index:170;display:none}
+  .alpanel.open{display:block}
+  .albk{position:absolute;inset:0;background:rgba(15,23,42,.55)}
+  .alcard{position:relative;margin:6vh auto 0;width:min(560px,94vw);max-height:84vh;background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(15,23,42,.35);display:flex;flex-direction:column;overflow:hidden}
+  .alhead{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#FEF2F2;border-bottom:1px solid #FECACA}
+  .alhead h2{margin:0;font-size:1rem;font-weight:900;color:#991B1B}
+  .alclose{margin-left:auto;border:1px solid #FCA5A5;background:#fff;color:#991B1B;border-radius:9px;font-weight:800;font-size:.75rem;padding:6px 10px;cursor:pointer}
+  .albody{overflow:auto;padding:10px 12px 14px}
+  .alrow{padding:9px 10px;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;background:#fff}
+  .alrow .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .alrow .bus{font-weight:900;font-size:.9375rem;color:#0F172A}
+  .alrow .who{font-weight:800;color:#334155;font-size:.8125rem}
+  .alrow .hm{margin-left:auto;font-size:.6875rem;font-weight:800;color:#94A3B8}
+  .alrow .loc{margin-top:5px;font-size:.75rem;font-weight:800;color:#7F1D1D;word-break:break-all;line-height:1.45}
+  .alrow .loc a{color:#0369A1;text-decoration:none}
+  .alrow .route{margin-top:4px;font-size:.6875rem;font-weight:700;color:#64748B;line-height:1.45}
+  .alrow .acts{margin-top:7px;display:flex;gap:6px}
+  .alrow .acts button{border:1px solid #FCA5A5;background:#fff;color:#991B1B;border-radius:8px;font-weight:800;font-size:.6875rem;padding:5px 9px;cursor:pointer}
+  .alempty{padding:24px 8px;text-align:center;font-weight:800;color:#64748B;line-height:1.6}
+  .alfoot{margin-top:6px;font-size:.6875rem;color:var(--faint);font-weight:700;text-align:center;line-height:1.5}
+  /* KPI 카드(사고·고장) 단추 · 7개 카드 배치 */
+  .kpi.kbtn{cursor:pointer;font:inherit;text-align:left;width:100%;color:inherit}
+  .kpi.kbtn:hover{box-shadow:0 6px 18px rgba(15,23,42,.12)}
+  .kpi.accident .kl::before{background:#B91C1C}
+  .kpi.accident .kv{color:#B91C1C}
+  .kpi.breakdown .kl::before{background:#C2410C}
+  .kpi.breakdown .kv{color:#C2410C}
+  .mbkpi.kbtn{cursor:pointer;font:inherit;text-align:left;width:100%;color:inherit}
+  .mbkpi[aria-pressed="true"]{box-shadow:inset 0 0 0 2px #1D4ED8}
+  .mbkpi.accident::after{background:#B91C1C}
+  .mbkpi.accident .v{color:#B91C1C}
+  .mbkpi.breakdown::after{background:#C2410C}
+  .mbkpi.breakdown .v{color:#C2410C}
   .mcard.alerted{background:#FEF2F2;border-color:#FECACA}
   .dvalerts{display:flex;gap:6px;margin-top:8px}
   .dvalert{flex:1 1 0;min-height:46px;border-radius:12px;border:1.5px solid #FCA5A5;background:#FEF2F2;color:#B91C1C;font-size:.875rem;font-weight:800;letter-spacing:-.02em;line-height:1.2;padding:0 6px}
@@ -1308,10 +1353,10 @@
   /* 좁은 폰에서는 급여통장 박스를 다시 화면 폭 전체로 */
   @media(max-width:560px){ .pcbank.ro{width:100%} }
   .pcbank.ro em{color:#92400E}
-  .pcbank.ro b{display:block;font-size:.8125rem;font-weight:800;color:var(--ink)}
+  .pcbank.ro b{display:block;font-size:1.1875rem;font-weight:800;color:#0F172A;letter-spacing:.4px;line-height:1.25}
   .pcbank.ro.miss{background:#F8FAFC;border-color:#E2E8F0}
   .pcbank.ro.miss em{color:#64748B}
-  .pcbank.ro.miss b{color:#94A3B8;font-weight:700}
+  .pcbank.ro.miss b{color:#94A3B8;font-weight:700;font-size:.8125rem;letter-spacing:0}
   .pcg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:9px}
   .pcg{grid-template-columns:repeat(3,minmax(0,1fr))}
   .pcg.one{grid-template-columns:minmax(0,1fr)}
@@ -1506,6 +1551,12 @@
   </div>
 </header>
 
+<!-- 🚨 사고·고장 경고 베너 — 사무실·관리자 상단. 사이렌을 끄려면 오른쪽 단추를 누른다 -->
+<div class="alertbar" id="alertBar" hidden aria-live="assertive">
+  <div class="abmsg" id="alertBarMsg"></div>
+  <button type="button" class="abbtn" id="alertBarBtn" data-act="sirenack" title="사이렌을 끄고 그 차량의 위치·상세를 봅니다">확인</button>
+</div>
+
 <!-- ══════════ 사무실 PC 관제판 ══════════ -->
 <main class="pcmain">
   <section class="kpis" id="kpis" aria-label="오늘 배차 요약"></section>
@@ -1559,7 +1610,6 @@
           <div class="bulkbar" id="pcBulk"></div>
         </div>
         <div class="drvrow" id="pcDrivers" aria-label="기사명 배차 빠른 선택"></div>
-        <div class="alertstrip" id="pcAlerts"></div>
       </div>
 
       <div class="tablewrap">
@@ -1599,7 +1649,6 @@
   <div class="mbfleet">
     <button type="button" class="fleetopen lt" data-act="fleetopen" aria-haspopup="dialog" aria-controls="fleetModal"><span aria-hidden="true">🚌</span> 회사·차량 입력</button>
   </div>
-  <div class="mbchips" id="mbChips"></div>
   <div class="drvrow" id="mbDrivers" aria-label="기사명 배차 빠른 선택"></div>
   <div class="drvrow" style="justify-content:flex-end"><div class="bulkbar" id="mbBulk"></div></div>
   <div id="mbList"></div>
@@ -1616,6 +1665,18 @@
     </div>
   </div>
 </main>
+
+<!-- ══════════ 🚨 사고·고장 상세 — KPI의 사고·고장 카드를 누르면 열린다 ══════════ -->
+<div class="alpanel" id="alertPanel" aria-hidden="true">
+  <div class="albk" data-act="alertclose"></div>
+  <div class="alcard" role="dialog" aria-modal="true" aria-labelledby="alTitle">
+    <div class="alhead">
+      <h2 id="alTitle">🚨 사고 차량</h2>
+      <button type="button" class="alclose" data-act="alertclose" aria-label="사고·고장 상세 닫기">닫기 ✕</button>
+    </div>
+    <div class="albody" id="alertBody"></div>
+  </div>
+</div>
 
 <!-- ══════════ 🚌 회사·차량 입력 — 회사정보등록 · 기사등록 두 탭 ══════════ -->
 <div class="flt" id="fleetModal" aria-hidden="true">
@@ -2463,7 +2524,35 @@
     var type = (a.type==='accident') ? 'accident' : 'breakdown';
     var at = a.at ? new Date(a.at) : null;
     if(at && isNaN(at.getTime())) at = null;
-    return {type:type, label:(type==='accident'?'사고':'고장'), at:at, hm:(at?hmOf(at):'')};
+    var la = Number(a.lat), ln = Number(a.lng);
+    var geo = (isFinite(la) && isFinite(ln) && (la || ln)) ? {lat:la, lng:ln} : null;
+    return {type:type, label:(type==='accident'?'사고':'고장'), at:at, hm:(at?hmOf(at):''),
+            lat:geo?geo.lat:null, lng:geo?geo.lng:null,
+            where:alertWhere(t, geo)};
+  }
+  /* 신고 지점 — 신고 때 찍은 GPS → 지금 기사님 폰 GPS → 배차 노선(출발지 → 도착지) 순서 */
+  function alertWhere(t, geo){
+    var g = geo || geoAt(t);
+    if(g) return 'GPS '+g.lat.toFixed(5)+', '+g.lng.toFixed(5);
+    return (originOf(t)||'출발지')+' → '+(destOf(t)||'도착지');
+  }
+  function alertMapHref(t, a){
+    var g = (a && isFinite(a.lat) && isFinite(a.lng) && (a.lat||a.lng)) ? {lat:a.lat,lng:a.lng} : geoAt(t);
+    if(!g) return '';
+    var pin = (String(t.busNo||'').trim()+' '+(t.driver||'')).trim() || '차량';
+    return 'https://map.kakao.com/link/map/'+encodeURIComponent(pin)+','+g.lat+','+g.lng;
+  }
+  /* 그 날짜의 사고·고장 차량 — type 을 주면 그 종류만 */
+  function alertsOn(date, type){
+    var out = [];
+    dayTrips(date).forEach(function(t){
+      var a = alertInfo(t);
+      if(!a) return;
+      if(type && a.type !== type) return;
+      out.push({t:t, a:a});
+    });
+    out.sort(function(x,y){ return String(x.t.time||'').localeCompare(String(y.t.time||'')); });
+    return out;
   }
   function alertBadgeHTML(t){
     var a = alertInfo(t);
@@ -2690,9 +2779,15 @@
       '<div class="kpi done"><div class="kl">도착</div>'+
         '<div class="kv">'+s.sum.done+'<span>대</span></div>'+
         '<div class="ks">누적 완료 · 운행 지점 '+s.stopsDone+'/'+s.stopsAll+'</div></div>'+
-      '<div class="kpi alert"><div class="kl">사고 · 고장</div>'+
-        '<div class="kv">'+(s.st.accident+s.st.breakdown)+'<span>건</span></div>'+
-        '<div class="ks">사고 '+s.st.accident+' · 고장 '+s.st.breakdown+'</div></div>';
+      /* 사고·고장은 따로 — 카드를 누르면 차량번호·기사님·위치가 바로 보인다 */
+      '<button type="button" class="kpi accident kbtn" data-act="alertopen" data-type="accident" title="사고 차량 위치 보기">'+
+        '<div class="kl">🚨 사고</div>'+
+        '<div class="kv">'+s.st.accident+'<span>건</span></div>'+
+        '<div class="ks">누르면 사고 차량 위치</div></button>'+
+      '<button type="button" class="kpi breakdown kbtn" data-act="alertopen" data-type="breakdown" title="고장 차량 위치 보기">'+
+        '<div class="kl">🔧 고장</div>'+
+        '<div class="kv">'+s.st.breakdown+'<span>건</span></div>'+
+        '<div class="ks">누르면 고장 차량 위치</div></button>';
   }
 
   /* ══════════ 관리자 폰 요약(관제 전용) ══════════
@@ -2702,18 +2797,24 @@
     var host = document.getElementById('mbKpis');
     if(!host) return;
     var s = stats(selectedDate);
+    /* 카드를 누르면 그 단계로 필터 — 사고·고장 카드는 차량·위치 상세를 연다 */
     var cells = [
-      ['total','전체', s.total, s.none ? '미선택 '+s.none+'건' : fmtDate(selectedDate)],
-      ['pickup','탑승지 출발', s.sum.pickup_go, '지금 '+s.st.pickup_go+'대'],
-      ['wait','탑승중', s.sum.wait, '지금 '+s.st.wait+'대'],
-      ['run','운행중', s.sum.run, '지금 '+s.st.run+'대'],
-      ['done','도착', s.sum.done, '지점 '+s.stopsDone+'/'+s.stopsAll],
-      ['alert','사고·고장', s.st.accident+s.st.breakdown, '사고 '+s.st.accident+' · 고장 '+s.st.breakdown]
+      ['total','전체', s.total, s.none ? '미선택 '+s.none+'건' : fmtDate(selectedDate), 'filter', 'all'],
+      ['pickup','탑승지 출발', s.sum.pickup_go, '지금 '+s.st.pickup_go+'대', 'filter', 'pickup_go'],
+      ['wait','탑승중', s.sum.wait, '지금 '+s.st.wait+'대', 'filter', 'wait'],
+      ['run','운행중', s.sum.run, '지금 '+s.st.run+'대', 'filter', 'run'],
+      ['done','도착', s.sum.done, '지점 '+s.stopsDone+'/'+s.stopsAll, 'filter', 'done'],
+      ['accident','🚨 사고', s.st.accident, '누르면 사고 차량 위치', 'alertopen', 'accident'],
+      ['breakdown','🔧 고장', s.st.breakdown, '누르면 고장 차량 위치', 'alertopen', 'breakdown']
     ];
     host.innerHTML = cells.map(function(c){
-      return '<div class="mbkpi '+c[0]+'"><span class="l">'+esc(c[1])+'</span>'+
+      var act = (c[4]==='alertopen')
+        ? ('data-act="alertopen" data-type="'+c[5]+'" title="'+esc(c[3])+'"')
+        : ('data-act="filter" data-f="'+c[5]+'" aria-pressed="'+(mbFilter===c[5]?'true':'false')+'"');
+      return '<button type="button" class="mbkpi '+c[0]+' kbtn" '+act+'>'+
+             '<span class="l">'+esc(c[1])+'</span>'+
              '<span class="v">'+c[2]+'<small>건</small></span>'+
-             '<span class="s">'+esc(c[3])+'</span></div>';
+             '<span class="s">'+esc(c[3])+'</span></button>';
     }).join('');
   }
 
@@ -2741,6 +2842,8 @@
     var st = stKey(t.status);
     if(f==='move') return false;
     if(f==='alert') return isAlertStatus(st);
+    if(f==='accident') return st==='accident';
+    if(f==='breakdown') return st==='breakdown';
     /* 단계 칩은 누적 — 그 단계까지 온 배차(현재 상태가 더 뒤여도)를 보여 준다. */
     return tripStep(t) >= (ST_STEP[f] || 1);
   }
@@ -2971,16 +3074,196 @@
     '</tr>';
   }
   function renderAlerts(){
-    var host = document.getElementById('pcAlerts');
-    if(!host) return;
-    var list = dayTrips(selectedDate).filter(function(t){ return isAlertStatus(stKey(t.status)); });
-    if(!list.length){ host.classList.remove('on'); host.innerHTML = ''; return; }
-    host.classList.add('on');
-    host.innerHTML = '<b>🚨 이상 신고 '+list.length+'건</b>' + list.map(function(t){
-      var a = alertInfo(t);
-      return '<span>'+esc(a.label)+' · '+esc((t.busNo||'차량 미정')+' '+(t.driver||''))+(a.hm?' ('+a.hm+')':'')+'</span>';
+    var box = document.getElementById('alertBar');
+    var msg = document.getElementById('alertBarMsg');
+    var btn = document.getElementById('alertBarBtn');
+    if(!box || !msg) return;
+    var list = (ROLE === 'driver') ? [] : alertsOn(selectedDate);
+    if(!list.length){
+      box.hidden = true; msg.innerHTML = '';
+      if(btn){ btn.textContent = '확인'; btn.classList.remove('off'); }
+      return;
+    }
+    var na = 0, nb = 0;
+    list.forEach(function(x){ if(x.a.type==='accident') na++; else nb++; });
+    var head = (na && nb) ? '🚨 사고·고장 발생' : (na ? '🚨 사고 발생' : '🔧 고장 발생');
+    var cnt = (na && nb) ? ('사고 '+na+' · 고장 '+nb+'') : (list.length+'대');
+    var shows = list.slice(0,2).map(function(x){
+      return '<span>'+esc(x.a.label)+' · '+esc(x.t.busNo||'차량 미정')+(x.t.driver?(' '+esc(x.t.driver)+' 기사님'):'')+' · '+esc(x.a.where)+'</span>';
     }).join('');
+    msg.innerHTML = '<b>'+head+'</b>'+cnt+shows+(list.length>2?('<span>외 '+(list.length-2)+'대</span>'):'');
+    var acked = (sirenAck === sirenSig());
+    box.hidden = acked;                     /* 확인을 누르면 경고판은 접고 상세 창을 보여 준다 */
+    if(btn){
+      btn.textContent = '확인';
+      btn.classList.toggle('off', acked);
+    }
   }
+
+  /* ══════════ 🚨 사고·고장 상세 패널 — 차량번호 · 기사님 · 위치 ══════════ */
+  var alertOpenType = '';
+  function alertPanelOpen(type){
+    alertOpenType = (type==='breakdown') ? 'breakdown' : 'accident';
+    var p = document.getElementById('alertPanel');
+    if(!p) return;
+    renderAlertPanel();
+    p.classList.add('open');
+    p.setAttribute('aria-hidden','false');
+  }
+  function alertPanelClose(){
+    var p = document.getElementById('alertPanel');
+    if(!p) return;
+    p.classList.remove('open');
+    p.setAttribute('aria-hidden','true');
+  }
+  function renderAlertPanel(){
+    if(!alertOpenType) return;
+    var type = alertOpenType;
+    var list = alertsOn(selectedDate, type);
+    var label = (type==='accident') ? '사고' : '고장';
+    var icon = (type==='accident') ? '🚨' : '🔧';
+    var title = document.getElementById('alTitle');
+    if(title) title.textContent = icon+' '+label+' 차량'+(list.length ? (' '+list.length+'대') : '');
+    var body = document.getElementById('alertBody');
+    if(!body) return;
+    if(!list.length){
+      body.innerHTML = '<div class="alempty">현재 '+label+' 차량 없음'+
+        '<span style="display:block;margin-top:5px;font-size:.75rem;font-weight:700">'+esc(fmtDate(selectedDate))+' · 신고된 '+label+'가 없습니다</span></div>';
+      return;
+    }
+    var canClear = (ROLE !== 'admin' && ROLE !== 'driver');
+    body.innerHTML = list.map(function(x){
+      var t = x.t, a = x.a;
+      var map = alertMapHref(t, a);
+      var route = (originOf(t)||'출발지')+' → '+(destOf(t)||'도착지');
+      return '<div class="alrow">'+
+        '<div class="hd"><b class="bus">'+esc(t.busNo||'차량 미정')+'</b>'+
+          '<span class="who">'+esc(t.driver||'기사님 미지정')+' 기사님</span>'+
+          '<span class="hm">'+(a.hm ? (esc(a.hm)+' 신고') : '')+'</span></div>'+
+        '<div class="loc">'+icon+' '+label+' 위치 · '+
+          (map ? ('<a href="'+map+'" target="_blank" rel="noopener" title="카카오맵에서 위치 열기">'+esc(a.where)+'</a>') : esc(a.where))+'</div>'+
+        '<div class="route">노선 · '+esc(route)+(t.time ? (' · 출발 '+esc(t.time)) : '')+'</div>'+
+        (canClear ? ('<div class="acts"><button type="button" data-act="alert" data-id="'+esc(t.id)+'" data-type="'+type+'">'+label+' 신고 해제</button></div>') : '')+
+      '</div>';
+    }).join('')+'<div class="alfoot">위치가 GPS로 안 오면 배차 노선(출발지 → 도착지)으로 보입니다. 위치를 누르면 카카오맵이 열립니다.</div>';
+  }
+
+  /* ══════════ 🚨 사이렌 (Web Audio — 파일 없이 브라우저가 직접 소리) ══════════
+     사고 = 경찰차 사이렌(650↔1,350Hz 빠르게) · 고장 = 민방위 훈련 사이렌(380↔920Hz 천천히)
+     둘 다 3초 울리고 1.5초 쉬기를 반복한다. 브라우저는 첫 클릭·손가락질 전에는 소리를
+     막으므로, 관제 화면을 한 번 누르면(pointerdown) 바로 운다.
+     '확인'을 누르면 소리가 즉시 꺼지고 그 차량의 위치·상세가 앞에 열린다.
+     새 신고(다른 차량·다른 종류)가 생기면 다시 운다. */
+  var siren = {ctx:null, node:null, gain:null, kind:'', want:false, armed:false, offTimer:null};
+  var sirenAck = '';
+  function sirenSig(){
+    if(ROLE === 'driver') return '';
+    return alertsOn(selectedDate).map(function(x){ return x.t.id+':'+x.a.type; }).join('|');
+  }
+  /* 지금 울릴 소리 — 사고가 있으면 경찰, 고장만 있으면 민방위 */
+  function sirenKind(){
+    if(ROLE === 'driver') return '';
+    var list = alertsOn(selectedDate);
+    if(!list.length) return '';
+    for(var i=0;i<list.length;i++){ if(list[i].a.type === 'accident') return 'police'; }
+    return 'civil';
+  }
+  function sirenCtx(){
+    if(siren.ctx) return siren.ctx;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return null;
+    try{ siren.ctx = new AC(); }catch(e){ return null; }
+    return siren.ctx;
+  }
+  function sirenNodeStop(){
+    if(siren.node){
+      try{ siren.node.stop(); }catch(e){}
+      try{ siren.node.disconnect(); }catch(e){}
+    }
+    siren.node = null; siren.gain = null;
+  }
+  /* 3초짜리 한 번 — 경찰은 빠른 오르내림, 민방위는 천천히 올라갔다 내려오기 */
+  function sirenBurst(){
+    var ctx = sirenCtx();
+    if(!ctx) return;
+    try{ if(ctx.state === 'suspended') ctx.resume(); }catch(e){}
+    sirenNodeStop();
+    try{
+      var police = (siren.kind === 'police');
+      var osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = police ? 'square' : 'sawtooth';
+      g.gain.value = 0.0001;
+      osc.connect(g); g.connect(ctx.destination);
+      var t0 = ctx.currentTime;
+      try{ g.gain.setTargetAtTime(police ? 0.16 : 0.2, t0, 0.03); }catch(e){ g.gain.value = 0.18; }
+      if(police){
+        for(var i=0;i<16;i++){
+          var f = (i % 2 === 0) ? 650 : 1350;
+          try{ osc.frequency.setValueAtTime(f, t0 + i*0.18); }catch(e){}
+        }
+      }else{
+        try{
+          osc.frequency.setValueAtTime(380, t0);
+          osc.frequency.linearRampToValueAtTime(920, t0 + 1.5);
+          osc.frequency.linearRampToValueAtTime(380, t0 + 3.0);
+        }catch(e){}
+      }
+      osc.start(t0);
+      try{ osc.stop(t0 + 3.05); }catch(e){}
+      siren.node = osc; siren.gain = g;
+    }catch(e){}
+  }
+  /* 3초 울림 → 1.5초 쉼 → 다시 3초 … */
+  function sirenCycle(){
+    sirenBurst();
+    siren.offTimer = setTimeout(function(){
+      siren.offTimer = setTimeout(function(){
+        if(siren.want) sirenCycle();
+      }, 1500);
+    }, 3000);
+  }
+  function sirenStart(kind){
+    siren.kind = kind || sirenKind() || 'police';
+    if(siren.want) return;
+    siren.want = true;
+    sirenCycle();
+  }
+  function sirenStop(){
+    siren.want = false;
+    if(siren.offTimer){ clearTimeout(siren.offTimer); siren.offTimer = null; }
+    sirenNodeStop();
+  }
+  /* 기사님 앱 — 사고·고장을 눌렀을 때 한 번(3초)만 */
+  function sirenOnce(kind){
+    sirenStop();
+    siren.kind = (kind === 'accident') ? 'police' : 'civil';
+    sirenBurst();
+  }
+  /* '확인' — 소리를 즉시 끄고 그 차량 위치를 바로 연다 */
+  function sirenConfirm(){
+    var sig = sirenSig();
+    var kind = sirenKind();
+    if(sig) sirenAck = sig;
+    sirenStop();
+    renderAlerts();
+    if(kind) alertPanelOpen(kind === 'civil' ? 'breakdown' : 'accident');
+  }
+  function sirenSync(){
+    var kind = sirenKind();
+    if(!kind){ sirenAck = ''; sirenStop(); return; }
+    var sig = sirenSig();
+    if(sirenAck && sirenAck !== sig) sirenAck = '';        /* 새 신고가 생기면 다시 울 준비 */
+    if(sirenAck === sig){ sirenStop(); return; }
+    if(!siren.armed) return;                               /* 첫 클릭 전에는 소리가 막혀 있다 */
+    if(siren.want && siren.kind === kind) return;
+    sirenStop();
+    sirenStart(kind);
+  }
+  document.addEventListener('pointerdown', function(){
+    if(ROLE === 'driver') return;
+    siren.armed = true;
+    sirenSync();
+  }, true);
   function renderTable(){
     var s = stats(selectedDate);
     var list = sorted(dayTrips(selectedDate).filter(function(t){
@@ -6553,6 +6836,8 @@
     save(); renderAll();
     remoteWrite('update', wireTrip(t), true);
     toast((tp==='accident'?'사고':'고장')+'를 신고했습니다. 사무실·관리자 관제에 바로 표시됩니다.');
+    /* 기사님 폰에서도 그 자리에서 3초 비상음 — 사고는 경찰, 고장은 민방위 */
+    if(ROLE === 'driver'){ try{ sirenOnce(tp); }catch(e){} }
     if(navigator.geolocation && navigator.geolocation.getCurrentPosition){
       navigator.geolocation.getCurrentPosition(function(pos){
         var tt = byId(id);
@@ -6934,6 +7219,9 @@
        입력하던 주유량·단가가 날아가면 안 된다. 모달을 열 때 openFuel 이 직접 그린다. */
     if(!fuelOpen) renderFuel();
     if(fleetOpen){ if(fleetTab==='driver') renderFleet(); else if(fleetTab!=='corp') renderFleetList(); }
+    /* 사고·고장 상세 창이 열려 있으면 내용도 같이 새로 — 사이렌은 새 신고가 생기면 다시 운다 */
+    if(alertOpenType) renderAlertPanel();
+    sirenSync();
     tick();
   }
 
@@ -6969,7 +7257,7 @@
     }
     if(act==='filter'){
       var f = el.dataset.f;
-      var isMbChip = !!el.closest('.mbchips');
+      var isMbChip = !!el.closest('.mbchips, .mbkpis');
       var curF = isMbChip ? mbFilter : pcFilter;
       /* 켜져 있는 필터 칩을 다시 누르면 '전체'로 — 잘못 고른 필터도 한 번에 풀린다. */
       if(f && f!=='all' && curF===f) f = 'all';
@@ -7020,6 +7308,10 @@
     }
     if(act==='atlancopy'){ copyForAtlan(el.dataset.id); return; }
     if(act==='tmap'){ openTmap(el.dataset.id, el.dataset.q); return; }
+    /* 🚨 사고·고장 — KPI 카드를 누르면 차량번호·기사님·위치 상세 */
+    if(act==='alertopen'){ alertPanelOpen(el.dataset.type==='breakdown'?'breakdown':'accident'); return; }
+    if(act==='alertclose'){ alertPanelClose(); return; }
+    if(act==='sirenack'){ sirenConfirm(); return; }
     if(act==='alert'){
       var alId = el.dataset.id;
       var alType = (el.dataset.type==='accident') ? 'accident' : 'breakdown';
