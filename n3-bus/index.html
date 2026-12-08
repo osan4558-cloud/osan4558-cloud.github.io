@@ -2053,9 +2053,9 @@
     if(!key) return true;
     if(!t) return false;
     if(key.indexOf('n:') === 0) return normName(t.driver) === key.slice(2);
-    if(busTail(t.busNo) === key) return true;
-    /* 같은 사람이 다른 차를 타도 한 사람으로 본다 */
-    var reg = fleetLookup(key);
+    var b = busTail(t.busNo||'');
+    if(b) return b === key;                 /* 차량번호가 있으면 그 차 기준 */
+    var reg = fleetLookup(key);             /* 차량번호가 빈 배차만 기사님 이름으로 */
     return !!(reg && reg.driver && normName(t.driver) === normName(reg.driver));
   }
   function driverLabelOf(key){
@@ -2136,7 +2136,10 @@
   }
   function renderBulk(){
     var n = selIdsOf().length;
-    var html = '<button type="button" class="bulkall" data-act="selall">'+(n?'선택 해제':'전체 선택')+'</button>'+
+    var vis = visibleTrips(), on = 0;
+    vis.forEach(function(t){ if(selIds[t.id]) on++; });
+    var allOn = !!vis.length && on === vis.length;
+    var html = '<button type="button" class="bulkall" data-act="selall">'+(allOn?'전체 선택 해제':'전체 선택')+'</button>'+
       '<button type="button" class="bulkdel'+(n?' on':'')+'" data-act="seldel"'+(n?'':' disabled')+'>🗑️ 선택 삭제'+(n?' ('+n+'건)':'')+'</button>';
     var pc = document.getElementById('pcBulk');
     if(pc) pc.innerHTML = html;
@@ -2144,9 +2147,7 @@
     if(mb) mb.innerHTML = html;
     var all = document.getElementById('pcSelAll');
     if(all){
-      var vis = visibleTrips(), on = 0;
-      vis.forEach(function(t){ if(selIds[t.id]) on++; });
-      all.checked = !!vis.length && on === vis.length;
+      all.checked = allOn;
       all.indeterminate = on > 0 && on < vis.length;
     }
   }
@@ -3813,9 +3814,9 @@
   }
   function fleetTripMatch(t, row){
     if(!t || !row) return false;
-    if(row.driver && normName(t.driver) && normName(t.driver) === normName(row.driver)) return true;
-    if(row.bus && busTail(t.busNo) === row.bus) return true;
-    return false;
+    var b = busTail(t.busNo||'');
+    if(b) return !!(row.bus && b === row.bus);          /* 차량번호가 있으면 그 차 기준 */
+    return !!(row.driver && normName(t.driver) && normName(t.driver) === normName(row.driver));
   }
   function fleetFuelOf(row){
     var map = {}, out = [], k;
