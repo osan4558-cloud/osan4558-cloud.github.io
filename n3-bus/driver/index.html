@@ -5344,11 +5344,16 @@
       '</div>'+
       '<div class="fleettip" data-fleettip aria-live="polite"></div>'+
       fleetDatalistHTML(prefix)+
-      /* 손님(단체) 이름·연락처 칸은 2026-12-08 폼에서 뺐다(통근·셔틀은 손님 정보가 없다).
-         예전 장부에 남은 customer·customerPhone 값은 그대로 읽어 기사님 폰·엑셀에 보여 준다. */
+      /* 모두 선택 입력이다 — 통근·셔틀은 단체 이름·인솔자 없이 금액만 넣고 바로 등록한다.
+         인솔자 연락처는 예전 '손님 연락처' 칸 자리(customerPhone)에 저장해 기사님 폰의
+         ☎ 인솔자 전화 버튼과 엑셀이 그대로 이어받는다. */
       '<div class="fgrid">'+
-        '<label class="f"><span>인솔자 (이름·직함) <em>선택 · 예: 김민수 선생님, 이과장</em></span><input type="text" name="leader" value="'+esc(t.leader||'')+'" placeholder="예: 김민수 선생님" autocomplete="off"></label>'+
+        '<label class="f"><span>단체 이름 <em>선택 · 예: ○○초등학교 6학년</em></span><input type="text" name="customer" value="'+esc(t.customer||'')+'" placeholder="예: ○○초등학교 6학년 · 통근노선이면 비워 두세요" autocomplete="off"></label>'+
         '<label class="f"><span>금액 <em>원</em></span><input type="number" name="pay" value="'+(t.pay||'')+'" placeholder="예: 320000" min="0" step="1000" inputmode="numeric"></label>'+
+      '</div>'+
+      '<div class="fgrid">'+
+        '<label class="f"><span>인솔자 (이름·직함) <em>선택 · 예: 김민수 선생님</em></span><input type="text" name="leader" value="'+esc(t.leader||'')+'" placeholder="예: 김민수 선생님" autocomplete="off"></label>'+
+        '<label class="f"><span>인솔자 연락처 <em>선택 · 예: 010-1234-5678</em></span><input type="tel" name="leaderTel" value="'+esc(t.customerPhone||'')+'" placeholder="010-1234-5678" inputmode="tel" autocomplete="off"></label>'+
       '</div>'+
       '<label class="f"><span>배차비고 <em>100자까지</em><em class="cnt100'+(mlen>=100?' max':'')+'">'+mlen+'/100</em></span><textarea name="memo" maxlength="100" rows="2" placeholder="사무실·고객 요구사항을 자유롭게">'+esc(t.memo||'')+'</textarea></label>'+
       '<div class="factions">'+
@@ -5424,7 +5429,7 @@
       date: get('date'), time: normTime(get('time')), status: stSel ? stKey(stSel.value) : '',
       route: (origin && dest) ? (origin+' → '+dest+(ret?' → '+ret:'')) : '', origin: origin, dest: dest, ret: ret,
       busNo: get('busNo').trim(), busType: get('busType').trim(), driver: get('driver').trim(),
-      customer: get('customer').trim(), customerPhone: get('customerPhone').trim(),
+      customer: get('customer').trim(), customerPhone: get('leaderTel').trim(),
       mgrTel: get('mgrTel').trim(),
       leader: get('leader').trim().slice(0,30),
       pay: Number(get('pay'))||0, memo: String(get('memo')).trim().slice(0,100), stops: stops
@@ -5814,7 +5819,7 @@
       return String(a.date+''+(a.time||'')).localeCompare(String(b.date+''+(b.time||'')));
     });
     var done = 0, fixed = 0, sum = 0, canceled = 0;
-    var head = ['번호','상담일','진행상태','손님(단체)명','손님 연락처','운행일','출발시각','출발지','출발주소','경유지',
+    var head = ['번호','상담일','진행상태','단체 이름','인솔자 연락처','운행일','출발시각','출발지','출발주소','경유지',
                 '도착지','도착주소','회차지','인원(명)','차종','금액(원)','포함조건(도로비·주차·식비)','배차비고·상담메모(100자)',
                 '기사님','차량번호','앱 운행상태'];
     var body = list.map(function(t,i){
@@ -5988,7 +5993,7 @@
 
   function downloadExcel(){
     var list = sorted(dayTrips(selectedDate));
-    var rows = [['날짜','출발시각','출발지','출발지 주소','경유지','도착지','도착지 주소','회차지','차량번호','차종','기사님','손님(단체)','손님 연락처','상태','이상신고','운행 지점','금액(원)','배차비고']];
+    var rows = [['날짜','출발시각','출발지','출발지 주소','경유지','도착지','도착지 주소','회차지','차량번호','차종','기사님','단체 이름','인솔자 연락처','상태','이상신고','운행 지점','금액(원)','배차비고']];
     list.forEach(function(t){
       var pg = progOf(t);
       var ai = alertInfo(t);
