@@ -217,6 +217,32 @@
   .btn.danger.armed{background:var(--danger);border-color:var(--danger);color:#fff}
   .formnote{font-size:.6875rem;font-weight:600;color:#64748B;line-height:1.45;margin-top:7px}
 
+  /* 🔁 고정배차 (주5일 · 주말/공휴일 제외) — 사무실 배차입력 폼 안에서만 */
+  .fixbox{margin-top:12px;padding-top:11px;border-top:1px dashed var(--line)}
+  .fixchk{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:.8125rem;font-weight:800;letter-spacing:-.01em;color:#7C2D12;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:8px 11px;line-height:1.3}
+  .fixchk:hover{background:#FFEDD5}
+  .fixchk input{position:absolute;opacity:0;width:1px;height:1px}
+  .fixchk .bx{flex:0 0 auto;width:18px;height:18px;border:1.5px solid #FDBA74;border-radius:5px;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:900;color:transparent;line-height:1}
+  .fixchk input:checked + .bx{background:#EA580C;border-color:#EA580C;color:#fff}
+  .fixchk input:focus-visible + .bx{outline:2px solid #EA580C;outline-offset:2px}
+  .fixpanel{margin-top:9px;background:#FFFBF5;border:1px solid #FED7AA;border-radius:11px;padding:10px 11px}
+  .fixpanel[hidden]{display:none}
+  .fixrow{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+  .fixs{flex:1 1 130px;min-width:110px}
+  .fixs em{display:block;font-size:.65625rem;font-weight:800;color:#9A3412;letter-spacing:.01em;margin-bottom:4px}
+  .fixs b{display:block;height:38px;display:flex;align-items:center;font-size:.875rem;font-weight:800;color:#7C2D12;background:#fff;border:1px solid #FED7AA;border-radius:9px;padding:0 9px;font-variant-numeric:tabular-nums}
+  .fixrow .f{flex:1 1 150px;min-width:130px}
+  .fixprev{margin-top:9px;font-size:.75rem;font-weight:700;color:#7C2D12;line-height:1.6;word-break:keep-all}
+  .fixprev b{font-size:.875rem;font-weight:900;color:#9A3412;font-variant-numeric:tabular-nums}
+  .fixprev .row{display:block}
+  .fixprev .row i{font-style:normal;font-weight:800;color:#9A3412}
+  .fixprev .offp{color:#94A3B8}
+  .fixprev .bad{color:var(--danger);font-weight:800}
+  .fixprev .done{color:#047857;font-weight:900}
+  .fixgo{margin-top:9px;width:100%;background:#EA580C;border-color:#EA580C;color:#fff}
+  .fixgo:hover{background:#C2410C;border-color:#C2410C}
+  .fixgo[disabled]{opacity:.6;cursor:progress;background:#F97316;border-color:#F97316}
+
   /* 상황판 */
   .board{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--ink);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;min-width:0}
   .bhead{border-bottom:1px solid var(--line2)}
@@ -1207,6 +1233,18 @@
   .payfix .won{font-size:.8125rem;font-weight:800;color:#475569;margin-left:-4px}
   .payfix .ro{font-size:1.0625rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
   .payfix button{height:38px;padding:0 12px;border-radius:10px;border:1px solid #0F5F58;background:#0F766E;color:#fff;font-size:.8125rem;font-weight:800;white-space:nowrap}
+  /* 월 고정매출 · 고정관리비 — 나란히 두 칸 */
+  .payfix.two{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:9px}
+  .payfix.two .fx{min-width:0}
+  .payfix.two .fx b{display:block;font-size:.8125rem;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+  .payfix.two .fx span{display:block;font-size:.65625rem;font-weight:700;color:var(--faint);margin-top:1px;line-height:1.4}
+  .payfix.two .inp{display:flex;align-items:center;gap:3px;margin-top:5px}
+  .payfix.two .inp input{width:100%;min-width:0}
+  .payfix.two .ro{display:flex;align-items:center;height:38px;font-size:1rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  @media (max-width:760px){
+    .payfix.two{grid-template-columns:1fr 1fr}
+    .payfix.two button{grid-column:1 / -1;width:100%}
+  }
 
   .payled{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:var(--sh);overflow:hidden}
   .payled table{width:100%;border-collapse:collapse;font-size:.8125rem}
@@ -1300,6 +1338,8 @@
     .payfoot{padding:7px 9px}
     .pcl b{font-size:.8125rem}
     .payfix input{width:120px}
+    .payfix.two{grid-template-columns:1fr;gap:8px}
+    .payfix.two .inp input{width:100%}
   }
 
   /* /PAYCSS */
@@ -1694,6 +1734,154 @@
     var h = +v.slice(0,2), m = +v.slice(2,4);
     if(h>23 || m>59) return '';
     return pad2(h)+':'+pad2(m);
+  }
+
+  /* ══════════ 🔴 붉은 날 (토·일 · 한국 법정공휴일) ══════════
+     사무실 고정배차(주5일)는 달력에 붉은 글씨로 찍히는 날을 무조건 휴무로 빼고 등록한다.
+     · 토요일(6)·일요일(0)은 무조건 휴무
+     · 법정공휴일 = 「관공서의 공휴일에 관한 규정」 제2조 — 신정·삼일절·노동절·어린이날·
+       부처님오신날·현충일·제헌절·광복절·개천절·한글날·성탄절·설날 연휴·추석 연휴·선거일
+       (2026. 4. 30. 개정으로 노동절 5/1·제헌절 7/17이 관공서 공휴일로 새로 들어왔다)
+     · 음력 명절은 한국천문연구원 음양력 기준 양력 날짜를 표로 갖고 있는다(2025~2030)
+     · 대체공휴일은 제3조 규칙으로 계산한다 — 국경일·노동절·어린이날·부처님오신날·제헌절·
+       기독탄신일이 토·일과 겹치거나, 설·추석 연휴가 일요일과 겹치거나, 공휴일끼리 같은 날
+       겹치면 그다음 첫 번째 비공휴일(평일)이 대체공휴일이 된다.
+       2026년 3/2·5/25·8/17·10/5, 2027년 2/9·5/3·7/19·8/16·10/4·10/11·12/27,
+       2028년 10/5가 이 계산으로 나온다. */
+  var LUNAR_FEST = {
+    2025:{seol:'2025-01-29', buddha:'2025-05-05', chuseok:'2025-10-06'},
+    2026:{seol:'2026-02-17', buddha:'2026-05-24', chuseok:'2026-09-25'},
+    2027:{seol:'2027-02-07', buddha:'2027-05-13', chuseok:'2027-09-15'},
+    2028:{seol:'2028-01-27', buddha:'2028-05-02', chuseok:'2028-10-03'},
+    2029:{seol:'2029-02-13', buddha:'2029-05-20', chuseok:'2029-09-22'},
+    2030:{seol:'2030-02-03', buddha:'2030-05-09', chuseok:'2030-09-12'}
+  };
+  var ELECTION_DAY = { '2026-06-03':'지방선거일', '2028-04-12':'국회의원선거일' };
+  var RED_CACHE = {};
+  function redDaysOf(y){
+    y = Number(y);
+    if(RED_CACHE[y]) return RED_CACHE[y];
+    var list = [];                       /* {d, name, sunOnly, sub} */
+    function add(d, name, sunOnly, sub){ if(d) list.push({d:String(d), name:name, sunOnly:!!sunOnly, sub:!!sub}); }
+    /* 제2조 — 양력 공휴일 (대체 대상: 국경일·노동절·어린이날·부처님오신날·제헌절·성탄절) */
+    add(y+'-01-01','신정',false,false);
+    add(y+'-03-01','삼일절',false,true);
+    if(y>=2026) add(y+'-05-01','노동절',false,true);
+    add(y+'-05-05','어린이날',false,true);
+    add(y+'-06-06','현충일',false,false);
+    if(y>=2026) add(y+'-07-17','제헌절',false,true);
+    add(y+'-08-15','광복절',false,true);
+    add(y+'-10-03','개천절',false,true);
+    add(y+'-10-09','한글날',false,true);
+    add(y+'-12-25','성탄절',false,true);
+    /* 제2조 — 음력 명절. 설·추석 연휴는 일요일과 겹칠 때만 대체된다 */
+    var f = LUNAR_FEST[y];
+    if(f){
+      add(addDays(f.seol,-1),'설날 연휴',true,true);
+      add(f.seol,'설날',true,true);
+      add(addDays(f.seol,1),'설날 연휴',true,true);
+      add(f.buddha,'부처님오신날',false,true);
+      add(addDays(f.chuseok,-1),'추석 연휴',true,true);
+      add(f.chuseok,'추석',true,true);
+      add(addDays(f.chuseok,1),'추석 연휴',true,true);
+    }
+    if(ELECTION_DAY[y+'-06-03']) add(y+'-06-03', ELECTION_DAY[y+'-06-03'], false, false);
+    if(ELECTION_DAY[y+'-04-12']) add(y+'-04-12', ELECTION_DAY[y+'-04-12'], false, false);
+    /* 한 날에 공휴일이 둘 이상 겹치면(2028-10-03 추석·개천절처럼) 그다음 평일이 대체공휴일 */
+    var byDate = {}, order = [], need = [];
+    list.forEach(function(o){
+      if(!byDate[o.d]){ byDate[o.d] = []; order.push(o.d); }
+      byDate[o.d].push(o);
+    });
+    order.forEach(function(d){
+      var grp = byDate[d];
+      if(grp.length > 1){ need.push(d); return; }
+      var o = grp[0];
+      if(!o.sub) return;
+      var wd = dateObj(d).getDay();
+      if(wd === 0 || (wd === 6 && !o.sunOnly)) need.push(d);
+    });
+    var map = {};
+    order.forEach(function(d){
+      var names = [];
+      byDate[d].forEach(function(o){ if(names.indexOf(o.name) < 0) names.push(o.name); });
+      map[d] = names.join(' · ');
+    });
+    need.sort().forEach(function(d){
+      var x = addDays(d,1), guard = 0;
+      while(guard++ < 40){
+        var xd = dateObj(x).getDay();
+        if(xd !== 0 && xd !== 6 && !map[x]){ map[x] = '대체공휴일'; break; }
+        x = addDays(x,1);
+      }
+    });
+    RED_CACHE[y] = map;
+    return map;
+  }
+  /* 그 날이 붉은 날이면 이름(성탄절·토요일…)을, 아니면 ''을 돌려준다 */
+  function redDayOf(iso){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(iso||''))) return '';
+    var wd = dateObj(iso).getDay();
+    if(wd === 0) return '일요일';
+    if(wd === 6) return '토요일';
+    var m = redDaysOf(String(iso).slice(0,4));
+    return m[iso] || '';
+  }
+
+  /* ══════════ 🔁 고정배차 (주5일) — 시작일~종료일 사이 '평일만' 골라 낸다 ══════════ */
+  function fixDayLabel(iso){
+    var d = dateObj(iso);
+    return (d.getMonth()+1)+'/'+pad2(d.getDate())+'('+WD[d.getDay()]+')';
+  }
+  function fixMonthEnd(iso){
+    var d = dateObj(iso);
+    var e = new Date(d.getFullYear(), d.getMonth()+1, 0);
+    return isoOf(e);
+  }
+  function fixPlan(start, end){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(start||'')) || !/^\d{4}-\d{2}-\d{2}$/.test(String(end||''))) return null;
+    var s = dateObj(start), e = dateObj(end);
+    var span = Math.round((e - s)/86400000) + 1;
+    if(span < 1 || span > 366) return null;
+    var days = [], off = [];
+    for(var i=0;i<span;i++){
+      var d = new Date(s.getFullYear(), s.getMonth(), s.getDate()+i);
+      var iso = isoOf(d), nm = redDayOf(iso);
+      if(nm) off.push({d:iso, name:nm}); else days.push(iso);
+    }
+    return {start:start, end:end, days:days, off:off, span:span};
+  }
+  function fixOffText(off){
+    /* 공휴일 이름 먼저, 주말은 뒤에 묶어서 — 12/25(금) 성탄절 · 주말 2일 */
+    var names = [], wk = 0;
+    off.forEach(function(o){
+      if(o.name === '토요일' || o.name === '일요일'){ wk++; return; }
+      names.push(fixDayLabel(o.d)+' '+o.name);
+    });
+    var t = names.slice(0,4).join(' · ');
+    if(names.length > 4) t += ' 외 '+(names.length-4)+'일';
+    if(wk) t += (t ? ' · ' : '')+'주말 '+wk+'일';
+    return t;
+  }
+  function fixDaysText(days){
+    var t = days.slice(0,8).map(fixDayLabel).join(', ');
+    if(days.length > 8) t += ' 외 '+(days.length-8)+'일';
+    return t;
+  }
+  function fixedBlockHTML(t){
+    if(ROLE === 'admin' || ROLE === 'driver') return '';
+    var start = (t && t.date) || selectedDate || todayISO();
+    return '<div class="fixbox" data-fix>'+
+      '<label class="fixchk"><input type="checkbox" class="fixon"><span class="bx" aria-hidden="true">✓</span><span>🔁 고정배차 (주5일 · 주말/공휴일 제외)</span></label>'+
+      '<div class="fixpanel" hidden>'+
+        '<div class="fixrow">'+
+          '<div class="fixs"><em>시작일 (위 날짜)</em><b data-fixstart>—</b></div>'+
+          '<label class="f"><span>종료일</span><input type="date" name="fixEnd" value="'+esc(fixMonthEnd(start))+'" aria-label="고정배차 종료일"></label>'+
+        '</div>'+
+        '<div class="fixprev" data-fixprev role="status" aria-live="polite"></div>'+
+        '<button type="button" class="btn fixgo" data-act="fixbulk">🔁 고정배차 일괄 등록</button>'+
+      '</div>'+
+    '</div>';
   }
 
   /* ══════════ 예시 배차 5건 ══════════ */
@@ -2212,7 +2400,7 @@
         fuelAll = fals;
         fleetRemote = vhs;
         corpRemote = corpRow;
-        if(ROLE !== 'driver'){ payRemote = prs; payFixedRemote = finRec ? finRec.fixed : null; }
+        if(ROLE !== 'driver'){ payRemote = prs; payFixedRemote = finRec ? finRec.fixed : null; payFixedRevRemote = finRec ? finRec.fixedRev : null; }
         if(me) fuelMerge();
         fleetMerge();
         corpMerge();
@@ -2223,7 +2411,7 @@
       paintSync();
       if(payOpen && payReloadPending){
         payReloadPending = false;
-        if(!payDraftAny()){ payDraft = {}; payFixedDraft = null; renderPay(); }
+        if(!payDraftAny()){ payDraft = {}; payFixedDraft = null; payFixedRevDraft = null; renderPay(); }
       }
       renderAll();
     });
@@ -4369,6 +4557,9 @@
   var PAY_RATE = 9.404;            /* 국민연금 4.5 + 건강 3.545 + 장기요양 0.459 + 고용 0.9 = 9.404% */
   var PAY_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1oLGsHT9TWwA9qWPE23bkT7FLza9KZKcC2w3_TJdl1w4/edit';
   var pay = {}, payRemote = {}, payFixed = 0, payFixedRemote = null, payFixedPending = false, payFixedDraft = null;
+  /* 월 고정매출 — 통근·셔틀처럼 매달 같은 금액으로 들어오는 계약 매출. 고정비와 같은 'FINANCE-FIXED' 행에
+     stops[{kind:'finance', fixed, fixedRev}] 로 같이 저장해 모든 달에 적용한다. */
+  var payFixedRev = 0, payFixedRevRemote = null, payFixedRevDraft = null;
   var payOpen = false, payTab = 'ledger', payMonth = '', payDraft = {}, payHist = false, payReloadPending = false;
   var payCache = null, payQueue = [], payBusy = false;
 
@@ -4409,7 +4600,7 @@
       at:String(r.at||''), pending:!!r.pending };
   }
   function payLoadLocal(){
-    pay = {}; payFixed = 0;
+    pay = {}; payFixed = 0; payFixedRev = 0;
     try{
       var raw = DISK && DISK.getItem(PAY_KEY);
       if(!raw) return;
@@ -4417,11 +4608,12 @@
       var d = o.drivers || {};
       for(var k in d){ if(Object.prototype.hasOwnProperty.call(d,k)){ var r = payNorm(d[k]); if(r) pay[r.key] = r; } }
       payFixed = Math.max(0, payRound(o.fixed));
-    }catch(e){ pay = {}; payFixed = 0; }
+      payFixedRev = Math.max(0, payRound(o.fixedRev));
+    }catch(e){ pay = {}; payFixed = 0; payFixedRev = 0; }
   }
   function paySaveLocal(){
     if(ROLE === 'driver') return;
-    try{ if(DISK) DISK.setItem(PAY_KEY, JSON.stringify({drivers:pay, fixed:payFixed})); }catch(e){}
+    try{ if(DISK) DISK.setItem(PAY_KEY, JSON.stringify({drivers:pay, fixed:payFixed, fixedRev:payFixedRev})); }catch(e){}
   }
 
   /* ── 시트 행 읽기/쓰기 ── */
@@ -4441,7 +4633,7 @@
   function payWire(r){
     var at = r.at || new Date().toISOString();
     var memo = '급여 ' + (r.name||'기사') + ' · 기본급 ' + fmtWon(r.base) + '원 · 건당 ' + fmtWon(r.perTrip) +
-               '원 · 기타 ' + fmtWon(r.extra) + '원 · 4대보험 ' +
+               '원 · 4대보험 ' +
                (r.mode==='amount' ? (fmtWon(r.deduct)+'원 직접') : (r.rate+'%'));
     return { id:'PAYROLL-' + String(r.key).replace(/^[nb]:/,'').slice(0,24), date:'PAYROLL', time:'', route:PAY_TAG,
       busNo:r.bus||'', busType:'', driver:r.name||'', status:'payroll', pay:0, memo:memo,
@@ -4461,13 +4653,19 @@
     }
     if(!rec && t && t.memo){ try{ var m = JSON.parse(t.memo); if(m && m.fixed!=null) rec = m; }catch(e){} }
     if(!rec) return null;
-    return { fixed:Math.max(0, payRound(rec.fixed)), at:String(rec.at||'') };
+    return { fixed:Math.max(0, payRound(rec.fixed)),
+             fixedRev:Math.max(0, payRound(rec.fixedRev)),
+             at:String(rec.at||'') };
   }
-  function finWire(n){
+  function finWire(n, rev){
     var at = new Date().toISOString();
+    n = Math.max(0, payRound(n));
+    rev = Math.max(0, payRound(rev));
     return { id:FIN_ID, date:'FINANCE', time:'', route:FIN_TAG, busNo:'', busType:'', driver:'',
-      status:'finance', pay:0, memo:'월 고정비 ' + fmtWon(n) + '원', startedAt:at, arrivedAt:'',
-      stops:[{kind:'finance', fixed:n, at:at}] };
+      status:'finance', pay:0,
+      memo:'월 고정매출 ' + fmtWon(rev) + '원 · 월 고정비 ' + fmtWon(n) + '원',
+      startedAt:at, arrivedAt:'',
+      stops:[{kind:'finance', fixed:n, fixedRev:rev, at:at}] };
   }
   /* 시트에서 받은 값이 기준 — 이 기기에만 남은(아직 못 올린) 기록은 살려 둔다 */
   function payMerge(){
@@ -4476,6 +4674,7 @@
     for(k in pay){ if(Object.prototype.hasOwnProperty.call(pay,k) && pay[k] && pay[k].pending && !out[k]) out[k] = pay[k]; }
     pay = out;
     if(payFixedRemote != null) payFixed = payFixedRemote;
+    if(payFixedRevRemote != null) payFixedRev = payFixedRevRemote;
     paySaveLocal();
   }
 
@@ -4539,8 +4738,11 @@
       g.fare = 0;
       g.trips.forEach(function(t){ g.fare += Number(t.pay)||0; });
       g.addon = g.count * g.rec.perTrip;
-      g.gross = g.rec.base + g.addon + g.rec.extra;
-      g.cut = (g.rec.mode === 'amount') ? g.rec.deduct : Math.round(g.gross * g.rec.rate / 100);
+      /* 총 지급액 = 기본급 + (배차 건수 × 건당 추가수당). 기타 추가수당 칸은 없앴다(2026-12-08 지시) */
+      g.gross = g.rec.base + g.addon;
+      /* 4대보험 공제 — % 모드는 '기본급' 기준으로만 계산한다(건당 추가수당은 빼고).
+         '원' 직접 모드는 입력한 금액을 그대로 차감한다. */
+      g.cut = (g.rec.mode === 'amount') ? g.rec.deduct : Math.round(g.rec.base * g.rec.rate / 100);
       g.net = g.gross - g.cut;
     });
     list.sort(function(a,b){ return String(a.name||a.buses[0]||'').localeCompare(String(b.name||b.buses[0]||''),'ko'); });
@@ -4548,19 +4750,24 @@
   }
   function payCalc(m, useDraft){
     var list = payTripsOf(m), groups = payGroupsOf(m, useDraft);
-    var revenue = 0, gross = 0, cut = 0, net = 0, fuelSum = 0;
-    list.forEach(function(t){ revenue += Number(t.pay)||0; });
+    var fare = 0, gross = 0, cut = 0, net = 0, fuelSum = 0;
+    list.forEach(function(t){ fare += Number(t.pay)||0; });
     groups.forEach(function(g){ gross += g.gross; cut += g.cut; net += g.net; });
     var fuelList = payFuelOf(m);
     fuelList.forEach(function(r){ fuelSum += (fuelCostOf(r)||0); });
     var fixed = (useDraft && payFixedDraft != null) ? payFixedDraft : payFixed;
     fixed = Math.max(0, payRound(fixed));
+    /* 월 고정매출 — 통근·셔틀처럼 배차 건수와 별도로 매달 들어오는 계약 정액 */
+    var fixedRev = (useDraft && payFixedRevDraft != null) ? payFixedRevDraft : payFixedRev;
+    fixedRev = Math.max(0, payRound(fixedRev));
     /* 자료가 하나도 없는 달(앱을 쓰기 전 달)에 고정비만 적자가 되면 없는 장부를 만드는 셈이라 0으로 둔다 */
-    var hasAny = list.length > 0 || fuelList.length > 0;
+    var hasAny = list.length > 0 || fuelList.length > 0 || fixedRev > 0;
     groups.forEach(function(g){ if(g.gross) hasAny = true; });
     if(!hasAny) fixed = 0;
+    /* 운송매출(월 매출) = 건별 배차 운임 + 월 고정매출 */
+    var revenue = fare + fixedRev;
     return { month:m, trips:list, fuel:fuelList, groups:groups,
-             revenue:revenue, fuelCost:fuelSum, fixed:fixed,
+             fare:fare, fixedRev:fixedRev, revenue:revenue, fuelCost:fuelSum, fixed:fixed,
              payrollGross:gross, payrollCut:cut, payrollNet:net,
              expense:gross + fuelSum + fixed, net:revenue - (gross + fuelSum + fixed) };
   }
@@ -4584,6 +4791,8 @@
         label:'주유 · ' + (fuelStationOf(r)||'주유소') + ' · ' + fmtL(r.L) + 'L' + (r.bus ? (' · 차량 '+r.bus) : ''),
         amount:-(fuelCostOf(r)||0) });
     });
+    if(o.fixedRev) rows.push({ d:last, order:0.5, kind:'수입', acct:'월 고정매출',
+      label:'통근·셔틀·계약 정액 (배차 건수 외 월 고정)', amount:o.fixedRev });
     if(o.fixed) rows.push({ d:last, order:4, kind:'지출', acct:'고정관리비',
       label:'월 고정관리비 (차량 할부·리스·보험·사무실 관리비)', amount:-o.fixed });
     rows.sort(function(a,b){
@@ -4596,18 +4805,24 @@
 
   /* ── 화면 ── */
   function paySumHTML(o){
-    return '<div class="payk rev"><i>운송매출 (월 매출)</i><b>'+money(o.revenue)+'원</b><span>배차 '+o.trips.length+'건</span></div>'+
+    return '<div class="payk rev"><i>운송매출 (월 매출)</i><b>'+money(o.revenue)+'원</b><span>배차 '+o.trips.length+'건'+(o.fixedRev ? ' · 고정매출 포함' : '')+'</span></div>'+
       '<div class="payk lab"><i>급여·수당 + 보험료·공제</i><b>'+money(o.payrollGross)+'원</b><span>기사 '+o.groups.length+'명 · 실수령 '+money(o.payrollNet)+'</span></div>'+
       '<div class="payk cost"><i>차량유지비 + 고정관리비</i><b>'+money(o.fuelCost+o.fixed)+'원</b><span>차량유지비 '+money(o.fuelCost)+' · 고정관리비 '+money(o.fixed)+'</span></div>'+
       '<div class="payk net'+(o.net<0?' neg':'')+'"><i>당기순이익</i><b class="'+(o.net<0?'neg':'pos')+'">'+(o.net<0?'-':'')+money(Math.abs(o.net))+'원</b><span>운송매출 − 총 지출</span></div>';
   }
   function payFixedHTML(o){
     if(payIsEditor()){
-      return '<div class="payfix"><div class="lb"><b>고정관리비 · 월 고정비</b><span>차량 할부·리스 · 보험 · 사무실 관리비 등을 고정비로 넣습니다(모든 달에 같이 적용)</span></div>'+
-        '<input type="text" inputmode="numeric" id="payFixed" data-payf="fixed" value="'+money(o.fixed)+'" aria-label="월 고정비 (원)"><span class="won">원</span>'+
-        '<button type="button" data-act="payfixedsave">고정비 저장</button></div>';
+      return '<div class="payfix two">'+
+        '<div class="fx"><b>월 고정매출</b><span>통근·셔틀처럼 배차 건수와 별도로 매달 들어오는 계약 정액</span>'+
+          '<div class="inp"><input type="text" inputmode="numeric" id="payFixedRev" data-payf="fixedRev" value="'+money(o.fixedRev)+'" aria-label="월 고정매출 (원)"><span class="won">원</span></div></div>'+
+        '<div class="fx"><b>고정관리비 · 월 고정비</b><span>차량 할부·리스 · 보험 · 사무실 관리비(모든 달에 같이 적용)</span>'+
+          '<div class="inp"><input type="text" inputmode="numeric" id="payFixed" data-payf="fixed" value="'+money(o.fixed)+'" aria-label="월 고정비 (원)"><span class="won">원</span></div></div>'+
+        '<button type="button" data-act="payfixedsave">고정매출·고정비 저장</button></div>';
     }
-    return '<div class="payfix"><div class="lb"><b>고정관리비 · 월 고정비</b><span>차량 할부·리스 · 보험 · 사무실 관리비</span></div><div class="ro">'+money(o.fixed)+'원</div></div>';
+    return '<div class="payfix two">'+
+      '<div class="fx"><b>월 고정매출</b><span>통근·셔틀·계약 정액</span><div class="ro">'+money(o.fixedRev)+'원</div></div>'+
+      '<div class="fx"><b>고정관리비 · 월 고정비</b><span>차량 할부·리스·보험·사무실 관리비</span><div class="ro">'+money(o.fixed)+'원</div></div>'+
+    '</div>';
   }
   function payLedgerHTML(o){
     var rows = payLedgerRows(o);
@@ -4625,7 +4840,7 @@
       '<thead><tr><th>날짜</th><th>구분</th><th>계정과목</th><th>내역</th><th style="text-align:right">금액 (원)</th></tr></thead>'+
       '<tbody>'+body+'</tbody>'+
       '<tfoot>'+
-        '<tr><td colspan="4">총 수입 — 운송매출</td><td class="n in">'+money(o.revenue)+'</td></tr>'+
+        '<tr><td colspan="4">총 수입 — 운송매출 (배차 운임 '+money(o.fare)+(o.fixedRev ? ' + 월 고정매출 '+money(o.fixedRev) : '')+')</td><td class="n in">'+money(o.revenue)+'</td></tr>'+
         '<tr><td colspan="4">총 지출 — 급여·수당 '+money(o.payrollNet)+' + 보험료·공제 '+money(o.payrollCut)+' + 차량유지비 '+money(o.fuelCost)+' + 고정관리비 '+money(o.fixed)+'</td><td class="n out">'+(o.expense ? ('-'+money(o.expense)) : money(0))+'</td></tr>'+
         '<tr class="net"><td colspan="4">당기순이익 (운송매출 − 총 지출)</td><td class="n '+(o.net<0?'neg':'pos')+'">'+(o.net<0?'-':'')+money(Math.abs(o.net))+'</td></tr>'+
       '</tfoot></table></div>';
@@ -4633,7 +4848,7 @@
   function payPeopleHTML(o){
     var ed = payIsEditor();
     var top = '<div class="paynote">'+(ed
-      ? '기사별 <b>기본급 · 건당 추가수당(그 달 배차 건수 × 단가) · 기타 추가수당</b>과 <b>4대보험 공제</b>를 넣습니다. 기본 <b>'+PAY_RATE+'%</b> = 국민연금 4.5 + 건강 3.545 + 장기요양 0.459 + 고용 0.9 — 기사님별로 % 또는 직접 금액(원)으로 바꿀 수 있습니다.'
+      ? '기사별 <b>기본급 · 건당 추가수당(그 달 배차 건수 × 단가)</b>과 <b>4대보험 공제</b>를 넣습니다. 기본 <b>'+PAY_RATE+'%</b> = 국민연금 4.5 + 건강 3.545 + 장기요양 0.459 + 고용 0.9 — 4대보험은 <b>기본급에서만</b> 떼고 건당 추가수당은 빼고 계산합니다. 기사님별로 % 또는 직접 금액(원)으로 바꿀 수 있습니다.'
       : '관리자 앱은 <b>읽기 전용</b>입니다. 사무실 관제판에서 저장한 급여 기준이 그대로 보입니다.')+'</div>';
     if(!o.groups.length){
       return top+'<div class="fltempty">이 달에 등록된 기사·배차가 없습니다.<span>사무실 <b>🚌 기사·차량 입력</b>에서 기사를 등록하거나 배차를 넣으면 여기에 나옵니다.</span></div>';
@@ -4649,19 +4864,17 @@
         fields = '<div class="pcg">'+
           '<label><em>기본급 (원)</em><input type="text" inputmode="numeric" data-payf="base" data-i="'+i+'" value="'+money(r.base)+'" aria-label="'+esc(g.name||'기사')+' 기본급"></label>'+
           '<label><em>건당 추가수당 (원)</em><input type="text" inputmode="numeric" data-payf="perTrip" data-i="'+i+'" value="'+money(r.perTrip)+'" aria-label="'+esc(g.name||'기사')+' 건당 추가수당"></label>'+
-          '<label><em>기타 추가수당 (원)</em><input type="text" inputmode="numeric" data-payf="extra" data-i="'+i+'" value="'+money(r.extra)+'" aria-label="'+esc(g.name||'기사')+' 기타 추가수당"></label>'+
           '<label><em>4대보험 공제</em><span class="pc4"><select data-payf="mode" data-i="'+i+'" aria-label="'+esc(g.name||'기사')+' 4대보험 공제 방식"><option value="rate"'+(r.mode==='rate'?' selected':'')+'>%</option><option value="amount"'+(r.mode==='amount'?' selected':'')+'>원</option></select>'+
             '<input type="text" inputmode="decimal" data-payf="'+(r.mode==='amount'?'deduct':'rate')+'" data-i="'+i+'" value="'+(r.mode==='amount'? money(r.deduct) : r.rate)+'" aria-label="'+esc(g.name||'기사')+' 4대보험 공제 값"></span></label>'+
         '</div>' +
-        '<div class="pcmeta">건당 수당 합계 = 배차 '+g.count+'건 × '+money(r.perTrip)+'원 = '+money(g.addon)+'원</div>';
+        '<div class="pcmeta">건당 수당 합계 = 배차 '+g.count+'건 × '+money(r.perTrip)+'원 = '+money(g.addon)+'원'+(r.mode==='amount'?' · 4대보험은 직접 '+money(r.deduct)+'원 차감':' · 4대보험 = 기본급 '+money(r.base)+'원 × '+r.rate+'% = '+money(Math.round(r.base*r.rate/100))+'원')+'</div>';
       } else {
         fields = '<div class="pcg ro">'+
           '<div><em>기본급</em><b>'+money(r.base)+'원</b></div>'+
           '<div><em>건당 추가수당</em><b>'+money(r.perTrip)+'원</b></div>'+
-          '<div><em>기타 추가수당</em><b>'+money(r.extra)+'원</b></div>'+
           '<div><em>4대보험 공제</em><b>'+(r.mode==='amount' ? (money(r.deduct)+'원 직접') : (r.rate+'%'))+'</b></div>'+
         '</div>' +
-        '<div class="pcmeta">건당 수당 합계 = 배차 '+g.count+'건 × '+money(r.perTrip)+'원 = '+money(g.addon)+'원</div>';
+        '<div class="pcmeta">건당 수당 합계 = 배차 '+g.count+'건 × '+money(r.perTrip)+'원 = '+money(g.addon)+'원'+(r.mode==='amount'?' · 4대보험은 직접 '+money(r.deduct)+'원 차감':' · 4대보험 = 기본급 '+money(r.base)+'원 × '+r.rate+'% = '+money(Math.round(r.base*r.rate/100))+'원')+'</div>';
       }
       var lines = '<div class="pcl">'+
         '<div><i>총 지급액</i><b data-out="gross">'+money(g.gross)+'원</b></div>'+
@@ -4807,7 +5020,7 @@
     if(!box || ROLE === 'driver') return;
     payOpen = true;
     payMonthKey();
-    payDraft = {}; payFixedDraft = null;
+    payDraft = {}; payFixedDraft = null; payFixedRevDraft = null;
     box.classList.add('open');
     box.setAttribute('aria-hidden','false');
     document.documentElement.classList.add('paymode');
@@ -4822,14 +5035,14 @@
   function closePay(fromPop){
     if(!payOpen) return;
     payOpen = false;
-    payDraft = {}; payFixedDraft = null;
+    payDraft = {}; payFixedDraft = null; payFixedRevDraft = null;
     var box = document.getElementById('payModal');
     if(box){ box.classList.remove('open'); box.setAttribute('aria-hidden','true'); }
     document.documentElement.classList.remove('paymode');
     if(!fromPop && payHist){ payHist = false; try{ if(history.length>1) history.back(); }catch(e){} }
   }
   function payDraftAny(){
-    if(payFixedDraft != null) return true;
+    if(payFixedDraft != null || payFixedRevDraft != null) return true;
     for(var k in payDraft){ if(Object.prototype.hasOwnProperty.call(payDraft,k)) return true; }
     return false;
   }
@@ -4895,13 +5108,15 @@
   function paySaveFixed(){
     if(!payIsEditor()) return;
     var n = (payFixedDraft != null) ? payFixedDraft : payFixed;
+    var rv = (payFixedRevDraft != null) ? payFixedRevDraft : payFixedRev;
     payFixed = Math.max(0, payRound(n));
-    payFixedDraft = null;
+    payFixedRev = Math.max(0, payRound(rv));
+    payFixedDraft = null; payFixedRevDraft = null;
     paySaveLocal();
-    toast('이 달 고정비를 저장했습니다.');
+    toast('이 달 고정매출·고정비를 저장했습니다.');
     payMsg('구글 장부에 저장하는 중…');
     renderPay();
-    apiCall({action:'add', payload:JSON.stringify({trip:finWire(payFixed)})}, function(err, d){
+    apiCall({action:'add', payload:JSON.stringify({trip:finWire(payFixed, payFixedRev)})}, function(err, d){
       if(err || !d || d.ok !== true){ payFixedPending = true; payMsg('이 기기에는 저장했습니다. 연결되면 다시 올립니다.', true); return; }
       payFixedPending = false;
       payMsg('구글 장부에 저장했습니다.', false);
@@ -4919,7 +5134,8 @@
       ['내려받은 시각 '+xlsxNow()+' · 구글 시트 「n3 버스 실시간 배차 장부」 기준 · 4대보험 기본 '+PAY_RATE+'% (국민연금 4.5 + 건강 3.545 + 장기요양 0.459 + 고용 0.9)'],
       [],
       ['계정과목','금액 (원)','비고'],
-      ['운송매출', o.revenue, '배차 운임 · 배차 '+o.trips.length+'건'],
+      ['운송매출', o.revenue, '배차 운임 '+o.fare+'원(배차 '+o.trips.length+'건) + 월 고정매출 '+o.fixedRev+'원'],
+      ['월 고정매출', o.fixedRev, '통근·셔틀·계약 정액 — 배차 건수와 별도로 매달 들어오는 매출'],
       ['급여·수당', o.payrollNet, '기사 실수령 합계 · 기사 '+o.groups.length+'명'],
       ['보험료·공제', o.payrollCut, '4대보험 공제 합계 (급여·수당과 합치면 총지급 '+o.payrollGross+'원)'],
       ['차량유지비', o.fuelCost, '주유 '+o.fuel.length+'건'],
@@ -4936,19 +5152,19 @@
     });
     var ws1 = XLSX.utils.aoa_to_sheet(s1);
     ws1['!cols'] = [{wch:26},{wch:16},{wch:52},{wch:18}];
-    ws1['!merges'] = [{s:{r:0,c:0},e:{r:0,c:3}},{s:{r:1,c:0},e:{r:1,c:3}},{s:{r:12,c:0},e:{r:12,c:3}}];
-    [4,5,6,7,8,9,10].forEach(function(r){ xlsxSetZ(ws1, r, 1, F); });
-    for(var i=0;i<6;i++){ xlsxSetZ(ws1, 14+i, 3, F); }
+    ws1['!merges'] = [{s:{r:0,c:0},e:{r:0,c:3}},{s:{r:1,c:0},e:{r:1,c:3}},{s:{r:13,c:0},e:{r:13,c:3}}];
+    [4,5,6,7,8,9,10,11].forEach(function(r){ xlsxSetZ(ws1, r, 1, F); });
+    for(var i=0;i<6;i++){ xlsxSetZ(ws1, 15+i, 3, F); }
 
     var rows = payLedgerRows(o);
     var s2 = [
       ['n3 버스 · 회계장부 ('+monthLabel(m)+')'],
-      ['날짜 · 구분(수입/지출) · 계정과목 · 내역 · 금액 — 운송매출·급여·수당·보험료·공제·차량유지비·고정관리비를 그대로 옮겼습니다. '+xlsxNow()],
+      ['날짜 · 구분(수입/지출) · 계정과목 · 내역 · 금액 — 운송매출(배차 운임+월 고정매출)·급여·수당·보험료·공제·차량유지비·고정관리비를 그대로 옮겼습니다. '+xlsxNow()],
       ['날짜','구분','계정과목','내역','금액 (원)']
     ];
     rows.forEach(function(r){ s2.push([r.d, r.kind, r.acct, r.label, r.amount]); });
     s2.push([]);
-    s2.push(['','','총 수입 — 운송매출','', o.revenue]);
+    s2.push(['','','총 수입 — 운송매출','배차 운임 '+o.fare+' + 월 고정매출 '+o.fixedRev, o.revenue]);
     s2.push(['','','총 지출','급여·수당 '+o.payrollNet+' + 보험료·공제 '+o.payrollCut+' + 차량유지비 '+o.fuelCost+' + 고정관리비 '+o.fixed, -o.expense]);
     s2.push(['','','당기순이익','', o.net]);
     var ws2 = XLSX.utils.aoa_to_sheet(s2);
@@ -4958,21 +5174,21 @@
 
     var s3 = [
       ['n3 버스 · 기사별 급여 ('+monthLabel(m)+')'],
-      ['총 지급액 = 기본급 + (배차 건수 × 건당 수당) + 기타 추가수당 · 실수령액 = 총 지급액 − 4대보험 공제. '+xlsxNow()],
-      ['기사명','차량번호','배차 건수','운임 합계 (원)','기본급 (원)','건당 추가수당 (원)','건당 수당 합계 (원)','기타 추가수당 (원)','총 지급액 (원)','4대보험 방식','공제율 (%)','직접 차감 (원)','4대보험 공제액 (원)','실수령액 (원)']
+      ['총 지급액 = 기본급 + (배차 건수 × 건당 수당) · 4대보험 공제 = 기본급 × 공제율(건당 수당 제외) · 실수령액 = 총 지급액 − 4대보험 공제. '+xlsxNow()],
+      ['기사명','차량번호','배차 건수','운임 합계 (원)','기본급 (원)','건당 추가수당 (원)','건당 수당 합계 (원)','총 지급액 (원)','4대보험 방식','공제율 (%)','직접 차감 (원)','4대보험 공제액 (원)','실수령액 (원)']
     ];
     o.groups.forEach(function(g){
-      s3.push([g.name||'(이름 없음)', g.buses.join(' · '), g.count, g.fare, g.rec.base, g.rec.perTrip, g.addon, g.rec.extra, g.gross,
+      s3.push([g.name||'(이름 없음)', g.buses.join(' · '), g.count, g.fare, g.rec.base, g.rec.perTrip, g.addon, g.gross,
         (g.rec.mode==='amount'?'직접 금액':'공제율'), (g.rec.mode==='amount'?'':g.rec.rate),
         (g.rec.mode==='amount'?g.rec.deduct:''), g.cut, g.net]);
     });
-    s3.push(['합계','', o.trips.length, o.revenue, '', '', '', '', o.payrollGross, '', '', '', o.payrollCut, o.payrollNet]);
+    s3.push(['합계','', o.trips.length, o.revenue, '', '', '', o.payrollGross, '', '', '', o.payrollCut, o.payrollNet]);
     var ws3 = XLSX.utils.aoa_to_sheet(s3);
-    ws3['!cols'] = [{wch:12},{wch:14},{wch:9},{wch:14},{wch:13},{wch:16},{wch:16},{wch:16},{wch:15},{wch:12},{wch:10},{wch:13},{wch:17},{wch:15}];
-    ws3['!merges'] = [{s:{r:0,c:0},e:{r:0,c:13}},{s:{r:1,c:0},e:{r:1,c:13}}];
+    ws3['!cols'] = [{wch:12},{wch:14},{wch:9},{wch:14},{wch:13},{wch:16},{wch:16},{wch:15},{wch:12},{wch:10},{wch:13},{wch:17},{wch:15}];
+    ws3['!merges'] = [{s:{r:0,c:0},e:{r:0,c:12}},{s:{r:1,c:0},e:{r:1,c:12}}];
     for(var k=3;k<s3.length;k++){
-      [3,4,5,6,7,8,11,12,13].forEach(function(c){ xlsxSetZ(ws3, k, c, F); });
-      xlsxSetZ(ws3, k, 10, '0.000');
+      [3,4,5,6,7,10,11,12].forEach(function(c){ xlsxSetZ(ws3, k, c, F); });
+      xlsxSetZ(ws3, k, 9, '0.000');
     }
 
     var wb = XLSX.utils.book_new();
@@ -4998,17 +5214,17 @@
   function payAction(act, el){
     if(act === 'payopen'){ openPay(); return true; }
     if(act === 'payclose'){ closePay(false); return true; }
-    if(act === 'payprev'){ payMonth = monthAdd(payMonthKey(), -1); payDraft = {}; payFixedDraft = null; payMsg(''); renderPay(); return true; }
-    if(act === 'paynext'){ payMonth = monthAdd(payMonthKey(), 1); payDraft = {}; payFixedDraft = null; payMsg(''); renderPay(); return true; }
-    if(act === 'paynow'){ payMonth = monthKeyOf(todayISO()); payDraft = {}; payFixedDraft = null; payMsg(''); renderPay(); return true; }
-    if(act === 'payrefresh'){ payReloadPending = true; payDraft = {}; payFixedDraft = null; payMsg('구글 장부에서 다시 받아 오는 중…'); pull(true); return true; }
+    if(act === 'payprev'){ payMonth = monthAdd(payMonthKey(), -1); payDraft = {}; payFixedDraft = null; payFixedRevDraft = null; payMsg(''); renderPay(); return true; }
+    if(act === 'paynext'){ payMonth = monthAdd(payMonthKey(), 1); payDraft = {}; payFixedDraft = null; payFixedRevDraft = null; payMsg(''); renderPay(); return true; }
+    if(act === 'paynow'){ payMonth = monthKeyOf(todayISO()); payDraft = {}; payFixedDraft = null; payFixedRevDraft = null; payMsg(''); renderPay(); return true; }
+    if(act === 'payrefresh'){ payReloadPending = true; payDraft = {}; payFixedDraft = null; payFixedRevDraft = null; payMsg('구글 장부에서 다시 받아 오는 중…'); pull(true); return true; }
     if(act === 'paytab'){
       payTab = (el.dataset.tab === 'people' || el.dataset.tab === 'chart') ? el.dataset.tab : 'ledger';
       payMsg(''); renderPay(); return true;
     }
     if(act === 'paymonth'){
       var m = String(el.dataset.m||'');
-      if(/^\d{4}-\d{2}$/.test(m)){ payMonth = m; payTab = 'ledger'; payDraft = {}; payFixedDraft = null; payMsg(''); renderPay(); }
+      if(/^\d{4}-\d{2}$/.test(m)){ payMonth = m; payTab = 'ledger'; payDraft = {}; payFixedDraft = null; payFixedRevDraft = null; payMsg(''); renderPay(); }
       return true;
     }
     if(act === 'paysave'){ paySaveOne(Number(el.dataset.i)); return true; }
@@ -5019,10 +5235,11 @@
   }
   function payInput(el){
     var f = el.dataset.payf;
-    if(f === 'fixed'){
+    if(f === 'fixed' || f === 'fixedRev'){
       var raw = String(el.value||'').replace(/[^0-9]/g,'');
       if(raw !== el.value) el.value = raw;
-      payFixedDraft = raw === '' ? 0 : payRound(raw);
+      if(f === 'fixedRev') payFixedRevDraft = raw === '' ? 0 : payRound(raw);
+      else payFixedDraft = raw === '' ? 0 : payRound(raw);
       payRefreshNumbers();
       return;
     }
@@ -5312,6 +5529,7 @@
         '<label class="f"><span>날짜</span><input type="date" name="date" value="'+esc(t.date||selectedDate)+'" required></label>'+
         '<label class="f"><span>출발시각 <em>24시간 · 예: 18:10</em></span><input type="text" name="time" value="'+esc(t.time||defaultTime())+'" placeholder="18:10" inputmode="numeric" maxlength="5" autocomplete="off" required></label>'+
       '</div>'+
+      (prefix === 'pc' && !isEdit ? fixedBlockHTML(t) : '')+
       '<div class="f"><span>경로 <em class="vsum">출발지 · 경유지 '+vias.length+'곳 · 도착지 · 회차지(선택)</em></span>'+
         '<div class="rpts">'+
           '<div class="rpt"><span class="tag s">출발지</span><input type="text" class="rt-name" name="origin" value="'+esc(origin)+'" placeholder="예: 오산역 광장" autocomplete="off"></div>'+
@@ -5417,6 +5635,139 @@
       leader: get('leader').trim().slice(0,30),
       pay: Number(get('pay'))||0, memo: String(get('memo')).trim().slice(0,100), stops: stops
     };
+  }
+
+  /* ══════════ 🔁 고정배차 미리보기 · 일괄 등록 ══════════
+     배차입력 폼의 날짜를 '시작일'로 보고, 종료일까지 사이에서 붉은 날(토·일·공휴일)을 빼고
+     실제로 등록될 평일만 골라 낸다. 등록은 일반 배차 등록과 똑같은 'add' 로 날짜별로 하나씩
+     순서대로(되돌림 없이) 저장한다 — 그래야 기사 APP에서도 일반 배차처럼 뜨고 버튼이 다 눌린다. */
+  function fixFormEls(form){
+    return {
+      box: form.querySelector('[data-fixprev]'),
+      startEl: form.querySelector('[name="date"]'),
+      endEl: form.querySelector('[name="fixEnd"]'),
+      sEl: form.querySelector('[data-fixstart]')
+    };
+  }
+  function fixPreview(form){
+    var e = fixFormEls(form);
+    if(!e.box) return null;
+    var s = e.startEl ? String(e.startEl.value||'') : '';
+    var ok = /^\d{4}-\d{2}-\d{2}$/.test(s);
+    if(e.sEl) e.sEl.textContent = ok ? fmtDate(s) : '날짜 먼저';
+    if(!ok){ e.box.innerHTML = '<span class="bad">배차 날짜(시작일)를 먼저 골라 주세요.</span>'; return null; }
+    var end = e.endEl ? String(e.endEl.value||'') : '';
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(end)){
+      end = fixMonthEnd(s);
+      if(e.endEl) e.endEl.value = end;
+    }
+    var p = fixPlan(s, end);
+    if(!p){
+      e.box.innerHTML = '<span class="bad">기간을 확인해 주세요. 시작일이 종료일보다 뒤거나 1년을 넘었습니다.</span>';
+      return null;
+    }
+    if(!p.days.length){
+      e.box.innerHTML = '<span class="bad">등록될 평일이 없습니다.</span><span class="row">'+esc(fmtDate(p.start))+' ~ '+esc(fmtDate(p.end))+' · 전부 주말·공휴일입니다.</span>';
+      return p;
+    }
+    var late = Number(String(p.end).slice(0,4)) > 2030;
+    e.box.innerHTML =
+      '<b>'+p.days.length+'일</b> 등록 · '+p.off.length+'일 휴무 제외'+
+      '<span class="row"><i>등록</i> '+esc(fixDaysText(p.days))+'</span>'+
+      (p.off.length ? '<span class="row offp"><i>제외</i> '+esc(fixOffText(p.off))+'</span>' : '')+
+      '<span class="row offp">'+esc(fmtDate(p.start))+' ~ '+esc(fmtDate(p.end))+' · 토·일·법정공휴일 자동 제외'+
+        (late ? ' (2031년 이후 음력 명절은 아직 넣지 않았습니다)' : '')+'</span>';
+    return p;
+  }
+  function fixDupExists(date, data){
+    for(var i=0;i<trips.length;i++){
+      var t = trips[i];
+      if(!t || t.date !== date) continue;
+      if(String(t.time||'') !== String(data.time||'')) continue;
+      if(String(t.busNo||'') !== String(data.busNo||'')) continue;
+      if(routeText(t) !== String(data.route||'')) continue;
+      return true;
+    }
+    return false;
+  }
+  var fixBusy = false;
+  function fixBulk(el){
+    var form = el && el.closest ? el.closest('form') : null;
+    if(!form || fixBusy) return;
+    var data = readForm(form);
+    var repl = function(n){ var x = form.querySelector('[name="'+n+'"]'); return x ? String(x.value||'').trim() : ''; };
+    var labels = {date:'날짜', time:'출발시각', origin:'출발지', dest:'도착지', customer:'손님(단체) 이름', customerPhone:'손님 연락처'};
+    var missing = [];
+    if(!data.date) missing.push('date');
+    else if(!/^\d{4}-\d{2}-\d{2}$/.test(String(data.date))){ toast('날짜를 다시 골라 주세요.'); return; }
+    if(!data.time) missing.push('time');
+    if(!data.origin) missing.push('origin');
+    if(!data.dest) missing.push('dest');
+    if(!data.customer) missing.push('customer');
+    if(!data.customerPhone) missing.push('customerPhone');
+    if(missing.length){
+      missing.forEach(function(n){ var x = form.querySelector('[name="'+n+'"]'); if(x) x.classList.add('bad'); });
+      toast(labels[missing[0]]+' 칸을 채워 주세요.');
+      var first = form.querySelector('[name="'+missing[0]+'"]');
+      if(first && first.focus) first.focus();
+      return;
+    }
+    var endEl = form.querySelector('[name="fixEnd"]');
+    var plan = fixPlan(data.date, endEl ? endEl.value : '');
+    if(!plan){ toast('고정배차 기간을 확인해 주세요.'); return; }
+    if(!plan.days.length){ toast('등록할 평일이 없습니다. 기간을 확인해 주세요.'); return; }
+
+    var box = form.querySelector('[data-fixprev]');
+    var made = [], skipped = 0, failedAt = '';
+    var idx = 0;
+    fixBusy = true;
+    el.disabled = true;
+
+    function paint(txt){ if(box) box.innerHTML = '<b>'+esc(txt)+'</b>'; }
+    function done(){
+      fixBusy = false;
+      el.disabled = false;
+      if(made.length){
+        selectedDate = made[0].date;
+        editingId = null;
+        save();
+        pull(true);
+      }
+      renderAll();
+      var msg = made.length+'일 등록'+(skipped?(' · '+skipped+'일 이미 있어 건너뜀'):'')+(failedAt?(' · '+fixDayLabel(failedAt)+'에서 멈춤'):'');
+      if(box){
+        box.innerHTML = '<span class="done">✅ '+esc(msg)+'</span>'+
+          (made.length ? '<span class="row"><i>등록</i> '+esc(fixDaysText(made.map(function(t){ return t.date; })))+'</span>' : '')+
+          (failedAt ? '<span class="row bad">'+esc(fixDayLabel(failedAt))+'부터는 구글 장부에 저장하지 못했습니다. 연결을 확인하고 다시 눌러 주세요.</span>' : '');
+      }
+      if(made.length) toast('고정배차 '+made.length+'일을 등록했습니다.'+(skipped?(' ('+skipped+'일은 이미 있어 건너뜀)'):''));
+      else if(!failedAt) toast('이미 모두 등록되어 있습니다.');
+      else toast('구글 장부에 저장하지 못했습니다. 연결을 확인해 주세요.');
+    }
+    function step(){
+      if(idx >= plan.days.length){ done(); return; }
+      var dt = plan.days[idx++];
+      if(fixDupExists(dt, data)){ skipped++; paint(made.length+'/'+plan.days.length+'건 저장 중… '+(skipped?'(이미 있음 '+skipped+')':'')); step(); return; }
+      var t = {id:'b'+Date.now()+'-'+idx, date:dt, time:data.time, route:data.route, busNo:data.busNo, busType:data.busType,
+        driver:data.driver, customer:data.customer, customerPhone:data.customerPhone, leader:data.leader, mgrTel:data.mgrTel,
+        pay:data.pay, memo:data.memo, stops:data.stops, status:'none', startedAt:null, arrivedAt:null};
+      trips.push(t);
+      paint((made.length+1)+'/'+plan.days.length+'건 저장 중… '+fixDayLabel(dt));
+      apiCall({action:'add', payload:JSON.stringify({trip:wireTrip(t)})}, function(err, d){
+        if(err || !d || d.ok !== true){
+          /* 실패한 날짜는 이 기기 목록에서도 빼 둔다 — 장부에 없는 배차를 화면에만 남기지 않는다 */
+          for(var k=0;k<trips.length;k++){ if(trips[k].id === t.id){ trips.splice(k,1); break; } }
+          failedAt = dt;
+          done();
+          return;
+        }
+        made.push(t);
+        save();
+        setTimeout(step, 120);   /* 앱스 스크립트 저장 잠금이 풀릴 틈을 준다 */
+      });
+    }
+    paint('0/'+plan.days.length+'건 저장 중…');
+    step();
   }
 
   /* ══════════ 저장 처리 ══════════ */
@@ -6048,6 +6399,7 @@
       if(panel && window.innerWidth < 1180 && panel.scrollIntoView) panel.scrollIntoView({behavior:'smooth', block:'start'});
       return;
     }
+    if(act==='fixbulk'){ fixBulk(el); return; }
     if(act==='excel'){ downloadExcel(); return; }
     if(act==='xlconsult'){ exportConsult(); return; }
     if(act==='xlfuel'){ exportFuel(); return; }
@@ -6176,6 +6528,29 @@
   document.addEventListener('change', function(e){
     var el = e.target;
     if(!el) return;
+    /* 🔁 고정배차 — 토글을 켜면 기간 칸이 열리고, 기간을 바꾸면 미리보기를 다시 그린다 */
+    if(el.classList && el.classList.contains('fixon')){
+      var fbForm = el.closest ? el.closest('form') : null;
+      if(!fbForm) return;
+      var fbPanel = fbForm.querySelector('.fixpanel');
+      if(fbPanel) fbPanel.hidden = !el.checked;
+      if(el.checked){
+        var fbStart = fbForm.querySelector('[name="date"]');
+        var fbEnd = fbForm.querySelector('[name="fixEnd"]');
+        if(fbEnd){
+          var sv = fbStart ? String(fbStart.value||'') : '';
+          if(!fbEnd.value || !/^\d{4}-\d{2}-\d{2}$/.test(sv) || fbEnd.value < sv) fbEnd.value = fixMonthEnd(/^\d{4}-\d{2}-\d{2}$/.test(sv) ? sv : todayISO());
+        }
+        fixPreview(fbForm);
+      }
+      return;
+    }
+    if(el.name==='fixEnd'){
+      var feForm = el.closest ? el.closest('form') : null;
+      var feOn = feForm ? feForm.querySelector('.fixon') : null;
+      if(feOn && feOn.checked) fixPreview(feForm);
+      return;
+    }
     /* 📊 매출현황 — 4대보험 공제 방식(% ↔ 원) */
     if(el.dataset && el.dataset.payf === 'mode'){ payModeChange(el); return; }
     /* 배차 선택 체크박스 · 전체 선택 */
@@ -6236,6 +6611,8 @@
       var v = el.value;
       if(!/^\d{4}-\d{2}-\d{2}$/.test(String(v||''))) return;
       if(v !== selectedDate){ selectedDate = v; save(); renderAll(); }
+      var fxOn = el.closest('form').querySelector('.fixon');
+      if(fxOn && fxOn.checked) fixPreview(el.closest('form'));
     }
   });
 
