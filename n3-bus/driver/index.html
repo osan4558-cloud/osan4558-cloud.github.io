@@ -1516,7 +1516,7 @@
   /* ══════════ 상태 ══════════ */
   var saved = store.read();
   var trips = (saved && saved.trips && saved.trips.length) ? saved.trips : seed();
-  var selectedDate = (saved && saved.selectedDate) || todayISO();
+  var selectedDate = (saved && /^\d{4}-\d{2}-\d{2}$/.test(String(saved.selectedDate||''))) ? saved.selectedDate : todayISO();
   var me = null;              /* 기사님 본인 확인 결과: {name:'김성호'} 또는 {bus:'1234'} */
   var gateOpen = false;       /* 본인 변경 중이면 true */
   var editingId = null;
@@ -4475,6 +4475,13 @@
     var labels = {date:'날짜', time:'출발시각', origin:'출발지', dest:'도착지', customer:'손님(단체) 이름', customerPhone:'손님 연락처'};
     var missing = [];
     if(!data.date) missing.push('date');
+    /* 날짜가 YYYY-MM-DD 모양이 아니면(잘못 친 값) 그대로 저장되지 않게 여기서 막는다 */
+    if(data.date && !/^\d{4}-\d{2}-\d{2}$/.test(String(data.date))){
+      var dEl = f.querySelector('[name="date"]');
+      if(dEl){ dEl.classList.add('bad'); try{ dEl.focus(); }catch(e){} }
+      toast('날짜를 다시 골라 주세요.');
+      return;
+    }
     if(!data.time) missing.push('time');
     if(!data.origin) missing.push('origin');
     if(!data.dest) missing.push('dest');
@@ -5268,9 +5275,10 @@
       return;
     }
     if(el.name==='date' && el.closest('form')){
-      // 날짜를 바꾸면 그 날짜의 상황판을 보여 준다
+      // 날짜를 바꾸면 그 날짜의 상황판을 보여 준다 — 이상한 값(202612-08-08 같은)은 받지 않는다
       var v = el.value;
-      if(v && v!==selectedDate){ selectedDate = v; save(); renderAll(); }
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(String(v||''))) return;
+      if(v !== selectedDate){ selectedDate = v; save(); renderAll(); }
     }
   });
 
