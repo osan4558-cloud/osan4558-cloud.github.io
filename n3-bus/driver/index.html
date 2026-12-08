@@ -557,52 +557,50 @@
   html[data-view="driver"] .fuelbtn{display:inline-flex}
   html[data-view="driver"] .fuelbtn[hidden]{display:none !important}
 
-  /* 🏁 운행종료 — ⛽ 주유일보 바로 아래에 나란히 쌓이는 기사님 폰 전용 단추 */
-  .drvcols{display:none}
-  html[data-view="driver"] .drvcols{display:flex;flex-direction:column;align-items:stretch;gap:6px;grid-area:fuel;justify-self:end}
+  /* 🏁 운행종료 — 날짜 줄(< 12월 18일 (금) 📅 >) 오른쪽의 버스 시동키 단추 */
   .finishbtn{
-    position:relative;display:flex;align-items:center;justify-content:center;gap:9px;
-    height:58px;padding:0 16px 0 12px;border-radius:18px;
+    position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    height:46px;padding:0 12px 0 8px;border-radius:14px;flex:0 0 auto;
     background:linear-gradient(180deg,#334155 0%,#1E293B 46%,#0F172A 100%);
     border:1px solid #0B1220;color:#CBD5E1;
-    box-shadow:0 4px 0 #0F172A, 0 9px 16px -8px rgba(15,23,42,.7), inset 0 1px 0 rgba(255,255,255,.16);
-    font-size:1.0625rem;font-weight:900;letter-spacing:-.02em;white-space:nowrap;
+    box-shadow:0 3px 0 #0F172A, 0 7px 12px -7px rgba(15,23,42,.7), inset 0 1px 0 rgba(255,255,255,.16);
+    font-size:.875rem;font-weight:900;letter-spacing:-.03em;white-space:nowrap;
     transition:transform .08s ease, box-shadow .08s ease, background .18s ease;
   }
   /* 동그란 키(버스 시동·전원 스위치) — 메탈릭 메달 */
   .finishbtn .key{
-    width:36px;height:36px;border-radius:999px;flex:0 0 auto;
+    width:30px;height:30px;border-radius:999px;flex:0 0 auto;
     display:inline-flex;align-items:center;justify-content:center;
-    font-size:1.1875rem;line-height:1;color:#94A3B8;
+    color:#94A3B8;
     background:radial-gradient(circle at 34% 26%, #64748B 0%, #334155 42%, #1E293B 72%, #0B1220 100%);
     box-shadow:inset 0 1px 1px rgba(255,255,255,.3), inset 0 -3px 5px rgba(0,0,0,.6), 0 1px 0 rgba(148,163,184,.5);
-    text-shadow:0 1px 1px rgba(0,0,0,.6);
     transition:color .18s ease, background .18s ease, box-shadow .18s ease;
   }
+  /* 유니코드 특수문자(⏻)는 안드로이드에서 네모(▯)로 깨져서 인라인 SVG 로 그린년다 */
+  .finishbtn .key svg{width:16px;height:16px;display:block}
   .finishbtn .kt{flex:0 1 auto;min-width:0}
   /* 상태 램프(LED) — 마감할 배차가 있을 때만 켜진다 */
   .finishbtn .led{
-    width:9px;height:9px;border-radius:50%;flex:0 0 auto;
+    width:8px;height:8px;border-radius:50%;flex:0 0 auto;
     background:#1E293B;box-shadow:inset 0 1px 2px rgba(0,0,0,.9), 0 0 0 1px #0B1220;
     transition:background .18s ease, box-shadow .18s ease;
   }
-  /* 점등 — 운행 중(또는 도착) 배차가 있어 바로 마감할 수 있을 때 */
+  /* 점등 — 운행 중(또는 도착·고정배차) 배차가 있어 바로 마감할 수 있을 때 */
   .finishbtn[aria-disabled="false"]{
     background:linear-gradient(180deg,#0F766E 0%,#115E59 48%,#0B3F3B 100%);
     border-color:#0B3F3B;color:#F0FDFA;
-    box-shadow:0 4px 0 #0B3F3B, 0 10px 18px -8px rgba(15,118,110,.85), inset 0 1px 0 rgba(255,255,255,.26);
+    box-shadow:0 3px 0 #0B3F3B, 0 8px 14px -7px rgba(15,118,110,.85), inset 0 1px 0 rgba(255,255,255,.26);
   }
   .finishbtn[aria-disabled="false"] .key{
     color:#5EEAD4;
     background:radial-gradient(circle at 34% 26%, #5EEAD4 0%, #14B8A6 40%, #0F766E 72%, #0B3F3B 100%);
     box-shadow:inset 0 1px 1px rgba(255,255,255,.5), inset 0 -3px 5px rgba(0,0,0,.45), 0 0 10px 1px rgba(45,212,191,.55);
-    text-shadow:0 1px 2px rgba(0,0,0,.5);
   }
   .finishbtn[aria-disabled="false"] .led{
     background:#2DD4BF;
     box-shadow:0 0 8px 2px rgba(45,212,191,.8), 0 0 0 1px #0B3F3B;
   }
-  .finishbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #0B1220, inset 0 2px 6px rgba(0,0,0,.45)}
+  .finishbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #0B1220, inset 0 2px 6px rgba(0,0,0,.45)}
   .finishbtn[aria-disabled="false"]:active{box-shadow:0 1px 0 #0B3F3B, inset 0 2px 6px rgba(0,0,0,.35)}
   .finishbtn[hidden]{display:none !important}
   .finishbtn[aria-disabled="true"]{opacity:.72}
@@ -618,7 +616,7 @@
   html[data-view="driver"] .clock{grid-area:clock;margin-left:0;text-align:right}
   html[data-view="driver"] .live{grid-area:live;justify-self:start;min-width:0;max-width:100%;overflow:hidden;height:54px;padding:0 13px;font-size:.8125rem;border-radius:13px}
   html[data-view="driver"] #liveTxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  html[data-view="driver"] .drvcols{grid-area:fuel;justify-self:end}
+  html[data-view="driver"] .fuelbtn{grid-area:fuel;justify-self:end}
   html[data-view="driver"] .switch{grid-column:1 / -1;grid-row:3}
 
   /* 주유일보 — 전체 화면 */
@@ -752,7 +750,10 @@
   html[data-view="driver"] .switch button{flex:1 1 0;padding:7px 3px;font-size:.71875rem}
   .dvmain{max-width:540px;margin:0 auto;padding:12px 12px calc(30px + env(safe-area-inset-bottom))}
   .dvhead{padding:2px 0 10px}
-  .dvbar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+  .dvbar{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:nowrap}
+  .dvbar .dvnv{flex:0 1 auto;min-width:0}
+  .dvbar .dvnv .dvtxt{min-width:96px}
+  @media (max-width:360px){ .dvbar .dvnv .dvtxt{min-width:84px} .finishbtn{padding:0 9px 0 7px} }
   .dvnv{display:flex;align-items:center;gap:1px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:3px}
   .dvnv button[data-delta]{width:34px;height:36px;border-radius:9px;font-size:1.375rem;font-weight:800;color:var(--ink);line-height:1}
   .dvnv button[data-delta]:active{background:#E2E8F0}
@@ -831,6 +832,10 @@
   /* 이미 지나온 단계 — 지금 단계가 아니라 '완료'로 남는다 */
   .dvstage[data-pass="1"]{background:#ECFDF5;border-color:#A7F3D0;color:#047857}
   .dvstage[data-pass="1"]:active{filter:brightness(.97)}
+  /* ↻ 고정배차 카드의 꺼진 단추 — 연한 회색 */
+  .dvstage[data-lock="1"]{background:#F1F5F9 !important;border-color:#E2E8F0 !important;color:#B6C2D2 !important;opacity:.42;pointer-events:none;box-shadow:none;text-decoration:none}
+  .dvstage[data-lock="1"]:active{filter:none}
+  .dvfixed{display:inline-flex;align-items:center;gap:4px;font-size:.6875rem;font-weight:800;color:#1D4ED8;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:999px;padding:2px 8px;white-space:nowrap}
   .dvacts{display:flex;gap:6px;margin-top:8px}
   .dvcopy{flex:1 1 auto;min-height:48px;border-radius:12px;background:#EFF6FF;border:1.5px solid #93C5FD;color:#1E40AF;font-size:.875rem;font-weight:800}
   .dvcopy:active{background:#DBEAFE}
@@ -1370,14 +1375,9 @@
       <button type="button" data-act="view" data-setview="mobile" id="btnMb" aria-pressed="false">관리자 폰 관제</button>
       <button type="button" data-act="view" data-setview="driver" id="btnDv" aria-pressed="false">기사님 폰</button>
     </div>
-    <div class="drvcols" id="drvCols">
-      <button type="button" class="fuelbtn" id="fuelBtn" data-act="fuelopen" aria-haspopup="dialog" aria-controls="fuelWrap" hidden>
-        <span aria-hidden="true">⛽</span> 주유일보
-      </button>
-      <button type="button" class="finishbtn" id="finishBtn" data-act="drvfinish" aria-disabled="true" title="지금 운행 중인 배차를 운행종료로 마감합니다" hidden>
-        <span class="key" aria-hidden="true">⏻</span><span class="kt">운행종료</span><span class="led" aria-hidden="true"></span>
-      </button>
-    </div>
+    <button type="button" class="fuelbtn" id="fuelBtn" data-act="fuelopen" aria-haspopup="dialog" aria-controls="fuelWrap" hidden>
+      <span aria-hidden="true">⛽</span> 주유일보
+    </button>
     <button type="button" class="n3out" id="n3out" data-act="n3logout" title="사무실 관제판을 다시 잠급니다"><span aria-hidden="true">🔒</span> 로그아웃</button>
   </div>
 </header>
@@ -1551,6 +1551,10 @@
         <button type="button" class="dvtxt dbtn" id="dvDateBtn" data-act="monthopen" aria-haspopup="dialog" aria-controls="monthSheet" title="누르면 이 달 전체 일정과 예약 현황을 한눈에 봅니다"><b id="dvDate">—</b><span id="dvDateSub"></span><i class="dcal" aria-hidden="true">📅</i></button>
         <button type="button" data-act="date" data-delta="1" aria-label="다음 날">›</button>
       </div>
+      <!-- 🏁 운행종료 메인키 — 날짜 줄 오른쪽. 아이콘은 폰에서 깨지지 않게 SVG 로 그린다 -->
+      <button type="button" class="finishbtn" id="finishBtn" data-act="drvfinish" aria-disabled="true" title="지금 운행 중인 배차를 운행종료로 마감합니다" hidden>
+        <span class="key" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3.2v8.2"/><path d="M7.1 6.4a7.6 7.6 0 1 0 9.8 0"/></svg></span><span class="kt">운행종료</span><span class="led" aria-hidden="true"></span>
+      </button>
     </div>
     <div class="dvwho" id="dvWho" hidden></div>
     <div class="dvsum" id="dvSum" hidden role="status" aria-live="polite"></div>
@@ -2122,6 +2126,17 @@
   /* 도착 이후는 운행이 끝난 것으로 본다 — 운행종료까지 포함 */
   function isEndStatus(st){ return st==='done' || st==='finish'; }
   function stIsEnd(t){ return isEndStatus(stKey(t && t.status)); }
+  /* ↻ 고정배차 — 사무실에서 주5일 일괄 등록한 통근·셔틀 배차.
+     새로 만든 것은 stops 안에 fixed:true 를 남기고, 이미 시트에 있는 예전 고정배차는
+     id 가 'b<숫자>-<번호>' 모양(b1796707694446-1 ~ -9)이다. */
+  function isFixedTrip(t){
+    if(!t) return false;
+    if(t.fixed) return true;
+    if(/^b\d+-\d+$/.test(String(t.id||''))) return true;
+    var pts = t.stops || [];
+    for(var i=0;i<pts.length;i++){ if(pts[i] && pts[i].fixed) return true; }
+    return false;
+  }
   function isAlertStatus(st){ return st==='accident' || st==='breakdown'; }
   /* ══════════ 단계는 누적이다 ══════════
      0 미선택 → 1 탑승지 출발 → 2 탑승중 → 3 운행중 → 4 도착 → 5 운행종료
@@ -2155,6 +2170,7 @@
       mgrTel:String(t.mgrTel||dec.mgr||''),
       pay:Number(t.pay)||0, memo:memo,
       status:st,
+      fixed:!!dec.fixed || /^b\d+-\d+$/.test(String(t.id||'')),
       startedAt:t.startedAt||'', arrivedAt:t.arrivedAt||'', updatedAt:String(t.updatedAt||''),
       stops:dec.points, geo:dec.geo, alert:al
     };
@@ -2169,9 +2185,10 @@
         {kind:'return',name:'회차지',done:false}]   ← 왕복일 때만, 편도면 생략 */
   function decodeStops(raw){
     var arr = (raw instanceof Array) ? raw : [];
-    var cust = '', tel = '', mgr = '', leader = '', pts = [], geo = null, al = null;
+    var cust = '', tel = '', mgr = '', leader = '', pts = [], geo = null, al = null, fx = false;
     arr.forEach(function(x){
       if(!x) return;
+      if(x.fixed) fx = true;
       if(x.kind==='info' || x.kind==='passenger'){
         if(!cust) cust = String(x.cust||x.customer||'');
         if(!tel) tel = String(x.tel||x.phone||x.customerPhone||'');
@@ -2212,14 +2229,15 @@
         for(var ei=pts.length-1;ei>=0;ei--){ if(pts[ei].kind!=='return'){ pts[ei].kind='end'; break; } }
       }
     }
-    return {points:pts, cust:cust, tel:tel, mgr:mgr, leader:leader, geo:geo, alert:al};
+    return {points:pts, cust:cust, tel:tel, mgr:mgr, leader:leader, geo:geo, alert:al, fixed:fx};
   }
   function wireStops(t){
     var arr = [];
-    if(t.customer || t.customerPhone || String(t.mgrTel||'').trim() || String(t.leader||'').trim()){
+    if(t.customer || t.customerPhone || String(t.mgrTel||'').trim() || String(t.leader||'').trim() || t.fixed){
       var info = {kind:'info', cust:String(t.customer||''), tel:String(t.customerPhone||'')};
       if(String(t.mgrTel||'').trim()) info.mgrTel = String(t.mgrTel).trim();
       if(String(t.leader||'').trim()) info.leader = String(t.leader).trim();
+      if(t.fixed) info.fixed = true;      /* ↻ 고정배차 표시 — 기사 APP 단추를 탑승지 출발·운행종료만 쓴다 */
       arr.push(info);
     }
     (t.stops||[]).forEach(function(p){
@@ -3412,15 +3430,21 @@
        · 아직 안 온 단계: 흰색
        기사님이 누르기 전에는 다섯 버튼 모두 흰색(미선택)이다. */
     var defs = [['pickup_go','탑승지 출발'],['wait','탑승중'],['run','운행중'],['done','도착'],['finish','운행종료']];
+    /* ↻ 고정배차는 탑승지 출발·운행종료 두 단추만 — 탑승중·운행중·도착은 연한 회색으로 끈다. */
+    var fixed = isFixedTrip(t);
+    var offSteps = {wait:1, run:1, done:1};
     return defs.map(function(p){
       var on = (k===p[0]);
       var pass = !on && mine > (ST_STEP[p[0]]||0);
       var prev = ST_PREV[p[0]] || 'none';
-      var tip = on
-        ? (prev==='none' ? p[1]+' 단계입니다 — 다시 누르면 취소(미선택)로 돌아갑니다'
-                         : p[1]+' 단계입니다 — 다시 누르면 「'+ST_LABEL[prev]+'」 단계로 돌아갑니다')
-        : (pass ? '✓ '+p[1]+' 완료 — 누르면 이 단계로 되돌립니다' : p[1]+' 단계로 진행합니다');
-      return '<button type="button" class="dvstage" data-act="dvstatus" data-id="'+esc(t.id)+'" data-st="'+p[0]+'" aria-pressed="'+(on?'true':'false')+'"'+(pass?' data-pass="1"':'')+' title="'+esc(tip)+'">'+
+      var off = fixed && !!offSteps[p[0]];
+      var tip = off ? ('고정배차는 「탑승지 출발」·「운행종료」만 쓸 수 있습니다')
+        : (on
+          ? (prev==='none' ? p[1]+' 단계입니다 — 다시 누르면 취소(미선택)로 돌아갑니다'
+                           : p[1]+' 단계입니다 — 다시 누르면 「'+ST_LABEL[prev]+'」 단계로 돌아갑니다')
+          : (pass ? '✓ '+p[1]+' 완료 — 누르면 이 단계로 되돌립니다' : p[1]+' 단계로 진행합니다'));
+      return '<button type="button" class="dvstage" data-act="dvstatus" data-id="'+esc(t.id)+'" data-st="'+p[0]+'" aria-pressed="'+(on?'true':'false')+'"'+
+        (pass?' data-pass="1"':'')+(off?' data-lock="1" disabled aria-disabled="true"':'')+' title="'+esc(tip)+'">'+
         (pass?'✓ ':'')+p[1]+'</button>';
     }).join('');
   }
@@ -3453,7 +3477,7 @@
       '<div class="dvtop">'+
         '<span class="dvtimebox"><span class="dvtimeLbl">현장출발시간</span>'+
           '<b class="dvtime num">'+esc(t.time||'--:--')+'</b></span>'+
-        '<span class="dvtopright"><span class="dvseq">'+(seq>0?seq+'차 운행':'')+'</span>'+
+        '<span class="dvtopright">'+(isFixedTrip(t)?'<span class="dvfixed">↻ 고정배차</span>':'')+'<span class="dvseq">'+(seq>0?seq+'차 운행':'')+'</span>'+
           dvPill(t.status)+'</span></div>'+
       '<h3 class="dvroute">'+esc(routeText(t)||'경로 미정')+'</h3>'+
       '<div class="dvmeta">'+esc(t.busNo||'차량 미정')+(t.busType?' · '+esc(t.busType):'')+' · 지점 '+pg.done+'/'+pg.total+'</div>'+
@@ -6545,9 +6569,10 @@
       if(idx >= plan.days.length){ done(); return; }
       var dt = plan.days[idx++];
       if(fixDupExists(dt, data)){ skipped++; paint(made.length+'/'+plan.days.length+'건 저장 중… '+(skipped?'(이미 있음 '+skipped+')':'')); step(); return; }
-      var t = {id:'b'+Date.now()+'-'+idx, date:dt, time:data.time, route:data.route, busNo:data.busNo, busType:data.busType,
+    var t = {id:'b'+Date.now()+'-'+idx, date:dt, time:data.time, route:data.route, busNo:data.busNo, busType:data.busType,
         driver:data.driver, customer:data.customer, customerPhone:data.customerPhone, leader:data.leader, mgrTel:data.mgrTel,
-        pay:data.pay, memo:data.memo, stops:data.stops, status:'none', startedAt:null, arrivedAt:null};
+        pay:data.pay, memo:data.memo, stops:data.stops, status:'none', startedAt:null, arrivedAt:null,
+        fixed:true};   /* ↻ 고정배차 — 기사 APP 단추는 탑승지 출발·운행종료 둘만 */
       trips.push(t);
       paint((made.length+1)+'/'+plan.days.length+'건 저장 중… '+fixDayLabel(dt));
       apiCall({action:'add', payload:JSON.stringify({trip:wireTrip(t)})}, function(err, d){
@@ -6706,6 +6731,16 @@
     for(i=0;i<list.length;i++){
       k = stKey(list[i].status);
       if(k==='done') pick = list[i];           /* 아직 마감 안 한 '도착' */
+    }
+    if(pick) return pick;
+    /* ↻ 고정배차 — 탑승지 출발만 누르고 바로 마감하는 일이 많다. 진행 중인 고정배차도 대상. */
+    for(i=0;i<list.length;i++){
+      k = stKey(list[i].status);
+      if(isFixedTrip(list[i]) && k!=='finish' && k!=='none') pick = list[i];
+    }
+    if(pick) return pick;
+    for(i=0;i<list.length;i++){
+      if(isFixedTrip(list[i]) && stKey(list[i].status)!=='finish') pick = list[i];
     }
     return pick;
   }
