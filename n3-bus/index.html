@@ -929,6 +929,41 @@
   .fltreg{flex:0 0 auto;height:32px;padding:0 10px;border-radius:9px;border:1px solid #FDBA74;background:var(--brand-soft);color:#9A3412;font-size:.71875rem;font-weight:800;white-space:nowrap}
   .fltsub{font-size:.6875rem;font-weight:800;color:var(--faint);margin:2px 2px 8px;line-height:1.5}
 
+  /* 🚗 기사별 배차 — 관제 현황 위 빠른 필터 줄 + 기사님 한 사람 배차 내역 */
+  .drvrow{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:0 16px 10px}
+  html[data-view="mobile"] .drvrow{padding:0 12px 9px}
+  .drvlb{font-size:.6875rem;font-weight:800;color:var(--faint);margin-right:1px;white-space:nowrap}
+  .drvchip{display:inline-flex;align-items:center;gap:4px;height:29px;padding:0 10px;border-radius:999px;border:1px solid #CBD5E1;background:#fff;color:var(--ink2);font-size:.75rem;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+  .drvchip b{font-variant-numeric:tabular-nums;color:#C2410C;font-weight:800}
+  .drvchip i{font-style:normal;font-size:.6875rem;font-weight:800;color:#0369A1;background:#E0F2FE;border-radius:999px;padding:0 5px}
+  .drvchip.on{background:#0F172A;border-color:#0F172A;color:#fff}
+  .drvchip.on b{color:#FDBA74}
+  .drvchip.on i{background:rgba(255,255,255,.2);color:#fff}
+  .drvchip:hover{border-color:var(--brand)}
+  .drvall{display:inline-flex;align-items:center;gap:4px;height:29px;padding:0 10px;border-radius:999px;border:1px dashed #FDBA74;background:var(--brand-soft);color:#9A3412;font-size:.71875rem;font-weight:800;white-space:nowrap}
+  .drvcell{cursor:pointer}
+  td .drv.drvcell:hover,td .vh.drvcell:hover{color:#C2410C;text-decoration:underline}
+  tr.drvsel td{background:#FFF7ED}
+  .dvtr{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px;box-shadow:var(--sh)}
+  .dvtl{flex:0 0 auto;min-width:46px;text-align:center;line-height:1.2;color:var(--sub);font-size:.6875rem;font-weight:800;font-variant-numeric:tabular-nums}
+  .dvtl b{display:block;font-size:.8125rem;color:var(--ink)}
+  .dvtm{flex:1 1 auto;min-width:0}
+  .dvtm b{display:block;font-size:.8125rem;font-weight:800;letter-spacing:-.01em;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dvtm span{display:block;font-size:.6875rem;font-weight:700;color:var(--sub);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dvtr2{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+  .dvtp{font-size:.75rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink2)}
+  .dvgrp{display:flex;align-items:center;gap:6px;font-size:.8125rem;font-weight:800;color:var(--sub);margin:12px 2px 6px}
+  .dvgrp:first-child{margin-top:2px}
+  .dvgrp b{color:var(--ink)}
+  .dvgrp span{font-size:.6875rem;font-weight:800;color:#C2410C;background:var(--brand-soft);border:1px solid #FED7AA;border-radius:999px;padding:1px 7px}
+  .fltback{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 11px;border-radius:10px;border:1px solid #CBD5E1;background:#fff;color:var(--ink2);font-size:.8125rem;font-weight:800;box-shadow:var(--sh)}
+  .fltdhead{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+  .fltdhead .who{flex:1 1 auto;min-width:0;line-height:1.2}
+  .fltdhead .who b{display:block;font-size:1.0625rem;font-weight:800;letter-spacing:-.02em}
+  .fltdhead .who span{display:block;font-size:.75rem;font-weight:700;color:var(--sub);margin-top:2px}
+  .fltname{color:#0F172A;font-weight:800;cursor:pointer}
+  .fltname:hover{color:#C2410C;text-decoration:underline}
+
   /* ─────────── 📅 월간 일정·예약 현황 — 7열 달력 + 고른 날 상세 (가운데 날짜를 누르면 열린다) ─────────── */
   html.mshmode body{overflow:hidden}
   .msh{position:fixed;inset:0;z-index:85;display:none;align-items:center;justify-content:center;padding:16px}
@@ -1129,6 +1164,7 @@
           <div id="pcChips" style="display:flex;gap:7px;flex-wrap:wrap"></div>
           <span class="bhint">행을 누르면 왼쪽에서 수정합니다</span>
         </div>
+        <div class="drvrow" id="pcDrivers" aria-label="기사별 배차 빠른 선택"></div>
         <div class="alertstrip" id="pcAlerts"></div>
       </div>
 
@@ -1168,6 +1204,7 @@
     <button type="button" class="fleetopen lt" data-act="fleetopen" aria-haspopup="dialog" aria-controls="fleetModal"><span aria-hidden="true">🚌</span> 기사·차량 관리</button>
   </div>
   <div class="mbchips" id="mbChips"></div>
+  <div class="drvrow" id="mbDrivers" aria-label="기사별 배차 빠른 선택"></div>
   <div id="mbList"></div>
   <button type="button" class="fab" data-act="openadd">＋ 배차 추가</button>
 
@@ -1983,6 +2020,86 @@
     if(mb) mb.innerHTML = chipsHTML(mbFilter, s, ['전체','탑승지 출발','탑승중','운행중','도착','사고·고장']);
   }
 
+  /* ══════════ 🚗 기사별 배차 — 차량번호·기사님 이름으로 바로 모아 보기 ══════════
+     관제 현황 위에 '전체 · 8433 이재명 · 1234 김성호' 칩을 늘어놓고,
+     칩을 누르면 그 기사님 배차만, 표의 기사님·차량번호 칸을 눌러도 같은 효과다.
+     '전체 기간 배차'를 누르면 기사·차량 관리 모달에서 오늘·예정·지난 배차를 모두 본다. */
+  var driverFilter = '';
+  function driverKeyOf(t){
+    if(!t) return '';
+    var b = busTail(t.busNo||'');
+    if(b.length === 4) return b;
+    var nm = normName(t.driver);
+    return nm ? ('n:'+nm) : '';
+  }
+  function driverMatch(t, key){
+    if(!key) return true;
+    if(!t) return false;
+    if(key.indexOf('n:') === 0) return normName(t.driver) === key.slice(2);
+    if(busTail(t.busNo) === key) return true;
+    /* 같은 사람이 다른 차를 타도 한 사람으로 본다 */
+    var reg = fleetLookup(key);
+    return !!(reg && reg.driver && normName(t.driver) === normName(reg.driver));
+  }
+  function driverLabelOf(key){
+    if(!key) return '';
+    if(key.indexOf('n:') === 0) return key.slice(2);
+    var reg = fleetLookup(key);
+    if(reg) return (reg.bus+' '+(reg.driver||'')).trim();
+    for(var i=0;i<trips.length;i++){
+      if(busTail(trips[i].busNo) === key && trips[i].driver) return (key+' '+trips[i].driver).trim();
+    }
+    return key;
+  }
+  /* 그 날 배차가 있는 기사 + 등록된 차량·기사 (중복 없이) */
+  function driverRosterOfDay(date){
+    var map = {}, out = [], i;
+    function put(key, bus, name, n){
+      if(!key) return;
+      if(map[key]){ if(n) map[key].n += n; return; }
+      map[key] = {key:key, bus:bus||'', name:name||'', n:n||0};
+    }
+    var day = dayTrips(date);
+    for(i=0;i<day.length;i++){
+      var t = day[i], b = busTail(t.busNo||'');
+      put(driverKeyOf(t), (b.length===4 ? b : ''), t.driver||'', 1);
+    }
+    var regs = fleetSorted();
+    for(i=0;i<regs.length;i++) put(regs[i].bus, regs[i].bus, regs[i].driver||'', 0);
+    for(var k in map){ if(Object.prototype.hasOwnProperty.call(map,k)) out.push(map[k]); }
+    out.sort(function(a,b){
+      if(a.n && !b.n) return -1;
+      if(!a.n && b.n) return 1;
+      return String(a.key).localeCompare(String(b.key));
+    });
+    return out;
+  }
+  function driverChipsHTML(){
+    var list = driverRosterOfDay(selectedDate), i, has = false;
+    if(!list.length) return '';
+    for(i=0;i<list.length;i++){ if(list[i].key === driverFilter){ has = true; break; } }
+    var h = '<span class="drvlb">기사별</span>'+
+      '<button type="button" class="drvchip'+(!driverFilter?' on':'')+'" data-act="drvfilter" data-key="" aria-pressed="'+(!driverFilter)+'">전체</button>';
+    if(driverFilter && !has){
+      h += '<button type="button" class="drvchip on" data-act="drvfilter" data-key="'+esc(driverFilter)+'" aria-pressed="true">'+esc(driverLabelOf(driverFilter))+'</button>';
+    }
+    list.forEach(function(d){
+      var on = (driverFilter === d.key);
+      h += '<button type="button" class="drvchip'+(on?' on':'')+'" data-act="drvfilter" data-key="'+esc(d.key)+'" aria-pressed="'+on+'" title="'+esc((d.bus?d.bus+' · ':'')+(d.name||'기사님')+' 배차만 봅니다')+'">'+
+        (d.bus ? '<b>'+esc(d.bus)+'</b>' : '')+' '+esc(d.name||'기사님')+(d.n ? ' <i>'+d.n+'</i>' : '')+'</button>';
+    });
+    if(driverFilter){
+      h += '<button type="button" class="drvall" data-act="drvdetail">📋 '+esc(driverLabelOf(driverFilter))+' 전체 기간 배차</button>';
+    }
+    return h;
+  }
+  function renderDrivers(){
+    var pc = document.getElementById('pcDrivers');
+    if(pc) pc.innerHTML = driverChipsHTML();
+    var mb = document.getElementById('mbDrivers');
+    if(mb) mb.innerHTML = driverChipsHTML();
+  }
+
   /* ══════════ 날짜 표기 ══════════ */
   function renderDates(){
     var bt = document.getElementById('boardTitle');
@@ -2019,9 +2136,11 @@
     if(t.id===editingId) cls.push('sel');
     if(t.id===flashId) cls.push('fresh');
     if(t.alert && t.alert.type) cls.push('alerted');
+    var dk = driverKeyOf(t);
+    var dAttr = dk ? ' data-act="drvfilter" data-key="'+esc(dk)+'" title="'+esc(driverLabelOf(dk))+' 기사님 배차만 보기"' : '';
     return '<tr data-act="edit" data-id="'+t.id+'" class="'+cls.join(' ')+'">'+
-      '<td><div class="drv ell">'+esc(t.driver||'—')+'</div></td>'+
-      '<td><div class="vh ell">'+esc(t.busNo||'—')+'</div>'+(t.busType?'<div class="vht ell">'+esc(t.busType)+'</div>':'')+'</td>'+
+      '<td><div class="drv ell'+(dk?' drvcell':'')+'"'+dAttr+'>'+esc(t.driver||'—')+'</div></td>'+
+      '<td><div class="vh ell'+(dk?' drvcell':'')+'"'+dAttr+'>'+esc(t.busNo||'—')+'</div>'+(t.busType?'<div class="vht ell">'+esc(t.busType)+'</div>':'')+'</td>'+
       '<td><div class="rt"><b class="rtime">'+esc(t.time)+'</b>'+esc(routeText(t)||'—')+'</div>'+lateTag+
         (t.customer?'<div class="rtm ell">손님 '+esc(t.customer)+'</div>':'')+
         (viasOf(t).length?'<div class="rtm ell">'+esc(viaSummary(t))+'</div>':'')+
@@ -2045,11 +2164,11 @@
   function renderTable(){
     var s = stats(selectedDate);
     var list = sorted(dayTrips(selectedDate).filter(function(t){
-      return matchFilter(t, pcFilter);
+      return matchFilter(t, pcFilter) && driverMatch(t, driverFilter);
     }));
     var body = document.getElementById('schedBody');
     var cnt = document.getElementById('boardCount');
-    if(cnt) cnt.textContent = s.total+'건';
+    if(cnt) cnt.textContent = (driverFilter ? list.length+'/'+s.total : s.total)+'건';
     if(body){
       body.innerHTML = list.length
         ? list.map(rowHTML).join('')
@@ -2136,7 +2255,7 @@
         (s.alerts ? ' · <em>🚨 이상 '+s.alerts+'건</em>' : '');
     }
     var list = sorted(dayTrips(selectedDate).filter(function(t){
-      return matchFilter(t, mbFilter);
+      return matchFilter(t, mbFilter) && driverMatch(t, driverFilter);
     }));
     var host = document.getElementById('mbList');
     if(host){
@@ -3492,14 +3611,14 @@
   function fleetListHTML(){
     var list = fleetSorted();
     if(!list.length){
-      return '<div class="fltempty">아직 등록된 차량이 없습니다.<span>위에서 등록하거나, 아래 <b>장부에서 가져오기</b>를 누르면<br>지금까지 배차에 쓰인 차량·기사가 한 번에 올라옵니다.</span></div>';
+      return '<div class="fltempty">아직 등록된 차량이 없습니다.<span>위에서 등록하거나, 아래 <b>기존 배차에서 불러오기</b>를 누르면<br>지금까지 배차에 쓰인 차량·기사가 한 번에 올라옵니다.</span></div>';
     }
     return list.map(function(r){
       var armed = (fleetDelArm === r.id);
       var tel = String(r.tel||'').replace(/[^0-9+]/g,'');
       return '<div class="fltrow">'+
         '<div class="fltno">'+esc(r.bus)+'</div>'+
-        '<div class="fltmain"><b>'+esc(r.driver || '기사님 미지정')+' 기사님</b>'+
+        '<div class="fltmain" data-act="fleetdrv" data-bus="'+esc(r.bus)+'" data-driver="'+esc(r.driver||'')+'" title="'+esc((r.driver||'기사님')+' 배차 내역 보기')+'"><b class="fltname">'+esc(r.driver || '기사님 미지정')+' 기사님</b>'+
           '<span>'+esc(r.type || '차종 미지정')+(r.tel?' · '+esc(r.tel):'')+'</span></div>'+
         '<div class="fltacts">'+
           (tel?'<a class="fltbtn" href="tel:'+esc(tel)+'" aria-label="'+esc(r.driver||r.bus)+' 기사님께 전화">☎</a>':'')+
@@ -3514,6 +3633,67 @@
     if(host) host.innerHTML = fleetListHTML();
     var cnt = document.getElementById('fleetCount');
     if(cnt) cnt.textContent = fleet.length+'대';
+  }
+
+  /* ── 🚗 기사님 한 사람의 배차 내역 — 오늘 · 예정 · 지난 ── */
+  var fleetDetail = null;       /* {bus:'8433', name:'이재명'} */
+  var fleetBackTab = 'manage';
+  function fleetDriverTrips(d){
+    var list = [], i, t, hit;
+    d = d || {};
+    for(i=0;i<trips.length;i++){
+      t = trips[i];
+      hit = false;
+      if(d.bus && busTail(t.busNo) === d.bus) hit = true;
+      else if(d.name && normName(t.driver) === normName(d.name)) hit = true;
+      if(hit) list.push(t);
+    }
+    list.sort(function(a,b){ return (String(a.date)+String(a.time)).localeCompare(String(b.date)+String(b.time)); });
+    return list;
+  }
+  function fleetTripRow(t){
+    var k = stKey(t.status);
+    var cls = (k==='pickup_go') ? 'wait' : (k==='none' ? 'none' : k);
+    var nm = (k==='none') ? '미선택' : (ST_LABEL[k]||'');
+    var dd = String(t.date||'');
+    return '<div class="dvtr">'+
+      '<div class="dvtl"><b>'+esc(dd.slice(5).replace('-','/'))+'</b>'+esc(t.time||'')+'</div>'+
+      '<div class="dvtm"><b>'+esc(routeText(t)||'경로 미정')+'</b>'+
+        '<span>'+esc(t.customer||'손님 미정')+(t.busNo?' · '+esc(t.busNo):'')+(t.driver?' · '+esc(t.driver):'')+'</span></div>'+
+      '<div class="dvtr2"><span class="fltchip '+cls+'">'+esc(nm||'—')+'</span><span class="dvtp">'+money(t.pay)+'원</span></div>'+
+    '</div>';
+  }
+  function fleetDriverHTML(){
+    var d = fleetDetail || {};
+    var list = fleetDriverTrips(d);
+    var today = todayISO();
+    var todayL = [], up = [], past = [];
+    list.forEach(function(t){
+      if(t.date === today) todayL.push(t);
+      else if(String(t.date) > today) up.push(t);
+      else past.push(t);
+    });
+    var reg = d.bus ? fleetLookup(d.bus) : null;
+    var nm = d.name || (reg && reg.driver) || '';
+    var tp = reg ? (reg.type||'차종 미지정') : (d.bus ? '등록 전 차량' : '차량 미지정');
+    var h = '<div class="fltdhead">'+
+      '<button type="button" class="fltback" data-act="fleetdrvback">‹ 목록</button>'+
+      '<div class="who"><b>'+esc(nm||'기사님')+' 기사님'+(d.bus?' · '+esc(d.bus):'')+'</b>'+
+        '<span>'+esc(tp)+' · 오늘 '+todayL.length+'건 · 전체 '+list.length+'건</span></div>'+
+      (reg ? '<button type="button" class="fltbtn" data-act="fleeteditset" data-id="'+esc(reg.id)+'">수정</button>' : '')+
+    '</div>';
+    if(!list.length){
+      return h+'<div class="fltempty">아직 이 기사님 배차가 장부에 없습니다.<span>배차를 등록하면 여기에 오늘·예정·지난 배차가 모입니다.</span></div>';
+    }
+    function grp(title, arr, sub){
+      if(!arr.length) return '';
+      return '<div class="dvgrp">'+title+' <span>'+arr.length+'건</span>'+(sub?' <i style="font-style:normal;font-size:.6875rem;font-weight:700;color:#64748B">'+sub+'</i>':'')+'</div>'+
+             arr.map(fleetTripRow).join('');
+    }
+    h += grp('오늘', todayL);
+    h += grp('예정', up, '가까운 날짜부터');
+    h += grp('지난 배차', past.slice().reverse(), '최근 것부터');
+    return h;
   }
 
   /* ── 🔄 기사 현황 — 등록된 기사님 + 배차 이력이 있는 기사님 ──
@@ -3616,7 +3796,7 @@
       return '<div class="fltstat">'+
         '<div class="fltrow">'+
           '<div class="fltno">'+esc(row.bus)+'</div>'+
-          '<div class="fltmain"><b>'+esc(row.driver || '기사님 미지정')+' 기사님'+(row.reg?'':'<i style="font-style:normal;font-size:.6875rem;font-weight:800;color:#B45309;margin-left:5px">미등록</i>')+'</b>'+
+          '<div class="fltmain" data-act="fleetdrv" data-bus="'+esc(row.bus)+'" data-driver="'+esc(row.driver||'')+'" title="'+esc((row.driver||'기사님')+' 배차 내역 보기')+'" style="cursor:pointer"><b class="fltname">'+esc(row.driver || '기사님 미지정')+' 기사님'+(row.reg?'':'<i style="font-style:normal;font-size:.6875rem;font-weight:800;color:#B45309;margin-left:5px">미등록</i>')+'</b>'+
             '<span>'+esc(row.type || '차종 미지정')+(row.tel?' · '+esc(row.tel):'')+'</span></div>'+
           (row.reg ? '' : '<button type="button" class="fltreg" data-act="fleetreg" data-bus="'+esc(row.bus)+'" data-type="'+esc(row.type||'')+'" data-driver="'+esc(row.driver||'')+'">등록</button>')+
           (tel ? '<a class="fltbtn" href="tel:'+esc(tel)+'" aria-label="'+esc(row.driver||row.bus)+' 기사님께 전화">☎</a>' : '')+
@@ -3654,6 +3834,10 @@
       body.innerHTML = tabs + '<div id="fleetStatus">'+fleetStatusHTML()+'</div>';
       return;
     }
+    if(fleetTab === 'driver'){
+      body.innerHTML = fleetDriverHTML();
+      return;
+    }
     body.innerHTML = tabs + fleetFormHTML()+
       '<div class="fltsec">'+
         '<h3 class="fltsech">등록된 차량 <span id="fleetCount">'+fleet.length+'대</span></h3>'+
@@ -3666,6 +3850,7 @@
     if(!m) return;
     if(fuelOpen) closeFuel(true);
     fleetOpen = true; fleetEditId = ''; fleetDelArm = null;
+    if(fleetTab==='driver') fleetTab = 'manage';
     m.classList.add('open');
     m.setAttribute('aria-hidden','false');
     document.documentElement.classList.add('fleetmode');
@@ -3674,8 +3859,7 @@
     try{ history.pushState({n3fleet:1},''); fleetHist = true; }catch(e){ fleetHist = false; }
     if(window.innerWidth >= 960) setTimeout(function(){ var i=document.getElementById('fleetBus'); if(i){ try{ i.focus(); }catch(e){} } }, 80);
   }
-  function closeFleet(fromPop){
-    if(!fleetOpen) return;
+  function closeFleet(fromPop){    if(!fleetOpen) return;
     fleetOpen = false; fleetEditId = ''; fleetDelArm = null;
     var m = document.getElementById('fleetModal');
     if(m){ m.classList.remove('open'); m.setAttribute('aria-hidden','true'); }
@@ -3732,6 +3916,25 @@
     var added = fleetSeedFromTrips();
     renderFleet();
     toast(added ? (added+'대 차량을 장부에서 가져왔습니다.') : '장부에서 새로 가져올 차량이 없습니다. 이미 다 등록돼 있습니다.');
+  }
+  /* 기사님 한 사람 배차 내역 열기 — 모달이 닫혀 있으면 열고 바로 그 화면으로 */
+  function openFleetDriver(bus, name){
+    var m = document.getElementById('fleetModal');
+    if(!m) return;
+    if(fuelOpen) closeFuel(true);
+    fleetBackTab = (fleetTab === 'driver') ? fleetBackTab : (fleetTab === 'status' ? 'status' : 'manage');
+    fleetDetail = {bus:busTail(bus||''), name:String(name||'').trim()};
+    fleetTab = 'driver';
+    fleetEditId = ''; fleetDelArm = null;
+    if(!fleetOpen){
+      fleetOpen = true;
+      m.classList.add('open');
+      m.setAttribute('aria-hidden','false');
+      document.documentElement.classList.add('fleetmode');
+      try{ history.pushState({n3fleet:1},''); fleetHist = true; }catch(e){ fleetHist = false; }
+    }
+    renderFleet();
+    var b = document.getElementById('fleetBody'); if(b) b.scrollTop = 0;
   }
   /* 새 배차를 등록할 때 — 관리 목록에 없는 차량이면 조용히 함께 등록 */
   function fleetAddQuiet(bus, type, driver){
@@ -4598,13 +4801,14 @@
     renderKpis();
     renderDates();
     renderChips();
+    renderDrivers();
     renderAlerts();
     renderTable();
     renderMobile();
     renderDriver();
     if(monthOpen) renderMonth();
     renderFuel();
-    if(fleetOpen){ if(fleetTab==='status') renderFleetStatus(); else renderFleetList(); }
+    if(fleetOpen){ if(fleetTab==='status') renderFleetStatus(); else if(fleetTab==='driver') renderFleet(); else renderFleetList(); }
     tick();
   }
 
@@ -4767,6 +4971,19 @@
     if(act==='openadd'){ openSheet(null); return; }
     if(act==='fleetopen'){ openFleet(); return; }
     if(act==='fleetclose'){ closeFleet(false); return; }
+    if(act==='fleetdrv'){ openFleetDriver(el.dataset.bus, el.dataset.driver); return; }
+    if(act==='fleetdrvback'){ fleetTab = (fleetBackTab==='status') ? 'status' : 'manage'; renderFleet(); var db=document.getElementById('fleetBody'); if(db) db.scrollTop=0; return; }
+    if(act==='drvfilter'){
+      var dkf = el.dataset.key || '';
+      driverFilter = (dkf && driverFilter === dkf) ? '' : dkf;
+      renderDrivers(); renderTable(); renderMobile();
+      return;
+    }
+    if(act==='drvdetail'){
+      var dreg = fleetLookup(driverFilter);
+      openFleetDriver(driverFilter.indexOf('n:')===0 ? '' : driverFilter, dreg ? dreg.driver : (driverFilter.indexOf('n:')===0 ? driverFilter.slice(2) : ''));
+      return;
+    }
     if(act==='fleetsave'){ fleetSubmit(); return; }
     if(act==='fleettab'){
       fleetTab = (el.dataset.tab==='status') ? 'status' : 'manage';
@@ -4791,6 +5008,7 @@
     if(act==='fleeteditset'){
       fleetEditId = el.dataset.id || '';
       fleetDelArm = null;
+      fleetTab = 'manage';
       renderFleet();
       var fbody = document.getElementById('fleetBody'); if(fbody) fbody.scrollTop = 0;
       var busIn = document.getElementById('fleetBus'); if(busIn && window.innerWidth>=960){ try{ busIn.focus(); busIn.select(); }catch(e){} }
