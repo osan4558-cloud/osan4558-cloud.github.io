@@ -102,6 +102,12 @@
   /* ─────────── 사무실 관제판 ─────────── */
   .pcmain{max-width:1440px;margin:0 auto;padding:14px 24px 40px}
 
+  /* 상호(회사명) 배지 — 사무실에서 등록하면 세 화면 헤더에 뜬다 */
+  .bcorp{display:none;font-size:.9375rem;font-weight:800;letter-spacing:-.02em;color:#FDBA74;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bcorp.on{display:inline-block}
+  html[data-view="mobile"] .bcorp{font-size:.8125rem;max-width:150px}
+  html[data-view="driver"] .bcorp{font-size:.9375rem;max-width:160px}
+
   /* 관리자 폰 상단 KPI — 배차 현황 6칸 (관리자 앱은 관제 전용) */
   .mbkpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 12px 9px}
   html[data-view="pc"] .mbkpis{display:none}
@@ -1127,6 +1133,7 @@
     <div class="brand">
       <span class="logo" aria-hidden="true">N3</span>
       <span class="bname">버스</span>
+      <span class="bcorp" id="brandCorp"></span>
       <span class="bdiv" aria-hidden="true"></span>
       <span class="bview" id="viewLabel">사무실 관제판</span>
     </div>
@@ -1911,7 +1918,7 @@
       }
       if(d.trips instanceof Array){
         /* 주유일보·기사·차량 행은 배차(trips)와 갈라 둔다 — 사무실·관리자 배차 목록에 절대 섞이지 않게 */
-        var tri = [], fts = [], fals = [], vhs = [];
+        var tri = [], fts = [], fals = [], vhs = [], corpRow = null;
         d.trips.forEach(function(raw){
           if(isFuelRow(raw)){
             var fr = fuelFromRow(raw);
@@ -1922,6 +1929,9 @@
           } else if(isVehicleRow(raw)){
             var vr = fleetFromRow(raw);                /* 🚌 기사·차량 관리 목록 */
             if(vr) vhs.push(vr);
+          } else if(isCorpRow(raw)){
+            var cr = corpFromRow(raw);                 /* 🏢 우리 회사 정보 */
+            if(cr) corpRow = cr;
           } else {
             tri.push(normTrip(raw));
           }
@@ -1930,8 +1940,10 @@
         fuelRemote = fts;
         fuelAll = fals;
         fleetRemote = vhs;
+        corpRemote = corpRow;
         if(me) fuelMerge();
         fleetMerge();
+        corpMerge();
         save();
         fleetSeedOnce();
       }
@@ -3990,7 +4002,9 @@
     var tabs = '<div class="flttabs" role="group" aria-label="기사·차량 관리 보기 전환">'+
       '<button type="button" class="flttab'+(fleetTab==='manage'?' on':'')+'" data-act="fleettab" data-tab="manage" aria-pressed="'+(fleetTab==='manage')+'">🚌 차량 등록·목록</button>'+
       '<button type="button" class="flttab'+(fleetTab==='status'?' on':'')+'" data-act="fleettab" data-tab="status" aria-pressed="'+(fleetTab==='status')+'">🔄 기사 현황</button>'+
+      '<button type="button" class="flttab'+(fleetTab==='corp'?' on':'')+'" data-act="fleettab" data-tab="corp" aria-pressed="'+(fleetTab==='corp')+'">🏢 회사 정보</button>'+
     '</div>';
+    if(fleetTab === 'corp'){ renderCorp(); return; }
     if(fleetTab === 'status'){
       body.innerHTML = tabs + '<div id="fleetStatus">'+fleetStatusHTML()+'</div>';
       return;
@@ -4110,6 +4124,127 @@
     fleetSync('add', {trip:fleetWire(rec)}, true);
     toast('차량 '+b+' · '+String(driver).trim()+' 기사님을 등록했습니다.');
     return true;
+  }
+
+  /* ══════════ 🏢 회사 정보 — 이 앱을 쓰는 버스회사(우리 회사) ══════════
+     사무실에서 상호·사업자번호·대표자/연락처를 한 번 등록해 두면
+     '배차표' 시트에 date='COMPANY' 한 줄(고정 id COMPANY-INFO)로 남아
+     사무실·관리자·기사님 화면 헤더에 그대로 보인다. (앱스 스크립트 재배포 없음)
+     배차·달력·주유일보·엑셀 데이터에는 절대 섞이지 않는다. */
+  var CORP_KEY = 'n3bus:corp:v1';
+  var CORP_ID = 'COMPANY-INFO';
+  var CORP_TAG = '🏢 회사 정보';
+  var corp = null, corpRemote = null;
+
+  function bizNo(v){
+    var d = String(v==null?'':v).replace(/[^0-9]/g,'');
+    if(!d) return '';
+    if(d.length === 10) return d.slice(0,3)+'-'+d.slice(3,5)+'-'+d.slice(5);
+    return String(v).trim().slice(0,20);
+  }
+  function corpNorm(r){
+    if(!r) return null;
+    var name = String(r.name||'').trim().slice(0,40);
+    if(!name) return null;
+    return { id:CORP_ID, name:name, bizno:bizNo(r.bizno!=null?r.bizno:''),
+             owner:String(r.owner!=null?r.owner:(r.ceo||'')).trim().slice(0,30),
+             tel:String(r.tel!=null?r.tel:(r.phone||'')).trim().slice(0,20),
+             at:String(r.at||'') };
+  }
+  function corpLoad(){
+    try{ var raw = DISK && DISK.getItem(CORP_KEY); if(raw){ corp = corpNorm(JSON.parse(raw)); } }catch(e){ corp = null; }
+  }
+  function corpSaveLocal(){ try{ if(DISK) DISK.setItem(CORP_KEY, JSON.stringify(corp||null)); }catch(e){} }
+  function isCorpRow(t){
+    if(!t) return false;
+    return String(t.id||'')===CORP_ID || String(t.date||'')==='COMPANY' ||
+           String(t.status||'')==='company' || String(t.route||'').indexOf('회사 정보')>=0;
+  }
+  function corpFromRow(t){
+    var rec = null;
+    if(t.stops instanceof Array){
+      for(var i=0;i<t.stops.length;i++){
+        var x = t.stops[i];
+        if(x && x.kind==='corp'){ rec = x; break; }
+      }
+    }
+    if(!rec && t.memo){ try{ var m = JSON.parse(t.memo); if(m && m.name) rec = m; }catch(e){} }
+    if(!rec) return null;
+    return corpNorm({ name:rec.name, bizno:rec.bizno, owner:rec.owner, tel:rec.tel, at:(rec.at||t.startedAt) });
+  }
+  function corpMerge(){ if(corpRemote) corp = corpRemote; corpSaveLocal(); paintCorp(); }
+  function corpWire(c){
+    var memo = '회사 '+c.name+(c.bizno?' · '+c.bizno:'')+(c.owner?' · 대표 '+c.owner:'')+(c.tel?' · '+c.tel:'');
+    return {
+      id:CORP_ID, date:'COMPANY', time:'', route:CORP_TAG,
+      busNo:'', busType:'', driver:'', status:'company', pay:0,
+      memo:memo, startedAt:c.at||'', arrivedAt:'',
+      stops:[{kind:'corp', name:c.name, bizno:c.bizno||'', owner:c.owner||'', tel:c.tel||'', at:c.at||''}]
+    };
+  }
+  function corpSync(payload, quiet){
+    apiCall({action:'add', payload:JSON.stringify({trip:payload})}, function(err, d){
+      if(err || !d || d.ok!==true){ if(!quiet) toast('폰에는 저장했습니다. 구글 장부는 연결되면 다시 올립니다.'); return; }
+      pull();
+    });
+  }
+  /* 헤더·제목에 상호 표시 (/office/ · /admin/ · /driver/ 공통) */
+  function paintCorp(){
+    var el = document.getElementById('brandCorp');
+    var nm = (corp && corp.name) ? corp.name : '';
+    if(el){ el.textContent = nm ? '· '+nm : ''; el.classList.toggle('on', !!nm); }
+    if(nm){
+      document.title = 'N3 버스 · ' + nm;
+    }
+  }
+  function corpSummaryText(){
+    if(!corp || !corp.name) return '';
+    return corp.name + (corp.bizno ? ' ('+corp.bizno+')' : '');
+  }
+  function corpFormHTML(){
+    var c = corp || {};
+    return '<div class="fltcard">'+
+      '<h3 class="fltsech">우리 버스회사 정보</h3>'+
+      '<label class="f"><span>상호 (회사명) <em class="req">필수</em></span><input type="text" id="corpName" value="'+esc(c.name||'')+'" placeholder="예: 새림투어닷컴(주)" autocomplete="off" maxlength="40"></label>'+
+      '<label class="f"><span>사업자번호 <em class="req">필수</em></span><input type="text" id="corpBiz" value="'+esc(c.bizno||'')+'" placeholder="123-45-67890" inputmode="numeric" autocomplete="off" maxlength="20"></label>'+
+      '<div class="fltgrid">'+
+        '<label class="f"><span>대표자 <em>선택</em></span><input type="text" id="corpOwner" value="'+esc(c.owner||'')+'" placeholder="예: 김일수" autocomplete="off" maxlength="30"></label>'+
+        '<label class="f"><span>연락처 <em>선택</em></span><input type="tel" id="corpTel" value="'+esc(c.tel||'')+'" placeholder="031-000-0000" inputmode="tel" autocomplete="off" maxlength="20"></label>'+
+      '</div>'+
+      '<div class="fltacts2"><button type="button" class="btn primary" data-act="corpsave">'+(c.name?'회사 정보 저장':'회사 정보 등록')+'</button></div>'+
+      '<p class="formnote">한 번 등록하면 <b>사무실·관리자·기사님 화면 상단</b>에 <b>'+esc(c.name||'상호')+'</b>가 표시되고, 구글 장부에 남아 어느 기기에서든 그대로 보입니다.</p>'+
+    '</div>';
+  }
+  function renderCorp(){
+    var body = document.getElementById('fleetBody');
+    if(!body) return;
+    body.innerHTML =
+      '<div class="flttabs" role="group" aria-label="기사·차량 관리 보기 전환">'+
+        '<button type="button" class="flttab" data-act="fleettab" data-tab="manage">🚌 차량·기사</button>'+
+        '<button type="button" class="flttab" data-act="fleettab" data-tab="status">🔄 기사 현황</button>'+
+        '<button type="button" class="flttab on" data-act="fleettab" data-tab="corp" aria-pressed="true">🏢 회사 정보</button>'+
+      '</div>'+
+      corpFormHTML();
+  }
+  function corpSubmit(){
+    var nameEl = document.getElementById('corpName'), bizEl = document.getElementById('corpBiz');
+    var ownerEl = document.getElementById('corpOwner'), telEl = document.getElementById('corpTel');
+    var name = nameEl ? String(nameEl.value||'').trim().slice(0,40) : '';
+    var biz = bizEl ? bizNo(bizEl.value) : '';
+    var owner = ownerEl ? String(ownerEl.value||'').trim().slice(0,30) : '';
+    var tel = telEl ? String(telEl.value||'').trim().slice(0,20) : '';
+    if(!name){ if(nameEl){ nameEl.classList.add('bad'); nameEl.focus(); } toast('상호(회사명)를 넣어 주세요.'); return; }
+    if(String(biz).replace(/[^0-9]/g,'').length !== 10){
+      if(bizEl){ bizEl.classList.add('bad'); bizEl.focus(); }
+      toast('사업자번호 10자리를 넣어 주세요. (예: 123-45-67890)');
+      return;
+    }
+    corp = corpNorm({ name:name, bizno:biz, owner:owner, tel:tel, at:new Date().toISOString() });
+    corpSaveLocal();
+    paintCorp();
+    renderCorp();
+    toast('회사 정보를 저장했습니다. 사무실·관리자·기사님 화면 상단에 표시됩니다.');
+    corpSync(corpWire(corp));
   }
 
   /* ══════════ 실시간 날씨 (Open-Meteo · API 키 없음) ══════════
@@ -4907,7 +5042,12 @@
         stLabel(t.status)||'미선택',        ai ? (ai.label+(ai.hm?' '+ai.hm:'')) : '',
         pg.done+'/'+pg.total, Number(t.pay)||0, t.memo||'']);
     });
-    var csv = rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n');
+    /* 상단에 우리 회사 상호 — 엑셀로 열었을 때 바로 보이게 */
+    var head = [];
+    if(corp && corp.name) head.push([corp.name + (corp.bizno?' ('+corp.bizno+')':'')]);
+    head.push(['N3 버스 배차표 · '+fmtDate(selectedDate)]);
+    head.push([]);
+    var csv = head.concat(rows).map(function(r){ return r.map(csvCell).join(','); }).join('\\r\\n');
     var blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8;'});
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
@@ -4970,7 +5110,7 @@
     renderDriver();
     if(monthOpen) renderMonth();
     renderFuel();
-    if(fleetOpen){ if(fleetTab==='status') renderFleetStatus(); else if(fleetTab==='driver') renderFleet(); else renderFleetList(); }
+    if(fleetOpen){ if(fleetTab==='status') renderFleetStatus(); else if(fleetTab==='driver' || fleetTab==='corp') renderFleet(); else renderFleetList(); }
     tick();
   }
 
@@ -5160,7 +5300,8 @@
     }
     if(act==='fleetsave'){ fleetSubmit(); return; }
     if(act==='fleettab'){
-      fleetTab = (el.dataset.tab==='status') ? 'status' : 'manage';
+      var tabN = el.dataset.tab;
+      fleetTab = (tabN==='status') ? 'status' : (tabN==='corp' ? 'corp' : 'manage');
       fleetEditId = ''; fleetDelArm = null;
       renderFleet();
       var tb = document.getElementById('fleetBody'); if(tb) tb.scrollTop = 0;
@@ -5197,6 +5338,7 @@
       return;
     }
     if(act==='fleetimport'){ fleetImport(); return; }
+    if(act==='corpsave'){ corpSubmit(); return; }
     if(act==='closesheet'){ closeSheet(); return; }
     if(act==='mbedit'){ openSheet(el.dataset.id); return; }
     if(act==='togglestops'){
@@ -5361,6 +5503,8 @@
   applyUrlMe();
   fuelLoad();
   fleetLoad();
+  corpLoad();
+  paintCorp();
   wxLoadCache();
   autoView();
   renderFormPC();
