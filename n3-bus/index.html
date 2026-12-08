@@ -320,34 +320,70 @@
   .fxsum .v small{font-size:.75rem;font-weight:800;color:var(--faint);margin-left:2px}
   .fxsum .tot{background:#EFF6FF;border-color:#BFDBFE}
   .fxsum .tot .v{color:#1E3A8A}
-  .fxsum .on{background:#ECFDF5;border-color:#A7F3D0}
-  .fxsum .on .v{color:#047857}
-  .fxsum .off{background:#F0FDFA;border-color:#99F6E4}
-  .fxsum .off .v{color:#0F766E}
+  .fxsum .on{background:#DCFCE7;border-color:#86EFAC}
+  .fxsum .on .v{color:#15803D}
+  .fxsum .off{background:#E2E8F0;border-color:#CBD5E1}
+  .fxsum .off .v{color:#334155}
   .fxsum .wait .v{color:#64748B}
-  /* 출근 / 퇴근 / 대기 배지 — 세 가지뿐 */
-  .fst{display:inline-flex;align-items:center;justify-content:center;min-width:52px;font-size:.8125rem;font-weight:900;
-       border-radius:999px;padding:3px 10px;line-height:1.25;letter-spacing:-.01em;white-space:nowrap}
-  .fst.on{background:#ECFDF5;color:#047857;border:1px solid #A7F3D0}
-  .fst.off{background:#F0FDFA;color:#0F766E;border:1px solid #99F6E4}
-  .fst.wait{background:#F1F5F9;color:#64748B;border:1px solid #E2E8F0}
-  .fst.al{min-width:0;padding:3px 6px;background:#FEF2F2;border-color:#FECACA;margin-left:5px}
+  /* 출근 / 퇴근 / 대기 배지 — 세 가지뿐.
+     2026-12-08 지시: 출근(탑승지 출발·운행 중)은 생동감 있는 초록→청록 그라데이션 + 살아있는 점(시동 ON),
+     퇴근(운행종료)은 진회색(시동 OFF), 대기(미선택)는 연한 흰색 테두리 배지로 확실히 가른다. */
+  .fst{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:78px;font-size:.8125rem;font-weight:900;
+       border-radius:9px;padding:3px 8px;line-height:1.2;letter-spacing:-.01em;white-space:nowrap;text-align:center}
+  .fst .hd{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+  .fst .led{width:6px;height:6px;border-radius:50%;background:#D1FAE5;box-shadow:0 0 0 2px rgba(255,255,255,.22);flex:0 0 auto;animation:fstled 1.5s ease-in-out infinite}
+  .fst:not(.on) .led{display:none}
+  @keyframes fstled{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.72)}}
+  .fst b{font-size:.875rem;font-weight:900;letter-spacing:-.01em;display:block}
+  .fst i{font-style:normal;font-size:.625rem;font-weight:800;opacity:.92;display:block;margin-top:1px;letter-spacing:0}
+  .fst.on{background:linear-gradient(135deg,#16A34A 0%,#0D9488 100%);color:#fff;border:1px solid #15803D;box-shadow:0 2px 6px -1px rgba(13,148,136,.45)}
+  .fst.off{background:#475569;color:#fff;border:1px solid #334155;box-shadow:0 1px 2px rgba(15,23,42,.3)}
+  .fst.off i{color:#E2E8F0;opacity:.95}
+  .fst.wait{background:#F8FAFC;color:#64748B;border:1px solid #CBD5E1}
+  .fst.wait i{color:#94A3B8}
+  .fst.al{min-width:0;padding:3px 6px;background:#FEF2F2;border-color:#FECACA;margin-left:5px;color:#B91C1C;font-size:.8125rem;flex-direction:row}
   .fxbody{overflow:auto;padding:10px 14px 16px}
   table.fxtbl{width:100%;border-collapse:collapse;table-layout:fixed}
   table.fxtbl th{position:sticky;top:0;background:#fff;text-align:left;font-size:.6875rem;font-weight:800;color:var(--faint);border-bottom:1px solid var(--line);padding:6px;z-index:1}
   table.fxtbl td{border-bottom:1px solid var(--line2);padding:8px 6px;vertical-align:top;font-size:.8125rem}
   /* table.fxtbl .cdate — 달 보기는 날짜 줄(fxdayrow)로 나누므로 행마다 날짜 열을 쓰지 않는다 */
   table.fxtbl .ctime{width:58px;font-weight:800;font-variant-numeric:tabular-nums;color:#0F172A;white-space:nowrap}
-  table.fxtbl .cdrv{width:130px}
-  table.fxtbl .cdrv b{display:block;font-weight:800;font-size:.8125rem;color:#0F172A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  table.fxtbl .cdrv{width:132px}
+  table.fxtbl .cdrv b{display:block;font-weight:900;font-size:.9375rem;color:#0F172A;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   table.fxtbl .cdrv span{display:block;font-size:.6875rem;font-weight:700;color:var(--faint);margin-top:1px}
-  table.fxtbl .cst{width:92px}
+  /* 노선 — 넓은 화면은 따로 선 열(.crt)을 쓰고, 좁은 화면은 기사·차량 아래 줄(.cdrrt)로 내린다 */
+  table.fxtbl .cdrv .cdrrt{display:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#475569;font-weight:800}
+  table.fxtbl .cst{width:104px}
   table.fxtbl .crt b{font-weight:800;letter-spacing:-.01em;line-height:1.35;display:block}
   table.fxtbl .crt span{display:block;font-size:.6875rem;font-weight:700;color:var(--faint);margin-top:2px}
   table.fxtbl tr.fxdayrow td{background:#F8FAFC;border-bottom:1px solid var(--line);font-size:.6875rem;font-weight:900;color:#1E40AF;padding:5px 6px}
   .fxempty{padding:26px 8px;text-align:center;font-weight:800;color:#64748B;line-height:1.65}
   .fxfoot{margin-top:8px;font-size:.6875rem;color:var(--faint);font-weight:700;text-align:center;line-height:1.5}
   html[data-view="mobile"] .fxhead h2{font-size:.9375rem}
+  /* 📱 관리자 폰(390px) — 고정배차 현황을 좁은 화면에 맞춘다.
+     차량번호·기사이름을 크게, 노선은 아래 한 줄로, 상태 배지는 오른쪽에 고정폭으로 둔다. */
+  html[data-view="mobile"] .fxcard{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}
+  html[data-view="mobile"] .fxhead{padding:10px 11px;gap:7px}
+  html[data-view="mobile"] .fxhead h2{flex:1 1 auto;font-size:.9375rem;min-width:0}
+  html[data-view="mobile"] .fxhead .fxset{flex:1 1 100%;margin-left:0;order:3}
+  html[data-view="mobile"] .fxhead .fxset button{flex:1 1 auto;height:30px;padding:0 8px;font-size:.6875rem}
+  html[data-view="mobile"] .fxclose{order:2;padding:6px 9px}
+  html[data-view="mobile"] .fxsum{padding:9px 11px 0;gap:6px}
+  html[data-view="mobile"] .fxsum > div{flex:1 1 68px;padding:6px 8px}
+  html[data-view="mobile"] .fxsum .v{font-size:1.0625rem}
+  html[data-view="mobile"] .fxbody{padding:8px 11px 14px}
+  html[data-view="mobile"] table.fxtbl .ctime{width:44px;font-size:.75rem}
+  html[data-view="mobile"] table.fxtbl th.crt,
+  html[data-view="mobile"] table.fxtbl td.crt{display:none}
+  html[data-view="mobile"] table.fxtbl .cdrv{width:auto}
+  html[data-view="mobile"] table.fxtbl .cdrv b{font-size:.9375rem}
+  html[data-view="mobile"] table.fxtbl .cdrv .cdrrt{display:block}
+  html[data-view="mobile"] table.fxtbl .cst{width:84px}
+  html[data-view="mobile"] table.fxtbl .fst{min-width:76px;padding:4px 5px}
+  html[data-view="mobile"] table.fxtbl .fst b{font-size:.8125rem}
+  html[data-view="mobile"] table.fxtbl .fst i{font-size:.5625rem}
+  html[data-view="mobile"] table.fxtbl td{padding:9px 5px}
+  html[data-view="mobile"] .fxfoot{padding:0 4px}
 
   /* ─────────── 📊 엑셀 자료실 (사무실 PC 전용) ─────────── */
   .dlbar{
@@ -1006,6 +1042,22 @@
   .alertbar .abbtn{flex:0 0 auto;border:0;border-radius:9px;background:#fff;color:#991B1B;font-weight:900;font-size:.75rem;padding:7px 11px;cursor:pointer;white-space:nowrap}
   .alertbar .abbtn.off{background:rgba(255,255,255,.2);color:#fff}
   html[data-view="driver"] .alertbar{display:none}
+  /* 🌅 고정배차 출근(탑승지 출발) 알림 — 관리자 앱(/admin/) 전용, 화면 맨 위에서 내려온다 */
+  .departbar{position:fixed;left:50%;top:0;transform:translate(-50%,-115%);z-index:150;width:min(460px,100%);pointer-events:none;transition:transform .3s cubic-bezier(.2,.85,.3,1)}
+  .departbar.on{transform:translate(-50%,0);pointer-events:auto}
+  .departbar .dpcard{display:flex;align-items:center;gap:10px;padding:12px 13px 12px 15px;border-radius:0 0 18px 18px;
+    background:linear-gradient(135deg,#047857 0%,#0E7490 55%,#0369A1 100%);color:#fff;
+    box-shadow:0 14px 30px -12px rgba(6,78,59,.75);border-bottom:3px solid #A7F3D0}
+  .departbar .dprows{flex:1 1 auto;min-width:0}
+  .departbar .dprow{display:flex;align-items:flex-start;gap:8px}
+  .departbar .dprow+.dprow{margin-top:7px;padding-top:7px;border-top:1px solid rgba(255,255,255,.22)}
+  .departbar .dpi{font-size:1.375rem;line-height:1.15;flex:0 0 auto}
+  .departbar .dptx{flex:1 1 auto;min-width:0;font-size:.9375rem;font-weight:800;line-height:1.35;letter-spacing:-.01em;word-break:keep-all}
+  .departbar .dptx b{font-weight:900}
+  .departbar .dpwhen{display:inline-block;margin-left:6px;font-size:.75rem;font-weight:900;background:rgba(255,255,255,.24);border-radius:999px;padding:1px 8px;vertical-align:1px;letter-spacing:0}
+  .departbar .dpsub{display:block;font-size:.6875rem;font-weight:700;color:#D1FAE5;margin-top:2px}
+  .departbar .dpx{flex:0 0 auto;align-self:center;border:0;border-radius:10px;background:#fff;color:#047857;font-weight:900;font-size:.75rem;padding:9px 12px;cursor:pointer;white-space:nowrap}
+  html[data-view="driver"] .departbar{display:none}
   /* 🚨 사고·고장 상세 패널 */
   .alpanel{position:fixed;inset:0;z-index:170;display:none}
   .alpanel.open{display:block}
@@ -1767,6 +1819,9 @@
   <div class="abmsg" id="alertBarMsg"></div>
   <button type="button" class="abbtn" id="alertBarBtn" data-act="sirenack" title="사이렌을 끄고 그 차량의 위치·상세를 봅니다">확인</button>
 </div>
+
+<!-- 🌅 고정배차 출근 알림 — 기사님이 「탑승지 출발」을 누르면 관리자 앱에 기사님 이름으로 내려온다 -->
+<div class="departbar" id="departBar" aria-hidden="true" aria-live="assertive"></div>
 
 <!-- ══════════ 사무실 PC 관제판 ══════════ -->
 <main class="pcmain">
@@ -2949,6 +3004,7 @@
     else txt.textContent = '연결 확인 중';
   }
   var delBusy = 0;      /* 지금 몇 건짜리 일괄 삭제가 돌고 있는가 — 0보다 크면 자동 pull() 을 멈춘다 */
+  var delSeq = 0;       /* 일괄 삭제를 시작한 횟수 — 지우기 전에 보낸 목록 요청이 늦게 돌아오면 버린다 */
   function pull(manual){
     /* 여러 건을 연달아 지우는 중이면 새로고침을 멈춘다(2026-12-08 지시).
        지우는 도중에 시트를 다시 받아 오면, 아직 지우지 못한 행이 화면에 되살아난다. */
@@ -2962,8 +3018,12 @@
     if(sync.pending>0 && sync.lastWriteAt && (Date.now() - sync.lastWriteAt) > 30000) sync.pending = 0;
     if(sync.busy || (sync.pending>0 && !manual)) return;
     sync.busy = true; sync.busyAt = Date.now();
+    var seqDel = delSeq;    /* 요청을 보낸 뒤에 일괄 삭제가 시작됐는지 가리는 표식 */
     apiCall({action:'list'}, function(err, d){
       sync.busy = false;
+      /* 지우는 도중이거나, 지우기 전에 보낸 요청이 뒤늦게 돌아왔으면 그 목록은 버린다.
+         그대로 받으면 이미 지운 행이 화면에 되살아난다(2026-12-08 지시). */
+      if(delBusy > 0 || seqDel !== delSeq) return;
       if(err || !d || d.ok !== true){
         var msg = err ? (err.message||'오류') : '응답 오류';
         /* 한 번 실패로 바로 빨간불로 바꾸지 않는다 — 잠깐 끊긴 것일 수 있으니
@@ -2986,6 +3046,7 @@
         /* 주유일보·기사·차량 행은 배차(trips)와 갈라 둔다 — 사무실·관리자 배차 목록에 절대 섞이지 않게 */
         var tri = [], fts = [], fals = [], vhs = [], corpRow = null;
         var prs = {}, finRec = null;
+        var departPrev = departSnap();     /* 🌅 출근 알림 — 새 목록으로 갈아 끼우기 전 상태 */
         d.trips.forEach(function(raw){
           if(isFuelRow(raw)){
             var fr = fuelFromRow(raw);
@@ -3021,6 +3082,7 @@
         if(corpPushPayload && (Date.now() - corpPushAt) > 60000) corpSync(corpPushPayload, true);   /* 못 올린 회사 정보 재전송 */
         if(ROLE !== 'driver') payMerge();
         save();
+        departCheck(departPrev, tri);      /* 🌅 고정배차가 새로 「탑승지 출발」을 눌렀으면 알림 */
       }
       sync.ok = true; sync.err = ''; sync.at = new Date();
       paintSync();
@@ -3343,6 +3405,7 @@
     var total = ids.length, done = 0, okN = 0, failIds = [];
     var onPaint = opts.onPaint || function(){};
     delBusy++;
+    delSeq++;               /* 이 전에 보낸 목록 요청은 지금부터 무효 */
     function one(id, tries, cb){
       apiCall({action:'delete', payload:JSON.stringify({id:id})}, function(err, d){
         if(!err && d && d.ok === true){ cb(true); return; }
@@ -3689,11 +3752,15 @@
   }
   function fixStatePill(t){
     var s = fixCrewState(t);
-    var lab = (s === 'on') ? '출근' : (s === 'off' ? '퇴근' : '대기');
+    var k = stKey(t.status);
+    var sub = (s === 'on') ? (k === 'pickup_go' ? '탑승지 출발' : '운행 중')
+            : (s === 'off' ? '운행종료' : '미출발');
+    var lab = '<span class="hd"><span class="led" aria-hidden="true"></span><b>'+
+              (s === 'on' ? '출근' : (s === 'off' ? '퇴근' : '대기'))+'</b></span><i>'+sub+'</i>';
     var tip = (s === 'on') ? '기사님이 「탑승지 출발」을 눌렀습니다'
             : (s === 'off' ? '기사님이 「운행종료」까지 마쳤습니다' : '기사님이 아직 누르지 않았습니다');
-    var al = (isAlertStatus(stKey(t.status)))
-      ? '<span class="fst al" title="사고·고장을 알렸습니다">'+(stKey(t.status)==='accident'?'🚨':'🔧')+'</span>' : '';
+    var al = (isAlertStatus(k))
+      ? '<span class="fst al" title="사고·고장을 알렸습니다">'+(k==='accident'?'🚨':'🔧')+'</span>' : '';
     return '<span class="fst '+s+'" title="'+tip+'">'+lab+'</span>'+al;
   }
   function fixRouteHTML(t){
@@ -3762,7 +3829,9 @@
         (canDel ? ('<td class="cx"><input type="checkbox" data-fixsel="1" data-id="'+esc(t.id)+'"'+(fixSel[t.id]?' checked':'')+
           ' aria-label="'+esc((t.date+' '+(t.time||'')+' '+(t.driver||'')).trim())+' 고정배차 선택"></td>') : '')+
         '<td class="ctime">'+esc(t.time||'—')+'</td>'+
-        '<td class="cdrv"><b>'+esc(t.driver||'기사 미정')+'</b><span>'+esc(t.busNo||'차량 미정')+(t.busType?' · '+esc(t.busType):'')+'</span></td>'+
+        '<td class="cdrv"><b>'+esc(t.busNo||'차량 미정')+' · '+esc(String(t.driver||'').trim()||'기사 미정')+'</b>'+
+          (t.busType?'<span>'+esc(t.busType)+'</span>':'')+
+          '<span class="cdrrt">'+esc(routeText(t)||'노선 미입력')+'</span></td>'+
         '<td class="crt">'+fixRouteHTML(t)+'</td>'+
         '<td class="cst" '+stcls+'>'+fixStatePill(t)+'</td>'+
       '</tr>';
@@ -3771,9 +3840,9 @@
     body.innerHTML =
       '<table class="fxtbl"><thead><tr>'+
         (canDel ? '<th class="cx"><span class="sr" hidden>선택</span></th>' : '')+
-        '<th class="ctime">출발</th><th class="cdrv">기사님 · 차량</th><th class="crt">노선 (출발 → 도착 → 회차)</th><th class="cst">상태</th>'+
+        '<th class="ctime">출발</th><th class="cdrv">차량번호 · 기사님</th><th class="crt">노선 (출발 → 도착 → 회차)</th><th class="cst">상태</th>'+
       '</tr></thead><tbody>'+rows+'</tbody></table>'+
-      '<div class="fxfoot">출근 = 기사님이 「탑승지 출발」을 누른 상태 · 퇴근 = 「운행종료」까지 마친 상태 · 대기 = 아직 누르지 않은 상태.<br>사무실 배차 입력에서 「↻ 고정배차 (주5일 · 주말/공휴일 제외)」로 등록한 통근·셔틀 배차만 모았습니다.</div>';
+      '<div class="fxfoot"><b style="color:#15803D">초록 · 출근</b> = 기사님이 「탑승지 출발」 이후(운행 중) · <b style="color:#334155">회색 · 퇴근</b> = 「운행종료」까지 마친 상태 · <b style="color:#94A3B8">흰색 · 대기</b> = 아직 누르지 않은 상태.<br>사무실 배차 입력에서 「↻ 고정배차 (주5일 · 주말/공휴일 제외)」로 등록한 통근·셔틀 배차만 모았습니다.</div>';
   }
   function openFix(){
     paintFixBtn();
@@ -3909,7 +3978,143 @@
     if(ROLE === 'driver') return;
     siren.armed = true;
     sirenSync();
+    departArm();
   }, true);
+
+  /* ══════════ 🌅 고정배차 「탑승지 출발」 = 출근 알림 — 관리자 앱(/admin/) 전용 ══════════
+     기사님이 고정배차에서 「탑승지 출발」을 누르면(일어나서 출근한다는 뜻), 관리자 폰에
+     기사님 이름으로 배너가 내려오고 「딩-동-댕!」 차임벨 직후 "○○ 기사님 출근!"을 소리로 말한다.
+     · 소리는 사고·고장 사이렌(경찰차·민방위)과 확실히 구분되게 짧고 맑은 종소리 3음.
+     · 첫 터치 전에는 브라우저가 소리를 막으므로 사고·고장 사이렌과 같은 AudioContext
+       를 함께 쓴다(pointerdown 에서 잠금 해제).
+     · 페이지를 처음 열 때 이미 출근이던 배차는 울리지 않고, 연 뒤에 새로 바뀐 것만 울린다. */
+  var depart = {ready:false, armed:false, hideT:null, last:{}};
+  var DEPART_TONES = [[659.25,0],[783.99,0.21],[1046.50,0.42]];     /* E5 → G5 → C6 맑은 3음 */
+  function departCtx(){
+    var ctx = sirenCtx();
+    if(!ctx) return null;
+    try{ if(ctx.state === 'suspended') ctx.resume(); }catch(e){}
+    return ctx;
+  }
+  /* 한 번 울림 — 종소리처럼 여림표(엔벨로프)를 주고 배음을 살짝 겹친다 */
+  function departChime(){
+    var ctx = departCtx();
+    if(!ctx) return;
+    var t0 = ctx.currentTime + 0.02;
+    DEPART_TONES.forEach(function(tn){
+      var st = t0 + tn[1];
+      try{
+        var osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.value = tn[0];
+        g.gain.setValueAtTime(0.0001, st);
+        g.gain.exponentialRampToValueAtTime(0.22, st + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, st + 0.46);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(st); osc.stop(st + 0.5);
+        var o2 = ctx.createOscillator(), g2 = ctx.createGain();
+        o2.type = 'triangle'; o2.frequency.value = tn[0] * 2;
+        g2.gain.setValueAtTime(0.0001, st);
+        g2.gain.exponentialRampToValueAtTime(0.055, st + 0.02);
+        g2.gain.exponentialRampToValueAtTime(0.0001, st + 0.32);
+        o2.connect(g2); g2.connect(ctx.destination);
+        o2.start(st); o2.stop(st + 0.36);
+      }catch(e){}
+    });
+  }
+  function departSound(list){
+    if(!depart.armed) return;            /* 첫 터치 전에는 브라우저가 소리를 막는다 */
+    departChime();
+    setTimeout(function(){ departSpeak(list); }, 280);   /* 「딩-동-댕!」 직후 기사님 이름을 말로 */
+  }
+  /* 기사님 이름을 한국어 음성으로 — "이재명 기사님 출근!"
+     이름이 없으면 "차량 8433 기사님 출근!". speechSynthesis 가 없는 브라우저면 조용히 건너뛴다. */
+  function departSpeak(list){
+    try{
+      var SS = window.speechSynthesis, Utter = window.SpeechSynthesisUtterance;
+      if(!SS || !Utter) return;
+      var say = (list||[]).slice(0,3).map(function(t){
+        var nm = String((t && t.driver) || '').trim();
+        if(nm) return nm+' 기사님 출근!';
+        var bus = String((t && t.busNo) || '').trim();
+        return '차량 '+(bus || '번호 미정')+' 기사님 출근!';
+      }).join(' ');
+      if(!say) return;
+      try{ SS.cancel(); }catch(e){}          /* 여러 명이 한꺼번에 출근해도 밀리지 않게 */
+      var u = new Utter(say);
+      u.lang = 'ko-KR';
+      u.rate = 1.0;
+      u.pitch = 1.02;
+      u.volume = 1;
+      SS.speak(u);
+    }catch(e){}
+  }
+  function hmOfISO(iso){
+    if(!iso) return '';
+    var d = new Date(iso);
+    if(isNaN(d.getTime())) return '';
+    return pad2(d.getHours())+':'+pad2(d.getMinutes());
+  }
+  /* 새로 받은 목록과 바로 앞 목록을 비교해 '출근'으로 새로 바뀐 고정배차를 찾는다.
+     prev[id] = 1 이면 그 전에 이미 출근(탑승지 출발 이후)이였던 배차다. */
+  function departCheck(prev, list){
+    if(ROLE !== 'admin') return;
+    /* 첫 로드에서 이미 출근이던 배차는 울리지 않는다 — 이제부터 바뀌는 것만 본다 */
+    if(!depart.ready){ depart.ready = true; return; }
+    var hits = [];
+    (list||[]).forEach(function(t){
+      if(!isFixedTrip(t)) return;
+      var k = stKey(t.status);
+      if(isAlertStatus(k)) return;                      /* 사고·고장은 빨간 경고판·사이렌이 알린다 */
+      if(tripStep(t) < 1) return;                       /* 아직 「탑승지 출발」을 누르지 않았다 */
+      if(prev[String(t.id)] === 1) return;              /* 이미 출근이던 배차는 그대로 둔다 */
+      if((Date.now() - (depart.last[String(t.id)]||0)) < 60000) return;   /* 같은 배차 중복 알림 방지 */
+      depart.last[String(t.id)] = Date.now();
+      hits.push(t);
+    });
+    if(!hits.length) return;
+    departShow(hits);
+    departSound(hits);
+  }
+  /* 바로 앞 목록의 '출근했는가'만 기록 — 새 목록으로 갈아 끼우기 전에 찍어 둔다 */
+  function departSnap(){
+    var out = {};
+    (trips||[]).forEach(function(t){
+      out[String(t.id)] = isFixedTrip(t) && tripStep(t) >= 1 ? 1 : 0;
+    });
+    return out;
+  }
+  function departShow(list){
+    var box = document.getElementById('departBar');
+    if(!box) return;
+    var rows = list.slice(0,3).map(function(t){
+      var when = hmOfISO(t.startedAt) || String(t.time||'');
+      var rt = routeText(t) || '';
+      return '<div class="dprow"><span class="dpi" aria-hidden="true">🌅</span>'+
+        '<div class="dptx"><b>'+esc(String(t.busNo||'').trim())+' '+esc(String(t.driver||'').trim()||'기사')+' 기사님 출근!</b>'+
+        (when ? '<span class="dpwhen">'+esc(when)+'</span>' : '')+
+        '<span class="dpsub">(탑승지 출발)'+(list.length>3?'':(rt ? (' · '+esc(rt)) : ''))+'</span></div></div>';
+    }).join('') + (list.length>3 ? ('<div class="dprow"><span class="dpi" aria-hidden="true">🌅</span><div class="dptx"><b>외 '+(list.length-3)+'명 더 출근!</b></div></div>') : '');
+    box.innerHTML = '<div class="dpcard"><div class="dprows">'+rows+
+      (depart.armed ? '' : '<span class="dpsub">🔊 소리 알림은 화면을 한 번 누르면 켜집니다</span>')+
+      '</div><button type="button" class="dpx" data-act="departack">확인</button></div>';
+    box.classList.add('on');
+    box.setAttribute('aria-hidden','false');
+    clearTimeout(depart.hideT);
+    depart.hideT = setTimeout(function(){ departHide(); }, 8000);   /* 8초 뒤 저절로 내려간다 */
+    try{ if(navigator.vibrate) navigator.vibrate([130,70,130]); }catch(e){}
+  }
+  function departHide(){
+    if(depart.hideT){ clearTimeout(depart.hideT); depart.hideT = null; }
+    var box = document.getElementById('departBar');
+    if(!box) return;
+    box.classList.remove('on');
+    box.setAttribute('aria-hidden','true');
+  }
+  function departArm(){
+    if(ROLE !== 'admin') return;
+    depart.armed = true;
+    departCtx();                          /* 한 번 건드렸으니 오디오 잠금을 같이 풀어 둔다 */
+  }
   function renderTable(){
     var s = stats(selectedDate);
     var list = sorted(dayTrips(selectedDate).filter(function(t){
@@ -8190,6 +8395,7 @@
     if(act==='alertopen'){ alertPanelOpen(el.dataset.type==='breakdown'?'breakdown':'accident'); return; }
     if(act==='alertclose'){ alertPanelClose(); return; }
     if(act==='sirenack'){ sirenConfirm(); return; }
+    if(act==='departack'){ departHide(); return; }
     if(act==='alert'){
       var alId = el.dataset.id;
       var alType = (el.dataset.type==='accident') ? 'accident' : 'breakdown';
