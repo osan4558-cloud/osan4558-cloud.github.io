@@ -1320,9 +1320,11 @@
   .pcl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;background:#FEFCE8;border:1px solid #FCD34D;border-radius:11px;padding:8px 9px}
   .pcl div{min-width:0}
   .pcl i{display:block;font-style:normal;font-size:.640625rem;font-weight:800;color:var(--faint);white-space:nowrap}
-  .pcl b{display:block;font-size:.9375rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pcl b.cut{color:#B45309}
-  .pcl b.net{color:#047857}
+  .pcl b{display:block;font-size:.875rem;font-weight:600;color:#475569;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pcl b.cut{color:#B45309;font-weight:700}
+  /* 실수령액 — 카드에서 가장 크고 굵게, 진한 흑색 */
+  .pcl b.net{font-size:1.1875rem;font-weight:800;color:#0F172A;letter-spacing:-.03em}
+  .pcl div:last-child i{color:#0F172A;font-weight:800}
   .pcact{display:flex;gap:6px;margin-top:9px}
   .pcact button{flex:1 1 0;height:38px;border-radius:10px;border:1px solid #0F5F58;background:#0F766E;color:#fff;font-size:.8125rem;font-weight:800}
 
