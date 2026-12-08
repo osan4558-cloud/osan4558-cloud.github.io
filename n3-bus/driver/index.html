@@ -1949,7 +1949,6 @@
         fleetMerge();
         corpMerge();
         save();
-        fleetSeedOnce();
       }
       sync.ok = true; sync.err = ''; sync.at = new Date();
       paintSync();
@@ -2132,7 +2131,9 @@
     }
     return key;
   }
-  /* 그 날 배차가 있는 기사 + 등록된 차량·기사 (중복 없이) */
+  /* 기사명 칩 = 사무실 배차담당자가 🚌 기사등록 탭에서 직접 등록한 차량(VEHICLE)만.
+     외부(미등록) 차 배차는 '전체' 목록에 그대로 보이지만 칩에는 끼지 않는다.
+     칩의 숫자는 그 차의 그 날 배차 건수다. */
   function driverRosterOfDay(date){
     var map = {}, out = [], i;
     function put(key, bus, name, n){
@@ -2140,13 +2141,13 @@
       if(map[key]){ if(n) map[key].n += n; return; }
       map[key] = {key:key, bus:bus||'', name:name||'', n:n||0};
     }
-    var day = dayTrips(date);
+    var day = dayTrips(date), cnt = {};
     for(i=0;i<day.length;i++){
       var t = day[i], b = busTail(t.busNo||'');
-      put(driverKeyOf(t), (b.length===4 ? b : ''), t.driver||'', 1);
+      if(b.length===4) cnt[b] = (cnt[b]||0)+1;
     }
     var regs = fleetSorted();
-    for(i=0;i<regs.length;i++) put(regs[i].bus, regs[i].bus, regs[i].driver||'', 0);
+    for(i=0;i<regs.length;i++) put(regs[i].bus, regs[i].bus, regs[i].driver||'', cnt[regs[i].bus]||0);
     for(var k in map){ if(Object.prototype.hasOwnProperty.call(map,k)) out.push(map[k]); }
     out.sort(function(a,b){
       if(a.n && !b.n) return -1;
@@ -3588,11 +3589,9 @@
      (앱스 스크립트를 다시 배포하지 않는다. 액션 add/list/delete 그대로 쓴다.)
      isVehicleRow 로 걸러 배차 목록·달력·엑셀·주유일보에는 절대 섞이지 않는다. */
   var FLEET_KEY = 'n3bus:fleet:v1';
-  var FLEET_SEED_KEY = 'n3bus:fleetSeed:v1';
   var FLEET_TAG = '🚌 기사·차량';
   var fleet = [], fleetRemote = [], fleetOpen = false, fleetEditId = '', fleetDelArm = null, fleetHist = false;
   var fleetTab = 'corp';     /* 'corp' 🏢 회사정보등록(기본) / 'manage' 🚌 기사등록 / 'driver' 기사님 한 사람 배차 */
-  var fleetSeeded = (function(){ try{ return !!(DISK && DISK.getItem(FLEET_SEED_KEY)); }catch(e){ return false; } })();
 
   function fleetNorm(r){
     if(!r) return null;
@@ -3669,52 +3668,14 @@
     fleet = final;
     fleetSaveLocal();
   }
-  /* 장부(지금까지 배차)에 쓰인 차량을 목록으로 — id 를 차량번호로 고정해
-     PC·관리자 폰이 같이 가져와도 같은 차량이 두 줄로 생기지 않는다. */
-  function fleetSeedFromTrips(){
-    var map = {}, i, k, added = 0;
-    for(i=0;i<trips.length;i++){
-      var t = trips[i], b = busTail(t.busNo||'');
-      if(b.length !== 4) continue;
-      var dr = String(t.driver||'').trim(), tp = String(t.busType||'').trim();
-      if(!dr && !tp) continue;
-      var cur = map[b];
-      if(!cur || String(t.date||'') > String(cur.date||'')) map[b] = {bus:b, type:tp, driver:dr, date:String(t.date||'')};
-    }
-    for(k in map){
-      if(!Object.prototype.hasOwnProperty.call(map,k)) continue;
-      if(fleetLookup(k)) continue;
-      var rec = fleetNorm({ id:'VEH-AUTO-'+k, bus:k, type:map[k].type, driver:map[k].driver,
-                            at:new Date().toISOString(), pending:true });
-      if(!rec) continue;
-      fleet.push(rec);
-      added++;
-      fleetSync('add', {trip:fleetWire(rec)}, true);
-    }
-    if(added){ fleetSaveLocal(); if(fleetOpen){ renderFleetList(); } }
-    return added;
-  }
-  /* 처음 한 번은 저절로 — 시트에 이미 쓰인 차량·기사 매핑을 목록에 올린다 */
-  function fleetSeedOnce(){
-    if(fleetSeeded) return;
-    fleetSeeded = true;
-    try{ if(DISK) DISK.setItem(FLEET_SEED_KEY,'1'); }catch(e){}
-    fleetSeedFromTrips();
-  }
-  /* 차량번호 4자리로 차종·기사님 찾기 — 등록 목록 → 지난 배차 순 */
+  /* 차량번호 4자리로 차종·기사님 찾기 — 오직 사무실 배차담당자가 🚌 기사등록 탭에서
+     직접 등록한 차량(VEHICLE)만 본다. 지난 배차 기록에서는 끌어오지 않는다. */
   function fleetMatch(tail){
     var b = busTail(tail);
     if(b.length !== 4) return null;
     var reg = fleetLookup(b);
-    if(reg) return {bus:b, type:reg.type, driver:reg.driver, tel:reg.tel, hist:false};
-    var best = null;
-    for(var i=0;i<trips.length;i++){
-      var t = trips[i];
-      if(busTail(t.busNo)!==b) continue;
-      if(!String(t.driver||'').trim() && !String(t.busType||'').trim()) continue;
-      if(!best || String(t.date||'') > String(best.date||'')) best = t;
-    }
-    return best ? {bus:b, type:String(best.busType||''), driver:String(best.driver||''), tel:'', hist:true} : null;
+    if(reg) return {bus:b, type:reg.type, driver:reg.driver, tel:reg.tel};
+    return null;
   }
   function fleetTip(form, text, cls){
     var el = form ? form.querySelector('[data-fleettip]') : null;
@@ -3729,7 +3690,7 @@
     var drvEl = form.querySelector('[name="driver"]');
     var rec = fleetMatch(tail);
     if(!rec){
-      fleetTip(form, '등록된 차량이 없습니다 · 이대로 배차를 등록하면 기사·차량 입력에 함께 올라갑니다.', 'miss');
+      fleetTip(form, '등록된 차량이 아닙니다 · 차종·기사님은 직접 입력하세요 (등록 목록에는 올라가지 않습니다).', 'miss');
       return;
     }
     var got = [];
@@ -3739,7 +3700,7 @@
     if(rec.driver && drvEl && (!String(drvEl.value||'').trim() || drvEl.dataset.auto==='1')){
       drvEl.value = rec.driver; drvEl.dataset.auto = '1'; drvEl.classList.add('autofill'); got.push(rec.driver+' 기사님');
     }
-    fleetTip(form, '🚌 '+rec.bus+(rec.hist?' · 지난 배차에서':' · 등록된 차량')+' — '+
+    fleetTip(form, '🚌 '+rec.bus+' · 등록된 차량 — '+
       (got.length ? got.join(' · ')+' 자동 입력' : '이미 채워져 있습니다'), 'ok');
   }
   function fleetWire(r){
@@ -3788,7 +3749,7 @@
   function fleetListHTML(){
     var list = fleetSorted();
     if(!list.length){
-      return '<div class="fltempty">아직 등록된 차량이 없습니다.<span>위에서 등록하거나, 아래 <b>기존 배차에서 불러오기</b>를 누르면<br>지금까지 배차에 쓰인 차량·기사가 한 번에 올라옵니다.</span></div>';
+      return '<div class="fltempty">아직 등록된 차량이 없습니다.<span>위에서 차량번호 뒤 4자리와 기사님 이름을 넣어 <b>등록</b>해 주세요.<br>여기서 직접 등록한 차량·기사만 배차입력 자동 채움과 기사명 칩에 나옵니다.</span></div>';
     }
     return list.map(function(r){
       var armed = (fleetDelArm === r.id);
@@ -3899,7 +3860,6 @@
       '<div class="fltsec">'+
         '<h3 class="fltsech">등록된 차량 <span id="fleetCount">'+fleet.length+'대</span></h3>'+
         '<div id="fleetList">'+fleetListHTML()+'</div>'+
-        '<button type="button" class="fltimport" data-act="fleetimport">📋 기존 배차에서 불러오기 — 지금까지 배차에 쓰인 차량</button>'+
       '</div>';
   }
   function openFleet(){
@@ -3969,11 +3929,6 @@
     toast('차량을 목록에서 지웠습니다.');
     fleetSync('delete', {id:id}, true);
   }
-  function fleetImport(){
-    var added = fleetSeedFromTrips();
-    renderFleet();
-    toast(added ? (added+'대 차량을 장부에서 가져왔습니다.') : '장부에서 새로 가져올 차량이 없습니다. 이미 다 등록돼 있습니다.');
-  }
   /* 기사님 한 사람 배차 내역 열기 — 모달이 닫혀 있으면 열고 바로 그 화면으로 */
   function openFleetDriver(bus, name){
     var m = document.getElementById('fleetModal');
@@ -3993,12 +3948,12 @@
     renderFleet();
     var b = document.getElementById('fleetBody'); if(b) b.scrollTop = 0;
   }
-  /* 새 배차를 등록할 때 — 관리 목록에 없는 차량이면 조용히 함께 등록 */
+  /* 사무실에서 명시적으로 '등록'을 누를 때만 — 관리 목록에 차량을 올린다 */
   function fleetAddQuiet(bus, type, driver){
     var b = busTail(bus||'');
     if(b.length !== 4 || !String(driver||'').trim()){ toast('차량번호와 기사님 이름이 있어야 등록합니다.'); return false; }
     if(fleetLookup(b)){ toast('이미 등록된 차량입니다.'); return false; }
-    var rec = fleetNorm({ id:'VEH-AUTO-'+b, bus:b, type:type, driver:driver, at:new Date().toISOString(), pending:true });
+    var rec = fleetNorm({ id:'VEH-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase(), bus:b, type:type, driver:driver, at:new Date().toISOString(), pending:true });
     if(!rec) return false;
     fleet.push(rec);
     fleetSaveLocal();
@@ -4538,8 +4493,8 @@
       applyStatusFields(byId(newId), data.status || 'none');
       toast('배차를 등록했습니다. 상황판에서 확인하세요.');
       flashId = newId;
-      /* 관리 목록에 없는 차량이면 조용히 함께 등록 — 다음부터 4자리만 치면 채워진다 */
-      fleetAddQuiet(data.busNo, data.busType, data.driver);
+      /* 미등록(외부) 차량이어도 등록 목록에 저절로 올리지 않는다 —
+         목록은 사무실 배차담당자가 🚌 기사등록 탭에서 직접 등록한 차량만 담는다. */
     }
     selectedDate = data.date;
     if(data.mgrTel){
@@ -5211,7 +5166,6 @@
       setTimeout(function(){ if(fleetDelArm===vId){ fleetDelArm=null; renderFleetList(); } }, 5000);
       return;
     }
-    if(act==='fleetimport'){ fleetImport(); return; }
     if(act==='corpsave'){ corpSubmit(); return; }
     if(act==='closesheet'){ closeSheet(); return; }
     if(act==='mbedit'){ openSheet(el.dataset.id); return; }
