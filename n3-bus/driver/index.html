@@ -4441,7 +4441,7 @@
     rev = Math.max(0, payRound(rev));
     return { id:FIN_ID, date:'FINANCE', time:'', route:FIN_TAG, busNo:'', busType:'', driver:'',
       status:'finance', pay:0,
-      memo:'월 고정매출 ' + fmtWon(rev) + '원 · 월 고정비 ' + fmtWon(n) + '원',
+      memo:'월 고정매출 ' + fmtWon(rev) + '원',
       startedAt:at, arrivedAt:'',
       stops:[{kind:'finance', fixed:n, fixedRev:rev, at:at}] };
   }
@@ -4538,21 +4538,18 @@
     groups.forEach(function(g){ gross += g.gross; cut += g.cut; net += g.net; });
     var fuelList = payFuelOf(m);
     fuelList.forEach(function(r){ fuelSum += (fuelCostOf(r)||0); });
-    var fixed = (useDraft && payFixedDraft != null) ? payFixedDraft : payFixed;
-    fixed = Math.max(0, payRound(fixed));
     /* 월 고정매출 — 통근·셔틀처럼 배차 건수와 별도로 매달 들어오는 계약 정액 */
     var fixedRev = (useDraft && payFixedRevDraft != null) ? payFixedRevDraft : payFixedRev;
     fixedRev = Math.max(0, payRound(fixedRev));
-    /* 자료가 하나도 없는 달(앱을 쓰기 전 달)에 고정비만 적자가 되면 없는 장부를 만드는 셈이라 0으로 둔다 */
-    var hasAny = list.length > 0 || fuelList.length > 0 || fixedRev > 0;
-    groups.forEach(function(g){ if(g.gross) hasAny = true; });
-    if(!hasAny) fixed = 0;
     /* 운송매출(월 매출) = 건별 배차 운임 + 월 고정매출 */
     var revenue = fare + fixedRev;
+    /* 고정관리비(차량 할부·리스·보험·사무실 관리비)는 뺐다 — 이 앱은 '기사관리·배차 앱'이지 회계 앱이 아니다(2026-12-08 지시).
+       그래서 총 지출 = 급여·수당 + 보험료·공제(소득세 포함) + 차량유지비(주유) 뿐이다. */
+    var expense = gross + fuelSum;
     return { month:m, trips:list, fuel:fuelList, groups:groups,
-             fare:fare, fixedRev:fixedRev, revenue:revenue, fuelCost:fuelSum, fixed:fixed,
+             fare:fare, fixedRev:fixedRev, revenue:revenue, fuelCost:fuelSum, fixed:0,
              payrollGross:gross, payrollCut:cut, payrollNet:net,
-             expense:gross + fuelSum + fixed, net:revenue - (gross + fuelSum + fixed) };
+             expense:expense, net:revenue - expense };
   }
   /* 회계장부 '공제' 줄에 붙는 말 — 스페아는 소득세, 정직원은 4대보험 */
   function payCutLabel(r){
@@ -4582,8 +4579,6 @@
     });
     if(o.fixedRev) rows.push({ d:last, order:0.5, kind:'수입', acct:'월 고정매출',
       label:'통근·셔틀·계약 정액 (배차 건수 외 월 고정)', amount:o.fixedRev });
-    if(o.fixed) rows.push({ d:last, order:4, kind:'지출', acct:'고정관리비',
-      label:'월 고정관리비 (차량 할부·리스·보험·사무실 관리비)', amount:-o.fixed });
     rows.sort(function(a,b){
       var x = String(a.d), y = String(b.d);
       if(x !== y) return x < y ? -1 : 1;
@@ -4598,7 +4593,7 @@
     o.groups.forEach(function(g){ if(g.rec && g.rec.spare) spareN++; });
     return '<div class="payk rev"><i>운송매출 (월 매출)</i><b>'+money(o.revenue)+'원</b><span>배차 '+o.trips.length+'건'+(o.fixedRev ? ' · 고정매출 포함' : '')+'</span></div>'+
       '<div class="payk lab"><i>급여·수당 + 보험료·공제'+(spareN ? '·소득세' : '')+'</i><b>'+money(o.payrollGross)+'원</b><span>기사 '+o.groups.length+'명'+(spareN ? (' (스페아 '+spareN+'명 · 소득세 3.3%)') : '')+' · 실수령 '+money(o.payrollNet)+'</span></div>'+
-      '<div class="payk cost"><i>차량유지비 + 고정관리비</i><b>'+money(o.fuelCost+o.fixed)+'원</b><span>차량유지비 '+money(o.fuelCost)+' · 고정관리비 '+money(o.fixed)+'</span></div>'+
+      '<div class="payk cost"><i>차량유지비 (주유)</i><b>'+money(o.fuelCost)+'원</b><span>주유 '+o.fuel.length+'건</span></div>'+
       '<div class="payk net'+(o.net<0?' neg':'')+'"><i>당기순이익</i><b class="'+(o.net<0?'neg':'pos')+'">'+(o.net<0?'-':'')+money(Math.abs(o.net))+'원</b><span>운송매출 − 총 지출</span></div>';
   }
   function payFixedHTML(o){
@@ -4606,13 +4601,10 @@
       return '<div class="payfix two">'+
         '<div class="fx"><b>월 고정매출</b><span>통근·셔틀처럼 배차 건수와 별도로 매달 들어오는 계약 정액</span>'+
           '<div class="inp"><input type="text" inputmode="numeric" id="payFixedRev" data-payf="fixedRev" value="'+money(o.fixedRev)+'" aria-label="월 고정매출 (원)"><span class="won">원</span></div></div>'+
-        '<div class="fx"><b>고정관리비 · 월 고정비</b><span>차량 할부·리스 · 보험 · 사무실 관리비(모든 달에 같이 적용)</span>'+
-          '<div class="inp"><input type="text" inputmode="numeric" id="payFixed" data-payf="fixed" value="'+money(o.fixed)+'" aria-label="월 고정비 (원)"><span class="won">원</span></div></div>'+
-        '<button type="button" data-act="payfixedsave">고정매출·고정비 저장</button></div>';
+        '<button type="button" data-act="payfixedsave">고정매출 저장</button></div>';
     }
     return '<div class="payfix two">'+
       '<div class="fx"><b>월 고정매출</b><span>통근·셔틀·계약 정액</span><div class="ro">'+money(o.fixedRev)+'원</div></div>'+
-      '<div class="fx"><b>고정관리비 · 월 고정비</b><span>차량 할부·리스·보험·사무실 관리비</span><div class="ro">'+money(o.fixed)+'원</div></div>'+
     '</div>';
   }
   function payLedgerHTML(o){
@@ -4632,7 +4624,7 @@
       '<tbody>'+body+'</tbody>'+
       '<tfoot>'+
         '<tr><td colspan="4">총 수입 — 운송매출 (배차 운임 '+money(o.fare)+(o.fixedRev ? ' + 월 고정매출 '+money(o.fixedRev) : '')+')</td><td class="n in">'+money(o.revenue)+'</td></tr>'+
-        '<tr><td colspan="4">총 지출 — 급여·수당 '+money(o.payrollNet)+' + 보험료·공제 '+money(o.payrollCut)+' + 차량유지비 '+money(o.fuelCost)+' + 고정관리비 '+money(o.fixed)+'</td><td class="n out">'+(o.expense ? ('-'+money(o.expense)) : money(0))+'</td></tr>'+
+        '<tr><td colspan="4">총 지출 — 급여·수당 '+money(o.payrollNet)+' + 보험료·공제·소득세 '+money(o.payrollCut)+' + 차량유지비 '+money(o.fuelCost)+'</td><td class="n out">'+(o.expense ? ('-'+money(o.expense)) : money(0))+'</td></tr>'+
         '<tr class="net"><td colspan="4">당기순이익 (운송매출 − 총 지출)</td><td class="n '+(o.net<0?'neg':'pos')+'">'+(o.net<0?'-':'')+money(Math.abs(o.net))+'</td></tr>'+
       '</tfoot></table></div>';
   }
@@ -4910,13 +4902,12 @@
   }
   function paySaveFixed(){
     if(!payIsEditor()) return;
-    var n = (payFixedDraft != null) ? payFixedDraft : payFixed;
     var rv = (payFixedRevDraft != null) ? payFixedRevDraft : payFixedRev;
-    payFixed = Math.max(0, payRound(n));
+    payFixed = 0;                    /* 고정관리비는 더 이상 쓰지 않는다 — 시트에 남은 값도 0으로 지운다 */
     payFixedRev = Math.max(0, payRound(rv));
     payFixedDraft = null; payFixedRevDraft = null;
     paySaveLocal();
-    toast('이 달 고정매출·고정비를 저장했습니다.');
+    toast('이 달 월 고정매출을 저장했습니다.');
     payMsg('구글 장부에 저장하는 중…');
     renderPay();
     apiCall({action:'add', payload:JSON.stringify({trip:finWire(payFixed, payFixedRev)})}, function(err, d){
@@ -4934,7 +4925,7 @@
     var F = '#,##0';
     var s1 = [
       ['n3 버스 · 매출현황 · 회계장부 ('+monthLabel(m)+')'],
-      ['내려받은 시각 '+xlsxNow()+' · 구글 시트 「n3 버스 실시간 배차 장부」 기준 · 4대보험 기본 '+PAY_RATE+'% (국민연금 4.5 + 건강 3.545 + 장기요양 0.459 + 고용 0.9)'],
+      ['내려받은 시각 '+xlsxNow()+' · 구글 시트 「n3 버스 실시간 배차 장부」 기준 · 정직원 4대보험 '+PAY_RATE+'% (국민연금 4.5 + 건강 3.545 + 장기요양 0.459 + 고용 0.9) · 스페아 소득세 3.3%'],
       [],
       ['계정과목','금액 (원)','비고'],
       ['운송매출', o.revenue, '배차 운임 '+o.fare+'원(배차 '+o.trips.length+'건) + 월 고정매출 '+o.fixedRev+'원'],
@@ -4942,8 +4933,7 @@
       ['급여·수당', o.payrollNet, '기사 실수령 합계 · 기사 '+o.groups.length+'명'],
       ['보험료·공제', o.payrollCut, '정직원 4대보험(기본급 기준) + 스페아 소득세 3.3%(총 지급액 기준) — 급여·수당과 합치면 총지급 '+o.payrollGross+'원'],
       ['차량유지비', o.fuelCost, '주유 '+o.fuel.length+'건'],
-      ['고정관리비', o.fixed, '차량 할부·리스·보험·사무실 관리비'],
-      ['총 지출', o.expense, '급여·수당 + 보험료·공제 + 차량유지비 + 고정관리비'],
+      ['총 지출', o.expense, '급여·수당 + 보험료·공제·소득세 + 차량유지비'],
       ['당기순이익', o.net, '운송매출 − 총 지출'],
       [],
       ['최근 6개월 매출·당기순이익'],
@@ -4955,20 +4945,20 @@
     });
     var ws1 = XLSX.utils.aoa_to_sheet(s1);
     ws1['!cols'] = [{wch:26},{wch:16},{wch:52},{wch:18}];
-    ws1['!merges'] = [{s:{r:0,c:0},e:{r:0,c:3}},{s:{r:1,c:0},e:{r:1,c:3}},{s:{r:13,c:0},e:{r:13,c:3}}];
-    [4,5,6,7,8,9,10,11].forEach(function(r){ xlsxSetZ(ws1, r, 1, F); });
-    for(var i=0;i<6;i++){ xlsxSetZ(ws1, 15+i, 3, F); }
+    ws1['!merges'] = [{s:{r:0,c:0},e:{r:0,c:3}},{s:{r:1,c:0},e:{r:1,c:3}},{s:{r:12,c:0},e:{r:12,c:3}}];
+    [4,5,6,7,8,9,10].forEach(function(r){ xlsxSetZ(ws1, r, 1, F); });
+    for(var i=0;i<6;i++){ xlsxSetZ(ws1, 14+i, 3, F); }
 
     var rows = payLedgerRows(o);
     var s2 = [
       ['n3 버스 · 회계장부 ('+monthLabel(m)+')'],
-      ['날짜 · 구분(수입/지출) · 계정과목 · 내역 · 금액 — 운송매출(배차 운임+월 고정매출)·급여·수당·보험료·공제·차량유지비·고정관리비를 그대로 옮겼습니다. '+xlsxNow()],
+      ['날짜 · 구분(수입/지출) · 계정과목 · 내역 · 금액 — 운송매출(배차 운임+월 고정매출)·급여·수당·보험료·공제·소득세·차량유지비를 그대로 옮겼습니다. '+xlsxNow()],
       ['날짜','구분','계정과목','내역','금액 (원)']
     ];
     rows.forEach(function(r){ s2.push([r.d, r.kind, r.acct, r.label, r.amount]); });
     s2.push([]);
     s2.push(['','','총 수입 — 운송매출','배차 운임 '+o.fare+' + 월 고정매출 '+o.fixedRev, o.revenue]);
-    s2.push(['','','총 지출','급여·수당 '+o.payrollNet+' + 보험료·공제 '+o.payrollCut+' + 차량유지비 '+o.fuelCost+' + 고정관리비 '+o.fixed, -o.expense]);
+    s2.push(['','','총 지출','급여·수당 '+o.payrollNet+' + 보험료·공제·소득세 '+o.payrollCut+' + 차량유지비 '+o.fuelCost, -o.expense]);
     s2.push(['','','당기순이익','', o.net]);
     var ws2 = XLSX.utils.aoa_to_sheet(s2);
     ws2['!cols'] = [{wch:12},{wch:8},{wch:14},{wch:58},{wch:16}];
@@ -6451,7 +6441,7 @@
   });
 
   document.addEventListener('input', function(e){
-    /* 📊 매출현황 — 급여·고정비 입력칸 */
+    /* 📊 매출현황 — 급여·월 고정매출 입력칸 */
     if(e.target && e.target.dataset && e.target.dataset.payf){ payInput(e.target); return; }
     if(e.target.id==='fuelOdo' || e.target.id==='fuelL' || e.target.id==='fuelUnit'){
       var raw = String(e.target.value);
