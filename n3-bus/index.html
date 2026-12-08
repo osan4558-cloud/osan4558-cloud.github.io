@@ -217,7 +217,7 @@
   .btn.danger.armed{background:var(--danger);border-color:var(--danger);color:#fff}
   .formnote{font-size:.6875rem;font-weight:600;color:#64748B;line-height:1.45;margin-top:7px}
 
-  /* 🔁 고정배차 (주5일 · 주말/공휴일 제외) — 사무실 배차입력 폼 안에서만 */
+  /* ↻ 고정배차 (주5일 · 주말/공휴일 제외) — 사무실 배차입력 폼 안에서만 */
   .fixbox{margin-top:12px;padding-top:11px;border-top:1px dashed var(--line)}
   .fixchk{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:.8125rem;font-weight:800;letter-spacing:-.01em;color:#7C2D12;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:8px 11px;line-height:1.3}
   .fixchk:hover{background:#FFEDD5}
@@ -1842,7 +1842,7 @@
     return m[iso] || '';
   }
 
-  /* ══════════ 🔁 고정배차 (주5일) — 시작일~종료일 사이 '평일만' 골라 낸다 ══════════ */
+  /* ══════════ ↻ 고정배차 (주5일) — 시작일~종료일 사이 '평일만' 골라 낸다 ══════════ */
   function fixDayLabel(iso){
     var d = dateObj(iso);
     return (d.getMonth()+1)+'/'+pad2(d.getDate())+'('+WD[d.getDay()]+')';
@@ -1886,14 +1886,14 @@
     if(ROLE === 'admin' || ROLE === 'driver') return '';
     var start = (t && t.date) || selectedDate || todayISO();
     return '<div class="fixbox" data-fix>'+
-      '<label class="fixchk"><input type="checkbox" class="fixon"><span class="bx" aria-hidden="true">✓</span><span>🔁 고정배차 (주5일 · 주말/공휴일 제외)</span></label>'+
+      '<label class="fixchk"><input type="checkbox" class="fixon"><span class="bx" aria-hidden="true">✓</span><span>↻ 고정배차 (주5일 · 주말/공휴일 제외)</span></label>'+
       '<div class="fixpanel" hidden>'+
         '<div class="fixrow">'+
           '<div class="fixs"><em>시작일 (위 날짜)</em><b data-fixstart>—</b></div>'+
           '<label class="f"><span>종료일</span><input type="date" name="fixEnd" value="'+esc(fixMonthEnd(start))+'" aria-label="고정배차 종료일"></label>'+
         '</div>'+
         '<div class="fixprev" data-fixprev role="status" aria-live="polite"></div>'+
-        '<button type="button" class="btn fixgo" data-act="fixbulk">🔁 고정배차 일괄 등록</button>'+
+        '<button type="button" class="btn fixgo" data-act="fixbulk">↻ 고정배차 일괄 등록</button>'+
       '</div>'+
     '</div>';
   }
@@ -5044,6 +5044,11 @@
         if(gEl) gEl.textContent = money(g.gross)+'원';
         if(cEl) cEl.textContent = (g.cut ? ('-'+money(g.cut)) : money(0))+'원';
         if(nEl) nEl.textContent = money(g.net)+'원';
+        var metaEl = card.querySelector('.pcmeta');
+        if(metaEl){
+          var rr = payDraftFor(g.key);
+          metaEl.textContent = '기본급 '+money(rr.base)+'원 + 추가수당 '+money(rr.perTrip)+'원 = 총 지급액 '+money(g.gross)+'원'+payCutNote(rr, g);
+        }
       });
     }
   }
@@ -5670,7 +5675,7 @@
     };
   }
 
-  /* ══════════ 🔁 고정배차 미리보기 · 일괄 등록 ══════════
+  /* ══════════ ↻ 고정배차 미리보기 · 일괄 등록 ══════════
      배차입력 폼의 날짜를 '시작일'로 보고, 종료일까지 사이에서 붉은 날(토·일·공휴일)을 빼고
      실제로 등록될 평일만 골라 낸다. 등록은 일반 배차 등록과 똑같은 'add' 로 날짜별로 하나씩
      순서대로(되돌림 없이) 저장한다 — 그래야 기사 APP에서도 일반 배차처럼 뜨고 버튼이 다 눌린다. */
@@ -6561,7 +6566,7 @@
   document.addEventListener('change', function(e){
     var el = e.target;
     if(!el) return;
-    /* 🔁 고정배차 — 토글을 켜면 기간 칸이 열리고, 기간을 바꾸면 미리보기를 다시 그린다 */
+    /* ↻ 고정배차 — 토글을 켜면 기간 칸이 열리고, 기간을 바꾸면 미리보기를 다시 그린다 */
     if(el.classList && el.classList.contains('fixon')){
       var fbForm = el.closest ? el.closest('form') : null;
       if(!fbForm) return;
