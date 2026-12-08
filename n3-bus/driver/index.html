@@ -4749,7 +4749,7 @@
           '<td class="n '+(d.net<0?'out':'in')+'">'+(d.net<0?'-':'')+money(Math.abs(d.net))+'</td></tr>';
       }).join('')+'</tbody></table></div>';
     return '<div class="paychart">'+o.join('')+'<div class="lg"><i>월 매출</i><i class="p">순이익</i><i class="n">적자</i></div></div>'+
-      '<div class="payhint">'+monthLabel(first)+' ~ '+monthLabel(last)+' · 막대를 누르면 그 달 회계장부로 바로 넘어갑니다.</div>'+
+      '<div class="payhint">'+monthLabel(first)+' ~ '+monthLabel(last)+' · 막대를 누르면 그 달 기사별 급여로 바로 넘어갑니다.</div>'+
       tbl;
   }
   function payMsg(txt, bad){
