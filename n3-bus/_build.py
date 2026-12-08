@@ -41,12 +41,8 @@ STRIP_FOR_DRIVER = [
     (r"/\* \u26d4 PAYCSS \*/.*?/\* /PAYCSS \*/", ""),
 ]
 
-# 사무실 PC 화면(/office/)에서는 상단 머리의 📊 매출현황 단추를 뺀다 — 매출현황은
-# 아래 '엑셀 자료실'의 매출현황 · 기사별 급여 단추로만 연다(2026-12-08 지시).
-# 관리자 폰 화면(/admin/)에는 그 단추가 있어야 하므로 admin 에서는 남긴다.
-STRIP_FOR_OFFICE = [
-    (r"<!-- \u26d4 HDRPAY -->.*?<!-- /HDRPAY -->", ""),
-]
+# 사무실 PC 화면(/office/)과 관리자 폰(/admin/) 모두 머리의 📊 매출현황·기사별 급여 단추를
+# 그대로 둔다 — 2026-12-08 사용자 요청으로 엑셀 자료실의 정산 단추는 빼고 머리 단추만 쓴다.
 
 HEAD_RE = re.compile(r'<html lang="ko" data-view="(pc|mobile|driver)" data-role="(auto|office|admin|driver)">')
 
@@ -69,9 +65,6 @@ def main() -> None:
         )
         if role == "driver":
             for pat, rep in STRIP_FOR_DRIVER:
-                html = re.sub(pat, rep, html, count=1, flags=re.S)
-        if role == "office":
-            for pat, rep in STRIP_FOR_OFFICE:
                 html = re.sub(pat, rep, html, count=1, flags=re.S)
         out = BASE / role
         out.mkdir(exist_ok=True)
