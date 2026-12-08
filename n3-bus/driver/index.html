@@ -899,7 +899,6 @@
   .fltsech{display:flex;align-items:center;gap:7px;font-size:.9375rem;font-weight:800;letter-spacing:-.02em;margin:0 2px 8px}
   .fltsech span{font-size:.75rem;font-weight:800;color:#C2410C;background:var(--brand-soft);border:1px solid #FED7AA;border-radius:999px;padding:1px 8px}
   .fltrow{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:9px 10px;margin-bottom:7px;box-shadow:var(--sh)}
-  .fltno.com{min-width:44px;font-size:.9375rem;letter-spacing:-.02em;color:#0F172A;background:#EFF6FF;border-color:#BFDBFE;padding:5px 5px}
   .fltno{flex:0 0 auto;min-width:58px;text-align:center;font-size:1.0625rem;font-weight:800;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:#9A3412;background:var(--brand-soft);border:1px solid #FED7AA;border-radius:9px;padding:5px 6px}
   .fltmain{flex:1 1 auto;min-width:0}
   .fltmain b{display:block;font-size:.9375rem;font-weight:800;letter-spacing:-.02em;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1234,7 +1233,7 @@
   <section class="mbkpis" id="mbKpis" aria-label="배차 현황 요약"></section>
   <div class="mbnote" id="mbNote"></div>
   <div class="mbfleet">
-    <button type="button" class="fleetopen lt" data-act="fleetopen" aria-haspopup="dialog" aria-controls="fleetModal"><span aria-hidden="true">🚌</span> 차량·기사·회사</button>
+    <button type="button" class="fleetopen lt" data-act="fleetopen" aria-haspopup="dialog" aria-controls="fleetModal"><span aria-hidden="true">🚌</span> 기사·차량 관리</button>
   </div>
   <div class="mbchips" id="mbChips"></div>
   <div class="drvrow" id="mbDrivers" aria-label="기사별 배차 빠른 선택"></div>
@@ -1259,7 +1258,7 @@
   <div class="fltbk" data-act="fleetclose"></div>
   <div class="fltpanel" role="dialog" aria-modal="true" aria-labelledby="fleetTitle">
     <div class="flthead">
-      <h2 id="fleetTitle"><span aria-hidden="true">🚌</span> 차량·기사·회사 관리</h2>
+      <h2 id="fleetTitle"><span aria-hidden="true">🚌</span> 기사·차량 관리</h2>
       <button type="button" class="fltclose" data-act="fleetclose" aria-label="기사·차량 관리 닫기">닫기 ✕</button>
     </div>
     <div class="fltbody" id="fleetBody"></div>
@@ -1912,7 +1911,7 @@
       }
       if(d.trips instanceof Array){
         /* 주유일보·기사·차량 행은 배차(trips)와 갈라 둔다 — 사무실·관리자 배차 목록에 절대 섞이지 않게 */
-        var tri = [], fts = [], fals = [], vhs = [], cps = [];
+        var tri = [], fts = [], fals = [], vhs = [];
         d.trips.forEach(function(raw){
           if(isFuelRow(raw)){
             var fr = fuelFromRow(raw);
@@ -1923,9 +1922,6 @@
           } else if(isVehicleRow(raw)){
             var vr = fleetFromRow(raw);                /* 🚌 기사·차량 관리 목록 */
             if(vr) vhs.push(vr);
-          } else if(isCompanyRow(raw)){
-            var cr = companyFromRow(raw);              /* 🏢 회사(거래처) 목록 */
-            if(cr) cps.push(cr);
           } else {
             tri.push(normTrip(raw));
           }
@@ -1934,13 +1930,10 @@
         fuelRemote = fts;
         fuelAll = fals;
         fleetRemote = vhs;
-        compRemote = cps;
         if(me) fuelMerge();
         fleetMerge();
-        compMerge();
         save();
         fleetSeedOnce();
-        compSeedOnce();
       }
       sync.ok = true; sync.err = ''; sync.at = new Date();
       paintSync();
@@ -3994,12 +3987,10 @@
       body.innerHTML = fleetDriverHTML();
       return;
     }
-    var tabs = '<div class="flttabs" role="group" aria-label="차량·기사·회사 관리 보기 전환">'+
-      '<button type="button" class="flttab'+(fleetTab==='manage'?' on':'')+'" data-act="fleettab" data-tab="manage" aria-pressed="'+(fleetTab==='manage')+'">🚌 차량·기사</button>'+
+    var tabs = '<div class="flttabs" role="group" aria-label="기사·차량 관리 보기 전환">'+
+      '<button type="button" class="flttab'+(fleetTab==='manage'?' on':'')+'" data-act="fleettab" data-tab="manage" aria-pressed="'+(fleetTab==='manage')+'">🚌 차량 등록·목록</button>'+
       '<button type="button" class="flttab'+(fleetTab==='status'?' on':'')+'" data-act="fleettab" data-tab="status" aria-pressed="'+(fleetTab==='status')+'">🔄 기사 현황</button>'+
-      '<button type="button" class="flttab'+(fleetTab==='company'?' on':'')+'" data-act="fleettab" data-tab="company" aria-pressed="'+(fleetTab==='company')+'">🏢 회사(거래처)</button>'+
     '</div>';
-    if(fleetTab === 'company'){ renderComp(); return; }
     if(fleetTab === 'status'){
       body.innerHTML = tabs + '<div id="fleetStatus">'+fleetStatusHTML()+'</div>';
       return;
@@ -4119,274 +4110,6 @@
     fleetSync('add', {trip:fleetWire(rec)}, true);
     toast('차량 '+b+' · '+String(driver).trim()+' 기사님을 등록했습니다.');
     return true;
-  }
-
-  /* ══════════ 🏢 회사(거래처) ══════════
-     상호 · 사업자번호 · 연락처 · 담당자(인솔자)를 등록해 두고,
-     사무실 배차입력에서 손님(단체) 이름을 고르면 연락처·인솔자가 저절로 채워진다.
-     저장은 ⛽ 주유일보·🚌 기사·차량과 같은 방식 — '배차표' 시트에 date='COMPANY' 한 줄.
-     (앱스 스크립트 재배포 없음. add/list/delete 그대로.)
-     isCompanyRow 로 걸러 배차 목록·달력·엑셀·주유일보에는 절대 섞이지 않는다. */
-  var COMP_KEY = 'n3bus:company:v1';
-  var COMP_SEED_KEY = 'n3bus:companySeed:v1';
-  var COMP_TAG = '🏢 거래처';
-  var comps = [], compRemote = [], compEditId = '', compDelArm = null;
-  var compSeeded = (function(){ try{ return !!(DISK && DISK.getItem(COMP_SEED_KEY)); }catch(e){ return false; } })();
-
-  /* 사업자번호 — 숫자만 넣어도 123-45-67890 으로 보기 좋게 */
-  function bizNo(v){
-    var d = String(v==null?'':v).replace(/[^0-9]/g,'');
-    if(!d) return '';
-    if(d.length === 10) return d.slice(0,3)+'-'+d.slice(3,5)+'-'+d.slice(5);
-    return String(v).trim().slice(0,20);
-  }
-  function compIdOf(name){
-    var s = normName(name), h = 0, i;
-    if(!s) return '';
-    for(i=0;i<s.length;i++){ h = (h*31 + s.charCodeAt(i)) % 2147483647; }
-    return 'COM-'+h.toString(36).toUpperCase();
-  }
-  function companyNorm(r){
-    if(!r) return null;
-    var name = String(r.name!=null ? r.name : (r.company||r.customer||'')).trim().slice(0,40);
-    if(!name) return null;
-    return {
-      id: String(r.id || compIdOf(name) || ('COM-'+String(Date.now()))),
-      name: name,
-      bizno: bizNo(r.bizno!=null ? r.bizno : (r.bizNo||r.biz_no||'')),
-      tel: String(r.tel!=null ? r.tel : (r.phone||'')).trim().slice(0,20),
-      leader: String(r.leader!=null ? r.leader : (r.guide||'')).trim().slice(0,30),
-      at: String(r.at||''), pending: !!r.pending
-    };
-  }
-  function compLoad(){
-    var arr = [];
-    try{ var raw = DISK && DISK.getItem(COMP_KEY); if(raw) arr = JSON.parse(raw); }catch(e){ arr = []; }
-    comps = [];
-    if(arr instanceof Array){ arr.forEach(function(x){ var r = companyNorm(x); if(r){ r.pending = !!x.pending; comps.push(r); } }); }
-  }
-  function compSaveLocal(){ try{ if(DISK) DISK.setItem(COMP_KEY, JSON.stringify(comps)); }catch(e){} }
-  function compById(id){ for(var i=0;i<comps.length;i++){ if(comps[i].id===id) return comps[i]; } return null; }
-  function compLookup(name){
-    var n = normName(name);
-    if(!n) return null;
-    for(var i=0;i<comps.length;i++){ if(normName(comps[i].name) === n) return comps[i]; }
-    return null;
-  }
-  function compSorted(){
-    return comps.slice().sort(function(a,b){ return String(a.name).localeCompare(String(b.name),'ko'); });
-  }
-  function isCompanyRow(t){
-    if(!t) return false;
-    return /^COM-/i.test(String(t.id||'')) || String(t.date||'')==='COMPANY' ||
-           String(t.status||'')==='company' || String(t.route||'').indexOf('거래처')>=0;
-  }
-  function companyFromRow(t){
-    var rec = null;
-    if(t.stops instanceof Array){
-      for(var i=0;i<t.stops.length;i++){
-        var x = t.stops[i];
-        if(x && x.kind==='company'){ rec = x; break; }
-      }
-    }
-    if(!rec && t.memo){ try{ var m = JSON.parse(t.memo); if(m && m.name) rec = m; }catch(e){} }
-    if(!rec) return null;
-    return companyNorm({ id:t.id, name:rec.name, bizno:rec.bizno, tel:rec.tel, leader:rec.leader, at:(rec.at||t.startedAt), pending:false });
-  }
-  function compMerge(){
-    var map = {}, out = [], final = [], seen = {}, i, k;
-    comps.forEach(function(r){ if(r && r.pending) map[r.id] = r; });
-    compRemote.forEach(function(r){ if(r) map[r.id] = r; });
-    for(k in map){ if(Object.prototype.hasOwnProperty.call(map,k)) out.push(map[k]); }
-    for(i=0;i<out.length;i++){
-      var key = normName(out[i].name);
-      if(seen[key]) continue;
-      seen[key] = 1;
-      final.push(out[i]);
-    }
-    comps = final;
-    compSaveLocal();
-  }
-  /* 기존 배차 장부의 손님(단체)·연락처·인솔자를 회사 목록으로 */
-  function compSeedFromTrips(){
-    var added = 0, i, t, nm;
-    for(i=0;i<trips.length;i++){
-      t = trips[i];
-      nm = String(t.customer||'').trim();
-      if(!nm || !String(t.customerPhone||'').trim()) continue;
-      if(compLookup(nm)) continue;
-      var rec = companyNorm({ id:compIdOf(nm), name:nm, tel:t.customerPhone, leader:t.leader||'', at:new Date().toISOString(), pending:true });
-      if(!rec) continue;
-      comps.push(rec);
-      added++;
-      compSync('add', {trip:companyWire(rec)}, true);
-    }
-    if(added){ compSaveLocal(); if(fleetOpen && fleetTab==='company') renderCompList(); }
-    return added;
-  }
-  function compSeedOnce(){
-    if(compSeeded) return;
-    compSeeded = true;
-    try{ if(DISK) DISK.setItem(COMP_SEED_KEY,'1'); }catch(e){}
-    compSeedFromTrips();
-  }
-  function companyWire(r){
-    var memo = '회사 '+r.name+(r.bizno?' · '+r.bizno:'')+(r.tel?' · '+r.tel:'')+(r.leader?' · '+r.leader:'');
-    return {
-      id:r.id, date:'COMPANY', time:'', route:COMP_TAG,
-      busNo:'', busType:'', driver:'', status:'company', pay:0,
-      memo:memo, startedAt:r.at||'', arrivedAt:'',
-      stops:[{kind:'company', name:r.name, bizno:r.bizno||'', tel:r.tel||'', leader:r.leader||'', at:r.at||''}]
-    };
-  }
-  function compSync(action, payload, quiet){
-    var pid = payload && (payload.id || (payload.trip && payload.trip.id));
-    apiCall({action:action, payload:JSON.stringify(payload||{})}, function(err, d){
-      if(err || !d || d.ok!==true){
-        var r = compById(pid);
-        if(r) r.pending = true;
-        compSaveLocal();
-        if(!quiet) toast('폰에는 저장했습니다. 구글 장부는 연결되면 다시 올립니다.');
-        if(fleetOpen && fleetTab==='company') renderCompList();
-        return;
-      }
-      pull();
-    });
-  }
-  function companyDatalistHTML(prefix){
-    var opts = compSorted().map(function(r){
-      return '<option value="'+esc(r.name)+'" label="'+esc([r.tel, r.leader].filter(Boolean).join(' · ')||'거래처')+'"></option>';
-    }).join('');
-    return '<datalist id="'+prefix+'Comps">'+opts+'</datalist>';
-  }
-  /* 손님(단체) 이름을 치면 등록된 회사의 연락처·인솔자를 채운다 */
-  function companyFill(form, name){
-    if(!form) return;
-    var telEl = form.querySelector('[name="customerPhone"]');
-    var ldEl = form.querySelector('[name="leader"]');
-    var tip = form.querySelector('[data-comptip]');
-    var rec = compLookup(name);
-    if(!rec){
-      if(tip){ tip.className = 'fleettip'; tip.textContent = ''; }
-      return;
-    }
-    var got = [];
-    if(rec.tel && telEl && (!String(telEl.value||'').trim() || telEl.dataset.auto==='1')){
-      telEl.value = rec.tel; telEl.dataset.auto = '1'; telEl.classList.add('autofill'); got.push('연락처 '+rec.tel);
-    }
-    if(rec.leader && ldEl && (!String(ldEl.value||'').trim() || ldEl.dataset.auto==='1')){
-      ldEl.value = rec.leader; ldEl.dataset.auto = '1'; ldEl.classList.add('autofill'); got.push(rec.leader);
-    }
-    if(tip){
-      tip.className = 'fleettip ok';
-      tip.textContent = '🏢 '+rec.name+(rec.bizno?' ('+rec.bizno+')':'')+' — '+
-        (got.length ? got.join(' · ')+' 자동 입력' : '이미 채워져 있습니다');
-    }
-  }
-
-  function compFormHTML(){
-    var r = compEditId ? compById(compEditId) : null;
-    return '<div class="fltcard">'+
-      '<h3 class="fltsech">'+(r ? '회사 수정 — '+esc(r.name) : '회사(거래처) 등록')+'</h3>'+
-      '<div class="fltgrid">'+
-        '<label class="f"><span>상호(회사·단체명) <em class="req">필수</em></span><input type="text" id="compName" value="'+esc(r?r.name:'')+'" placeholder="예: ○○초등학교" autocomplete="off" maxlength="40"></label>'+
-        '<label class="f"><span>사업자번호 <em>선택</em></span><input type="text" id="compBiz" value="'+esc(r?r.bizno:'')+'" placeholder="123-45-67890" inputmode="numeric" autocomplete="off" maxlength="20"></label>'+
-      '</div>'+
-      '<div class="fltgrid">'+
-        '<label class="f"><span>연락처 <em class="req">필수</em></span><input type="tel" id="compTel" value="'+esc(r?r.tel:'')+'" placeholder="010-1234-5678" inputmode="tel" autocomplete="off" maxlength="20"></label>'+
-        '<label class="f"><span>담당자(인솔자) <em>선택</em></span><input type="text" id="compLeader" value="'+esc(r?r.leader:'')+'" placeholder="예: 김민수 선생님" autocomplete="off" maxlength="30"></label>'+
-      '</div>'+
-      '<div class="fltacts2">'+
-        '<button type="button" class="btn primary" data-act="compsave">'+(r?'수정 저장':'등록')+'</button>'+
-        (r?'<button type="button" class="btn" data-act="compeditcancel">취소</button>':'')+
-      '</div>'+
-      '<p class="formnote">등록해 두면 배차입력에서 <b>손님(단체) 이름을 고르는 순간 연락처·인솔자가 저절로</b> 채워집니다.</p>'+
-    '</div>';
-  }
-  function compListHTML(){
-    var list = compSorted();
-    if(!list.length){
-      return '<div class="fltempty">아직 등록된 회사(거래처)가 없습니다.<span>위에서 등록하거나, 아래 <b>기존 배차에서 불러오기</b>를 누르면<br>지금까지 배차에 쓰인 손님(단체)·연락처가 한 번에 올라옵니다.</span></div>';
-    }
-    return list.map(function(r){
-      var armed = (compDelArm === r.id);
-      var tel = String(r.tel||'').replace(/[^0-9+]/g,'');
-      return '<div class="fltrow">'+
-        '<div class="fltno com">'+esc((r.name||'').slice(0,2))+'</div>'+
-        '<div class="fltmain"><b>'+esc(r.name)+'</b>'+
-          '<span>'+esc(r.bizno||'사업자번호 없음')+' · '+esc(r.tel||'연락처 없음')+(r.leader?' · '+esc(r.leader):'')+'</span></div>'+
-        '<div class="fltacts">'+
-          (tel?'<a class="fltbtn" href="tel:'+esc(tel)+'" aria-label="'+esc(r.name)+' 연락처로 전화">☎</a>':'')+
-          '<button type="button" class="fltbtn" data-act="compeditset" data-id="'+esc(r.id)+'">수정</button>'+
-          '<button type="button" class="fltbtn del'+(armed?' armed':'')+'" data-act="compdel" data-id="'+esc(r.id)+'">'+(armed?'한 번 더':'삭제')+'</button>'+
-        '</div>'+
-      '</div>';
-    }).join('');
-  }
-  function renderCompList(){
-    var host = document.getElementById('compList');
-    if(host) host.innerHTML = compListHTML();
-    var cnt = document.getElementById('compCount');
-    if(cnt) cnt.textContent = comps.length+'곳';
-  }
-  function renderComp(){
-    var body = document.getElementById('fleetBody');
-    if(!body) return;
-    body.innerHTML =
-      '<div class="flttabs" role="group" aria-label="관리 보기 전환">'+
-        '<button type="button" class="flttab" data-act="fleettab" data-tab="manage">🚌 차량·기사</button>'+
-        '<button type="button" class="flttab" data-act="fleettab" data-tab="status">🔄 기사 현황</button>'+
-        '<button type="button" class="flttab on" data-act="fleettab" data-tab="company" aria-pressed="true">🏢 회사(거래처)</button>'+
-      '</div>'+
-      compFormHTML()+
-      '<div class="fltsec">'+
-        '<h3 class="fltsech">등록된 회사 <span id="compCount">'+comps.length+'곳</span></h3>'+
-        '<div id="compList">'+compListHTML()+'</div>'+
-        '<button type="button" class="fltimport" data-act="compimport">📋 기존 배차에서 불러오기 — 손님(단체)·연락처</button>'+
-      '</div>';
-  }
-  function compSubmit(){
-    var nameEl = document.getElementById('compName'), bizEl = document.getElementById('compBiz');
-    var telEl = document.getElementById('compTel'), ldEl = document.getElementById('compLeader');
-    var name = nameEl ? String(nameEl.value||'').trim().slice(0,40) : '';
-    var biz = bizEl ? bizNo(bizEl.value) : '';
-    var tel = telEl ? String(telEl.value||'').trim().slice(0,20) : '';
-    var leader = ldEl ? String(ldEl.value||'').trim().slice(0,30) : '';
-    if(!name){ if(nameEl){ nameEl.classList.add('bad'); nameEl.focus(); } toast('상호(회사·단체명)를 넣어 주세요.'); return; }
-    if(!tel){ if(telEl){ telEl.classList.add('bad'); telEl.focus(); } toast('연락처를 넣어 주세요.'); return; }
-    var dup = compLookup(name);
-    if(dup && dup.id !== compEditId){
-      compEditId = dup.id;
-      renderComp();
-      toast('이미 등록된 회사입니다. 아래 목록의 '+name+' 칸에서 고쳐 주세요.');
-      return;
-    }
-    var isEdit = !!compEditId;
-    var id = compEditId || compIdOf(name);
-    var rec = companyNorm({ id:id, name:name, bizno:biz, tel:tel, leader:leader, at:new Date().toISOString(), pending:true });
-    if(!rec) return;
-    var idx = -1;
-    for(var i=0;i<comps.length;i++){ if(comps[i].id===id){ idx=i; break; } }
-    if(idx>=0) comps[idx] = rec; else comps.push(rec);
-    compEditId = '';
-    compSaveLocal();
-    renderComp();
-    toast(isEdit ? ('회사 '+name+' 정보를 고쳤습니다.') : ('회사 '+name+'을 등록했습니다. 배차입력에서 이름을 고르면 연락처가 채워집니다.'));
-    compSync('add', {trip:companyWire(rec)});
-  }
-  function compDelete(id){
-    var before = comps.length;
-    comps = comps.filter(function(r){ return r.id!==id; });
-    if(comps.length===before) return;
-    if(compEditId===id) compEditId = '';
-    compSaveLocal(); renderComp();
-    toast('회사를 목록에서 지웠습니다.');
-    compSync('delete', {id:id}, true);
-  }
-  function compImport(){
-    var added = compSeedFromTrips();
-    renderComp();
-    toast(added ? (added+'곳을 기존 배차에서 가져왔습니다.') : '기존 배차에서 새로 가져올 회사가 없습니다. 이미 다 등록돼 있습니다.');
   }
 
   /* ══════════ 실시간 날씨 (Open-Meteo · API 키 없음) ══════════
@@ -4665,12 +4388,10 @@
       '</div>'+
       '<div class="fleettip" data-fleettip aria-live="polite"></div>'+
       fleetDatalistHTML(prefix)+
-      companyDatalistHTML(prefix)+
       '<div class="fgrid">'+
-        '<label class="f"><span>손님(단체) 이름 <em class="req">필수</em></span><input type="text" name="customer" value="'+esc(t.customer||'')+'" placeholder="예: ○○초등학교 6학년" autocomplete="off" list="'+prefix+'Comps"></label>'+
+        '<label class="f"><span>손님(단체) 이름 <em class="req">필수</em></span><input type="text" name="customer" value="'+esc(t.customer||'')+'" placeholder="예: ○○초등학교 6학년" autocomplete="off"></label>'+
         '<label class="f"><span>손님 연락처 <em class="req">필수</em></span><input type="tel" name="customerPhone" value="'+esc(t.customerPhone||'')+'" placeholder="010-1234-5678" inputmode="tel" autocomplete="off"></label>'+
       '</div>'+
-      '<div class="fleettip" data-comptip aria-live="polite"></div>'+
       '<div class="fgrid">'+
         '<label class="f"><span>인솔자 (이름·직함) <em>선택 · 예: 김민수 선생님, 이과장</em></span><input type="text" name="leader" value="'+esc(t.leader||'')+'" placeholder="예: 김민수 선생님" autocomplete="off"></label>'+
         '<label class="f"><span>금액 <em>원</em></span><input type="number" name="pay" value="'+(t.pay||'')+'" placeholder="예: 320000" min="0" step="1000" inputmode="numeric"></label>'+
@@ -4690,7 +4411,7 @@
     var t = editingId ? byId(editingId) : null;
     host.innerHTML =
       '<div class="phead">'+
-      (ROLE==='driver' ? '' : '<button type="button" class="fleetopen" data-act="fleetopen" aria-haspopup="dialog" aria-controls="fleetModal"><span aria-hidden="true">🚌</span> 차량·기사·회사</button>')+
+      (ROLE==='driver' ? '' : '<button type="button" class="fleetopen" data-act="fleetopen" aria-haspopup="dialog" aria-controls="fleetModal"><span aria-hidden="true">🚌</span> 기사·차량 관리</button>')+
       '<h2>배차입력</h2>'+
       (t?'<span class="pbadge edit">수정 중</span>':'')+'</div>'+
       tripFormHTML('pc', t);
@@ -5249,7 +4970,7 @@
     renderDriver();
     if(monthOpen) renderMonth();
     renderFuel();
-    if(fleetOpen){ if(fleetTab==='status') renderFleetStatus(); else if(fleetTab==='driver') renderFleet(); else if(fleetTab==='company') renderCompList(); else renderFleetList(); }
+    if(fleetOpen){ if(fleetTab==='status') renderFleetStatus(); else if(fleetTab==='driver') renderFleet(); else renderFleetList(); }
     tick();
   }
 
@@ -5439,9 +5160,8 @@
     }
     if(act==='fleetsave'){ fleetSubmit(); return; }
     if(act==='fleettab'){
-      var tabN = el.dataset.tab;
-      fleetTab = (tabN==='status') ? 'status' : (tabN==='company' ? 'company' : 'manage');
-      fleetEditId = ''; fleetDelArm = null; compEditId = ''; compDelArm = null;
+      fleetTab = (el.dataset.tab==='status') ? 'status' : 'manage';
+      fleetEditId = ''; fleetDelArm = null;
       renderFleet();
       var tb = document.getElementById('fleetBody'); if(tb) tb.scrollTop = 0;
       return;
@@ -5477,26 +5197,6 @@
       return;
     }
     if(act==='fleetimport'){ fleetImport(); return; }
-    if(act==='compsave'){ compSubmit(); return; }
-    if(act==='compeditcancel'){ compEditId=''; compDelArm=null; renderComp(); return; }
-    if(act==='compeditset'){
-      compEditId = el.dataset.id || '';
-      compDelArm = null;
-      renderComp();
-      var cb = document.getElementById('fleetBody'); if(cb) cb.scrollTop = 0;
-      var cn = document.getElementById('compName');
-      if(cn && window.innerWidth>=960){ try{ cn.focus(); cn.select(); }catch(e){} }
-      return;
-    }
-    if(act==='compdel'){
-      var cId = el.dataset.id;
-      if(compDelArm===cId){ compDelArm=null; compDelete(cId); return; }
-      compDelArm = cId;
-      renderCompList();
-      setTimeout(function(){ if(compDelArm===cId){ compDelArm=null; renderCompList(); } }, 5000);
-      return;
-    }
-    if(act==='compimport'){ compImport(); return; }
     if(act==='closesheet'){ closeSheet(); return; }
     if(act==='mbedit'){ openSheet(el.dataset.id); return; }
     if(act==='togglestops'){
@@ -5543,10 +5243,6 @@
         renderAll();
         remoteWrite('stop', {id:el.dataset.id, stops:wireStops(t)});
       }
-      return;
-    }
-    if(el.name==='customer' && el.closest('form') && String(el.value||'').trim()){
-      companyFill(el.closest('form'), el.value);
       return;
     }
     if(el.name==='busNo' && el.closest('form') && String(el.value||'').length===4){
@@ -5626,21 +5322,6 @@
       if(bClean.length===4) fleetFill(bForm, bClean); else fleetTip(bForm, '');
       return;
     }
-    /* 🏢 손님(단체) 이름을 고르면 등록된 회사의 연락처·인솔자를 채운다 */
-    if(e.target.name === 'customer' && e.target.closest && e.target.closest('form')){
-      var cForm = e.target.closest('form');
-      if(e.target.classList) e.target.classList.remove('bad');
-      var cName = String(e.target.value||'').trim();
-      if(cName) companyFill(cForm, cName);
-      else { var ctip = cForm.querySelector('[data-comptip]'); if(ctip){ ctip.className='fleettip'; ctip.textContent=''; } }
-      return;
-    }
-    if(e.target.name==='customerPhone' || e.target.name==='leader'){
-      if(e.target.dataset && e.target.dataset.auto==='1'){
-        delete e.target.dataset.auto;
-        if(e.target.classList) e.target.classList.remove('autofill');
-      }
-    }
     /* 차종·기사님 이름을 손으로 고치면 더는 자동 입력으로 보지 않는다 */
     if(e.target.name==='busType' || e.target.name==='driver'){
       if(e.target.dataset && e.target.dataset.auto==='1'){
@@ -5680,7 +5361,6 @@
   applyUrlMe();
   fuelLoad();
   fleetLoad();
-  compLoad();
   wxLoadCache();
   autoView();
   renderFormPC();
