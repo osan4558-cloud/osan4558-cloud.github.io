@@ -4189,13 +4189,12 @@
     });
   }
   /* 헤더·제목에 상호 표시 (/office/ · /admin/ · /driver/ 공통) */
+  var BASE_TITLE = document.title;   /* 역할별 원래 제목 — 회사 정보를 지우면 이리로 돌아온다 */
   function paintCorp(){
     var el = document.getElementById('brandCorp');
     var nm = (corp && corp.name) ? corp.name : '';
     if(el){ el.textContent = nm ? '· '+nm : ''; el.classList.toggle('on', !!nm); }
-    if(nm){
-      document.title = 'N3 버스 · ' + nm;
-    }
+    document.title = nm ? ('N3 버스 · ' + nm) : BASE_TITLE;
   }
   function corpSummaryText(){
     if(!corp || !corp.name) return '';
