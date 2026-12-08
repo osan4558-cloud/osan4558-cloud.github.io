@@ -942,6 +942,19 @@
   .drvchip:hover{border-color:var(--brand)}
   .drvall{display:inline-flex;align-items:center;gap:4px;height:29px;padding:0 10px;border-radius:999px;border:1px dashed #FDBA74;background:var(--brand-soft);color:#9A3412;font-size:.71875rem;font-weight:800;white-space:nowrap}
   .drvcell{cursor:pointer}
+  /* 🗑️ 배차 선택 삭제 — 체크박스 줄과 선택 삭제 버튼 */
+  .selcol{width:34px}
+  .selth{text-align:center}
+  .seltd{text-align:center;padding-left:4px;padding-right:0 !important}
+  .selbox{width:21px;height:21px;accent-color:#C2410C;cursor:pointer;vertical-align:middle}
+  .bulkbar{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
+  .bulkall{display:inline-flex;align-items:center;height:29px;padding:0 10px;border-radius:999px;border:1px solid #CBD5E1;background:#fff;color:var(--ink2);font-size:.71875rem;font-weight:800;white-space:nowrap}
+  .bulkall:hover{border-color:var(--brand)}
+  .bulkdel{display:inline-flex;align-items:center;gap:5px;height:29px;padding:0 12px;border-radius:999px;border:1px solid #FECACA;background:#FEF2F2;color:#B91C1C;font-size:.71875rem;font-weight:800;white-space:nowrap}
+  .bulkdel:disabled{opacity:.45;border-color:#E2E8F0;background:#F8FAFC;color:#94A3B8}
+  .bulkdel.on:not(:disabled){background:var(--danger);border-color:var(--danger);color:#fff}
+  .mcsel{display:flex;align-items:center;gap:5px;margin-right:2px}
+  .mcsel .selbox{width:23px;height:23px}
   td .drv.drvcell:hover,td .vh.drvcell:hover{color:#C2410C;text-decoration:underline}
   tr.drvsel td{background:#FFF7ED}
   .dvtr{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px;box-shadow:var(--sh)}
@@ -1163,6 +1176,7 @@
         <div class="brow2">
           <div id="pcChips" style="display:flex;gap:7px;flex-wrap:wrap"></div>
           <span class="bhint">행을 누르면 왼쪽에서 수정합니다</span>
+          <div class="bulkbar" id="pcBulk"></div>
         </div>
         <div class="drvrow" id="pcDrivers" aria-label="기사별 배차 빠른 선택"></div>
         <div class="alertstrip" id="pcAlerts"></div>
@@ -1171,11 +1185,12 @@
       <div class="tablewrap">
         <table class="sched">
           <colgroup>
-            <col style="width:76px"><col style="width:104px"><col><col style="width:86px">
+            <col class="selcol"><col style="width:76px"><col style="width:104px"><col><col style="width:86px">
             <col style="width:124px"><col style="width:84px">
           </colgroup>
           <thead>
             <tr>
+              <th scope="col" class="selth"><input type="checkbox" class="selbox" id="pcSelAll" data-selall="1" aria-label="이 날 배차 전체 선택"></th>
               <th scope="col">기사님</th>
               <th scope="col">차량번호</th>
               <th scope="col">출발지 → 도착지</th>
@@ -1205,6 +1220,7 @@
   </div>
   <div class="mbchips" id="mbChips"></div>
   <div class="drvrow" id="mbDrivers" aria-label="기사별 배차 빠른 선택"></div>
+  <div class="drvrow" style="justify-content:flex-end"><div class="bulkbar" id="mbBulk"></div></div>
   <div id="mbList"></div>
   <button type="button" class="fab" data-act="openadd">＋ 배차 추가</button>
 
@@ -1479,6 +1495,7 @@
   var flashId = null;
   var pcFilter = 'all';
   var mbFilter = 'all';
+  var selIds = {};            /* 🗑️ 선택 삭제 — 체크된 배차 id */
   var openStops = {};
   var alertArm = null;        /* 고장·사고 '한 번 더' 확인 대기 — 화면이 다시 그려져도 유지한다 */
   var manualView = false;
@@ -2098,6 +2115,80 @@
     if(pc) pc.innerHTML = driverChipsHTML();
     var mb = document.getElementById('mbDrivers');
     if(mb) mb.innerHTML = driverChipsHTML();
+    renderBulk();
+  }
+
+  /* ══════════ 🗑️ 배차 선택 삭제 ══════════
+     지금 화면에 보이는 배차 행의 체크박스만 선택 대상이다(배차 건만).
+     등록된 차량·기사(VEHICLE)·주유일보(FUEL) 행은 trips 에 없으므로 절대 지우지 않는다. */
+  function selIdsOf(){
+    var out = [], k;
+    for(k in selIds){
+      if(!Object.prototype.hasOwnProperty.call(selIds,k)) continue;
+      if(selIds[k] && byId(k)) out.push(k);
+    }
+    return out;
+  }
+  function visibleTrips(){
+    return sorted(dayTrips(selectedDate).filter(function(t){
+      return matchFilter(t, pcFilter) && matchFilter(t, mbFilter) && driverMatch(t, driverFilter);
+    }));
+  }
+  function renderBulk(){
+    var n = selIdsOf().length;
+    var html = '<button type="button" class="bulkall" data-act="selall">'+(n?'선택 해제':'전체 선택')+'</button>'+
+      '<button type="button" class="bulkdel'+(n?' on':'')+'" data-act="seldel"'+(n?'':' disabled')+'>🗑️ 선택 삭제'+(n?' ('+n+'건)':'')+'</button>';
+    var pc = document.getElementById('pcBulk');
+    if(pc) pc.innerHTML = html;
+    var mb = document.getElementById('mbBulk');
+    if(mb) mb.innerHTML = html;
+    var all = document.getElementById('pcSelAll');
+    if(all){
+      var vis = visibleTrips(), on = 0;
+      vis.forEach(function(t){ if(selIds[t.id]) on++; });
+      all.checked = !!vis.length && on === vis.length;
+      all.indeterminate = on > 0 && on < vis.length;
+    }
+  }
+  function selSet(id, on){
+    if(!id) return;
+    if(on) selIds[id] = 1; else delete selIds[id];
+  }
+  function selAll(on){
+    var vis = visibleTrips();
+    if(on) vis.forEach(function(t){ selIds[t.id] = 1; });
+    else selIds = {};
+    renderTable(); renderMobile(); renderBulk();
+  }
+  function bulkDelete(){
+    var ids = selIdsOf();
+    if(!ids.length){ toast('삭제할 배차를 먼저 선택해 주세요.'); return; }
+    var n = ids.length;
+    if(!window.confirm('선택한 '+n+'건의 배차를 모두 삭제할까요? 삭제 후에는 되돌릴 수 없습니다.')) return;
+    /* 화면에서 먼저 지우고, 시트에는 한 건씩 여론다 — 차량·기사·주유 행은 건드리지 않는다 */
+    trips = trips.filter(function(t){ return ids.indexOf(t.id) < 0; });
+    if(editingId && ids.indexOf(editingId) >= 0) editingId = null;
+    selIds = {};
+    save();
+    renderFormPC();
+    renderAll();
+    toast('선택한 '+n+'건의 배차를 지우는 중입니다…');
+    var i = 0, okN = 0, failN = 0;
+    function next(){
+      if(i >= ids.length){
+        toast(failN ? (okN+'건 삭제 · '+failN+'건 실패 — 연결을 확인해 주세요') : (okN+'건의 배차를 삭제했습니다.'));
+        pull();
+        return;
+      }
+      var id = ids[i++];
+      sync.pending++;
+      apiCall({action:'delete', payload:JSON.stringify({id:id})}, function(err, d){
+        if(sync.pending > 0) sync.pending--;
+        if(err || !d || d.ok !== true) failN++; else okN++;
+        next();
+      });
+    }
+    next();
   }
 
   /* ══════════ 날짜 표기 ══════════ */
@@ -2139,6 +2230,7 @@
     var dk = driverKeyOf(t);
     var dAttr = dk ? ' data-act="drvfilter" data-key="'+esc(dk)+'" title="'+esc(driverLabelOf(dk))+' 기사님 배차만 보기"' : '';
     return '<tr data-act="edit" data-id="'+t.id+'" class="'+cls.join(' ')+'">'+
+      '<td class="seltd"><input type="checkbox" class="selbox" data-sel="1" data-id="'+esc(t.id)+'"'+(selIds[t.id]?' checked':'')+' aria-label="'+esc(((t.time||'')+' '+(t.driver||'')).trim()+' 배차 선택')+'"></td>'+
       '<td><div class="drv ell'+(dk?' drvcell':'')+'"'+dAttr+'>'+esc(t.driver||'—')+'</div></td>'+
       '<td><div class="vh ell'+(dk?' drvcell':'')+'"'+dAttr+'>'+esc(t.busNo||'—')+'</div>'+(t.busType?'<div class="vht ell">'+esc(t.busType)+'</div>':'')+'</td>'+
       '<td><div class="rt"><b class="rtime">'+esc(t.time)+'</b>'+esc(routeText(t)||'—')+'</div>'+lateTag+
@@ -2172,7 +2264,7 @@
     if(body){
       body.innerHTML = list.length
         ? list.map(rowHTML).join('')
-        : '<tr><td colspan="6"><div class="empty"><b>'+esc(fmtDate(selectedDate))+'에는 배차가 없습니다</b>왼쪽 배차 입력판에서 새 배차를 등록해 보세요.</div></td></tr>';
+        : '<tr><td colspan="7"><div class="empty"><b>'+esc(fmtDate(selectedDate))+'에는 배차가 없습니다</b>왼쪽 배차 입력판에서 새 배차를 등록해 보세요.</div></td></tr>';
     }
     var foot = document.getElementById('schedFoot');
     if(foot){
@@ -2191,6 +2283,7 @@
           '<span>운임 합계 <b>'+money(s.pay)+'원</b></span>'+
         '</div>';
     }
+    renderBulk();
   }
 
   /* ══════════ 폰 관제 카드 ══════════ */
@@ -2227,7 +2320,7 @@
       ? '<span class="pill solid n" title="기사님이 아직 상태를 누르지 않았습니다">—</span>'
       : '<span class="pill solid '+({pickup_go:'p',wait:'w',run:'r',rest:'rs',via:'v',done:'d',accident:'a',breakdown:'b'}[k]||'w')+'">'+stLabel(k)+'</span>';
     return '<article class="mcard s-'+k+((alertInfo(t))?' alerted':'')+'" data-id="'+t.id+'">'+
-      '<div class="mc-top">'+ badge +
+      '<div class="mc-top"><label class="mcsel" title="이 배차 선택"><input type="checkbox" class="selbox" data-sel="1" data-id="'+esc(t.id)+'"'+(selIds[t.id]?' checked':'')+' aria-label="'+esc(((t.time||'')+' '+(t.driver||'')).trim()+' 배차 선택')+'"></label>'+ badge +
         alertBadgeHTML(t)+
         lateTag+
         '<span class="mc-time">'+esc(t.time)+'</span>'+
@@ -2913,6 +3006,7 @@
     monthTapReset();
     selectedDate = date;
     pcFilter = 'all'; mbFilter = 'all';
+    selIds = {};
     save();
     closeMonth();
     renderAll();
@@ -4815,6 +4909,9 @@
   /* ══════════ 이벤트 ══════════ */
   document.addEventListener('click', function(e){
     if(e.target.closest && e.target.closest('[data-geo]')) return;
+    /* 체크박스는 행 수정(edit)으로 번지지 않게 여기서 멈춘다 */
+    if(e.target && e.target.tagName === 'INPUT' && e.target.type === 'checkbox' &&
+       (e.target.dataset.sel || e.target.dataset.selall)) return;
     var el = e.target.closest ? e.target.closest('[data-act]') : null;
     if(!el) return;
     var act = el.dataset.act;
@@ -4827,6 +4924,7 @@
       var delta = Number(el.dataset.delta);
       selectedDate = delta===0 ? todayISO() : addDays(selectedDate, delta);
       pcFilter='all'; mbFilter='all';
+      selIds = {};
       save(); renderAll();
       return;
     }
@@ -4976,9 +5074,17 @@
     if(act==='drvfilter'){
       var dkf = el.dataset.key || '';
       driverFilter = (dkf && driverFilter === dkf) ? '' : dkf;
+      selIds = {};
       renderDrivers(); renderTable(); renderMobile();
       return;
     }
+    if(act==='selall'){
+      var visNow = visibleTrips(), onN = 0;
+      visNow.forEach(function(t){ if(selIds[t.id]) onN++; });
+      selAll(!(visNow.length && onN === visNow.length));
+      return;
+    }
+    if(act==='seldel'){ bulkDelete(); return; }
     if(act==='drvdetail'){
       var dreg = fleetLookup(driverFilter);
       openFleetDriver(driverFilter.indexOf('n:')===0 ? '' : driverFilter, dreg ? dreg.driver : (driverFilter.indexOf('n:')===0 ? driverFilter.slice(2) : ''));
@@ -5048,6 +5154,18 @@
   document.addEventListener('change', function(e){
     var el = e.target;
     if(!el) return;
+    /* 배차 선택 체크박스 · 전체 선택 */
+    if(el.dataset && el.dataset.selall){
+      selAll(!!el.checked);
+      return;
+    }
+    if(el.dataset && el.dataset.sel){
+      selSet(el.dataset.id, !!el.checked);
+      renderBulk();
+      var srow = el.closest ? el.closest('tr') : null;
+      if(srow && srow.classList) srow.classList.toggle('drvsel', !!el.checked);
+      return;
+    }
     if(el.classList && el.classList.contains('msdone')){
       var t = byId(el.dataset.id);
       var idx = Number(el.dataset.idx);
