@@ -109,8 +109,11 @@
   html[data-view="driver"] .bcorp{font-size:.9375rem;max-width:160px}
 
   /* 관리자 폰 상단 KPI — 배차 현황 6칸 (관리자 앱은 관제 전용) */
-  .mbkpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 12px 9px}
+  .mbkpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:0 12px 9px}
   html[data-view="pc"] .mbkpis{display:none}
+  /* 카드 폭 — 전체·탑승지 출발·탑승중은 3등분(2칸), 운행중·도착·사고·고장은 반반(3칸) */
+  .mbkpi{grid-column:span 2}
+  .mbkpi.run,.mbkpi.done,.mbkpi.accident,.mbkpi.breakdown{grid-column:span 3}
   .mbkpi{background:#fff;border:1px solid var(--line);border-radius:11px;padding:7px 9px 7px 11px;box-shadow:var(--sh);position:relative;overflow:hidden}
   .mbkpi .l{display:block;font-size:.65625rem;font-weight:800;color:var(--faint);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mbkpi .v{display:block;font-size:1.375rem;font-weight:800;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:1px}
@@ -871,6 +874,11 @@
   .mbkpi.accident .v{color:#B91C1C}
   .mbkpi.breakdown::after{background:#C2410C}
   .mbkpi.breakdown .v{color:#C2410C}
+  /* 사고·고장 — 아랫줄 반반으로 큼직하게 (경리·관리자가 멀리서도 알아보게) */
+  .mbkpi.accident,.mbkpi.breakdown{padding:11px 12px 11px 14px}
+  .mbkpi.accident .l,.mbkpi.breakdown .l{font-size:.75rem}
+  .mbkpi.accident .v,.mbkpi.breakdown .v{font-size:1.75rem;margin-top:2px}
+  .mbkpi.accident .s,.mbkpi.breakdown .s{font-size:.6875rem;margin-top:2px}
   .mcard.alerted{background:#FEF2F2;border-color:#FECACA}
   .dvalerts{display:flex;gap:6px;margin-top:8px}
   .dvalert{flex:1 1 0;min-height:46px;border-radius:12px;border:1.5px solid #FCA5A5;background:#FEF2F2;color:#B91C1C;font-size:.875rem;font-weight:800;letter-spacing:-.02em;line-height:1.2;padding:0 6px}
