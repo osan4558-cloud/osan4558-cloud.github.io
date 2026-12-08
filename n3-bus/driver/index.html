@@ -4371,6 +4371,7 @@
       rate:(r.rate==null || r.rate==='') ? PAY_RATE : payRateNum(r.rate),
       deduct:Math.max(0, payRound(r.deduct)),
       spare:!!r.spare,
+      bank:String(r.bank||'').trim().slice(0,40),
       at:String(r.at||''), pending:!!r.pending };
   }
   function payLoadLocal(){
@@ -4409,12 +4410,14 @@
     var memo = '급여 ' + (r.name||'기사') + ' · ' + (r.spare ? '스페아' : '정직원') +
                ' · 기본급 ' + fmtWon(r.base) + '원 · 건당 ' + fmtWon(r.perTrip) +
                '원 · ' + (r.spare ? '소득세 ' : '4대보험 ') +
-               (r.mode==='amount' ? (fmtWon(r.deduct)+'원 직접') : (r.rate+'%'));
+               (r.mode==='amount' ? (fmtWon(r.deduct)+'원 직접') : (r.rate+'%')) +
+               (r.bank ? (' · 급여통장 ' + r.bank) : '');
     return { id:'PAYROLL-' + String(r.key).replace(/^[nb]:/,'').slice(0,24), date:'PAYROLL', time:'', route:PAY_TAG,
       busNo:r.bus||'', busType:'', driver:r.name||'', status:'payroll', pay:0, memo:memo,
       startedAt:at, arrivedAt:'',
       stops:[{kind:'payroll', key:r.key, name:r.name||'', bus:r.bus||'', base:r.base, perTrip:r.perTrip,
-              extra:r.extra, mode:r.mode, rate:r.rate, deduct:r.deduct, spare:!!r.spare, at:at}] };
+              extra:r.extra, mode:r.mode, rate:r.rate, deduct:r.deduct, spare:!!r.spare,
+              bank:String(r.bank||''), at:at}] };
   }
   function isFinanceRow(t){
     if(!t) return false;
@@ -4477,7 +4480,7 @@
       payDraft[key] = payNorm({ key:key, name:(s?s.name:''), bus:(s?s.bus:''),
         base:(s?s.base:0), perTrip:(s?s.perTrip:0), extra:(s?s.extra:0),
         mode:(s?s.mode:'rate'), rate:(s?s.rate:(s&&s.spare?SPARE_RATE:PAY_RATE)), deduct:(s?s.deduct:0),
-        spare:(s?!!s.spare:false), at:(s?s.at:'') });
+        spare:(s?!!s.spare:false), bank:(s?String(s.bank||''):''), at:(s?s.at:'') });
     }
     return payDraft[key];
   }
@@ -4510,7 +4513,7 @@
       g.rec = { base:(s?s.base:0), perTrip:(s?s.perTrip:0), extra:(s?s.extra:0),
                 mode:((s&&s.mode==='amount')?'amount':'rate'),
                 rate:(s && s.rate!=null ? s.rate : PAY_RATE), deduct:(s?s.deduct:0),
-                spare:!!(s && s.spare) };
+                spare:!!(s && s.spare), bank:String(s && s.bank || '') };
       g.count = g.trips.length;
       g.fare = 0;
       g.trips.forEach(function(t){ g.fare += Number(t.pay)||0; });
@@ -4664,6 +4667,7 @@
           '<label><em>'+(r.spare?'소득세 공제 (3.3%)':'4대보험 공제')+'</em><span class="pc4"><select data-payf="mode" data-i="'+i+'" aria-label="'+esc(g.name||'기사')+' 공제 방식"><option value="rate"'+(r.mode==='rate'?' selected':'')+'>%</option><option value="amount"'+(r.mode==='amount'?' selected':'')+'>원</option></select>'+
             '<input type="text" inputmode="decimal" data-payf="'+(r.mode==='amount'?'deduct':'rate')+'" data-i="'+i+'" value="'+(r.mode==='amount'? money(r.deduct) : r.rate)+'" aria-label="'+esc(g.name||'기사')+' 공제 값"></span></label>'+
         '</div>' +
+        '<label class="pcbank"><em>급여통장 (은행 · 계좌번호)</em><input type="text" data-payf="bank" data-i="'+i+'" value="'+esc(r.bank||'')+'" placeholder="예: 농협 352-1234-5678-00" maxlength="40" autocomplete="off" aria-label="'+esc(g.name||'기사')+' 급여통장 (은행 · 계좌번호)"></label>'+
         '<div class="pcmeta">건당 수당 합계 = 배차 '+g.count+'건 × '+money(r.perTrip)+'원 = '+money(g.addon)+'원'+payCutNote(r, g)+'</div>';
       } else {
         fields = '<div class="pcg ro">'+
@@ -4671,6 +4675,7 @@
           '<div><em>건당 추가수당</em><b>'+money(r.perTrip)+'원</b></div>'+
           '<div><em>'+(r.spare?'소득세 공제':'4대보험 공제')+'</em><b>'+(r.mode==='amount' ? (money(r.deduct)+'원 직접') : (r.rate+'%'))+'</b></div>'+
         '</div>' +
+        (r.bank ? '<div class="pcbank ro"><em>급여통장</em><b>'+esc(r.bank)+'</b></div>' : '')+
         '<div class="pcmeta">건당 수당 합계 = 배차 '+g.count+'건 × '+money(r.perTrip)+'원 = '+money(g.addon)+'원'+payCutNote(r, g)+'</div>';
       }
       var lines = '<div class="pcl">'+
@@ -4870,7 +4875,7 @@
     return payNorm({ key:g.key, name:(g.name || (r?r.name:'')), bus:(g.buses[0] || (r?r.bus:'')),
       base:(r?r.base:0), perTrip:(r?r.perTrip:0), extra:(r?r.extra:0),
       mode:(r?r.mode:'rate'), rate:(r?r.rate:(r&&r.spare?SPARE_RATE:PAY_RATE)), deduct:(r?r.deduct:0),
-      spare:(r?!!r.spare:false), at:new Date().toISOString() });
+      spare:(r?!!r.spare:false), bank:(r?String(r.bank||''):''), at:new Date().toISOString() });
   }
   function paySaveOne(i){
     var g = (payCache && payCache.groups) ? payCache.groups[i] : null;
@@ -4973,18 +4978,18 @@
     var s3 = [
       ['n3 버스 · 기사별 급여 ('+monthLabel(m)+')'],
       ['총 지급액 = 기본급 + (배차 건수 × 건당 수당) · 정직원 4대보험 = 기본급 × 공제율(건당 수당 제외) · 스페아 기사 소득세 = 총 지급액 × 3.3% · 실수령액 = 총 지급액 − 공제. '+xlsxNow()],
-      ['기사명','차량번호','배차 건수','운임 합계 (원)','기본급 (원)','건당 추가수당 (원)','건당 수당 합계 (원)','총 지급액 (원)','공제 방식','공제율 (%)','직접 차감 (원)','공제액 (원)','실수령액 (원)','고용 구분']
+      ['기사명','차량번호','배차 건수','운임 합계 (원)','기본급 (원)','건당 추가수당 (원)','건당 수당 합계 (원)','총 지급액 (원)','공제 방식','공제율 (%)','직접 차감 (원)','공제액 (원)','실수령액 (원)','고용 구분','급여통장']
     ];
     o.groups.forEach(function(g){
       s3.push([g.name||'(이름 없음)', g.buses.join(' · '), g.count, g.fare, g.rec.base, g.rec.perTrip, g.addon, g.gross,
         (g.rec.mode==='amount'?'직접 금액':(g.rec.spare?'소득세율':'4대보험율')), (g.rec.mode==='amount'?'':g.rec.rate),
         (g.rec.mode==='amount'?g.rec.deduct:''), g.cut, g.net,
-        (g.rec.spare?'스페아 (소득세 3.3%)':'정직원 (4대보험)')]);
+        (g.rec.spare?'스페아 (소득세 3.3%)':'정직원 (4대보험)'), (g.rec.bank||'')]);
     });
-    s3.push(['합계','', o.trips.length, o.revenue, '', '', '', o.payrollGross, '', '', '', o.payrollCut, o.payrollNet, '']);
+    s3.push(['합계','', o.trips.length, o.revenue, '', '', '', o.payrollGross, '', '', '', o.payrollCut, o.payrollNet, '', '']);
     var ws3 = XLSX.utils.aoa_to_sheet(s3);
-    ws3['!cols'] = [{wch:12},{wch:14},{wch:9},{wch:14},{wch:13},{wch:16},{wch:16},{wch:15},{wch:12},{wch:10},{wch:13},{wch:15},{wch:15},{wch:20}];
-    ws3['!merges'] = [{s:{r:0,c:0},e:{r:0,c:13}},{s:{r:1,c:0},e:{r:1,c:13}}];
+    ws3['!cols'] = [{wch:12},{wch:14},{wch:9},{wch:14},{wch:13},{wch:16},{wch:16},{wch:15},{wch:12},{wch:10},{wch:13},{wch:15},{wch:15},{wch:20},{wch:26}];
+    ws3['!merges'] = [{s:{r:0,c:0},e:{r:0,c:14}},{s:{r:1,c:0},e:{r:1,c:14}}];
     for(var k=3;k<s3.length;k++){
       [3,4,5,6,7,10,11,12].forEach(function(c){ xlsxSetZ(ws3, k, c, F); });
       xlsxSetZ(ws3, k, 9, '0.000');
@@ -5034,6 +5039,12 @@
   }
   function payInput(el){
     var f = el.dataset.payf;
+    if(f === 'bank'){
+      var g0 = (payCache && payCache.groups) ? payCache.groups[Number(el.dataset.i)] : null;
+      if(!g0) return;
+      payDraftFor(g0.key).bank = String(el.value||'').slice(0,40);
+      return;
+    }
     if(f === 'fixed' || f === 'fixedRev'){
       var raw = String(el.value||'').replace(/[^0-9]/g,'');
       if(raw !== el.value) el.value = raw;
