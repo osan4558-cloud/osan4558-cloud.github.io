@@ -930,6 +930,8 @@
   .fltbody{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 12px calc(24px + env(safe-area-inset-bottom))}
   .fltcard{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:var(--sh);padding:12px 13px 13px}
   .fltgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .fltgrid .wide{grid-column:1 / -1}
+  .fltmain .fltbank{color:#0F766E;font-variant-numeric:tabular-nums}
   .fltacts2{display:flex;gap:7px;margin-top:4px}
   .fltacts2 .btn{flex:1 1 0;min-height:44px;font-size:.9375rem}
   .fltsec{margin-top:16px}
@@ -1284,6 +1286,7 @@
   .pcbank em{display:block;font-style:normal;font-size:.6875rem;font-weight:800;color:#475569;margin-bottom:3px}
   .pcbank input{width:100%;height:36px;border:1px solid #CBD5E1;border-radius:9px;background:#fff;padding:0 10px;font-size:.8125rem;font-weight:700}
   .pcbank.ro b{display:block;font-size:.8125rem;font-weight:800;color:var(--ink)}
+  .pcbank.ro.miss b{color:#94A3B8;font-weight:700}
   .pcg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:9px}
   .pcg{grid-template-columns:repeat(3,minmax(0,1fr))}
   .pcg label,.pcg>div{display:block;min-width:0}
@@ -4078,6 +4081,7 @@
       type: String(r.type!=null ? r.type : (r.busType||'')).trim().slice(0,20),
       driver: String(r.driver||'').trim().slice(0,20),
       tel: String(r.tel!=null ? r.tel : (r.phone||'')).trim().slice(0,20),
+      bank: String(r.bank!=null ? r.bank : (r.account||'')).trim().slice(0,40),
       at: String(r.at||''), pending: !!r.pending
     };
   }
@@ -4121,7 +4125,7 @@
     }
     if(!rec) rec = {bus:t.busNo, type:t.busType, driver:t.driver};
     return fleetNorm({ id:t.id, bus:(rec.bus||t.busNo), type:(rec.type!=null?rec.type:t.busType),
-                       driver:(rec.driver||t.driver), tel:(rec.tel||''), at:(rec.at||t.startedAt), pending:false });
+                       driver:(rec.driver||t.driver), tel:(rec.tel||''), bank:(rec.bank||''), at:(rec.at||t.startedAt), pending:false });
   }
   /* 시트에서 받은 목록 + 아직 못 올린 이 기기 기록 */
   function fleetMerge(){
@@ -4179,12 +4183,12 @@
       (got.length ? got.join(' · ')+' 자동 입력' : '이미 채워져 있습니다'), 'ok');
   }
   function fleetWire(r){
-    var memo = '차량 '+r.bus+(r.type?' · '+r.type:'')+(r.driver?' · '+r.driver:'')+(r.tel?' · '+r.tel:'');
+    var memo = '차량 '+r.bus+(r.type?' · '+r.type:'')+(r.driver?' · '+r.driver:'')+(r.tel?' · '+r.tel:'')+(r.bank?' · 급여통장 '+r.bank:'');
     return {
       id:r.id, date:'VEHICLE', time:'', route:FLEET_TAG,
       busNo:r.bus, busType:r.type||'', driver:r.driver||'', status:'vehicle', pay:0,
       memo:memo, startedAt:r.at||'', arrivedAt:'',
-      stops:[{kind:'vehicle', bus:r.bus, type:r.type||'', driver:r.driver||'', tel:r.tel||'', at:r.at||''}]
+      stops:[{kind:'vehicle', bus:r.bus, type:r.type||'', driver:r.driver||'', tel:r.tel||'', bank:r.bank||'', at:r.at||''}]
     };
   }
   function fleetSync(action, payload, quiet){
@@ -4214,11 +4218,14 @@
         '<label class="f"><span>기사님 이름 <em class="req">필수</em></span><input type="text" id="fleetDriver" value="'+esc(r?r.driver:'')+'" placeholder="예: 이재명" autocomplete="off" maxlength="20"></label>'+
         '<label class="f"><span>기사님 연락처 <em>선택</em></span><input type="tel" id="fleetTel" value="'+esc(r?r.tel:'')+'" placeholder="010-1234-5678" inputmode="tel" autocomplete="off" maxlength="20"></label>'+
       '</div>'+
+      '<div class="fltgrid">'+
+        '<label class="f wide"><span>급여통장 (은행 · 계좌번호) <em>선택</em></span><input type="text" id="fleetBank" value="'+esc(r?r.bank:'')+'" placeholder="예: 농협 352-1234-5678-00" autocomplete="off" maxlength="40"></label>'+
+      '</div>'+
       '<div class="fltacts2">'+
         '<button type="button" class="btn primary" data-act="fleetsave">'+(r?'수정 저장':'등록')+'</button>'+
         (r?'<button type="button" class="btn" data-act="fleeteditcancel">취소</button>':'')+
       '</div>'+
-      '<p class="formnote">차량번호 뒤 4자리와 기사님 이름만 있으면 됩니다. 등록해 두면 사무실·관리자 배차입력에서 <b>4자리를 치는 순간 차종·기사님 이름이 저절로</b> 채워집니다.</p>'+
+      '<p class="formnote">차량번호 뒤 4자리와 기사님 이름만 있으면 됩니다. 등록해 두면 사무실·관리자 배차입력에서 <b>4자리를 치는 순간 차종·기사님 이름이 저절로</b> 채워집니다.<br>급여통장은 <b>선택</b>이고, 넣어 두면 <b>📊 매출현황 · 기사별 급여</b> 카드와 엑셀에 자동으로 나옵니다.</p>'+
     '</div>';
   }
   function fleetListHTML(){
@@ -4232,7 +4239,8 @@
       return '<div class="fltrow">'+
         '<div class="fltno">'+esc(r.bus)+'</div>'+
         '<div class="fltmain" data-act="fleetdrv" data-bus="'+esc(r.bus)+'" data-driver="'+esc(r.driver||'')+'" title="'+esc((r.driver||'기사님')+' 배차 내역 보기')+'"><b class="fltname">'+esc(r.driver || '기사님 미지정')+' 기사님</b>'+
-          '<span>'+esc(r.type || '차종 미지정')+(r.tel?' · '+esc(r.tel):'')+'</span></div>'+
+          '<span>'+esc(r.type || '차종 미지정')+(r.tel?' · '+esc(r.tel):'')+'</span>'+
+          (r.bank?'<span class="fltbank">급여통장 '+esc(r.bank)+'</span>':'')+'</div>'+
         '<div class="fltacts">'+
           (tel?'<a class="fltbtn" href="tel:'+esc(tel)+'" aria-label="'+esc(r.driver||r.bus)+' 기사님께 전화">☎</a>':'')+
           '<button type="button" class="fltbtn" data-act="fleeteditset" data-id="'+esc(r.id)+'">수정</button>'+
@@ -4361,10 +4369,12 @@
   function fleetSubmit(){
     var busEl = document.getElementById('fleetBus'), typeEl = document.getElementById('fleetType');
     var drvEl = document.getElementById('fleetDriver'), telEl = document.getElementById('fleetTel');
+    var bankEl = document.getElementById('fleetBank');
     var bus = busEl ? String(busEl.value||'').replace(/[^0-9]/g,'').slice(-4) : '';
     var type = typeEl ? String(typeEl.value||'').trim().slice(0,20) : '';
     var driver = drvEl ? String(drvEl.value||'').trim().slice(0,20) : '';
     var tel = telEl ? String(telEl.value||'').trim().slice(0,20) : '';
+    var bank = bankEl ? String(bankEl.value||'').trim().slice(0,40) : '';
     if(bus.length !== 4){
       if(busEl){ busEl.classList.add('bad'); busEl.focus(); }
       toast('차량번호 뒤 4자리를 숫자 4개로 넣어 주세요. (예: 8433)');
@@ -4384,7 +4394,7 @@
     }
     var isEdit = !!fleetEditId;
     var id = fleetEditId || ('VEH-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase());
-    var rec = fleetNorm({ id:id, bus:bus, type:type, driver:driver, tel:tel, at:new Date().toISOString(), pending:true });
+    var rec = fleetNorm({ id:id, bus:bus, type:type, driver:driver, tel:tel, bank:bank, at:new Date().toISOString(), pending:true });
     if(!rec) return;
     var idx = -1;
     for(var i=0;i<fleet.length;i++){ if(fleet[i].id===id){ idx=i; break; } }
@@ -4716,6 +4726,27 @@
     if(p.length !== 3) return String(d||'');
     return (+p[1])+'/'+pad2(+p[2]);
   }
+  /* 기사등록(fleet)에 저장한 급여통장 — 차량번호 우선, 없으면 기사님 이름으로 찾는다 */
+  function payFleetBank(g){
+    var i, r, nm = normName(g && g.name);
+    var buses = (g && g.buses) ? g.buses : [];
+    for(i=0;i<buses.length;i++){
+      r = fleetLookup(buses[i]);
+      if(r && r.bank) return String(r.bank);
+    }
+    if(nm){
+      for(i=0;i<fleet.length;i++){
+        if(fleet[i] && fleet[i].bank && normName(fleet[i].driver)===nm) return String(fleet[i].bank);
+      }
+    }
+    return '';
+  }
+  /* 급여 카드의 급여통장 줄 — 기사등록에서 자동으로, 없으면 등록 안내 */
+  function payBankHTML(g){
+    var b = String((g && g.bank) || '');
+    if(b) return '<div class="pcbank ro"><em>급여통장</em><b>'+esc(b)+'</b></div>';
+    return '<div class="pcbank ro miss"><em>급여통장</em><b>급여통장 미등록 (기사·차량 입력에서 등록)</b></div>';
+  }
   function payDraftFor(key){
     if(!payDraft[key]){
       var s = payDraft[key] || pay[key] || null;
@@ -4756,6 +4787,8 @@
                 mode:((s&&s.mode==='amount')?'amount':'rate'),
                 rate:(s && s.rate!=null ? s.rate : PAY_RATE), deduct:(s?s.deduct:0),
                 spare:!!(s && s.spare), bank:String(s && s.bank || '') };
+      /* 급여통장은 기사등록(VEHICLE)의 값을 먼저 보고, 없으면 급여 기준(PAYROLL) 값으로 */
+      g.bank = payFleetBank(g) || g.rec.bank;
       g.count = g.trips.length;
       g.fare = 0;
       g.trips.forEach(function(t){ g.fare += Number(t.pay)||0; });
@@ -4902,7 +4935,7 @@
             '<input type="text" inputmode="decimal" data-payf="'+(r.mode==='amount'?'deduct':'rate')+'" data-i="'+i+'" value="'+(r.mode==='amount'? money(r.deduct) : r.rate)+'" aria-label="'+esc(g.name||'기사')+' 공제 값"></span></label>'+
           '<label><em>추가수당 (원)</em><input type="text" inputmode="numeric" data-payf="perTrip" data-i="'+i+'" value="'+money(r.perTrip)+'" aria-label="'+esc(g.name||'기사')+' 추가수당"></label>'+
         '</div>' +
-        '<label class="pcbank"><em>급여통장 (은행 · 계좌번호)</em><input type="text" data-payf="bank" data-i="'+i+'" value="'+esc(r.bank||'')+'" placeholder="예: 농협 352-1234-5678-00" maxlength="40" autocomplete="off" aria-label="'+esc(g.name||'기사')+' 급여통장 (은행 · 계좌번호)"></label>'+
+        payBankHTML(g) +
         '<div class="pcmeta">기본급 '+money(r.base)+'원 + 추가수당 '+money(r.perTrip)+'원 = 총 지급액 '+money(g.gross)+'원'+payCutNote(r, g)+'</div>';
       } else {
         fields = '<div class="pcg ro">'+
@@ -4910,7 +4943,7 @@
           '<div><em>'+(r.spare?'소득세 공제':'4대보험 공제')+'</em><b>'+(r.mode==='amount' ? (money(r.deduct)+'원 직접') : (r.rate+'%'))+'</b></div>'+
           '<div><em>추가수당</em><b>'+money(r.perTrip)+'원</b></div>'+
         '</div>' +
-        (r.bank ? '<div class="pcbank ro"><em>급여통장</em><b>'+esc(r.bank)+'</b></div>' : '')+
+        payBankHTML(g) +
         '<div class="pcmeta">기본급 '+money(r.base)+'원 + 추가수당 '+money(r.perTrip)+'원 = 총 지급액 '+money(g.gross)+'원'+payCutNote(r, g)+'</div>';
       }
       var lines = '<div class="pcl">'+
@@ -5110,7 +5143,7 @@
     return payNorm({ key:g.key, name:(g.name || (r?r.name:'')), bus:(g.buses[0] || (r?r.bus:'')),
       base:(r?r.base:0), perTrip:(r?r.perTrip:0), extra:(r?r.extra:0),
       mode:(r?r.mode:'rate'), rate:(r?r.rate:(r&&r.spare?SPARE_RATE:PAY_RATE)), deduct:(r?r.deduct:0),
-      spare:(r?!!r.spare:false), bank:(r?String(r.bank||''):''), at:new Date().toISOString() });
+      spare:(r?!!r.spare:false), bank:(g.bank || (r?String(r.bank||''):'')), at:new Date().toISOString() });
   }
   function paySaveOne(i){
     var g = (payCache && payCache.groups) ? payCache.groups[i] : null;
@@ -5201,7 +5234,7 @@
       s3.push([g.name||'(이름 없음)', g.buses.join(' · '), g.count, g.fare, g.rec.base, g.rec.perTrip, g.gross,
         (g.rec.mode==='amount'?'직접 금액':(g.rec.spare?'소득세율':'4대보험율')), (g.rec.mode==='amount'?'':g.rec.rate),
         (g.rec.mode==='amount'?g.rec.deduct:''), g.cut, g.net,
-        (g.rec.spare?'스페아 (소득세 3.3%)':'정직원 (4대보험)'), (g.rec.bank||'')]);
+        (g.rec.spare?'스페아 (소득세 3.3%)':'정직원 (4대보험)'), (g.bank||'')]);
     });
     s3.push(['합계','', o.trips.length, o.revenue, '', '', o.payrollGross, '', '', '', o.payrollCut, o.payrollNet, '', '']);
     var ws3 = XLSX.utils.aoa_to_sheet(s3);
@@ -5255,12 +5288,6 @@
   }
   function payInput(el){
     var f = el.dataset.payf;
-    if(f === 'bank'){
-      var g0 = (payCache && payCache.groups) ? payCache.groups[Number(el.dataset.i)] : null;
-      if(!g0) return;
-      payDraftFor(g0.key).bank = String(el.value||'').slice(0,40);
-      return;
-    }
     if(f === 'fixed' || f === 'fixedRev'){
       var raw = String(el.value||'').replace(/[^0-9]/g,'');
       if(raw !== el.value) el.value = raw;
