@@ -278,6 +278,57 @@
   .xbtn:hover{background:#F8FAFC;border-color:#94A3B8;color:var(--ink)}
   .xbtn > span{font-size:.9375rem;line-height:1;color:var(--brand-deep);font-weight:800}
 
+  /* ─────── ↻ 고정배차 현황 — 엑셀 자료실 「배차일지 엑셀」 왼쪽 단추 + 전용 모달 ─────── */
+  .dlbtn.fix{min-width:206px;border-color:#BFDBFE;background:#F7FAFF}
+  .dlbtn.fix:hover{border-color:#93C5FD;box-shadow:0 6px 16px -12px rgba(29,78,216,.7)}
+  .dlbtn.fix .dlico{background:#DBEAFE;color:#1D4ED8;font-size:1.125rem;font-weight:900}
+  .dlbtn.fix .dltag.fxn{font-size:.6875rem;font-weight:900;padding:2px 8px;border-radius:999px;background:#E2E8F0;border:1px solid #CBD5E1;color:#64748B;font-variant-numeric:tabular-nums;letter-spacing:0}
+  .fxpanel{position:fixed;inset:0;z-index:180;display:none}
+  .fxpanel.open{display:block}
+  .fxbk{position:absolute;inset:0;background:rgba(15,23,42,.55)}
+  .fxcard{position:relative;margin:5vh auto 0;width:min(780px,96vw);max-height:88vh;background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(15,23,42,.35);display:flex;flex-direction:column;overflow:hidden}
+  .fxhead{display:flex;align-items:center;gap:8px;padding:11px 14px;background:#EFF6FF;border-bottom:1px solid #BFDBFE;flex-wrap:wrap}
+  .fxhead h2{margin:0;font-size:1rem;font-weight:900;color:#1E3A8A;display:flex;align-items:center;gap:7px;white-space:nowrap}
+  .fxhead .fxset{margin-left:auto;display:flex;gap:3px;background:#fff;border:1px solid #BFDBFE;border-radius:10px;padding:2px}
+  .fxhead .fxset button{height:28px;padding:0 10px;border-radius:8px;font-size:.75rem;font-weight:800;color:#1E40AF;background:transparent;cursor:pointer;white-space:nowrap}
+  .fxhead .fxset button[aria-pressed="true"]{background:#1D4ED8;color:#fff}
+  .fxclose{border:1px solid #93C5FD;background:#fff;color:#1E3A8A;border-radius:9px;font-weight:800;font-size:.75rem;padding:6px 10px;cursor:pointer;flex:0 0 auto}
+  .fxsum{display:flex;gap:8px;padding:10px 14px 0;flex-wrap:wrap}
+  .fxsum > div{flex:1 1 110px;border:1px solid var(--line);border-radius:11px;padding:8px 11px;background:#F8FAFC;min-width:0}
+  .fxsum .l{font-size:.6875rem;font-weight:800;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fxsum .v{font-size:1.25rem;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:1px;line-height:1.2}
+  .fxsum .v small{font-size:.75rem;font-weight:800;color:var(--faint);margin-left:2px}
+  .fxsum .tot{background:#EFF6FF;border-color:#BFDBFE}
+  .fxsum .tot .v{color:#1E3A8A}
+  .fxsum .on{background:#ECFDF5;border-color:#A7F3D0}
+  .fxsum .on .v{color:#047857}
+  .fxsum .off{background:#F0FDFA;border-color:#99F6E4}
+  .fxsum .off .v{color:#0F766E}
+  .fxsum .wait .v{color:#64748B}
+  /* 출근 / 퇴근 / 대기 배지 — 세 가지뿐 */
+  .fst{display:inline-flex;align-items:center;justify-content:center;min-width:52px;font-size:.8125rem;font-weight:900;
+       border-radius:999px;padding:3px 10px;line-height:1.25;letter-spacing:-.01em;white-space:nowrap}
+  .fst.on{background:#ECFDF5;color:#047857;border:1px solid #A7F3D0}
+  .fst.off{background:#F0FDFA;color:#0F766E;border:1px solid #99F6E4}
+  .fst.wait{background:#F1F5F9;color:#64748B;border:1px solid #E2E8F0}
+  .fst.al{min-width:0;padding:3px 6px;background:#FEF2F2;border-color:#FECACA;margin-left:5px}
+  .fxbody{overflow:auto;padding:10px 14px 16px}
+  table.fxtbl{width:100%;border-collapse:collapse;table-layout:fixed}
+  table.fxtbl th{position:sticky;top:0;background:#fff;text-align:left;font-size:.6875rem;font-weight:800;color:var(--faint);border-bottom:1px solid var(--line);padding:6px;z-index:1}
+  table.fxtbl td{border-bottom:1px solid var(--line2);padding:8px 6px;vertical-align:top;font-size:.8125rem}
+  /* table.fxtbl .cdate — 달 보기는 날짜 줄(fxdayrow)로 나누므로 행마다 날짜 열을 쓰지 않는다 */
+  table.fxtbl .ctime{width:58px;font-weight:800;font-variant-numeric:tabular-nums;color:#0F172A;white-space:nowrap}
+  table.fxtbl .cdrv{width:130px}
+  table.fxtbl .cdrv b{display:block;font-weight:800;font-size:.8125rem;color:#0F172A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  table.fxtbl .cdrv span{display:block;font-size:.6875rem;font-weight:700;color:var(--faint);margin-top:1px}
+  table.fxtbl .cst{width:92px}
+  table.fxtbl .crt b{font-weight:800;letter-spacing:-.01em;line-height:1.35;display:block}
+  table.fxtbl .crt span{display:block;font-size:.6875rem;font-weight:700;color:var(--faint);margin-top:2px}
+  table.fxtbl tr.fxdayrow td{background:#F8FAFC;border-bottom:1px solid var(--line);font-size:.6875rem;font-weight:900;color:#1E40AF;padding:5px 6px}
+  .fxempty{padding:26px 8px;text-align:center;font-weight:800;color:#64748B;line-height:1.65}
+  .fxfoot{margin-top:8px;font-size:.6875rem;color:var(--faint);font-weight:700;text-align:center;line-height:1.5}
+  html[data-view="mobile"] .fxhead h2{font-size:.9375rem}
+
   /* ─────────── 📊 엑셀 자료실 (사무실 PC 전용) ─────────── */
   .dlbar{
     margin:0 0 14px;padding:13px 16px;border:1px solid var(--line);border-radius:var(--r);
@@ -855,6 +906,9 @@
   /* ↻ 고정배차 카드의 꺼진 단추 — 연한 회색 */
   .dvstage[data-lock="1"]{background:#F1F5F9 !important;border-color:#E2E8F0 !important;color:#B6C2D2 !important;opacity:.42;pointer-events:none;box-shadow:none;text-decoration:none}
   .dvstage[data-lock="1"]:active{filter:none}
+  /* 잘못 눌렀을 때 — 같은 단추를 한 번 더 누르면 취소된다는 안내 */
+  .dvbignhint{margin:7px 2px 0;font-size:.6875rem;font-weight:700;color:#64748B;line-height:1.4;display:flex;align-items:center;gap:5px}
+  .dvbignhint b{color:#1D4ED8;font-weight:900}
   .dvfixed{display:inline-flex;align-items:center;gap:4px;font-size:.6875rem;font-weight:800;color:#1D4ED8;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:999px;padding:2px 8px;white-space:nowrap}
   .dvacts{display:flex;gap:6px;margin-top:8px}
   .dvcopy{flex:1 1 auto;min-height:48px;border-radius:12px;background:#EFF6FF;border:1.5px solid #93C5FD;color:#1E40AF;font-size:.875rem;font-weight:800}
@@ -1419,6 +1473,11 @@
       <span>구글 시트 장부에 지금 들어 있는 내용 그대로 · 누르면 바로 내려받습니다</span>
     </div>
     <div class="dlrow">
+      <button type="button" class="dlbtn fix" data-act="fixopen" aria-haspopup="dialog" aria-controls="fixModal" title="↻ 고정배차(통근·셔틀) 진행 상황만 모아 봅니다">
+        <span class="dlico" aria-hidden="true">↻</span>
+        <span class="dltxt"><b>↻ 고정배차 현황</b><i>통근·셔틀만 · 누르면 상황 창</i></span>
+        <span class="dltag fxn" id="fixBtnCount" aria-hidden="true">0</span>
+      </button>
       <button type="button" class="dlbtn cons" data-act="xlconsult">
         <span class="dlico" aria-hidden="true">📋</span>
         <span class="dltxt"><b id="dlConsTitle">배차일지 엑셀</b><i>이 달 운행일 · 노선 · 기사 · 단체 · 금액</i></span>
@@ -1521,6 +1580,20 @@
       <button type="button" class="alclose" data-act="alertclose" aria-label="사고·고장 상세 닫기">닫기 ✕</button>
     </div>
     <div class="albody" id="alertBody"></div>
+  </div>
+</div>
+
+<!-- ══════════ ↻ 고정배차 현황 — 엑셀 자료실 「배차일지 엑셀」 왼쪽 단추를 누르면 열린다 ══════════ -->
+<div class="fxpanel" id="fixModal" aria-hidden="true">
+  <div class="fxbk" data-act="fixclose"></div>
+  <div class="fxcard" role="dialog" aria-modal="true" aria-labelledby="fixTitle">
+    <div class="fxhead">
+      <h2 id="fixTitle"><span aria-hidden="true">↻</span> 고정배차 현황</h2>
+      <div class="fxset" id="fixSet" role="group" aria-label="고정배차 보기 범위"></div>
+      <button type="button" class="fxclose" data-act="fixclose" aria-label="고정배차 현황 닫기">닫기 ✕</button>
+    </div>
+    <div class="fxsum" id="fixSum"></div>
+    <div class="fxbody" id="fixBody"></div>
   </div>
 </div>
 
@@ -2874,6 +2947,7 @@
     /* 📊 엑셀 자료실 첫 버튼 — 지금 보고 있는 달로 '12월 배차일지 엑셀' */
     var dlt = document.getElementById('dlConsTitle');
     if(dlt) dlt.textContent = (+String(selectedDate).slice(5,7) || (new Date()).getMonth()+1) + '월 배차일지 엑셀';
+    paintFixBtn();
   }
 
   /* ══════════ 상황판 표 ══════════ */
@@ -2988,6 +3062,134 @@
         (canClear ? ('<div class="acts"><button type="button" data-act="alert" data-id="'+esc(t.id)+'" data-type="'+type+'">'+label+' 신고 해제</button></div>') : '')+
       '</div>';
     }).join('')+'<div class="alfoot">위치가 GPS로 안 오면 배차 노선(출발지 → 도착지)으로 보입니다. 위치를 누르면 카카오맵이 열립니다.</div>';
+  }
+
+  /* ══════════ ↻ 고정배차 현황 — 통근·셔틀 고정배차만 모아 보는 전용 창 ══════════
+     2026-12-08 지시: 「차량 관제 현황」표에는 고정/일반 구분 배지를 넣지 않는다(관제에서는 의미 없음).
+     대신 📊 엑셀 자료실 바의 「배차일지 엑셀」 바로 왼쪽 「↻ 고정배차 현황」을 누르면 고정배차(isFixedTrip)만
+     날짜·출발시간·기사님(차량번호)·노선(출발→도착→회차)·상태(출근·퇴근·대기)로 모아 보여 준다. 읽기 전용.
+     보기 범위는 선택한 날짜 · 오늘 · 이번 달 셋. */
+  var fixOpen = false;
+  var fixScope = 'day';                 /* day = 지금 보고 있는 날짜 · today = 오늘 · month = 이번 달 */
+  var FIX_SCOPES = [['day','선택한 날짜'],['today','오늘'],['month','이번 달']];
+  function fixScopeDate(){ return fixScope==='today' ? todayISO() : selectedDate; }
+  function fixScopeList(){
+    var d = fixScopeDate(), ym = String(d).slice(0,7);
+    var list = trips.filter(function(t){
+      if(!isFixedTrip(t)) return false;
+      return (fixScope==='month') ? (String(t.date||'').slice(0,7) === ym) : (String(t.date||'') === d);
+    });
+    return list.slice().sort(function(a,b){
+      return String(a.date+''+(a.time||'')).localeCompare(String(b.date+''+(b.time||'')));
+    });
+  }
+  /* 엑셀 자료실 단추의 건수 — 지금 보고 있는 날짜의 고정배차 수 */
+  function paintFixBtn(){
+    var b = document.getElementById('fixBtnCount');
+    if(!b) return;
+    var n = 0;
+    trips.forEach(function(t){ if(String(t.date||'')===selectedDate && isFixedTrip(t)) n++; });
+    b.textContent = n;
+    b.style.background = n ? '#1D4ED8' : '#E2E8F0';
+    b.style.borderColor = n ? '#1D4ED8' : '#CBD5E1';
+    b.style.color = n ? '#FFFFFF' : '#64748B';
+  }
+  /* 출근 / 퇴근 / 대기 — 고정배차 현황은 세 가지로만 보여 준다(2026-12-08 지시).
+     기사 폰의 「탑승지 출발」 이후 어느 단계든 = 출근, 「운행종료」 = 퇴근, 아직 안 누름 = 대기. */
+  function fixCrewState(t){
+    var k = stKey(t && t.status);
+    if(k === 'finish') return 'off';
+    if(!k || k === 'none') return 'wait';
+    return 'on';
+  }
+  function fixStatePill(t){
+    var s = fixCrewState(t);
+    var lab = (s === 'on') ? '출근' : (s === 'off' ? '퇴근' : '대기');
+    var tip = (s === 'on') ? '기사님이 「탑승지 출발」을 눌렀습니다'
+            : (s === 'off' ? '기사님이 「운행종료」까지 마쳤습니다' : '기사님이 아직 누르지 않았습니다');
+    var al = (isAlertStatus(stKey(t.status)))
+      ? '<span class="fst al" title="사고·고장을 알렸습니다">'+(stKey(t.status)==='accident'?'🚨':'🔧')+'</span>' : '';
+    return '<span class="fst '+s+'" title="'+tip+'">'+lab+'</span>'+al;
+  }
+  function fixRouteHTML(t){
+    var a = originOf(t)||'출발지', z = destOf(t)||'도착지', r = returnOf(t);
+    var v = viasOf(t).map(function(p){ return String(p.name||''); }).filter(Boolean);
+    return '<b>'+esc(a)+' → '+esc(z)+(r ? (' → '+esc(r)) : '')+'</b>'+
+           (v.length ? '<span>경유 '+esc(v.join(' → '))+'</span>' : '')+
+           (t.customer ? '<span>손님 '+esc(t.customer)+'</span>' : '');
+  }
+  function renderFix(){
+    var set = document.getElementById('fixSet');
+    if(set){
+      set.innerHTML = FIX_SCOPES.map(function(s){
+        return '<button type="button" data-act="fixscope" data-scope="'+s[0]+'" aria-pressed="'+(fixScope===s[0])+'" title="'+
+               (s[0]==='day' ? esc(fmtDate(selectedDate))+' 고정배차만' : (s[0]==='today' ? '오늘 고정배차만' : '이번 달 전체 고정배차'))+'">'+s[1]+'</button>';
+      }).join('');
+    }
+    var list = fixScopeList();
+    var on = 0, off = 0, wait = 0;
+    list.forEach(function(t){
+      var s = fixCrewState(t);
+      if(s === 'on') on++;
+      else if(s === 'off') off++;
+      else wait++;
+    });
+    var sum = document.getElementById('fixSum');
+    if(sum){
+      sum.innerHTML =
+        '<div class="tot"><div class="l">'+(fixScope==='month' ? '이번 달 고정배차' : '전체 고정배차')+'</div><div class="v">'+list.length+'<small>건</small></div></div>'+
+        '<div class="on"><div class="l">출근</div><div class="v">'+on+'<small>대</small></div></div>'+
+        '<div class="off"><div class="l">퇴근</div><div class="v">'+off+'<small>대</small></div></div>'+
+        '<div class="wait"><div class="l">대기</div><div class="v">'+wait+'<small>대</small></div></div>';
+    }
+    var body = document.getElementById('fixBody');
+    if(!body) return;
+    if(!list.length){
+      body.innerHTML = '<div class="fxempty">'+(fixScope==='month'
+          ? esc(String(fixScopeDate()).slice(0,7).replace('-','년 ')+'월')+'에는 고정배차가 없습니다'
+          : esc(fmtDate(fixScopeDate()))+'에는 고정배차가 없습니다')+
+        '<span style="display:block;margin-top:5px;font-weight:700;font-size:.75rem">왼쪽 배차 입력의 「↻ 고정배차 (주5일)」로 통근·셔틀 배차를 한 번에 등록합니다.</span></div>';
+      return;
+    }
+    var rows = '', lastDate = '';
+    list.forEach(function(t){
+      if(fixScope==='month' && t.date !== lastDate){
+        lastDate = t.date;
+        var n = 0;
+        list.forEach(function(x){ if(x.date===t.date) n++; });
+        rows += '<tr class="fxdayrow"><td colspan="4">'+esc(fmtDate(t.date))+' · '+n+'건</td></tr>';
+      }
+      var k = stKey(t.status);
+      var stcls = isAlertStatus(k) ? 'style="color:#B91C1C"' : '';
+      rows += '<tr'+(isAlertStatus(k)?' class="alerted"':'')+'>'+
+        '<td class="ctime">'+esc(t.time||'—')+'</td>'+
+        '<td class="cdrv"><b>'+esc(t.driver||'기사 미정')+'</b><span>'+esc(t.busNo||'차량 미정')+(t.busType?' · '+esc(t.busType):'')+'</span></td>'+
+        '<td class="crt">'+fixRouteHTML(t)+'</td>'+
+        '<td class="cst" '+stcls+'>'+fixStatePill(t)+'</td>'+
+      '</tr>';
+    });
+    /* 달 보기는 「12월 8일(화) · 3건」 줄로 날짜를 나누므로 행마다 날짜를 또 찍지 않는다 */
+    body.innerHTML =
+      '<table class="fxtbl"><thead><tr>'+
+        '<th class="ctime">출발</th><th class="cdrv">기사님 · 차량</th><th class="crt">노선 (출발 → 도착 → 회차)</th><th class="cst">상태</th>'+
+      '</tr></thead><tbody>'+rows+'</tbody></table>'+
+      '<div class="fxfoot">출근 = 기사님이 「탑승지 출발」을 누른 상태 · 퇴근 = 「운행종료」까지 마친 상태 · 대기 = 아직 누르지 않은 상태.<br>사무실 배차 입력에서 「↻ 고정배차 (주5일 · 주말/공휴일 제외)」로 등록한 통근·셔틀 배차만 모았습니다.</div>';
+  }
+  function openFix(){
+    paintFixBtn();
+    fixOpen = true;
+    renderFix();
+    var p = document.getElementById('fixModal');
+    if(!p) return;
+    p.classList.add('open');
+    p.setAttribute('aria-hidden','false');
+  }
+  function closeFix(){
+    fixOpen = false;
+    var p = document.getElementById('fixModal');
+    if(!p) return;
+    p.classList.remove('open');
+    p.setAttribute('aria-hidden','true');
   }
 
   /* ══════════ 🚨 사이렌 (Web Audio — 파일 없이 브라우저가 직접 소리) ══════════
@@ -3511,6 +3713,7 @@
       dvAlertBanner(t)+
       '<div class="dvroute2">'+pointsHTML+'</div>'+
       '<div class="dvbign" role="group" aria-label="운행 단계">'+dvbignInner(t)+'</div>'+
+      (isFixedTrip(t) ? '<div class="dvbignhint"><b>↻ 고정배차</b> 잘못 눌렀으면 누른 단추를 한 번 더 — 취소됩니다</div>' : '')+
       dvAlertBtns(t)+
       '<div class="dvacts"><button type="button" class="dvcopy" data-act="atlancopy" data-id="'+esc(t.id)+'">경로 복사 (아틀란에 붙여넣기)</button>'+
         '<button type="button" class="dvgeo'+(geo.tripId===t.id?' on':'')+'" data-act="geotoggle" data-id="'+esc(t.id)+'" aria-pressed="'+(geo.tripId===t.id?'true':'false')+'">'+(geo.tripId===t.id?'📍 공유 중':'📍 위치')+'</button></div>'+
@@ -7258,6 +7461,7 @@
     if(fleetOpen){ if(fleetTab==='driver') renderFleet(); else if(fleetTab!=='corp') renderFleetList(); }
     /* 사고·고장 상세 창이 열려 있으면 내용도 같이 새로 — 사이렌은 새 신고가 생기면 다시 운다 */
     if(alertOpenType) renderAlertPanel();
+    if(fixOpen) renderFix();
     sirenSync();
     tick();
   }
@@ -7438,6 +7642,9 @@
       }
       return;
     }
+    if(act==='fixopen'){ openFix(); return; }
+    if(act==='fixclose'){ closeFix(); return; }
+    if(act==='fixscope'){ fixScope = (el.dataset.scope==='month'||el.dataset.scope==='today') ? el.dataset.scope : 'day'; renderFix(); return; }
     if(act==='openadd'){ openSheet(null); return; }
     if(act==='fleetopen'){ openFleet(); return; }
     if(act==='fleetclose'){ closeFleet(false); return; }
@@ -7706,6 +7913,7 @@
   document.addEventListener('keydown', function(e){
     if(e.key==='Escape'){
       if(payOpen) closePay(false);
+      else if(fixOpen) closeFix();
       else if(monthOpen) closeMonth(false);
       else if(fuelOpen) closeFuel(false);
       else if(fleetOpen) closeFleet(false);
@@ -7715,6 +7923,7 @@
 
   window.addEventListener('popstate', function(){
     if(payOpen){ payHist = false; closePay(true); return; }
+    if(fixOpen){ closeFix(); return; }
     if(monthOpen){ monthHist = false; closeMonth(true); return; }
     if(fuelOpen){ fuelHist = false; closeFuel(true); return; }
     if(fleetOpen){ fleetHist = false; closeFleet(true); }
