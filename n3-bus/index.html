@@ -108,12 +108,14 @@
   html[data-view="mobile"] .bcorp{font-size:.8125rem;max-width:150px}
   html[data-view="driver"] .bcorp{font-size:.9375rem;max-width:160px}
 
-  /* 관리자 폰 상단 KPI — 배차 현황 6칸 (관리자 앱은 관제 전용) */
+  /* 관리자 폰 상단 KPI — 배차 현황 8칸 (관리자 앱은 관제 전용)
+     6칸 그리드에 2칸씩 — 1줄 전체·탑승지 출발·탑승중 / 2줄 운행중·도착·운행종료 /
+     3줄 사고·고장(3칸씩 반반, 큼직하게) → 위아래가 맞는 3-3-2 대칭 */
   .mbkpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:0 12px 9px}
   html[data-view="pc"] .mbkpis{display:none}
-  /* 카드 폭 — 전체·탑승지 출발·탑승중은 3등분(2칸), 운행중·도착·사고·고장은 반반(3칸) */
+  /* 카드 폭 — 전체·탑승지 출발·탑승중·운행중·도착·운행종료는 3등분(2칸), 사고·고장만 반반(3칸) */
   .mbkpi{grid-column:span 2}
-  .mbkpi.run,.mbkpi.done,.mbkpi.accident,.mbkpi.breakdown{grid-column:span 3}
+  .mbkpi.accident,.mbkpi.breakdown{grid-column:span 3}
   .mbkpi{background:#fff;border:1px solid var(--line);border-radius:11px;padding:7px 9px 7px 11px;box-shadow:var(--sh);position:relative;overflow:hidden}
   .mbkpi .l{display:block;font-size:.65625rem;font-weight:800;color:var(--faint);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mbkpi .v{display:block;font-size:1.375rem;font-weight:800;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:1px}
@@ -125,9 +127,11 @@
   .mbkpi.wait::after{background:#1D4ED8}
   .mbkpi.run::after{background:#DC2626}
   .mbkpi.done::after{background:#059669}
+  .mbkpi.finish::after{background:#0F766E}
+  .mbkpi.finish .v{color:#0F766E}
   .mbkpi.alert::after{background:#B91C1C}
 
-  .kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-bottom:12px}
+  .kpis{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-bottom:12px}
   @media (max-width:1439px){ .kpis{grid-template-columns:repeat(4,minmax(0,1fr))} }
   @media (max-width:1179px){ .kpis{grid-template-columns:repeat(3,minmax(0,1fr))} }
   .kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 15px 10px;box-shadow:var(--sh);position:relative;overflow:hidden}
@@ -147,6 +151,8 @@
   .kpi.wait .kl::before{background:var(--wait)}
   .kpi.done .kl::before{background:var(--ok)}
   .kpi.done .kv{color:var(--ok)}
+  .kpi.finish .kl::before{background:#0F766E}
+  .kpi.finish .kv{color:#0F766E}
   .kpi.rate .kl::before{background:var(--brand)}
   .kpi.move .kl::before{background:#7C3AED}
   .kpi.alert .kl::before{background:#B91C1C}
@@ -336,10 +342,12 @@
   .pill.w{background:var(--wait-soft);color:#334155}
   .pill.r{background:var(--go-soft);color:#B91C1C}
   .pill.d{background:var(--ok-soft);color:#047857}
+  .pill.f{background:#F0FDFA;color:#0F766E}
   .pill.solid{color:#fff}
   .pill.solid.w{background:#475569}
   .pill.solid.r{background:#DC2626}
   .pill.solid.d{background:#059669}
+  .pill.solid.f{background:#0F766E}
   .pill.solid.rs{background:#0891B2}
   .pill.solid.v{background:#7C3AED}
   .pill.solid.a{background:#991B1B}
@@ -425,6 +433,7 @@
   .mcard.s-via{border-left-color:#7C3AED}
   .mcard.s-accident,.mcard.s-breakdown{border-left-color:#B91C1C}
   .mcard.s-done{border-left-color:#059669}
+  .mcard.s-finish{border-left-color:#0F766E}
   .mcard.s-wait{border-left-color:#64748B}
   .mcard.s-pickup_go{border-left-color:#0369A1}
   .mcard.s-none{border-left-color:#CBD5E1}
@@ -548,6 +557,56 @@
   html[data-view="driver"] .fuelbtn{display:inline-flex}
   html[data-view="driver"] .fuelbtn[hidden]{display:none !important}
 
+  /* 🏁 운행종료 — ⛽ 주유일보 바로 아래에 나란히 쌓이는 기사님 폰 전용 단추 */
+  .drvcols{display:none}
+  html[data-view="driver"] .drvcols{display:flex;flex-direction:column;align-items:stretch;gap:6px;grid-area:fuel;justify-self:end}
+  .finishbtn{
+    position:relative;display:flex;align-items:center;justify-content:center;gap:9px;
+    height:58px;padding:0 16px 0 12px;border-radius:18px;
+    background:linear-gradient(180deg,#334155 0%,#1E293B 46%,#0F172A 100%);
+    border:1px solid #0B1220;color:#CBD5E1;
+    box-shadow:0 4px 0 #0F172A, 0 9px 16px -8px rgba(15,23,42,.7), inset 0 1px 0 rgba(255,255,255,.16);
+    font-size:1.0625rem;font-weight:900;letter-spacing:-.02em;white-space:nowrap;
+    transition:transform .08s ease, box-shadow .08s ease, background .18s ease;
+  }
+  /* 동그란 키(버스 시동·전원 스위치) — 메탈릭 메달 */
+  .finishbtn .key{
+    width:36px;height:36px;border-radius:999px;flex:0 0 auto;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:1.1875rem;line-height:1;color:#94A3B8;
+    background:radial-gradient(circle at 34% 26%, #64748B 0%, #334155 42%, #1E293B 72%, #0B1220 100%);
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.3), inset 0 -3px 5px rgba(0,0,0,.6), 0 1px 0 rgba(148,163,184,.5);
+    text-shadow:0 1px 1px rgba(0,0,0,.6);
+    transition:color .18s ease, background .18s ease, box-shadow .18s ease;
+  }
+  .finishbtn .kt{flex:0 1 auto;min-width:0}
+  /* 상태 램프(LED) — 마감할 배차가 있을 때만 켜진다 */
+  .finishbtn .led{
+    width:9px;height:9px;border-radius:50%;flex:0 0 auto;
+    background:#1E293B;box-shadow:inset 0 1px 2px rgba(0,0,0,.9), 0 0 0 1px #0B1220;
+    transition:background .18s ease, box-shadow .18s ease;
+  }
+  /* 점등 — 운행 중(또는 도착) 배차가 있어 바로 마감할 수 있을 때 */
+  .finishbtn[aria-disabled="false"]{
+    background:linear-gradient(180deg,#0F766E 0%,#115E59 48%,#0B3F3B 100%);
+    border-color:#0B3F3B;color:#F0FDFA;
+    box-shadow:0 4px 0 #0B3F3B, 0 10px 18px -8px rgba(15,118,110,.85), inset 0 1px 0 rgba(255,255,255,.26);
+  }
+  .finishbtn[aria-disabled="false"] .key{
+    color:#5EEAD4;
+    background:radial-gradient(circle at 34% 26%, #5EEAD4 0%, #14B8A6 40%, #0F766E 72%, #0B3F3B 100%);
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.5), inset 0 -3px 5px rgba(0,0,0,.45), 0 0 10px 1px rgba(45,212,191,.55);
+    text-shadow:0 1px 2px rgba(0,0,0,.5);
+  }
+  .finishbtn[aria-disabled="false"] .led{
+    background:#2DD4BF;
+    box-shadow:0 0 8px 2px rgba(45,212,191,.8), 0 0 0 1px #0B3F3B;
+  }
+  .finishbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #0B1220, inset 0 2px 6px rgba(0,0,0,.45)}
+  .finishbtn[aria-disabled="false"]:active{box-shadow:0 1px 0 #0B3F3B, inset 0 2px 6px rgba(0,0,0,.35)}
+  .finishbtn[hidden]{display:none !important}
+  .finishbtn[aria-disabled="true"]{opacity:.72}
+
   /* 기사님 폰 상단 — 좁은 화면에서도 안 깨지게 2줄 고정
      1줄: 브랜드 · 시계 / 2줄: 실시간 연결 · ⛽ 주유일보 */
   html[data-view="driver"] .topInner{
@@ -559,7 +618,7 @@
   html[data-view="driver"] .clock{grid-area:clock;margin-left:0;text-align:right}
   html[data-view="driver"] .live{grid-area:live;justify-self:start;min-width:0;max-width:100%;overflow:hidden;height:54px;padding:0 13px;font-size:.8125rem;border-radius:13px}
   html[data-view="driver"] #liveTxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  html[data-view="driver"] .fuelbtn{grid-area:fuel;justify-self:end}
+  html[data-view="driver"] .drvcols{grid-area:fuel;justify-self:end}
   html[data-view="driver"] .switch{grid-column:1 / -1;grid-row:3}
 
   /* 주유일보 — 전체 화면 */
@@ -717,8 +776,8 @@
   .dvgate-cancel{display:block;width:100%;height:44px;margin-top:4px;border:0;background:transparent;color:var(--sub);font-size:.8125rem;font-weight:800}
   .dvgate-cancel[hidden]{display:none !important}
   .dvgate-note{margin:12px 0 0;font-size:.71875rem;font-weight:700;color:var(--faint);line-height:1.5}
-  /* 기사님 폰 — 내 배차 4칸 요약 박스 */
-  .dvsum{margin-top:10px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+  /* 기사님 폰 — 내 배차 6칸 요약 박스 (전체·탑승지 출발·탑승중 / 운행중·도착·운행종료) */
+  .dvsum{margin-top:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
   .dvbox{background:#fff;border:1px solid var(--line);border-top:3px solid #CBD5E1;border-radius:12px;padding:6px 2px 8px;box-shadow:var(--sh);text-align:center;position:relative;overflow:hidden}
   .dvbox .bl{font-size:.625rem;font-weight:800;color:var(--sub);letter-spacing:-.04em;white-space:nowrap;line-height:1.25}
   .dvbox .bv{font-size:1.375rem;font-weight:800;line-height:1.1;margin-top:1px;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
@@ -727,6 +786,7 @@
   .dvbox.wait{border-top-color:var(--wait)}
   .dvbox.run{border-top-color:var(--go)} .dvbox.run .bv{color:var(--go)}
   .dvbox.done{border-top-color:var(--ok)} .dvbox.done .bv{color:var(--ok)}
+  .dvbox.finish{border-top-color:#0F766E} .dvbox.finish .bv{color:#0F766E}
   .dvbox.p{border-top-color:#0369A1} .dvbox.p .bv{color:#0369A1}
   .dvsum .dvalertline{grid-column:1 / -1;display:flex;align-items:center;justify-content:center;gap:5px;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:7px 10px;font-size:.75rem;font-weight:800;color:var(--danger);line-height:1.3;text-align:center}
   .dvcard{background:#fff;border:1px solid var(--line);border-left:5px solid #94A3B8;border-radius:16px;box-shadow:var(--sh);padding:13px 14px 14px;margin-bottom:12px}
@@ -735,6 +795,7 @@
   .dvcard.s-via{border-left-color:#7C3AED}
   .dvcard.s-accident,.dvcard.s-breakdown{border-left-color:#B91C1C}
   .dvcard.s-done{border-left-color:#059669}
+  .dvcard.s-finish{border-left-color:#0F766E}
   .dvcard.s-pickup_go{border-left-color:#0369A1}
   .dvcard.s-none{border-left-color:#CBD5E1}
   .dvtop{display:flex;align-items:center;gap:9px}
@@ -764,6 +825,9 @@
   .dvstage[data-st="rest"][aria-pressed="true"]{background:#0891B2;border-color:#0891B2}
   .dvstage[data-st="via"][aria-pressed="true"]{background:#7C3AED;border-color:#7C3AED}
   .dvstage[data-st="done"][aria-pressed="true"]{background:var(--ok);border-color:var(--ok)}
+  /* 마지막 단계(운행종료)는 한 줄을 다 쓴다 — 탑승지 출발·탑승중 / 운행중·도착 / 운행종료 */
+  .dvbign .dvstage[data-st="finish"]{grid-column:1 / -1}
+  .dvstage[data-st="finish"][aria-pressed="true"]{background:#0F766E;border-color:#0F766E}
   /* 이미 지나온 단계 — 지금 단계가 아니라 '완료'로 남는다 */
   .dvstage[data-pass="1"]{background:#ECFDF5;border-color:#A7F3D0;color:#047857}
   .dvstage[data-pass="1"]:active{filter:brightness(.97)}
@@ -864,6 +928,7 @@
   /* KPI 카드(사고·고장) 단추 · 7개 카드 배치 */
   .kpi.kbtn{cursor:pointer;font:inherit;text-align:left;width:100%;color:inherit}
   .kpi.kbtn:hover{box-shadow:0 6px 18px rgba(15,23,42,.12)}
+  .kpi.kbtn[aria-pressed="true"]{box-shadow:inset 0 0 0 2px #0F766E}
   .kpi.accident .kl::before{background:#B91C1C}
   .kpi.accident .kv{color:#B91C1C}
   .kpi.breakdown .kl::before{background:#C2410C}
@@ -1038,6 +1103,7 @@
   .fltchip.run{background:#EFF6FF;border-color:#BFDBFE;color:#1D4ED8}
   .fltchip.wait{background:#EFF6FF;border-color:#BFDBFE;color:#1E3A8A}
   .fltchip.done{background:#ECFDF5;border-color:#A7F3D0;color:#047857}
+  .fltchip.finish{background:#F0FDFA;border-color:#99F6E4;color:#0F766E}
   .fltchip.alert{background:#FEF2F2;border-color:#FECACA;color:#B91C1C}
   .fltchip.none{background:#F8FAFC;border-color:#E2E8F0;color:#64748B}
   .fltstat-meta{font-size:.75rem;font-weight:700;color:var(--sub);line-height:1.55;font-variant-numeric:tabular-nums}
@@ -1154,6 +1220,7 @@
   .mshchip b{float:left;margin-right:3px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
   .mshchip span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
   .mshchip.done{background:#ECFDF5;color:#047857}
+  .mshchip.finish{background:#F0FDFA;color:#0F766E}
   .mshchip.past{background:#F1F5F9;color:#64748B}
   .mshchip.alert{background:#FEF2F2;color:#b91c1c}
   .mshchip.gas{background:#FEF3C7;color:#1E3A8A}
@@ -1177,6 +1244,7 @@
   .mshmeta{display:block;font-size:.6875rem;font-weight:700;color:var(--sub);margin-top:2px;line-height:1.3}
   .mshpill{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:3px 8px;font-size:.65625rem;font-weight:800;white-space:nowrap}
   .mshpill.d{background:var(--ok-soft);color:var(--ok)}
+  .mshpill.f{background:#F0FDFA;color:#0F766E}
   .mshpill.n{background:#F1F5F9;color:var(--sub)}
   .mshpill.p{background:#E0F2FE;color:#0369A1}
   .mshpill.w{background:var(--wait-soft);color:var(--wait)}
@@ -1552,9 +1620,14 @@
       <button type="button" data-act="view" data-setview="mobile" id="btnMb" aria-pressed="false">관리자 폰 관제</button>
       <button type="button" data-act="view" data-setview="driver" id="btnDv" aria-pressed="false">기사님 폰</button>
     </div>
-    <button type="button" class="fuelbtn" id="fuelBtn" data-act="fuelopen" aria-haspopup="dialog" aria-controls="fuelWrap" hidden>
-      <span aria-hidden="true">⛽</span> 주유일보
-    </button>
+    <div class="drvcols" id="drvCols">
+      <button type="button" class="fuelbtn" id="fuelBtn" data-act="fuelopen" aria-haspopup="dialog" aria-controls="fuelWrap" hidden>
+        <span aria-hidden="true">⛽</span> 주유일보
+      </button>
+      <button type="button" class="finishbtn" id="finishBtn" data-act="drvfinish" aria-disabled="true" title="지금 운행 중인 배차를 운행종료로 마감합니다" hidden>
+        <span class="key" aria-hidden="true">⏻</span><span class="kt">운행종료</span><span class="led" aria-hidden="true"></span>
+      </button>
+    </div>
     <button type="button" class="n3out" id="n3out" data-act="n3logout" title="사무실 관제판을 다시 잠급니다"><span aria-hidden="true">🔒</span> 로그아웃</button>
   </div>
 </header>
@@ -2318,12 +2391,12 @@
       jsonp(params, cb);
     });
   }
-  /* ══════════ 상태 6가지 + 미선택 ══════════
-     pickup_go(탑승지 출발) → wait(탑승중) → run(운행중) → done(도착)
+  /* ══════════ 상태 7가지 + 미선택 ══════════
+     pickup_go(탑승지 출발) → wait(탑승중) → run(운행중) → done(도착) → finish(운행종료)
      사무실이 배차를 새로 등록하면 상태는 'none'(미선택)이다.
      기사님이 기사 APP에서 단계를 누르기 전까지는 어떤 상태로도 세지 않고,
      관제 현황에는 상태 배지를 비워 둔다. */
-  var ST_LABEL = {pickup_go:'탑승지 출발', wait:'탑승중', run:'운행중', done:'도착', accident:'사고', breakdown:'고장'};
+  var ST_LABEL = {pickup_go:'탑승지 출발', wait:'탑승중', run:'운행중', done:'도착', finish:'운행종료', accident:'사고', breakdown:'고장'};
   function stKey(st){
     /* 휴게소·경유지 상태는 없앴다. 예전 장부의 rest/via 는 길 위에 있는 것으로 본다. */
     if(st==='rest' || st==='via') return 'run';
@@ -2333,13 +2406,16 @@
   }
   function stLabel(st){ return ST_LABEL[stKey(st)] || ''; }
   function stIsNone(t){ return stKey(t && t.status) === 'none'; }
+  /* 도착 이후는 운행이 끝난 것으로 본다 — 운행종료까지 포함 */
+  function isEndStatus(st){ return st==='done' || st==='finish'; }
+  function stIsEnd(t){ return isEndStatus(stKey(t && t.status)); }
   function isAlertStatus(st){ return st==='accident' || st==='breakdown'; }
   /* ══════════ 단계는 누적이다 ══════════
-     0 미선택 → 1 탑승지 출발 → 2 탑승중 → 3 운행중 → 4 도착
+     0 미선택 → 1 탑승지 출발 → 2 탑승중 → 3 운행중 → 4 도착 → 5 운행종료
      한 번 지나온 단계는 계속 '완료'로 남고, 집계에도 그대로 더해진다.
      고장·사고 중에는 신고 전(alert.back)에 지나온 단계까지만 센다. */
-  var ST_STEP = {none:0, pickup_go:1, wait:2, run:3, done:4};
-  var ST_PREV = {pickup_go:'none', wait:'pickup_go', run:'wait', done:'run'};
+  var ST_STEP = {none:0, pickup_go:1, wait:2, run:3, done:4, finish:5};
+  var ST_PREV = {pickup_go:'none', wait:'pickup_go', run:'wait', done:'run', finish:'done'};
   function stepOf(st){ return ST_STEP[stKey(st)] || 0; }
   function tripStep(t){
     var k = stKey(t && t.status);
@@ -2494,9 +2570,9 @@
       /* 출발지는 '운행중'부터 지난 것으로 본다.
          미선택·탑승지 출발·탑승중 단계에서는 아직 출발 전이다. */
       var ss = stKey(t.status);
-      return (ss==='run' || ss==='done' || ss==='accident' || ss==='breakdown') || !!p.done;
+      return (ss==='run' || isEndStatus(ss) || ss==='accident' || ss==='breakdown') || !!p.done;
     }
-    if(p.kind==='end') return stKey(t.status)==='done' || !!p.done;
+    if(p.kind==='end') return isEndStatus(stKey(t.status)) || !!p.done;
     return !!p.done;
   }
   function progOf(t){
@@ -2717,15 +2793,15 @@
   /* ══════════ 집계 ══════════ */
   function stats(date){
     var list = dayTrips(date);
-    var s = {total:list.length, pickup:0, wait:0, run:0, done:0, none:0, started:0, onTime:0, late:0, maxLate:0,
+    var s = {total:list.length, pickup:0, wait:0, run:0, done:0, finish:0, none:0, started:0, onTime:0, late:0, maxLate:0,
              stopsDone:0, stopsAll:0, pay:0, alerts:0,
-             sum:{pickup_go:0, wait:0, run:0, done:0},
-             st:{pickup_go:0,wait:0,run:0,rest:0,via:0,done:0,accident:0,breakdown:0,none:0}};
+             sum:{pickup_go:0, wait:0, run:0, done:0, finish:0},
+             st:{pickup_go:0,wait:0,run:0,rest:0,via:0,done:0,finish:0,accident:0,breakdown:0,none:0}};
     var now = new Date();
     list.forEach(function(t){
       var st = stKey(t.status);
       s.st[st] = (s.st[st]||0) + 1;
-      if(st==='run') s.run++; else if(st==='done') s.done++; else if(st==='wait') s.wait++;
+      if(st==='run') s.run++; else if(st==='finish') s.finish++; else if(st==='done') s.done++; else if(st==='wait') s.wait++;
       else if(st==='pickup_go') s.pickup++; else if(st==='none') s.none++;
       /* 누적 집계 — 지나온 단계는 계속 더해진다(도착이면 앞 세 단계도 1씩). */
       var sp = tripStep(t);
@@ -2733,6 +2809,7 @@
       if(sp>=2) s.sum.wait++;
       if(sp>=3) s.sum.run++;
       if(sp>=4) s.sum.done++;
+      if(sp>=5) s.sum.finish++;
       if(isAlertStatus(st)) s.alerts++;
       s.pay += Number(t.pay)||0;
       (t.stops||[]).forEach(function(st){ s.stopsAll++; if(pointDone(t,st)) s.stopsDone++; });
@@ -2740,7 +2817,7 @@
       if(d!==null){
         s.started++;
         if(d<=5) s.onTime++; else { s.late++; if(d>s.maxLate) s.maxLate=d; }
-      } else if(stKey(t.status)!=='done' && stKey(t.status)!=='none'){
+      } else if(!stIsEnd(t) && stKey(t.status)!=='none'){
         var over = Math.round((now - atTime(t))/60000);
         if(over>5){ s.late++; if(over>s.maxLate) s.maxLate=over; }
       }
@@ -2782,6 +2859,11 @@
       '<div class="kpi done"><div class="kl">도착</div>'+
         '<div class="kv">'+s.sum.done+'<span>대</span></div>'+
         '<div class="ks">누적 완료 · 운행 지점 '+s.stopsDone+'/'+s.stopsAll+'</div></div>'+
+      /* 운행종료 — 도착 오른쪽. 카드를 누르면 운행종료 배차만 모아 본다. */
+      '<button type="button" class="kpi finish kbtn" data-act="filter" data-f="finish" aria-pressed="'+(pcFilter==='finish'?'true':'false')+'" title="운행종료 배차만 보기">'+
+        '<div class="kl">운행종료</div>'+
+        '<div class="kv">'+s.sum.finish+'<span>대</span></div>'+
+        '<div class="ks">누적 완료 · 지금 이 단계 '+s.st.finish+'대</div></button>'+
       /* 사고·고장은 따로 — 카드를 누르면 차량번호·기사님·위치가 바로 보인다 */
       '<button type="button" class="kpi accident kbtn" data-act="alertopen" data-type="accident" title="사고 차량 위치 보기">'+
         '<div class="kl">🚨 사고</div>'+
@@ -2807,6 +2889,7 @@
       ['wait','탑승중', s.sum.wait, '지금 '+s.st.wait+'대', 'filter', 'wait'],
       ['run','운행중', s.sum.run, '지금 '+s.st.run+'대', 'filter', 'run'],
       ['done','도착', s.sum.done, '지점 '+s.stopsDone+'/'+s.stopsAll, 'filter', 'done'],
+      ['finish','운행종료', s.sum.finish, '지금 '+s.st.finish+'대', 'filter', 'finish'],
       ['accident','🚨 사고', s.st.accident, '누르면 사고 차량 위치', 'alertopen', 'accident'],
       ['breakdown','🔧 고장', s.st.breakdown, '누르면 고장 차량 위치', 'alertopen', 'breakdown']
     ];
@@ -2830,7 +2913,8 @@
       ['wait', labels[2], s.sum.wait],
       ['run', labels[3], s.sum.run],
       ['done', labels[4], s.sum.done],
-      ['alert', labels[5], s.st.accident+s.st.breakdown]
+      ['finish', labels[5], s.sum.finish],
+      ['alert', labels[6], s.st.accident+s.st.breakdown]
     ];
     return defs.map(function(d){
       var tip = (d[0]==='alert') ? '사고·고장을 신고한 배차만 봅니다'
@@ -2853,9 +2937,9 @@
   function renderChips(){
     var s = stats(selectedDate);
     var pc = document.getElementById('pcChips');
-    if(pc) pc.innerHTML = chipsHTML(pcFilter, s, ['전체','탑승지 출발','탑승중','운행중','도착','사고·고장']);
+    if(pc) pc.innerHTML = chipsHTML(pcFilter, s, ['전체','탑승지 출발','탑승중','운행중','도착','운행종료','사고·고장']);
     var mb = document.getElementById('mbChips');
-    if(mb) mb.innerHTML = chipsHTML(mbFilter, s, ['전체','탑승지 출발','탑승중','운행중','도착','사고·고장']);
+    if(mb) mb.innerHTML = chipsHTML(mbFilter, s, ['전체','탑승지 출발','탑승중','운행중','도착','운행종료','사고·고장']);
   }
 
   /* ══════════ 🚗 기사별 배차 — 차량번호·기사님 이름으로 바로 모아 보기 ══════════
@@ -3042,19 +3126,19 @@
     var k = stKey(st);
     /* 기사님이 누르기 전(미선택)에는 '탑승중' 같은 상태 배지를 절대 띄우지 않는다 */
     if(k==='none') return '<span class="pill n" title="기사님이 아직 상태를 누르지 않았습니다">—</span>';
-    var cls = {pickup_go:'p',wait:'w',run:'r',rest:'rs',via:'v',done:'d',accident:'a',breakdown:'b'}[k] || 'w';
+    var cls = {pickup_go:'p',wait:'w',run:'r',rest:'rs',via:'v',done:'d',finish:'f',accident:'a',breakdown:'b'}[k] || 'w';
     return '<span class="pill '+cls+'">'+stLabel(k)+'</span>';
   }
   function progressCell(t){
     var pg = progOf(t);
     var k = stKey(t.status);
-    var cls = (k==='done') ? 'pb-done' : ((k==='none'||k==='pickup_go'||k==='wait') ? 'pb-wait' : 'pb-run');
+    var cls = (isEndStatus(k)) ? 'pb-done' : ((k==='none'||k==='pickup_go'||k==='wait') ? 'pb-wait' : 'pb-run');
     return '<div class="prog"><div class="pbar"><i class="'+cls+'" style="width:'+pg.pct+'%"></i></div><span>'+pg.done+'/'+pg.total+'</span></div>';
   }
   function rowHTML(t){
     var d = delayMin(t);
     var now = new Date();
-    var over = (d===null && stKey(t.status)!=='done' && stKey(t.status)!=='none') ? Math.round((now - atTime(t))/60000) : -999;
+    var over = (d===null && !stIsEnd(t) && stKey(t.status)!=='none') ? Math.round((now - atTime(t))/60000) : -999;
     var lateTag = (d!==null && d>5) ? '<div class="lateb">'+d+'분 지연</div>'
                 : (over>5 ? '<div class="lateb over">출발 '+over+'분 지남</div>' : '');
     var cls = [];
@@ -3289,6 +3373,7 @@
           '<span><i style="background:#64748B"></i>탑승중 '+s.st.wait+'</span>'+
           '<span><i style="background:#DC2626"></i>운행중 '+s.st.run+'</span>'+
           '<span><i style="background:#059669"></i>도착 '+s.st.done+'</span>'+
+          '<span><i style="background:#0F766E"></i>운행종료 '+s.st.finish+'</span>'+
           '<span><i style="background:#CBD5E1"></i>미선택 '+s.st.none+'</span>'+
           '<span><i style="background:#B91C1C"></i>사고·고장 '+(s.st.accident+s.st.breakdown)+'</span>'+
         '</div>'+
@@ -3321,26 +3406,28 @@
   function mbCard(t){
     var pg = progOf(t);
     var k = stKey(t.status);
-    var cls = (k==='wait'||k==='pickup_go'||k==='none') ? 'pb-wait' : (k==='done' ? 'pb-done' : 'pb-run');
+    var cls = (k==='wait'||k==='pickup_go'||k==='none') ? 'pb-wait' : (isEndStatus(k) ? 'pb-done' : 'pb-run');
     var d = delayMin(t);
     var now = new Date();
-    var over = (d===null && k!=='done' && k!=='none') ? Math.round((now-atTime(t))/60000) : -999;
+    var over = (d===null && !stIsEnd(k) && k!=='none') ? Math.round((now-atTime(t))/60000) : -999;
     var lateTag = (d!==null&&d>5) ? '<span class="lateb">'+d+'분 지연</span>'
                 : (over>5 ? '<span class="lateb over">출발 '+over+'분 지남</span>' : '');
     var arrived = (k==='done'&&t.arrivedAt)
-      ? ' · '+pad2(new Date(t.arrivedAt).getHours())+':'+pad2(new Date(t.arrivedAt).getMinutes())+' 도착' : '';
+      ? ' · '+pad2(new Date(t.arrivedAt).getHours())+':'+pad2(new Date(t.arrivedAt).getMinutes())+' 도착'
+      : ((k==='finish'&&t.arrivedAt) ? ' · '+pad2(new Date(t.arrivedAt).getHours())+':'+pad2(new Date(t.arrivedAt).getMinutes())+' 도착 · 운행종료' : '');
     /* 상태 버튼은 기사 APP과 같은 순서로 — 사무실도 폰에서 다음 단계를 눌러 줄 수 있다. */
     var primary;
     if(!k || k==='none') primary='<button type="button" class="mbtn go" data-act="status" data-id="'+t.id+'" data-st="pickup_go">탑승지 출발</button>';
     else if(k==='pickup_go') primary='<button type="button" class="mbtn go" data-act="status" data-id="'+t.id+'" data-st="wait">탑승 시작</button>';
     else if(k==='wait') primary='<button type="button" class="mbtn go" data-act="status" data-id="'+t.id+'" data-st="run">운행 시작</button>';
-    else if(k==='done') primary='<button type="button" class="mbtn back" data-act="status" data-id="'+t.id+'" data-st="run" aria-label="운행중으로 되돌리기">되돌리기</button>';
-    else primary='<button type="button" class="mbtn done" data-act="status" data-id="'+t.id+'" data-st="done">도착 완료</button>';
+    else if(k==='run') primary='<button type="button" class="mbtn done" data-act="status" data-id="'+t.id+'" data-st="done">도착 완료</button>';
+    else if(k==='done') primary='<button type="button" class="mbtn done" data-act="status" data-id="'+t.id+'" data-st="finish">운행 종료</button>';
+    else primary='<button type="button" class="mbtn back" data-act="status" data-id="'+t.id+'" data-st="done" aria-label="도착으로 되돌리기">되돌리기</button>';
     var stopsHTML = orderedPoints(t).map(function(o){ return mbPointRow(t,o.p,o.i); }).join('');
     var isOpen = !!openStops[t.id];
     var badge = (k==='none')
       ? '<span class="pill solid n" title="기사님이 아직 상태를 누르지 않았습니다">—</span>'
-      : '<span class="pill solid '+({pickup_go:'p',wait:'w',run:'r',rest:'rs',via:'v',done:'d',accident:'a',breakdown:'b'}[k]||'w')+'">'+stLabel(k)+'</span>';
+      : '<span class="pill solid '+({pickup_go:'p',wait:'w',run:'r',rest:'rs',via:'v',done:'d',finish:'f',accident:'a',breakdown:'b'}[k]||'w')+'">'+stLabel(k)+'</span>';
     var adminView = isAdminApp();
     return '<article class="mcard s-'+k+((alertInfo(t))?' alerted':'')+'" data-id="'+t.id+'">'+
       '<div class="mc-top">'+(adminView ? '' : '<label class="mcsel" title="이 배차 선택"><input type="checkbox" class="selbox" data-sel="1" data-id="'+esc(t.id)+'"'+(selIds[t.id]?' checked':'')+' aria-label="'+esc(((t.time||'')+' '+(t.driver||'')).trim()+' 배차 선택')+'"></label>')+ badge +
@@ -3581,7 +3668,7 @@
     var k = stKey(st);
     /* 기사님이 누르기 전(미선택)에는 "탑승중"을 띄우지 않고 연한 — 만 둔다 */
     if(k==='none') return '<span class="pill n" title="아직 상태를 누르지 않았습니다">—</span>';
-    var cls = {pickup_go:'p',wait:'w',run:'r',rest:'rs',via:'v',done:'d',accident:'a',breakdown:'b'}[k] || 'w';
+    var cls = {pickup_go:'p',wait:'w',run:'r',rest:'rs',via:'v',done:'d',finish:'f',accident:'a',breakdown:'b'}[k] || 'w';
     return '<span class="pill solid '+cls+'">'+stLabel(k)+'</span>';
   }
   function dvAlertBanner(t){
@@ -3606,12 +3693,12 @@
   function dvbignInner(t){
     var k = stKey(t.status);
     var mine = tripStep(t);
-    /* 기사 APP 단계 버튼 — 탑승지 출발 → 탑승중 → 운행중 → 도착
+    /* 기사 APP 단계 버튼 — 탑승지 출발 → 탑승중 → 운행중 → 도착 → 운행종료
        · 지금 단계: 진한 색 하나만
        · 이미 지나온 앞 단계: 연한 초록 + ✓ (완료)
        · 아직 안 온 단계: 흰색
-       기사님이 누르기 전에는 네 버튼 모두 흰색(미선택)이다. */
-    var defs = [['pickup_go','탑승지 출발'],['wait','탑승중'],['run','운행중'],['done','도착']];
+       기사님이 누르기 전에는 다섯 버튼 모두 흰색(미선택)이다. */
+    var defs = [['pickup_go','탑승지 출발'],['wait','탑승중'],['run','운행중'],['done','도착'],['finish','운행종료']];
     return defs.map(function(p){
       var on = (k===p[0]);
       var pass = !on && mine > (ST_STEP[p[0]]||0);
@@ -3672,9 +3759,9 @@
         : (stKey(t.status)==='run' ? '<div class="dvgeoState off">📍 운행 중입니다. 위치를 켜면 사무실·관리자 관제에서 이 배차 위치가 보입니다.</div>' : ''))+
     '</article>';
   }
-  function dvSummaryHTML(total, pickup, wait, run, done, alerts){
-    /* 누적 집계 — 지나온 단계도 함께 센다. 도착한 배차는 앞 세 단계에도 1씩 들어간다. */
-    var html = [['total','내 배차',total],['p','탑승지 출발',pickup],['wait','탑승중',wait],['run','운행중',run],['done','도착',done]]
+  function dvSummaryHTML(total, pickup, wait, run, done, finish, alerts){
+    /* 누적 집계 — 지나온 단계도 함께 센다. 운행종료한 배차는 앞 네 단계에도 1씩 들어간다. */
+    var html = [['total','내 배차',total],['p','탑승지 출발',pickup],['wait','탑승중',wait],['run','운행중',run],['done','도착',done],['finish','운행종료',finish]]
       .map(function(b){
         return '<div class="dvbox '+b[0]+'" title="'+(b[0]==='total'?'오늘 내 배차 전체':'누적 — 지나온 단계도 함께 셀니다')+'"><div class="bl">'+b[1]+'</div>'+
           '<div class="bv">'+b[2]+'<span>건</span></div></div>';
@@ -3700,6 +3787,12 @@
 
     var fb = document.getElementById('fuelBtn');
     if(fb) fb.hidden = locked;
+    /* 🏁 운행종료(머리 단추) — 마감할 배차가 있을 때만 램프가 켜진다. */
+    var fbn = document.getElementById('finishBtn');
+    if(fbn){
+      fbn.hidden = locked;
+      fbn.setAttribute('aria-disabled', (!locked && !!driverFinishTarget()) ? 'false' : 'true');
+    }
 
     if(locked){
       host.innerHTML = '';
@@ -3718,7 +3811,7 @@
     if(who) who.innerHTML = '<b>'+esc(meLabel())+'</b>' + wxChipHTML();
 
     var list = sorted(dayTrips(selectedDate)).filter(tripMine);
-    var pickup = 0, wait = 0, run = 0, done = 0, none = 0, alerts = 0;
+    var pickup = 0, wait = 0, run = 0, done = 0, finish = 0, none = 0, alerts = 0;
     list.forEach(function(t){
       var k = stKey(t.status);
       if(k==='none') none++;
@@ -3727,12 +3820,13 @@
       if(sp>=2) wait++;
       if(sp>=3) run++;
       if(sp>=4) done++;
+      if(sp>=5) finish++;
       if(alertInfo(t)) alerts++;
     });
     if(sum){
-      sum.innerHTML = dvSummaryHTML(list.length, pickup, wait, run, done, alerts);
+      sum.innerHTML = dvSummaryHTML(list.length, pickup, wait, run, done, finish, alerts);
       sum.setAttribute('aria-label',
-        '내 배차 '+list.length+'건 · 탑승지 출발 '+pickup+' · 탑승중 '+wait+' · 운행중 '+run+' · 도착 '+done+' (누적)'+(alerts?' · 사고·고장 '+alerts+'건':''));
+        '내 배차 '+list.length+'건 · 탑승지 출발 '+pickup+' · 탑승중 '+wait+' · 운행중 '+run+' · 도착 '+done+' · 운행종료 '+finish+' (누적)'+(alerts?' · 사고·고장 '+alerts+'건':''));
     }
     host.innerHTML = list.length
       ? list.map(function(t,i){ return driverCard(t, i+1); }).join('')
@@ -3774,6 +3868,7 @@
     var a = alertInfo(t), k = stKey(t.status);
     if(a) return '<span class="mshpill a">🚨 '+esc(a.label)+'</span>';
     if(k==='done') return '<span class="mshpill d">✓ 도착</span>';
+    if(k==='finish') return '<span class="mshpill f">✓ 운행종료</span>';
     if(k==='none') return '<span class="mshpill n">'+(past?'—':'예정')+'</span>';
     return '<span class="mshpill '+({pickup_go:'p',wait:'w',run:'r'}[k]||'w')+'">'+esc(stLabel(k))+'</span>';
   }
@@ -3792,6 +3887,7 @@
   function monthChipCls(t, past){
     if(alertInfo(t)) return 'alert';
     if(stKey(t.status)==='done') return 'done';
+    if(stKey(t.status)==='finish') return 'finish';
     return past ? 'past' : 'up';
   }
   function monthTripChip(t, past){
@@ -5468,6 +5564,11 @@
     var d = new Date(+p[0], (+p[1]), 0);
     return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
   }
+  /* 정기 급여 지급일 — 매월 15일 (사용자 지시: "매월급여가 15일이야") */
+  function payPayDay(m){
+    var p = String(m||'').split('-');
+    return (p.length === 2 && p[0] && p[1]) ? (p[0]+'-'+pad2(+p[1])+'-15') : '';
+  }
   function payDateShort(d){
     var p = String(d||'').split('-');
     if(p.length !== 3) return String(d||'');
@@ -5629,7 +5730,7 @@
     return ' '+kind+' '+how;
   }
   function payLedgerRows(o){
-    var rows = [], last = payLastDay(o.month);
+    var rows = [], last = payLastDay(o.month), payDay = payPayDay(o.month) || last;
     o.trips.forEach(function(t){
       var pay0 = Number(t.pay)||0;
       rows.push({ d:String(t.date||''), order:0, kind:'수입', acct:'운송매출',
@@ -5638,8 +5739,8 @@
     });
     o.groups.forEach(function(g){
       var nm = g.name || ('차량 '+g.buses.join('·'));
-      /* 지급일자를 고른 기사는 그 날짜로 — 없으면 그 달 말일 */
-      var pd = payDateNorm(g.rec && g.rec.paidDate) || last;
+      /* 급여 지급일 — 정직원은 매월 15일, 스페아는 지급일자(없으면 15일) */
+      var pd = g.rec && g.rec.spare ? (payDateNorm(g.rec.paidDate) || payDay) : payDay;
       if(g.net) rows.push({ d:pd, order:1, kind:'지출', acct:'급여·수당',
         label:nm + ' 실수령 (배차 '+g.count+'건 · 총지급 '+money(g.gross)+'원)', amount:-g.net });
       if(g.cut) rows.push({ d:pd, order:2, kind:'지출', acct:(g.rec.spare?'소득세':'보험료·공제'),
@@ -6020,31 +6121,52 @@
   function buildPayBook(){
     var m = payMonthKey(), o = payCalc(m, true);
     var F = '#,##0';
+    /* ── 손익 요약 ──
+       월매출합계 · 지불합계 · 당기순이익 3줄을 맨 위에 제목으로 두고,
+       그 아래에 구성 항목(배차 운임·월 고정매출 / 급여·공제·주유비)을 소분류로 붙인다.
+       정기 급여 지급일(매월 15일)도 표에 함께 적는다. */
     var s1 = [
       ['n3 버스 · 매출현황 · 기사별 급여 ('+monthLabel(m)+')'],
-      ['내려받은 시각 '+xlsxNow()+' · 구글 시트 「n3 버스 실시간 배차 장부」 기준 · 정직원 4대보험 '+PAY_RATE+'% (국민연금 4.5 + 건강 3.545 + 장기요양 0.459 + 고용 0.9) · 스페아 소득세 3.3%'],
+      ['내려받은 시각 '+xlsxNow()+' · 구글 시트 「n3 버스 실시간 배차 장부」 기준 · 정기 급여 지급일: 매월 15일 · 정직원 4대보험 '+PAY_RATE+'% (국민연금 4.5 + 건강 3.545 + 장기요양 0.459 + 고용 0.9) · 스페아 소득세 3.3%'],
       [],
-      ['계정과목','금액 (원)','비고'],
-      ['운송매출', o.revenue, '배차 운임 '+o.fare+'원(배차 '+o.trips.length+'건) + 월 고정매출 '+o.fixedRev+'원'],
-      ['월 고정매출', o.fixedRev, '통근·셔틀·계약 정액 — 배차 건수와 별도로 매달 들어오는 매출'],
-      ['급여·수당', o.payrollNet, '기사 실수령 합계 · 기사 '+o.groups.length+'명'],
-      ['보험료·공제', o.payrollCut, '정직원 4대보험(기본급 기준) + 스페아 소득세 3.3%(총 지급액 기준) — 급여·수당과 합치면 총지급 '+o.payrollGross+'원'],
-      ['차량유지비', o.fuelCost, '주유 '+o.fuel.length+'건'],
-      ['총 지출', o.expense, '급여·수당 + 보험료·공제·소득세 + 차량유지비'],
-      ['당기순이익', o.net, '운송매출 − 총 지출'],
-      [],
-      ['최근 6개월 매출·당기순이익'],
-      ['년-월','배차 건수','운송매출 (원)','당기순이익 (원)']
+      ['계정과목','금액 (원)','비고']
     ];
+    var moneyRows = [], boldRows = [];
+    function line(label, amt, note, title){
+      s1.push([label, amt, note]);
+      var r = s1.length - 1;
+      moneyRows.push(r);
+      if(title) boldRows.push(r);
+      return r;
+    }
+    line('■ 월매출합계', o.revenue, '배차 운임 '+money(o.fare)+'원(배차 '+o.trips.length+'건) + 월 고정매출 '+money(o.fixedRev)+'원', true);
+    line('   · 배차 운임', o.fare, '배차 '+o.trips.length+'건의 운임 합계');
+    line('   · 월 고정매출', o.fixedRev, '통근·셔틀·계약 정액 — 배차 건수와 별도로 매달 들어오는 매출');
+    line('■ 지불합계', o.expense, '급여·수당 + 공제(보험료·소득세) + 차량유지비(주유비)', true);
+    line('   · 급여·수당', o.payrollNet, '기사 실수령 합계 · 기사 '+o.groups.length+'명');
+    line('   · 공제 (보험료·소득세)', o.payrollCut, '정직원 4대보험(기본급 기준) + 스페아 소득세 3.3%(총 지급액 기준) — 급여·수당과 합치면 총지급 '+money(o.payrollGross)+'원');
+    line('   · 차량유지비 (주유비)', o.fuelCost, '주유 '+o.fuel.length+'건');
+    line('■ 당기순이익', o.net, '월매출합계 − 지불합계', true);
+    s1.push([]);
+    var payDayRow = s1.length;
+    s1.push(['정기 급여 지급일', '매월 15일', '정직원 급여 분개 일자 = 매월 15일 · 스페아 기사는 지급일자가 있으면 그 날, 없으면 15일']);
+    s1.push([]);
+    var chartTitleRow = s1.length;
+    s1.push(['최근 6개월 매출·당기순이익']);
+    s1.push(['년-월','배차 건수','운송매출 (원)','당기순이익 (원)']);
+    var chartStart = s1.length;
     payChartData().forEach(function(d){
       var c = payCalc(d.m, false);
       s1.push([d.m, c.trips.length, d.rev, d.net]);
     });
     var ws1 = XLSX.utils.aoa_to_sheet(s1);
     ws1['!cols'] = [{wch:26},{wch:16},{wch:52},{wch:18}];
-    ws1['!merges'] = [{s:{r:0,c:0},e:{r:0,c:3}},{s:{r:1,c:0},e:{r:1,c:3}},{s:{r:12,c:0},e:{r:12,c:3}}];
-    [4,5,6,7,8,9,10].forEach(function(r){ xlsxSetZ(ws1, r, 1, F); });
-    for(var i=0;i<6;i++){ xlsxSetZ(ws1, 14+i, 3, F); }
+    ws1['!merges'] = [{s:{r:0,c:0},e:{r:0,c:3}},{s:{r:1,c:0},e:{r:1,c:3}},{s:{r:chartTitleRow,c:0},e:{r:chartTitleRow,c:3}}];
+    moneyRows.forEach(function(r){ xlsxSetZ(ws1, r, 1, F); });
+    for(var i=0;i<6;i++){ xlsxSetZ(ws1, chartStart+i, 3, F); }
+    var bold1 = [];
+    boldRows.forEach(function(r){ bold1.push('A'+(r+1), 'B'+(r+1)); });
+    bold1.push('A'+(payDayRow+1), 'B'+(payDayRow+1));
 
     var s3 = [
       ['n3 버스 · 기사별 급여 ('+monthLabel(m)+')'],
@@ -6071,7 +6193,8 @@
     XLSX.utils.book_append_sheet(wb, led.ws, '회계 차변·대변 장부');
     XLSX.utils.book_append_sheet(wb, ws1, '손익 요약');
     XLSX.utils.book_append_sheet(wb, ws3, '기사별 급여');
-    return { wb:wb, month:m, groups:o.groups.length, debit:led.debit, credit:led.credit };
+    return { wb:wb, month:m, groups:o.groups.length, debit:led.debit, credit:led.credit,
+             bold:[{sheet:1, cells:led.bold}, {sheet:2, cells:bold1}] };
   }
   /* ── 회계 차변·대변 장부 (복식부기 분개장) ─────────────────────────────
      그 달의 모든 거래를 차변/대변 한 줄씩 적는다 — 각 줄의 차변 금액과
@@ -6079,10 +6202,14 @@
        운송매출      차변 보통예금(매출채권) / 대변 운송매출
        정직원 급여   차변 급여 / 대변 보통예금(급여지급) + 대변 예수금(4대보험)
        스페아 급여   차변 외주용역비(스페아) / 대변 보통예금(급여지급) + 대변 예수금(원천세 3.3%)
-       주유          차변 차량유지비(주유비) / 대변 보통예금(카드·미지급) */
+       주유          차변 차량유지비(주유비) / 대변 보통예금(카드·미지급)
+     · 급여 분개 일자 = 정기 급여 지급일(매월 15일). 스페아 기사만 지급일자가 있으면 그 날.
+     · 차변/대변 합계 아래에 월매출합계 · 지불합계 · 당기순이익 3줄을 굵게 더한다. */
   function payLedgerBook(o, m){
     var F = '#,##0';
     var last = payLastDay(m), rows = [], dr = 0, cr = 0;
+    /* 정기 급여 지급일 = 매월 15일 — 정직원 급여 분개 일자를 달말에서 15일로 바꿔 적는다. */
+    var payDay = payPayDay(m) || last;
     function put(d, label, dAcct, amt, cAcct, memo){
       amt = Math.round(Number(amt)||0);
       if(!amt) return;
@@ -6104,9 +6231,10 @@
       var acct = sp ? '외주용역비(스페아)' : '급여';
       var taxAcct = sp ? '예수금(원천세 3.3%)' : '예수금(4대보험)';
       var bank = g.bank ? (' · 급여통장 '+g.bank) : '';
-      /* 스페아 기사는 달력에 고른 지급일자를 그대로 일자에 적는다 — 없으면 그 달 말일 */
-      var pd = payDateNorm(g.rec && g.rec.paidDate) || last;
-      put(pd, '급여 지급 · '+nm+' 실수령', acct, g.net, '보통예금(급여지급)', nm+' · '+(sp?'스페아':'정직원')+bank+(payDateNorm(g.rec && g.rec.paidDate)?(' · 지급일자 '+pd):''));
+      /* 정직원은 매월 15일, 스페아 기사는 지급일자가 있으면 그 날(없으면 15일) */
+      var own = payDateNorm(g.rec && g.rec.paidDate);
+      var pd = sp ? (own || payDay) : payDay;
+      put(pd, '급여 지급 · '+nm+' 실수령', acct, g.net, '보통예금(급여지급)', nm+' · '+(sp?'스페아':'정직원')+bank+' · 지급일 '+pd);
       put(pd, (sp ? '원천세 3.3% 예수금 · ' : '4대보험 예수금 · ')+nm, acct, g.cut, taxAcct,
           nm+' · '+(sp ? '소득세 3.3%'
                      : ('4대보험 '+(g.rec.mode==='amount' ? ('직접 '+money(g.rec.deduct)+'원') : (g.rec.rate+'%')))));
@@ -6124,12 +6252,29 @@
       ['일자','적요','차변 계정과목','차변 금액(원)','대변 계정과목','대변 금액(원)','비고']
     ];
     rows.forEach(function(r){ s.push(r); });
+    var sumRow = s.length;
     s.push(['', '합계', '', dr, '', cr, (dr===cr ? ('차변 합계 = 대변 합계 · '+money(dr)+'원 일치') : ('차액 '+money(dr-cr)+'원'))]);
+    /* ── 이 달 요약 3줄 (차변·대변 합계 바로 아래 · 굵게) ──
+       월매출합계 = 운송매출 전체 / 지불합계 = 급여·수당 + 공제 + 주유비 / 당기순이익 = 월매출합계 − 지불합계 */
+    s.push([]);
+    s.push(['', '■ 이 달 요약 (급여일 매월 15일 기준)', '', '', '', '', '차변·대변 합계와 별도로 이 달 매출·지출·손익만 모은 값']);
+    var rRev = s.length;
+    s.push(['', '■ 월매출합계', '운송매출', Math.round(o.revenue||0), '', '', '배차 운임 '+money(o.fare)+'원 + 월 고정매출 '+money(o.fixedRev)+'원']);
+    var rPy  = s.length;
+    s.push(['', '■ 지불합계', '급여·수당·공제 + 주유비', Math.round(o.expense||0), '', '', '급여·수당 '+money(o.payrollNet)+'원 + 공제 '+money(o.payrollCut)+'원 + 주유비 '+money(o.fuelCost)+'원']);
+    var rNet = s.length;
+    s.push(['', '■ 당기순이익', '월매출합계 − 지불합계', Math.round(o.net||0), '', '', '월매출합계 '+money(o.revenue)+'원 − 지불합계 '+money(o.expense)+'원']);
     var ws = XLSX.utils.aoa_to_sheet(s);
     ws['!cols'] = [{wch:12},{wch:46},{wch:22},{wch:15},{wch:22},{wch:15},{wch:42}];
     ws['!merges'] = [{s:{r:0,c:0},e:{r:0,c:6}},{s:{r:1,c:0},e:{r:1,c:6}}];
     for(var i=4;i<s.length;i++){ xlsxSetZ(ws, i, 3, F); xlsxSetZ(ws, i, 5, F); }
-    return { ws:ws, debit:dr, credit:cr };
+    /* 굵게 할 칸 — 합계줄 + 요약 3줄 (SheetJS 무료판은 글꼴을 못 써서 zip 을 한 번 더 고친다) */
+    var bold = [];
+    [sumRow, rRev, rPy, rNet].forEach(function(r){
+      var n = r+1;
+      bold.push('B'+n, 'C'+n, 'D'+n);
+    });
+    return { ws:ws, debit:dr, credit:cr, bold:bold };
   }
   function exportPay(){
     if(ROLE === 'driver') return;      /* 사무실·관리자 모두 같은 3장 엑셀을 내려받는다 */
@@ -6137,7 +6282,7 @@
     withXlsx(function(){
       try{
         var out = buildPayBook();
-        xlsxSave(out.wb, 'N3버스_급여손익_'+String(out.month).replace('-','')+'_'+xlsxStamp()+'.xlsx');
+        xlsxSave(out.wb, 'N3버스_급여손익_'+String(out.month).replace('-','')+'_'+xlsxStamp()+'.xlsx', out.bold);
         payMsg('✅ '+monthLabel(out.month)+' 손익 요약·기사별 급여('+out.groups+'명)'+
           (out.debit === out.credit ? ('· 회계 장부 차변=대변 '+money(out.debit)+'원') : '')+
           '을 엑셀(.xlsx)로 내려받았습니다.');
@@ -6786,6 +6931,8 @@
     st = stKey(st);
     var now = new Date().toISOString();
     if(st==='done'){ if(!t.startedAt) t.startedAt = now; t.arrivedAt = now; }
+    /* 운행종료 — 도착 시각은 그대로 두고 운행만 마친다. */
+    else if(st==='finish'){ if(!t.startedAt) t.startedAt = now; if(!t.arrivedAt) t.arrivedAt = now; }
     else if(st==='none'){ t.startedAt = null; t.arrivedAt = null; }
     /* 탑승지 출발·탑승중·운행중·사고·고장 — 출발 시각은 처음 누른 순간으로 기억 */
     else { if(!t.startedAt) t.startedAt = now; t.arrivedAt = null; }
@@ -6828,6 +6975,43 @@
     remoteWrite('update', wireTrip(t));
     if(geo.tripId === id) pushGeo();
     toast(msg || (routeText(t)+' · '+stLabel(t.status)+' 상태로 바꿨습니다.'));
+  }
+
+  /* ══════════ 🏁 운행종료 — 기사님 폰 머리 단추 ══════════
+     ⛽ 주유일보 바로 아래의 버스 시동키 단추.
+     누르면 지금 길 위에 있는(운행중) 내 배차를 곧바로 '운행종료'로 마감한다.
+     운행중인 배차가 없으면 도착한 배차 중 가장 늦은 것 하나를 마감한다. */
+  var finishGuardAt = 0;
+  function driverFinishTarget(){
+    var list = sorted(dayTrips(selectedDate)).filter(tripMine);
+    var pick = null, i, k;
+    for(i=0;i<list.length;i++){
+      k = stKey(list[i].status);
+      if(k==='run') pick = list[i];            /* 시간 순으로 마지막 '운행중' */
+    }
+    if(pick) return pick;
+    for(i=0;i<list.length;i++){
+      k = stKey(list[i].status);
+      if(k==='done') pick = list[i];           /* 아직 마감 안 한 '도착' */
+    }
+    return pick;
+  }
+  function driverFinishNow(){
+    if(ROLE !== 'driver' && document.documentElement.getAttribute('data-view') !== 'driver') return;
+    if(!me){ toast('본인 확인을 먼저 해 주세요.'); return; }
+    /* 연달아 눌러 여러 배차가 한꺼번에 마감되지 않게 2.5초 쉰다 */
+    if(finishGuardAt && (Date.now() - finishGuardAt) < 2500) return;
+    var t = driverFinishTarget();
+    if(!t){
+      toast(fmtDate(selectedDate)+'에 운행 중이거나 도착한 내 배차가 없습니다.');
+      return;
+    }
+    finishGuardAt = Date.now();
+    applyStatusFields(t, 'finish');
+    save(); renderAll();
+    remoteWrite('update', wireTrip(t));
+    if(geo.tripId === t.id) stopGeo(true);     /* 운행이 끝났으니 위치 공유도 멈춘다 */
+    toast((routeText(t)||'배차')+' · 운행종료로 마감했습니다.');
   }
 
   /* ══════════ 이상 신고 처리 ══════════ */
@@ -6920,14 +7104,82 @@
     var d = new Date();
     return d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())+'_'+pad2(d.getHours())+pad2(d.getMinutes());
   }
-  function xlsxSave(wb, name){
+  function xlsxSave(wb, name, bold){
     var buf = XLSX.write(wb, {bookType:'xlsx', type:'array'});
+    if(bold && bold.length) buf = xlsxBoldPatched(buf, bold);
     var blob = new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url; a.download = name;
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  }
+  /* ── .xlsx 특정 칸을 굵게 ──
+     브라우저용 SheetJS 무료판은 글꼴 굵기를 파일에 쓰지 못한다.
+     그래서 만든 파일(zip) 안의 styles.xml 에 굵은 글꼴과 셀 서식을 하나 덧붙이고,
+     굵게 할 칸(xl/worksheets/sheetN.xml)에 그 서식 번호를 달아 다시 zip 으로 묶는다.
+     무슨 일이 생기든 원본 파일을 돌려준다(내려받기 자체는 막지 않는다). */
+  function xlsxBoldPatched(bytes, jobs){
+    try{
+      var C = window.XLSX && window.XLSX.CFB;
+      if(!C || !C.read || !C.write || !bytes) return bytes;
+      /* write(type:'array') 는 Uint8Array 일 수도, ArrayBuffer 일 수도 있다 */
+      bytes = (bytes instanceof Uint8Array) ? bytes : new Uint8Array(bytes);
+      if(!bytes.length) return bytes;
+      var bin = '';
+      for(var i=0;i<bytes.length;i+=8192){ bin += String.fromCharCode.apply(null, bytes.subarray(i, i+8192)); }
+      var cfb = C.read(bin, {type:'binary'});
+      function ent(path){
+        for(var k=0;k<cfb.FullPaths.length;k++){
+          var fp = cfb.FullPaths[k] || '';
+          if(fp === path || fp.slice(-(path.length+1)) === ('/'+path)) return cfb.FileIndex[k];
+        }
+        return null;
+      }
+      function getXml(path){
+        var e = ent(path);
+        if(!e) return '';
+        var c = e.content;
+        if(typeof c === 'string') return c;
+        var u = (c instanceof Uint8Array) ? c : new Uint8Array(c);
+        return new TextDecoder('utf-8').decode(u);
+      }
+      function setXml(path, xml){
+        var e = ent(path);
+        if(!e) return;
+        var u = new TextEncoder().encode(xml);
+        e.content = Array.prototype.slice.call(u);
+        e.size = u.length;
+      }
+      var styles = getXml('xl/styles.xml');
+      var mx = styles.match(/<cellXfs count="(\d+)">([\s\S]*?)<\/cellXfs>/);
+      if(!styles || !/<fonts count="\d+">/.test(styles) || !mx) return bytes;
+      styles = styles.replace(/<fonts count="(\d+)">/, function(mm,n){ return '<fonts count="'+(+n+1)+'">'; })
+                     .replace('</fonts>', '<font><b/><sz val="11"/><color theme="1"/><name val="맑은 고딕"/><family val="2"/></font></fonts>');
+      var xfs = mx[2].match(/<xf [^>]*\/>/g) || [];
+      if(!xfs.length) return bytes;
+      var boldIdx = xfs.length;
+      var boldXf = xfs[0].replace(/fontId="\d+"/, 'fontId="1"').replace(/\/>$/, ' applyFont="1"/>');
+      styles = styles.replace(mx[0], '<cellXfs count="'+(xfs.length+1)+'">'+mx[2]+boldXf+'</cellXfs>');
+      setXml('xl/styles.xml', styles);
+      jobs.forEach(function(j){
+        var path = 'xl/worksheets/sheet'+j.sheet+'.xml';
+        var xml = getXml(path);
+        if(!xml) return;
+        (j.cells||[]).forEach(function(ref){
+          var re = new RegExp('<c r="'+ref+'"([^>]*)>');
+          xml = xml.replace(re, function(all, attrs){
+            if(/ s="\d+"/.test(attrs)) return '<c r="'+ref+'"'+attrs.replace(/ s="\d+"/, ' s="'+boldIdx+'"')+'>';
+            return '<c r="'+ref+'" s="'+boldIdx+'"'+attrs+'>';
+          });
+        });
+        setXml(path, xml);
+      });
+      var b64 = C.write(cfb, {fileType:'zip', type:'base64'});
+      var raw = atob(b64), out = new Uint8Array(raw.length);
+      for(var q=0;q<raw.length;q++) out[q] = raw.charCodeAt(q);
+      return out.length ? out : bytes;
+    }catch(e){ return bytes; }
   }
   function xlsxSetZ(ws, r, c, z){
     var a = XLSX.utils.encode_cell({r:r, c:c});
@@ -7266,6 +7518,8 @@
       if(f && f!=='all' && curF===f) f = 'all';
       if(isMbChip){ mbFilter = f; } else { pcFilter = f; }
       renderChips(); renderTable(); renderMobile();
+      /* 요약 카드의 눌림 표시도 같이 맞춘다(사무실 카드·관리자 카드 둘 다) */
+      renderKpis(); renderMobileKpis();
       return;
     }
     if(act==='refresh'){ pull(true); return; }
@@ -7294,6 +7548,7 @@
     if(act==='dvconfirm'){ confirmMe(); return; }
     if(act==='dvgatecancel'){ cancelGate(); return; }
     if(act==='dvstatus'){ setStatus(el.dataset.id, el.dataset.st); return; }
+    if(act==='drvfinish'){ driverFinishNow(); return; }
     if(act==='dvstop'){
       var dvid = el.dataset.id, dvix = Number(el.dataset.idx);
       var dvt = byId(dvid);
