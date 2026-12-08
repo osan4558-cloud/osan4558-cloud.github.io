@@ -2423,7 +2423,9 @@
     if(host){
       host.innerHTML = list.length
         ? list.map(mbCard).join('')
-        : '<div class="mbempty"><b>'+esc(fmtDate(selectedDate))+'에는 배차가 없습니다</b>아래 [＋ 배차 추가]로 바로 등록할 수 있습니다.</div>';
+        : (isAdminApp()
+            ? '<div class="mbempty"><b>'+esc(fmtDate(selectedDate))+'에는 배차가 없습니다</b></div>'
+            : '<div class="mbempty"><b>'+esc(fmtDate(selectedDate))+'에는 배차가 없습니다</b>아래 [＋ 배차 추가]로 바로 등록할 수 있습니다.</div>');
     }
   }
 
