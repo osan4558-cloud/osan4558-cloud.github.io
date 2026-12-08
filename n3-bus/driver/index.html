@@ -5344,10 +5344,8 @@
       '</div>'+
       '<div class="fleettip" data-fleettip aria-live="polite"></div>'+
       fleetDatalistHTML(prefix)+
-      '<div class="fgrid">'+
-        '<label class="f"><span>손님(단체) 이름 <em class="req">필수</em></span><input type="text" name="customer" value="'+esc(t.customer||'')+'" placeholder="예: ○○초등학교 6학년" autocomplete="off"></label>'+
-        '<label class="f"><span>손님 연락처 <em class="req">필수</em></span><input type="tel" name="customerPhone" value="'+esc(t.customerPhone||'')+'" placeholder="010-1234-5678" inputmode="tel" autocomplete="off"></label>'+
-      '</div>'+
+      /* 손님(단체) 이름·연락처 칸은 2026-12-08 폼에서 뺐다(통근·셔틀은 손님 정보가 없다).
+         예전 장부에 남은 customer·customerPhone 값은 그대로 읽어 기사님 폰·엑셀에 보여 준다. */
       '<div class="fgrid">'+
         '<label class="f"><span>인솔자 (이름·직함) <em>선택 · 예: 김민수 선생님, 이과장</em></span><input type="text" name="leader" value="'+esc(t.leader||'')+'" placeholder="예: 김민수 선생님" autocomplete="off"></label>'+
         '<label class="f"><span>금액 <em>원</em></span><input type="number" name="pay" value="'+(t.pay||'')+'" placeholder="예: 320000" min="0" step="1000" inputmode="numeric"></label>'+
@@ -5358,7 +5356,7 @@
         (isEdit?'<button type="button" class="btn" data-act="formreset">취소</button>':'')+
         (isEdit?'<button type="button" class="btn danger" data-act="formdel">삭제</button>':'')+
       '</div>'+
-      '<p class="formnote">손님 이름·연락처는 필수입니다. 기사님 폰에서 그대로 전화로 연결됩니다. 경유지는 위에서부터 순서대로 진행합니다. 주소는 비워도 되고, 넣으면 기사님 폰과 아틀란 복사에 함께 나갑니다.</p>'+
+      '<p class="formnote">경유지는 위에서부터 순서대로 진행합니다. 주소는 비워도 되고, 넣으면 기사님 폰과 아틀란 복사에 함께 나갑니다.</p>'+
     '</form>';
   }
   function renderFormPC(){
@@ -5492,15 +5490,13 @@
     if(!form || fixBusy) return;
     var data = readForm(form);
     var repl = function(n){ var x = form.querySelector('[name="'+n+'"]'); return x ? String(x.value||'').trim() : ''; };
-    var labels = {date:'날짜', time:'출발시각', origin:'출발지', dest:'도착지', customer:'손님(단체) 이름', customerPhone:'손님 연락처'};
+    var labels = {date:'날짜', time:'출발시각', origin:'출발지', dest:'도착지'};
     var missing = [];
     if(!data.date) missing.push('date');
     else if(!/^\d{4}-\d{2}-\d{2}$/.test(String(data.date))){ toast('날짜를 다시 골라 주세요.'); return; }
     if(!data.time) missing.push('time');
     if(!data.origin) missing.push('origin');
     if(!data.dest) missing.push('dest');
-    if(!data.customer) missing.push('customer');
-    if(!data.customerPhone) missing.push('customerPhone');
     if(missing.length){
       missing.forEach(function(n){ var x = form.querySelector('[name="'+n+'"]'); if(x) x.classList.add('bad'); });
       toast(labels[missing[0]]+' 칸을 채워 주세요.');
@@ -5572,7 +5568,7 @@
     if(!f || !f.classList || !f.classList.contains('tripform')) return;
     e.preventDefault();
     var data = readForm(f);
-    var labels = {date:'날짜', time:'출발시각', origin:'출발지', dest:'도착지', customer:'손님(단체) 이름', customerPhone:'손님 연락처'};
+    var labels = {date:'날짜', time:'출발시각', origin:'출발지', dest:'도착지'};
     var missing = [];
     if(!data.date) missing.push('date');
     /* 날짜가 YYYY-MM-DD 모양이 아니면(잘못 친 값) 그대로 저장되지 않게 여기서 막는다 */
@@ -5585,8 +5581,6 @@
     if(!data.time) missing.push('time');
     if(!data.origin) missing.push('origin');
     if(!data.dest) missing.push('dest');
-    if(!data.customer) missing.push('customer');
-    if(!data.customerPhone) missing.push('customerPhone');
     if(missing.length){
       missing.forEach(function(n){ var el=f.querySelector('[name="'+n+'"]'); if(el) el.classList.add('bad'); });
       toast(labels[missing[0]]+' 칸을 채워 주세요.');
