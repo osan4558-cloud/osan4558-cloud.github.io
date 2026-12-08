@@ -1304,7 +1304,9 @@
   .pcbank{display:block;margin:0 0 8px}
   .pcbank em{display:block;font-style:normal;font-size:.6875rem;font-weight:800;color:#475569;margin-bottom:3px}
   .pcbank input{width:100%;height:36px;border:1px solid #CBD5E1;border-radius:9px;background:#fff;padding:0 10px;font-size:.8125rem;font-weight:700}
-  .pcbank.ro{background:#FEFCE8;border:1px solid #FCD34D;border-radius:9px;padding:6px 9px}
+  .pcbank.ro{background:#FEFCE8;border:1px solid #FCD34D;border-radius:9px;padding:6px 9px;width:66.666%;max-width:100%}
+  /* 좁은 폰에서는 급여통장 박스를 다시 화면 폭 전체로 */
+  @media(max-width:560px){ .pcbank.ro{width:100%} }
   .pcbank.ro em{color:#92400E}
   .pcbank.ro b{display:block;font-size:.8125rem;font-weight:800;color:var(--ink)}
   .pcbank.ro.miss{background:#F8FAFC;border-color:#E2E8F0}
@@ -1313,12 +1315,17 @@
   .pcg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:9px}
   .pcg{grid-template-columns:repeat(3,minmax(0,1fr))}
   .pcg.one{grid-template-columns:minmax(0,1fr)}
+  /* 스페아 기사 — 지급액과 지급일자를 반씩(50:50) 나란히 */
+  .pcg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pcg label,.pcg>div{display:block;min-width:0}
   .pcg em{display:block;font-style:normal;font-size:.640625rem;font-weight:800;color:var(--faint);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pcg input,.pcg select{width:100%;height:38px;border:1px solid #FCA5A5;border-radius:9px;background:#FEF2F2;padding:0 8px;font-size:.875rem;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
   .pcg select{text-align:left;font-weight:700;padding:0 4px}
   .pcg .pc4{display:flex;gap:4px}
   .pcg .pc4 select{flex:0 0 58px;width:58px}
+  .pcg input.pcdate{text-align:left;font-weight:800;font-size:.8125rem;padding:0 6px;cursor:pointer}
+  .pcg input.pcdate::-webkit-calendar-picker-indicator{opacity:.8;cursor:pointer;margin-left:0}
+  .pcg.ro>div b.miss{color:#94A3B8;font-weight:700}
   .pcg.ro>div b{display:block;font-size:.875rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink);height:24px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pcmeta{font-size:.65625rem;font-weight:700;color:var(--faint);margin:-3px 0 8px;font-variant-numeric:tabular-nums}
   .pcl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;background:#FEFCE8;border:1px solid #FCD34D;border-radius:11px;padding:8px 9px}
@@ -1475,9 +1482,11 @@
       <span class="bview" id="viewLabel">사무실 관제판</span>
     </div>
     <!-- ⛔ PAYBTN -->
+    <!-- ⛔ HDRPAY -->
     <button type="button" class="paytop" id="payBtn" data-act="payopen" aria-haspopup="dialog" aria-controls="payModal" title="매출현황 · 기사별 급여">
       <span aria-hidden="true">📊</span> 매출현황
     </button>
+    <!-- /HDRPAY -->
     <!-- /PAYBTN -->
     <div class="clock">
       <b id="clock">--:--</b>
@@ -5049,6 +5058,15 @@
     var b = busTail(bus);
     return b ? ('b:'+b) : '';
   }
+  /* 지급일자 — 스페아 기사는 알바라 지급이 실시간이다. 달력에서 고른 날짜(YYYY-MM-DD)만 담는다 */
+  function payDateNorm(v){
+    var s = String(v==null?'':v).trim();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(s)) return '';
+    var p = s.split('-'), mo = +p[1], da = +p[2];
+    if(mo < 1 || mo > 12 || da < 1 || da > 31) return '';
+    return s;
+  }
+  function payDateText(v){ var s = payDateNorm(v); return s ? s : '미지정'; }
   function payNorm(r){
     if(!r) return null;
     var key = String(r.key||'').trim();
@@ -5064,6 +5082,7 @@
       deduct:Math.max(0, payRound(r.deduct)),
       spare:!!r.spare,
       bank:String(r.bank||'').trim().slice(0,40),
+      paidDate:payDateNorm(r.paidDate),
       at:String(r.at||''), pending:!!r.pending };
   }
   function payLoadLocal(){
@@ -5104,13 +5123,14 @@
                         : (' · 기본급 ' + fmtWon(r.base) + '원 · 추가수당 ' + fmtWon(r.perTrip) + '원')) +
                ' · ' + (r.spare ? '소득세 ' : '4대보험 ') +
                (r.mode==='amount' ? (fmtWon(r.deduct)+'원 직접') : (r.rate+'%')) +
+               (r.paidDate ? (' · 지급일자 ' + r.paidDate) : '') +
                (r.bank ? (' · 급여통장 ' + r.bank) : '');
     return { id:'PAYROLL-' + String(r.key).replace(/^[nb]:/,'').slice(0,24), date:'PAYROLL', time:'', route:PAY_TAG,
       busNo:r.bus||'', busType:'', driver:r.name||'', status:'payroll', pay:0, memo:memo,
       startedAt:at, arrivedAt:'',
       stops:[{kind:'payroll', key:r.key, name:r.name||'', bus:r.bus||'', base:r.base, perTrip:r.perTrip,
               extra:r.extra, mode:r.mode, rate:r.rate, deduct:r.deduct, spare:!!r.spare,
-              bank:String(r.bank||''), at:at}] };
+              bank:String(r.bank||''), paidDate:payDateNorm(r.paidDate), at:at}] };
   }
   function isFinanceRow(t){
     if(!t) return false;
@@ -5235,7 +5255,7 @@
       payDraft[key] = payNorm({ key:key, name:(s?s.name:''), bus:(s?s.bus:''),
         base:(s?s.base:0), perTrip:(s?s.perTrip:0), extra:(s?s.extra:0),
         mode:(s?s.mode:'rate'), rate:payRateFor(sp, s?s.rate:null), deduct:(s?s.deduct:0),
-        spare:sp, bank:(s?String(s.bank||''):''), at:(s?s.at:'') });
+        spare:sp, bank:(s?String(s.bank||''):''), at:(s?s.at:''), paidDate:(s?s.paidDate:'') });
       if(sp) paySpareFix(payDraft[key]);
     }
     return payDraft[key];
@@ -5274,7 +5294,7 @@
       g.rec = { base:(s?s.base:0), perTrip:(s?s.perTrip:0), extra:(s?s.extra:0),
                 mode:((s&&s.mode==='amount')?'amount':'rate'),
                 rate:payRateFor(sp, (s && s.rate!=null) ? s.rate : null), deduct:(s?s.deduct:0),
-                spare:sp, bank:String(s && s.bank || '') };
+                spare:sp, bank:String(s && s.bank || ''), paidDate:payDateNorm(s && s.paidDate) };
       if(sp) paySpareFix(g.rec);
       /* 급여통장도 기사등록(VEHICLE)의 값을 먼저 보고, 없으면 급여 기준(PAYROLL) 값으로 */
       g.bank = payFleetBank(g) || g.rec.bank;
@@ -5332,9 +5352,11 @@
     });
     o.groups.forEach(function(g){
       var nm = g.name || ('차량 '+g.buses.join('·'));
-      if(g.net) rows.push({ d:last, order:1, kind:'지출', acct:'급여·수당',
+      /* 지급일자를 고른 기사는 그 날짜로 — 없으면 그 달 말일 */
+      var pd = payDateNorm(g.rec && g.rec.paidDate) || last;
+      if(g.net) rows.push({ d:pd, order:1, kind:'지출', acct:'급여·수당',
         label:nm + ' 실수령 (배차 '+g.count+'건 · 총지급 '+money(g.gross)+'원)', amount:-g.net });
-      if(g.cut) rows.push({ d:last, order:2, kind:'지출', acct:(g.rec.spare?'소득세':'보험료·공제'),
+      if(g.cut) rows.push({ d:pd, order:2, kind:'지출', acct:(g.rec.spare?'소득세':'보험료·공제'),
         label:nm + payCutLabel(g.rec), amount:-g.cut });
     });
     o.fuel.forEach(function(r){
@@ -5404,7 +5426,8 @@
     var head = r.spare
       ? ('스페아 지급액 '+money(r.perTrip)+'원')
       : ('기본급 '+money(r.base)+'원 + 추가수당 '+money(r.perTrip)+'원');
-    return head+' = 총 지급액 '+money(g.gross)+'원'+payCutNote(r, g);
+    var when = payDateNorm(r && r.paidDate) ? (' · 지급일자 '+payDateShort(r.paidDate)) : '';
+    return head+' = 총 지급액 '+money(g.gross)+'원'+payCutNote(r, g)+when;
   }
   function payPeopleHTML(o){
     var ed = payIsEditor();
@@ -5429,8 +5452,9 @@
         /* 스페아 기사는 '지급액' 한 칸만 — 기본급·4대보험 공제 칸은 두지 않는다.
            금액은 기존 (수작업)추가수당과 같은 칸(perTrip)에 담아 예전 값도 그대로 이어진다. */
         fields = (r.spare
-          ? '<div class="pcg one">'+
+          ? '<div class="pcg two">'+
               '<label><em>스페아 지급액 (원)</em><input type="text" inputmode="numeric" data-payf="perTrip" data-won="1" data-i="'+i+'" value="'+money(r.perTrip)+'" aria-label="'+esc(g.name||'기사')+' 스페아 지급액"></label>'+
+              '<label><em>지급일자</em><input type="date" class="pcdate" data-payf="paidDate" data-i="'+i+'" value="'+esc(payDateNorm(r.paidDate))+'" aria-label="'+esc(g.name||'기사')+' 지급일자 (달력에서 고르세요)" title="달력에서 지급일자를 고르세요"></label>'+
             '</div>'
           : '<div class="pcg">'+
               '<label><em>기본급 (원)</em><input type="text" inputmode="numeric" data-payf="base" data-won="1" data-i="'+i+'" value="'+money(r.base)+'" aria-label="'+esc(g.name||'기사')+' 기본급"></label>'+
@@ -5442,7 +5466,10 @@
         '<div class="pcmeta">'+payMetaText(r, g)+'</div>';
       } else {
         fields = (r.spare
-          ? '<div class="pcg ro one"><div><em>스페아 지급액</em><b>'+money(r.perTrip)+'원</b></div></div>'
+          ? '<div class="pcg ro two">'+
+              '<div><em>스페아 지급액</em><b>'+money(r.perTrip)+'원</b></div>'+
+              '<div><em>지급일자</em><b'+(payDateNorm(r.paidDate)?'':' class="miss"')+'>'+esc(payDateText(r.paidDate))+'</b></div>'+
+            '</div>'
           : '<div class="pcg ro">'+
               '<div><em>기본급</em><b>'+money(r.base)+'원</b></div>'+
               '<div><em>4대보험 공제</em><b>'+(r.mode==='amount' ? (money(r.deduct)+'원 직접') : (r.rate+'%'))+'</b></div>'+
@@ -5649,7 +5676,8 @@
     var rec = payNorm({ key:g.key, name:(g.name || (r?r.name:'')), bus:(g.buses[0] || (r?r.bus:'')),
       base:(r?r.base:0), perTrip:(r?r.perTrip:0), extra:(r?r.extra:0),
       mode:(r?r.mode:'rate'), rate:payRateFor(sp, r?r.rate:null), deduct:(r?r.deduct:0),
-      spare:sp, bank:(g.bank || (r?String(r.bank||''):'')), at:new Date().toISOString() });
+      spare:sp, bank:(g.bank || (r?String(r.bank||''):'')), paidDate:(r?payDateNorm(r.paidDate):''),
+      at:new Date().toISOString() });
     return sp ? paySpareFix(rec) : rec;
   }
   function paySaveOne(i){
@@ -5735,18 +5763,18 @@
     var s3 = [
       ['n3 버스 · 기사별 급여 ('+monthLabel(m)+')'],
       ['총 지급액 = 기본급 + 추가수당 · 정직원 4대보험 = 기본급 × 공제율 · 스페아 기사 소득세 = 총 지급액 × 3.3% · 실수령액 = 총 지급액 − 공제. '+xlsxNow()],
-      ['기사명','차량번호','배차 건수','운임 합계 (원)','기본급 (원)','(수작업)추가수당(원)','총 지급액 (원)','공제 방식','공제율 (%)','직접 차감 (원)','공제액 (원)','실수령액 (원)','고용 구분','급여통장']
+      ['기사명','차량번호','배차 건수','운임 합계 (원)','기본급 (원)','(수작업)추가수당(원)','총 지급액 (원)','공제 방식','공제율 (%)','직접 차감 (원)','공제액 (원)','실수령액 (원)','고용 구분','급여통장','지급일자']
     ];
     o.groups.forEach(function(g){
       s3.push([g.name||'(이름 없음)', g.buses.join(' · '), g.count, g.fare, g.rec.base, g.rec.perTrip, g.gross,
         (g.rec.mode==='amount'?'직접 금액':(g.rec.spare?'소득세율':'4대보험율')), (g.rec.mode==='amount'?'':g.rec.rate),
         (g.rec.mode==='amount'?g.rec.deduct:''), g.cut, g.net,
-        (g.rec.spare?'스페아 (소득세 3.3%)':'정직원 (4대보험)'), (g.bank||'')]);
+        (g.rec.spare?'스페아 (소득세 3.3%)':'정직원 (4대보험)'), (g.bank||''), payDateNorm(g.rec.paidDate)]);
     });
-    s3.push(['합계','', o.trips.length, o.revenue, '', '', o.payrollGross, '', '', '', o.payrollCut, o.payrollNet, '', '']);
+    s3.push(['합계','', o.trips.length, o.revenue, '', '', o.payrollGross, '', '', '', o.payrollCut, o.payrollNet, '', '', '']);
     var ws3 = XLSX.utils.aoa_to_sheet(s3);
-    ws3['!cols'] = [{wch:12},{wch:14},{wch:9},{wch:14},{wch:13},{wch:19},{wch:15},{wch:12},{wch:10},{wch:13},{wch:15},{wch:15},{wch:20},{wch:26}];
-    ws3['!merges'] = [{s:{r:0,c:0},e:{r:0,c:13}},{s:{r:1,c:0},e:{r:1,c:13}}];
+    ws3['!cols'] = [{wch:12},{wch:14},{wch:9},{wch:14},{wch:13},{wch:19},{wch:15},{wch:12},{wch:10},{wch:13},{wch:15},{wch:15},{wch:20},{wch:26},{wch:12}];
+    ws3['!merges'] = [{s:{r:0,c:0},e:{r:0,c:14}},{s:{r:1,c:0},e:{r:1,c:14}}];
     for(var k=3;k<s3.length;k++){
       [3,4,5,6,9,10,11].forEach(function(c){ xlsxSetZ(ws3, k, c, F); });
       xlsxSetZ(ws3, k, 8, '0.000');
@@ -5790,8 +5818,10 @@
       var acct = sp ? '외주용역비(스페아)' : '급여';
       var taxAcct = sp ? '예수금(원천세 3.3%)' : '예수금(4대보험)';
       var bank = g.bank ? (' · 급여통장 '+g.bank) : '';
-      put(last, '급여 지급 · '+nm+' 실수령', acct, g.net, '보통예금(급여지급)', nm+' · '+(sp?'스페아':'정직원')+bank);
-      put(last, (sp ? '원천세 3.3% 예수금 · ' : '4대보험 예수금 · ')+nm, acct, g.cut, taxAcct,
+      /* 스페아 기사는 달력에 고른 지급일자를 그대로 일자에 적는다 — 없으면 그 달 말일 */
+      var pd = payDateNorm(g.rec && g.rec.paidDate) || last;
+      put(pd, '급여 지급 · '+nm+' 실수령', acct, g.net, '보통예금(급여지급)', nm+' · '+(sp?'스페아':'정직원')+bank+(payDateNorm(g.rec && g.rec.paidDate)?(' · 지급일자 '+pd):''));
+      put(pd, (sp ? '원천세 3.3% 예수금 · ' : '4대보험 예수금 · ')+nm, acct, g.cut, taxAcct,
           nm+' · '+(sp ? '소득세 3.3%'
                      : ('4대보험 '+(g.rec.mode==='amount' ? ('직접 '+money(g.rec.deduct)+'원') : (g.rec.rate+'%')))));
     });
@@ -5866,6 +5896,12 @@
     var g = (payCache && payCache.groups) ? payCache.groups[Number(el.dataset.i)] : null;
     if(!g) return;
     var d = payDraftFor(g.key);
+    if(f === 'paidDate'){
+      /* 달력에서 고른 지급일자(YYYY-MM-DD) — 비우면 미지정 */
+      d.paidDate = payDateNorm(el.value);
+      payRefreshNumbers();
+      return;
+    }
     if(f === 'rate'){
       var rr = String(el.value||'').replace(/[^0-9.]/g,'').replace(/(\..*)\./g,'$1');
       if(rr !== el.value) el.value = rr;
@@ -6902,6 +6938,12 @@
   }
 
   /* ══════════ 이벤트 ══════════ */
+  /* 📊 매출현황 — 스페아 지급일자(date) 회을 누르면 달력이 바로 열린다 */
+  document.addEventListener('click', function(e){
+    var el = e.target;
+    if(!el || !el.dataset || el.dataset.payf !== 'paidDate') return;
+    if(el.showPicker){ try{ el.showPicker(); }catch(err2){} }
+  }, true);
   document.addEventListener('click', function(e){
     if(e.target.closest && e.target.closest('[data-geo]')) return;
     /* 체크박스는 행 수정(edit)으로 번지지 않게 여기서 멈춘다 */
@@ -7185,6 +7227,8 @@
     }
     /* 📊 매출현황 — 4대보험 공제 방식(% ↔ 원) */
     if(el.dataset && el.dataset.payf === 'mode'){ payModeChange(el); return; }
+    /* 📊 매출현황 — 스페아 지급일자(달력) */
+    if(el.dataset && el.dataset.payf === 'paidDate'){ payInput(el); return; }
     /* 배차 선택 체크박스 · 전체 선택 */
     if(el.dataset && el.dataset.selall){
       selAll(!!el.checked);
