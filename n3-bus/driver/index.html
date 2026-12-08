@@ -4690,7 +4690,7 @@
           '<label><em>기본급 (원)</em><input type="text" inputmode="numeric" data-payf="base" data-i="'+i+'" value="'+money(r.base)+'" aria-label="'+esc(g.name||'기사')+' 기본급"></label>'+
           '<label><em>'+(r.spare?'소득세 공제 (3.3%)':'4대보험 공제')+'</em><span class="pc4"><select data-payf="mode" data-i="'+i+'" aria-label="'+esc(g.name||'기사')+' 공제 방식"><option value="rate"'+(r.mode==='rate'?' selected':'')+'>%</option><option value="amount"'+(r.mode==='amount'?' selected':'')+'>원</option></select>'+
             '<input type="text" inputmode="decimal" data-payf="'+(r.mode==='amount'?'deduct':'rate')+'" data-i="'+i+'" value="'+(r.mode==='amount'? money(r.deduct) : r.rate)+'" aria-label="'+esc(g.name||'기사')+' 공제 값"></span></label>'+
-          '<label><em>추가수당 (원)</em><input type="text" inputmode="numeric" data-payf="perTrip" data-i="'+i+'" value="'+money(r.perTrip)+'" aria-label="'+esc(g.name||'기사')+' 추가수당"></label>'+
+          '<label><em>(수작업)추가수당(원)</em><input type="text" inputmode="numeric" data-payf="perTrip" data-i="'+i+'" value="'+money(r.perTrip)+'" aria-label="'+esc(g.name||'기사')+' 추가수당"></label>'+
         '</div>' +
         payBankHTML(g) +
         '<div class="pcmeta">기본급 '+money(r.base)+'원 + 추가수당 '+money(r.perTrip)+'원 = 총 지급액 '+money(g.gross)+'원'+payCutNote(r, g)+'</div>';
@@ -4698,7 +4698,7 @@
         fields = '<div class="pcg ro">'+
           '<div><em>기본급</em><b>'+money(r.base)+'원</b></div>'+
           '<div><em>'+(r.spare?'소득세 공제':'4대보험 공제')+'</em><b>'+(r.mode==='amount' ? (money(r.deduct)+'원 직접') : (r.rate+'%'))+'</b></div>'+
-          '<div><em>추가수당</em><b>'+money(r.perTrip)+'원</b></div>'+
+          '<div><em>(수작업)추가수당(원)</em><b>'+money(r.perTrip)+'원</b></div>'+
         '</div>' +
         payBankHTML(g) +
         '<div class="pcmeta">기본급 '+money(r.base)+'원 + 추가수당 '+money(r.perTrip)+'원 = 총 지급액 '+money(g.gross)+'원'+payCutNote(r, g)+'</div>';
@@ -4985,7 +4985,7 @@
     var s3 = [
       ['n3 버스 · 기사별 급여 ('+monthLabel(m)+')'],
       ['총 지급액 = 기본급 + 추가수당 · 정직원 4대보험 = 기본급 × 공제율 · 스페아 기사 소득세 = 총 지급액 × 3.3% · 실수령액 = 총 지급액 − 공제. '+xlsxNow()],
-      ['기사명','차량번호','배차 건수','운임 합계 (원)','기본급 (원)','추가수당 (원)','총 지급액 (원)','공제 방식','공제율 (%)','직접 차감 (원)','공제액 (원)','실수령액 (원)','고용 구분','급여통장']
+      ['기사명','차량번호','배차 건수','운임 합계 (원)','기본급 (원)','(수작업)추가수당(원)','총 지급액 (원)','공제 방식','공제율 (%)','직접 차감 (원)','공제액 (원)','실수령액 (원)','고용 구분','급여통장']
     ];
     o.groups.forEach(function(g){
       s3.push([g.name||'(이름 없음)', g.buses.join(' · '), g.count, g.fare, g.rec.base, g.rec.perTrip, g.gross,
@@ -4995,7 +4995,7 @@
     });
     s3.push(['합계','', o.trips.length, o.revenue, '', '', o.payrollGross, '', '', '', o.payrollCut, o.payrollNet, '', '']);
     var ws3 = XLSX.utils.aoa_to_sheet(s3);
-    ws3['!cols'] = [{wch:12},{wch:14},{wch:9},{wch:14},{wch:13},{wch:14},{wch:15},{wch:12},{wch:10},{wch:13},{wch:15},{wch:15},{wch:20},{wch:26}];
+    ws3['!cols'] = [{wch:12},{wch:14},{wch:9},{wch:14},{wch:13},{wch:19},{wch:15},{wch:12},{wch:10},{wch:13},{wch:15},{wch:15},{wch:20},{wch:26}];
     ws3['!merges'] = [{s:{r:0,c:0},e:{r:0,c:13}},{s:{r:1,c:0},e:{r:1,c:13}}];
     for(var k=3;k<s3.length;k++){
       [3,4,5,6,9,10,11].forEach(function(c){ xlsxSetZ(ws3, k, c, F); });
