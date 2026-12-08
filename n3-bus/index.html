@@ -1829,6 +1829,35 @@
     return digits;
   }
   function wonNum(el){ return numOf(el && el.value); }
+  /* ☎ 전화번호 자동 하이픈 — 010-1234-5678 · 010-123-4567 · 02-123-4567 · 02-1234-5678 · 031-123-4567 */
+  function telFmt(v){
+    var d = String(v==null?'':v).replace(/[^0-9]/g,'');
+    if(!d) return '';
+    if(d.length > 11) d = d.slice(0,11);
+    if(d.slice(0,2) === '02'){
+      if(d.length <= 2) return d;
+      if(d.length <= 5) return d.slice(0,2)+'-'+d.slice(2);
+      if(d.length <= 9) return d.slice(0,2)+'-'+d.slice(2, d.length-4)+'-'+d.slice(d.length-4);
+      return d.slice(0,2)+'-'+d.slice(2, d.length-4)+'-'+d.slice(d.length-4);
+    }
+    if(d.length <= 3) return d;
+    if(d.length <= 7) return d.slice(0,3)+'-'+d.slice(3);
+    if(d.length === 8) return d.slice(0,4)+'-'+d.slice(4);
+    if(d.length <= 10) return d.slice(0,3)+'-'+d.slice(3, d.length-4)+'-'+d.slice(d.length-4);
+    return d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7,11);
+  }
+  function telInput(el){
+    if(!el) return '';
+    var raw = String(el.value==null?'':el.value);
+    var out = telFmt(raw);
+    if(out !== raw){
+      var atEnd = (typeof el.selectionStart === 'number') ? el.selectionStart >= raw.length : true;
+      el.value = out;
+      if(atEnd){ try{ el.setSelectionRange(out.length, out.length); }catch(e){} }
+    }
+    if(el.classList) el.classList.remove('bad');
+    return out;
+  }
   function esc(s){
     return String(s==null?'':s).replace(/[&<>"']/g,function(c){
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
@@ -4318,7 +4347,7 @@
       '</div>'+
       '<div class="fltgrid">'+
         '<label class="f"><span>기사님 이름 <em class="req">필수</em></span><input type="text" id="fleetDriver" value="'+esc(r?r.driver:'')+'" placeholder="예: 이재명" autocomplete="off" maxlength="20"></label>'+
-        '<label class="f"><span>기사님 연락처 <em>선택</em></span><input type="tel" id="fleetTel" value="'+esc(r?r.tel:'')+'" placeholder="010-1234-5678" inputmode="tel" autocomplete="off" maxlength="20"></label>'+
+        '<label class="f"><span>기사님 연락처 <em>선택</em></span><input type="tel" id="fleetTel" data-tel="1" value="'+esc(telFmt(r?r.tel:''))+'" placeholder="010-1234-5678" inputmode="tel" autocomplete="off" maxlength="20"></label>'+
       '</div>'+
       '<div class="fltgrid">'+
         '<label class="f wide"><span>급여통장 (은행 · 계좌번호) <em>선택</em></span><input type="text" id="fleetBank" value="'+esc(r?r.bank:'')+'" placeholder="예: 농협 352-1234-5678-00" autocomplete="off" maxlength="40"></label>'+
@@ -4674,7 +4703,7 @@
       '<label class="f"><span>사업자번호 <em class="req">필수</em></span><input type="text" id="corpBiz" value="'+esc(c.bizno||'')+'" placeholder="123-45-67890" inputmode="numeric" autocomplete="off" maxlength="20"></label>'+
       '<div class="fltgrid">'+
         '<label class="f"><span>대표자 <em>선택</em></span><input type="text" id="corpOwner" value="'+esc(c.owner||'')+'" placeholder="예: 홍길동" autocomplete="off" maxlength="30"></label>'+
-        '<label class="f"><span>연락처 <em>선택</em></span><input type="tel" id="corpTel" value="'+esc(c.tel||'')+'" placeholder="031-000-0000" inputmode="tel" autocomplete="off" maxlength="20"></label>'+
+        '<label class="f"><span>연락처 <em>선택</em></span><input type="tel" id="corpTel" data-tel="1" value="'+esc(telFmt(c.tel||''))+'" placeholder="031-000-0000" inputmode="tel" autocomplete="off" maxlength="20"></label>'+
       '</div>'+
       '<h3 class="fltsech">🔐 사무실 관제판 로그인</h3>'+
       '<div class="fltgrid">'+
@@ -6070,7 +6099,7 @@
       '</div>'+
       '<div class="fgrid">'+
         '<label class="f"><span>인솔자 (이름·직함) <em>선택 · 예: 김민수 선생님</em></span><input type="text" name="leader" value="'+esc(t.leader||'')+'" placeholder="예: 김민수 선생님" autocomplete="off"></label>'+
-        '<label class="f"><span>인솔자 연락처 <em>선택 · 예: 010-1234-5678</em></span><input type="tel" name="leaderTel" value="'+esc(t.customerPhone||'')+'" placeholder="010-1234-5678" inputmode="tel" autocomplete="off"></label>'+
+        '<label class="f"><span>인솔자 연락처 <em>선택 · 예: 010-1234-5678</em></span><input type="tel" name="leaderTel" data-tel="1" value="'+esc(telFmt(t.customerPhone||''))+'" placeholder="010-1234-5678" inputmode="tel" autocomplete="off"></label>'+
       '</div>'+
       '<label class="f"><span>배차비고 <em>100자까지</em><em class="cnt100'+(mlen>=100?' max':'')+'">'+mlen+'/100</em></span><textarea name="memo" maxlength="100" rows="2" placeholder="사무실·고객 요구사항을 자유롭게">'+esc(t.memo||'')+'</textarea></label>'+
       '<div class="factions">'+
@@ -7157,6 +7186,8 @@
       if(e.target.classList) e.target.classList.remove('bad');
       return;
     }
+    /* ☎ 전화번호 칸 — 010-2123-4558 처럼 하이픈이 저절로 들어간다 (기사님 연락처·인솔자 연락처·회사 연락처) */
+    if(e.target && e.target.dataset && e.target.dataset.tel){ telInput(e.target); return; }
     /* 💰 단위가 원인 칸 — 입력하는 동안 천단위 콤마가 붙는다(%·L·km 칸은 그대로) */
     if(e.target && e.target.dataset && e.target.dataset.won){ wonInput(e.target); }
     /* 📊 매출현황 — 급여·월 고정매출 입력칸 */
