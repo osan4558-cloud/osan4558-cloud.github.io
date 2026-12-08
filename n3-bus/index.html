@@ -1352,6 +1352,12 @@
     return (a==='office'||a==='admin'||a==='driver') ? a : 'auto';
   })();
   if(ROLE !== 'auto') document.documentElement.setAttribute('data-role', ROLE);
+  /* 📊 엑셀 자료실은 사무실 PC 전용 — 기사님·관리자 화면에서는 아예 지운다(금액·전체 장부 노출 방지) */
+  (function(){
+    if(ROLE!=='driver' && ROLE!=='admin') return;
+    var dead = document.getElementById('dlbar');
+    if(dead && dead.parentNode) dead.parentNode.removeChild(dead);
+  })();
   var GEOSTEP = 15000;
   var geo = {tripId:'', lastAt:'', timer:null, busy:false};
   try{ geo.tripId = (DISK && DISK.getItem('n3bus:geoid')) || ''; }catch(e){}
