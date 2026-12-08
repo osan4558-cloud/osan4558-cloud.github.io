@@ -1057,6 +1057,10 @@
   .departbar .dpwhen{display:inline-block;margin-left:6px;font-size:.75rem;font-weight:900;background:rgba(255,255,255,.24);border-radius:999px;padding:1px 8px;vertical-align:1px;letter-spacing:0}
   .departbar .dpsub{display:block;font-size:.6875rem;font-weight:700;color:#D1FAE5;margin-top:2px}
   .departbar .dpx{flex:0 0 auto;align-self:center;border:0;border-radius:10px;background:#fff;color:#047857;font-weight:900;font-size:.75rem;padding:9px 12px;cursor:pointer;white-space:nowrap}
+  /* 🏁 퇴근(운행종료) 알림 — 출근(초록·청록)과 구분되는 차분한 진회색 */
+  .departbar.off .dpcard{background:linear-gradient(135deg,#334155 0%,#475569 55%,#1E293B 100%);border-bottom-color:#CBD5E1;box-shadow:0 14px 30px -12px rgba(15,23,42,.72)}
+  .departbar.off .dpx{color:#334155}
+  .departbar.off .dpsub{color:#E2E8F0}
   html[data-view="driver"] .departbar{display:none}
   /* 🚨 사고·고장 상세 패널 */
   .alpanel{position:fixed;inset:0;z-index:170;display:none}
@@ -3694,15 +3698,18 @@
     departArm();
   }, true);
 
-  /* ══════════ 🌅 고정배차 「탑승지 출발」 = 출근 알림 — 관리자 앱(/admin/) 전용 ══════════
-     기사님이 고정배차에서 「탑승지 출발」을 누르면(일어나서 출근한다는 뜻), 관리자 폰에
-     기사님 이름으로 배너가 내려오고 「딩-동-댕!」 차임벨 직후 "○○ 기사님 출근!"을 소리로 말한다.
-     · 소리는 사고·고장 사이렌(경찰차·민방위)과 확실히 구분되게 짧고 맑은 종소리 3음.
+  /* ══════════ 🌅 고정배차 출근·퇴근 알림 — 관리자 앱(/admin/) 전용 ══════════
+     기사님이 고정배차에서 「탑승지 출발」을 누르면(일어나서 출근한다는 뜻) 관리자 폰에
+     기사님 이름으로 출근 배너가 내려오고, 「띵동!」 차임벨 직후 "이재명 기사 출근!"을 소리로 말한다.
+     「운행종료」를 누르면 차분한 하강 차임벨과 함께 "이재명 기사 퇴근합니다!" 하고 퇴근 배너가 뜬다.
+     · 소리는 사고·고장 사이렌(경찰차·민방위)과 확실히 구분되게 짧고 맑은 종소리.
      · 첫 터치 전에는 브라우저가 소리를 막으므로 사고·고장 사이렌과 같은 AudioContext
        를 함께 쓴다(pointerdown 에서 잠금 해제).
-     · 페이지를 처음 열 때 이미 출근이던 배차는 울리지 않고, 연 뒤에 새로 바뀐 것만 울린다. */
+     · 페이지를 처음 열 때 이미 출근·퇴근이던 배차는 울리지 않고, 연 뒤에 새로 바뀐 것만 울린다. */
   var depart = {ready:false, armed:false, hideT:null, last:{}};
-  var DEPART_TONES = [[659.25,0],[783.99,0.21],[1046.50,0.42]];     /* E5 → G5 → C6 맑은 3음 */
+  /* 출근 = 올라가는 맑은 3음(E5→G5→C6) · 퇴근 = 차분한 내려가는 3음(B5→G5→E5) */
+  var DEPART_TONES_IN  = [[659.25,0],[783.99,0.20],[1046.50,0.40]];
+  var DEPART_TONES_OFF = [[987.77,0],[783.99,0.24],[659.25,0.48]];
   function departCtx(){
     var ctx = sirenCtx();
     if(!ctx) return null;
@@ -3710,53 +3717,57 @@
     return ctx;
   }
   /* 한 번 울림 — 종소리처럼 여림표(엔벨로프)를 주고 배음을 살짝 겹친다 */
-  function departChime(){
+  function departChime(kind){
     var ctx = departCtx();
     if(!ctx) return;
+    var tones = (kind === 'off') ? DEPART_TONES_OFF : DEPART_TONES_IN;
+    var peak = (kind === 'off') ? 0.19 : 0.22;
     var t0 = ctx.currentTime + 0.02;
-    DEPART_TONES.forEach(function(tn){
+    tones.forEach(function(tn){
       var st = t0 + tn[1];
       try{
         var osc = ctx.createOscillator(), g = ctx.createGain();
         osc.type = 'sine'; osc.frequency.value = tn[0];
         g.gain.setValueAtTime(0.0001, st);
-        g.gain.exponentialRampToValueAtTime(0.22, st + 0.03);
+        g.gain.exponentialRampToValueAtTime(peak, st + 0.03);
         g.gain.exponentialRampToValueAtTime(0.0001, st + 0.46);
         osc.connect(g); g.connect(ctx.destination);
         osc.start(st); osc.stop(st + 0.5);
         var o2 = ctx.createOscillator(), g2 = ctx.createGain();
         o2.type = 'triangle'; o2.frequency.value = tn[0] * 2;
         g2.gain.setValueAtTime(0.0001, st);
-        g2.gain.exponentialRampToValueAtTime(0.055, st + 0.02);
+        g2.gain.exponentialRampToValueAtTime(0.05, st + 0.02);
         g2.gain.exponentialRampToValueAtTime(0.0001, st + 0.32);
         o2.connect(g2); g2.connect(ctx.destination);
         o2.start(st); o2.stop(st + 0.36);
       }catch(e){}
     });
   }
-  function departSound(list){
+  function departSound(items){
     if(!depart.armed) return;            /* 첫 터치 전에는 브라우저가 소리를 막는다 */
-    departChime();
-    setTimeout(function(){ departSpeak(list); }, 280);   /* 「딩-동-댕!」 직후 기사님 이름을 말로 */
+    var kind = (items && items[0] && items[0].kind === 'off') ? 'off' : 'in';
+    departChime(kind);
+    setTimeout(function(){ departSpeak(items); }, 280);   /* 「띵동!」 직후 기사님 이름을 말로 */
   }
-  /* 기사님 이름을 한국어 음성으로 — "이재명 기사님 출근!"
-     이름이 없으면 "차량 8433 기사님 출근!". speechSynthesis 가 없는 브라우저면 조용히 건너뛴다. */
-  function departSpeak(list){
+  /* 기사님 이름을 한국어 음성으로 — 출근 "이재명 기사 출근!" · 퇴근 "이재명 기사 퇴근합니다!"
+     이름이 없으면 "차량 8433 기사 출근!". speechSynthesis 가 없는 브라우저면 조용히 건너뛴다. */
+  function departSpeak(items){
     try{
       var SS = window.speechSynthesis, Utter = window.SpeechSynthesisUtterance;
       if(!SS || !Utter) return;
-      var say = (list||[]).slice(0,3).map(function(t){
-        var nm = String((t && t.driver) || '').trim();
-        if(nm) return nm+' 기사님 출근!';
-        var bus = String((t && t.busNo) || '').trim();
-        return '차량 '+(bus || '번호 미정')+' 기사님 출근!';
+      var say = (items||[]).slice(0,3).map(function(it){
+        var t = it.t || {}, off = (it.kind === 'off');
+        var nm = String(t.driver || '').trim();
+        var who = nm ? (nm+' 기사') : ('차량 '+String(t.busNo||'').trim() || '번호 미정');
+        if(!nm && !String(t.busNo||'').trim()) who = '차량 번호 미정 기사';
+        return who + (off ? ' 퇴근합니다!' : ' 출근!');
       }).join(' ');
       if(!say) return;
-      try{ SS.cancel(); }catch(e){}          /* 여러 명이 한꺼번에 출근해도 밀리지 않게 */
+      try{ SS.cancel(); }catch(e){}          /* 여러 명이 한꺼번에 바뀌어도 밀리지 않게 */
       var u = new Utter(say);
       u.lang = 'ko-KR';
       u.rate = 1.0;
-      u.pitch = 1.02;
+      u.pitch = (items && items[0] && items[0].kind === 'off') ? 0.98 : 1.02;
       u.volume = 1;
       SS.speak(u);
     }catch(e){}
@@ -3767,46 +3778,57 @@
     if(isNaN(d.getTime())) return '';
     return pad2(d.getHours())+':'+pad2(d.getMinutes());
   }
-  /* 새로 받은 목록과 바로 앞 목록을 비교해 '출근'으로 새로 바뀐 고정배차를 찾는다.
-     prev[id] = 1 이면 그 전에 이미 출근(탑승지 출발 이후)이였던 배차다. */
+  /* 그 배차가 지금 어느 처지인가 — none(대기) · on(출근: 탑승지 출발 이후) · off(퇴근: 운행종료) */
+  function crewCode(t){
+    if(!isFixedTrip(t)) return '';
+    var k = stKey(t && t.status);
+    if(isAlertStatus(k)) return '';            /* 사고·고장은 빨간 경고판·사이렌이 따로 알린다 */
+    if(k === 'finish') return 'off';
+    return (tripStep(t) >= 1) ? 'on' : 'none';
+  }
+  /* 새로 받은 목록과 바로 앞 목록을 비교해 '출근'·'퇴근'으로 새로 바뀐 고정배차를 찾는다. */
   function departCheck(prev, list){
     if(ROLE !== 'admin') return;
-    /* 첫 로드에서 이미 출근이던 배차는 울리지 않는다 — 이제부터 바뀌는 것만 본다 */
+    /* 첫 로드에 이미 출근·퇴근이던 배차는 울리지 않는다 — 이제부터 바뀌는 것만 본다 */
     if(!depart.ready){ depart.ready = true; return; }
     var hits = [];
     (list||[]).forEach(function(t){
-      if(!isFixedTrip(t)) return;
-      var k = stKey(t.status);
-      if(isAlertStatus(k)) return;                      /* 사고·고장은 빨간 경고판·사이렌이 알린다 */
-      if(tripStep(t) < 1) return;                       /* 아직 「탑승지 출발」을 누르지 않았다 */
-      if(prev[String(t.id)] === 1) return;              /* 이미 출근이던 배차는 그대로 둔다 */
-      if((Date.now() - (depart.last[String(t.id)]||0)) < 60000) return;   /* 같은 배차 중복 알림 방지 */
-      depart.last[String(t.id)] = Date.now();
-      hits.push(t);
+      var now = crewCode(t);
+      if(!now || now === 'none') return;
+      if(prev[String(t.id)] === now) return;             /* 그대로면 알리지 않는다 */
+      var key = String(t.id)+':'+now;
+      if((Date.now() - (depart.last[key]||0)) < 60000) return;   /* 같은 배차·같은 알림 중복 방지 */
+      depart.last[key] = Date.now();
+      hits.push({t:t, kind:(now === 'off' ? 'off' : 'in')});
     });
     if(!hits.length) return;
     departShow(hits);
     departSound(hits);
   }
-  /* 바로 앞 목록의 '출근했는가'만 기록 — 새 목록으로 갈아 끼우기 전에 찍어 둔다 */
+  /* 바로 앞 목록의 처지(대기·출근·퇴근)를 기록 — 새 목록으로 갈아 끼우기 전에 찍어 둔다 */
   function departSnap(){
     var out = {};
     (trips||[]).forEach(function(t){
-      out[String(t.id)] = isFixedTrip(t) && tripStep(t) >= 1 ? 1 : 0;
+      if(!isFixedTrip(t)) return;
+      out[String(t.id)] = crewCode(t) || 'none';
     });
     return out;
   }
-  function departShow(list){
+  function departShow(items){
     var box = document.getElementById('departBar');
     if(!box) return;
-    var rows = list.slice(0,3).map(function(t){
-      var when = hmOfISO(t.startedAt) || String(t.time||'');
+    var off = (items && items[0] && items[0].kind === 'off') ? ' off' : '';
+    var rows = items.slice(0,3).map(function(it){
+      var t = it.t, isOff = (it.kind === 'off');
+      var when = (isOff ? (hmOfISO(t.arrivedAt) || hmOfISO(t.startedAt)) : hmOfISO(t.startedAt)) || String(t.time||'');
       var rt = routeText(t) || '';
-      return '<div class="dprow"><span class="dpi" aria-hidden="true">🌅</span>'+
-        '<div class="dptx"><b>'+esc(String(t.busNo||'').trim())+' '+esc(String(t.driver||'').trim()||'기사')+' 기사님 출근!</b>'+
+      var who = String(t.driver||'').trim() || '기사';
+      return '<div class="dprow"><span class="dpi" aria-hidden="true">'+(isOff?'🏁':'🌅')+'</span>'+
+        '<div class="dptx"><b>'+esc(String(t.busNo||'').trim())+' '+esc(who)+' 기사님 '+(isOff?'퇴근':'출근')+'!</b>'+
         (when ? '<span class="dpwhen">'+esc(when)+'</span>' : '')+
-        '<span class="dpsub">(탑승지 출발)'+(list.length>3?'':(rt ? (' · '+esc(rt)) : ''))+'</span></div></div>';
-    }).join('') + (list.length>3 ? ('<div class="dprow"><span class="dpi" aria-hidden="true">🌅</span><div class="dptx"><b>외 '+(list.length-3)+'명 더 출근!</b></div></div>') : '');
+        '<span class="dpsub">'+(isOff?'(운행종료)':'(탑승지 출발)')+(items.length>3?'':(rt ? (' · '+esc(rt)) : ''))+'</span></div></div>';
+    }).join('') + (items.length>3 ? ('<div class="dprow"><span class="dpi" aria-hidden="true">'+(off?'🏁':'🌅')+'</span><div class="dptx"><b>외 '+(items.length-3)+'명 더 '+(off?'퇴근':'출근')+'!</b></div></div>') : '');
+    box.className = 'departbar'+off;
     box.innerHTML = '<div class="dpcard"><div class="dprows">'+rows+
       (depart.armed ? '' : '<span class="dpsub">🔊 소리 알림은 화면을 한 번 누르면 켜집니다</span>')+
       '</div><button type="button" class="dpx" data-act="departack">확인</button></div>';
