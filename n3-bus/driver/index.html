@@ -932,6 +932,17 @@
   .fltgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
   .fltgrid .wide{grid-column:1 / -1}
   .fltmain .fltbank{color:#0F766E;font-variant-numeric:tabular-nums}
+  /* 기사등록 — 스페아 기사(소득세 3.3%) 체크와 목록 배지 */
+  .fltspare{display:flex;align-items:center;gap:8px;margin:10px 0 2px;padding:9px 11px;border:1px solid #CBD5E1;border-radius:11px;background:#F8FAFC;font-size:.8125rem;font-weight:800;color:#475569;cursor:pointer;line-height:1.25}
+  .fltspare input{position:absolute;opacity:0;width:1px;height:1px}
+  .fltspare .bx{flex:0 0 auto;width:19px;height:19px;border:1.5px solid #94A3B8;border-radius:5px;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:900;color:transparent;line-height:1}
+  .fltspare.on{border-color:#FDBA74;background:#FFF7ED;color:#9A3412}
+  .fltspare.on .bx{background:#EA580C;border-color:#EA580C;color:#fff}
+  .fltspare input:focus-visible + .bx{outline:2px solid #EA580C;outline-offset:2px}
+  .fltspare .tx em{font-style:normal;font-weight:800;color:#B45309;margin-left:3px}
+  .fltsparehint{margin:6px 2px 10px;font-size:.6875rem;font-weight:700;color:#64748B;line-height:1.5}
+  .fltsparehint b{color:#9A3412}
+  .fltmain .fltspareb{display:inline-flex;align-items:center;font-size:.6875rem;font-weight:800;color:#9A3412;background:#FFF7ED;border:1px solid #FED7AA;border-radius:999px;padding:1px 7px;margin-top:3px;white-space:nowrap}
   .fltacts2{display:flex;gap:7px;margin-top:4px}
   .fltacts2 .btn{flex:1 1 0;min-height:44px;font-size:.9375rem}
   .fltsec{margin-top:16px}
@@ -1452,7 +1463,7 @@
 
       <label class="flabel" for="fuelUnit">L단가 <b>(원/L)</b></label>
       <div class="fwrap">
-        <input class="finput wl" id="fuelUnit" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" enterkeyhint="next" placeholder="예: 1,550" aria-describedby="fuelWarn">
+        <input class="finput wl" id="fuelUnit" type="text" inputmode="numeric" data-won="1" autocomplete="off" spellcheck="false" enterkeyhint="next" placeholder="예: 1,550" aria-describedby="fuelWarn">
         <span class="funit wl" aria-hidden="true">원/L</span>
       </div>
 
@@ -1543,7 +1554,41 @@
     if(!t.startedAt) return null;
     return Math.round((new Date(t.startedAt) - atTime(t))/60000);
   }
-  function money(n){ return (Number(n)||0).toLocaleString('ko-KR'); }
+  /* ── 천단위 콤마 (단위: 원) ─────────────────────────────────────────
+     화면에는 `2,500,000` 처럼 콤마를 넣어 보여 주고, 계산·저장·엑셀에는
+     콤마를 뺀 숫자로 넘긴다. `%`·`L`·`km` 칸은 콤마를 쓰지 않는다. */
+  function numOf(v){
+    var s = String(v==null?'':v).replace(/,/g,'').replace(/\s/g,'');
+    if(!s) return 0;
+    var n = Number(s);
+    return isFinite(n) ? n : 0;
+  }
+  function money(n){ return numOf(n).toLocaleString('ko-KR'); }
+  /* 입력하는 동안 천단위 콤마 — 커서는 치던 자리에 그대로 남는다. 숫자만 돌려준다 */
+  function wonInput(el){
+    if(!el) return '';
+    var raw = String(el.value==null?'':el.value);
+    var caret = (typeof el.selectionStart === 'number') ? el.selectionStart : raw.length;
+    var leftDigits = raw.slice(0, caret).replace(/[^0-9]/g,'').length;
+    var digits = raw.replace(/[^0-9]/g,'').replace(/^0+(?=\d)/,'');
+    var out = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    if(out !== raw){
+      el.value = out;
+      var pos = 0;
+      if(leftDigits > 0){
+        var seen = 0;
+        for(var i=0;i<out.length;i++){
+          var ch = out.charAt(i);
+          if(ch >= '0' && ch <= '9') seen++;
+          if(seen >= leftDigits){ pos = i+1; break; }
+        }
+        if(!pos) pos = out.length;
+      }
+      try{ el.setSelectionRange(pos, pos); }catch(e){}
+    }
+    return digits;
+  }
+  function wonNum(el){ return numOf(el && el.value); }
   function esc(s){
     return String(s==null?'':s).replace(/[&<>"']/g,function(c){
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
@@ -3431,7 +3476,7 @@
   }
   function fmtKm(n){ return Math.round(Number(n)||0).toLocaleString('ko-KR'); }
   function fmtEff(n){ return Number(n).toFixed(2); }
-  function fmtWon(n){ return Math.round(Number(n)||0).toLocaleString('ko-KR'); }
+  function fmtWon(n){ return Math.round(numOf(n)).toLocaleString('ko-KR'); }
   /* L단가 — 시트·기기 저장 어느 쪽에서 와도 같은 이름으로 읽는다 */
   function fuelUpOf(r){
     if(!r) return null;
@@ -3895,6 +3940,7 @@
       driver: String(r.driver||'').trim().slice(0,20),
       tel: String(r.tel!=null ? r.tel : (r.phone||'')).trim().slice(0,20),
       bank: String(r.bank!=null ? r.bank : (r.account||'')).trim().slice(0,40),
+      spare: !!r.spare,              /* 스페아(지입·프리랜서) 기사 — 소득세 3.3% */
       at: String(r.at||''), pending: !!r.pending
     };
   }
@@ -3938,7 +3984,8 @@
     }
     if(!rec) rec = {bus:t.busNo, type:t.busType, driver:t.driver};
     return fleetNorm({ id:t.id, bus:(rec.bus||t.busNo), type:(rec.type!=null?rec.type:t.busType),
-                       driver:(rec.driver||t.driver), tel:(rec.tel||''), bank:(rec.bank||''), at:(rec.at||t.startedAt), pending:false });
+                       driver:(rec.driver||t.driver), tel:(rec.tel||''), bank:(rec.bank||''),
+                       spare:!!rec.spare, at:(rec.at||t.startedAt), pending:false });
   }
   /* 시트에서 받은 목록 + 아직 못 올린 이 기기 기록 */
   function fleetMerge(){
@@ -3996,12 +4043,14 @@
       (got.length ? got.join(' · ')+' 자동 입력' : '이미 채워져 있습니다'), 'ok');
   }
   function fleetWire(r){
-    var memo = '차량 '+r.bus+(r.type?' · '+r.type:'')+(r.driver?' · '+r.driver:'')+(r.tel?' · '+r.tel:'')+(r.bank?' · 급여통장 '+r.bank:'');
+    var memo = '차량 '+r.bus+(r.type?' · '+r.type:'')+(r.driver?' · '+r.driver:'')+(r.tel?' · '+r.tel:'')+
+               (r.bank?' · 급여통장 '+r.bank:'')+(r.spare?' · 스페아 기사(소득세 3.3%)':'');
     return {
       id:r.id, date:'VEHICLE', time:'', route:FLEET_TAG,
       busNo:r.bus, busType:r.type||'', driver:r.driver||'', status:'vehicle', pay:0,
       memo:memo, startedAt:r.at||'', arrivedAt:'',
-      stops:[{kind:'vehicle', bus:r.bus, type:r.type||'', driver:r.driver||'', tel:r.tel||'', bank:r.bank||'', at:r.at||''}]
+      stops:[{kind:'vehicle', bus:r.bus, type:r.type||'', driver:r.driver||'', tel:r.tel||'', bank:r.bank||'',
+              spare:!!r.spare, at:r.at||''}]
     };
   }
   function fleetSync(action, payload, quiet){
@@ -4034,11 +4083,15 @@
       '<div class="fltgrid">'+
         '<label class="f wide"><span>급여통장 (은행 · 계좌번호) <em>선택</em></span><input type="text" id="fleetBank" value="'+esc(r?r.bank:'')+'" placeholder="예: 농협 352-1234-5678-00" autocomplete="off" maxlength="40"></label>'+
       '</div>'+
+      /* 스페아 기사 — 여기서 체크해 두면 📊 매출현황 · 기사별 급여에서 총 지급액의 3.3%(소득세)를 뺀다 */
+      '<label class="fltspare'+((r&&r.spare)?' on':'')+'"><input type="checkbox" id="fleetSpare"'+((r&&r.spare)?' checked':'')+'>'+
+        '<span class="bx" aria-hidden="true">✓</span><span class="tx">스페아 기사 <em>소득세 3.3% 적용</em></span></label>'+
+      '<p class="fltsparehint">체크하면 <b>📊 매출현황 · 기사별 급여</b>에서 <b>총 지급액(기본급+추가수당)의 3.3%</b>를 소득세로 빼고 실수령액을 계산합니다.</p>'+
       '<div class="fltacts2">'+
         '<button type="button" class="btn primary" data-act="fleetsave">'+(r?'수정 저장':'등록')+'</button>'+
         (r?'<button type="button" class="btn" data-act="fleeteditcancel">취소</button>':'')+
       '</div>'+
-      '<p class="formnote">차량번호 뒤 4자리와 기사님 이름만 있으면 됩니다. 등록해 두면 사무실·관리자 배차입력에서 <b>4자리를 치는 순간 차종·기사님 이름이 저절로</b> 채워집니다.<br>급여통장은 <b>선택</b>이고, 넣어 두면 <b>📊 매출현황 · 기사별 급여</b> 카드와 엑셀에 자동으로 나옵니다.</p>'+
+      '<p class="formnote">차량번호 뒤 4자리와 기사님 이름만 있으면 됩니다. 등록해 두면 사무실·관리자 배차입력에서 <b>4자리를 치는 순간 차종·기사님 이름이 저절로</b> 채워집니다.<br>급여통장은 <b>선택</b>이고, 넣어 두면 <b>📊 매출현황 · 기사별 급여</b> 카드와 엑셀에 자동으로 나옵니다.<br><b>스페아 기사</b>는 여기서 체크해 두면 급여 카드가 <b>소득세 3.3%</b>로 자동 계산합니다.</p>'+
     '</div>';
   }
   function fleetListHTML(){
@@ -4053,6 +4106,7 @@
         '<div class="fltno">'+esc(r.bus)+'</div>'+
         '<div class="fltmain" data-act="fleetdrv" data-bus="'+esc(r.bus)+'" data-driver="'+esc(r.driver||'')+'" title="'+esc((r.driver||'기사님')+' 배차 내역 보기')+'"><b class="fltname">'+esc(r.driver || '기사님 미지정')+' 기사님</b>'+
           '<span>'+esc(r.type || '차종 미지정')+(r.tel?' · '+esc(r.tel):'')+'</span>'+
+          (r.spare?'<span class="fltspareb">스페아 · 3.3%</span>':'')+
           (r.bank?'<span class="fltbank">급여통장 '+esc(r.bank)+'</span>':'')+'</div>'+
         '<div class="fltacts">'+
           (tel?'<a class="fltbtn" href="tel:'+esc(tel)+'" aria-label="'+esc(r.driver||r.bus)+' 기사님께 전화">☎</a>':'')+
@@ -4183,6 +4237,7 @@
     var busEl = document.getElementById('fleetBus'), typeEl = document.getElementById('fleetType');
     var drvEl = document.getElementById('fleetDriver'), telEl = document.getElementById('fleetTel');
     var bankEl = document.getElementById('fleetBank');
+    var spareEl = document.getElementById('fleetSpare');
     var bus = busEl ? String(busEl.value||'').replace(/[^0-9]/g,'').slice(-4) : '';
     var type = typeEl ? String(typeEl.value||'').trim().slice(0,20) : '';
     var driver = drvEl ? String(drvEl.value||'').trim().slice(0,20) : '';
@@ -4207,7 +4262,8 @@
     }
     var isEdit = !!fleetEditId;
     var id = fleetEditId || ('VEH-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase());
-    var rec = fleetNorm({ id:id, bus:bus, type:type, driver:driver, tel:tel, bank:bank, at:new Date().toISOString(), pending:true });
+    var rec = fleetNorm({ id:id, bus:bus, type:type, driver:driver, tel:tel, bank:bank,
+                          spare:!!(spareEl && spareEl.checked), at:new Date().toISOString(), pending:true });
     if(!rec) return;
     var idx = -1;
     for(var i=0;i<fleet.length;i++){ if(fleet[i].id===id){ idx=i; break; } }
@@ -4215,7 +4271,7 @@
     fleetEditId = '';
     fleetSaveLocal();
     renderFleet();
-    toast(isEdit ? ('차량 '+bus+' · '+driver+' 기사님으로 고쳤습니다.') : ('차량 '+bus+' · '+driver+' 기사님을 등록했습니다. 배차입력에서 '+bus+' 네 자리를 치면 저절로 채워집니다.'));
+    toast(isEdit ? ('차량 '+bus+' · '+driver+' 기사님으로 고쳤습니다.'+(rec.spare?' (스페아 기사 · 소득세 3.3%)':'')) : ('차량 '+bus+' · '+driver+' 기사님을 등록했습니다.'+(rec.spare?' (스페아 기사 · 소득세 3.3%)':'')+' 배차입력에서 '+bus+' 네 자리를 치면 저절로 채워집니다.'));
     fleetSync('add', {trip:fleetWire(rec)});
   }
   function fleetDelete(id){
@@ -4797,6 +4853,34 @@
     if(p.length !== 3) return String(d||'');
     return (+p[1])+'/'+pad2(+p[2]);
   }
+  /* 기사등록(fleet)에서 이 급여 카드의 차량·기사 레코드 — 차량번호 우선, 없으면 이름 */
+  function payFleetRec(g){
+    if(!g) return null;
+    var i, r, buses = g.buses || [];
+    for(i=0;i<buses.length;i++){ r = fleetLookup(buses[i]); if(r) return r; }
+    var nm = normName(g.name);
+    if(nm){
+      for(i=0;i<fleet.length;i++){
+        if(fleet[i] && normName(fleet[i].driver)===nm) return fleet[i];
+      }
+    }
+    return null;
+  }
+  /* 급여 기준(pay) 열쇠 — 'n:이름' 또는 'b:8433' — 로 기사등록 레코드 찾기 */
+  function payFleetByKey(key){
+    var k = String(key||'');
+    if(k.slice(0,2) === 'n:') return payFleetRec({ name:k.slice(2), buses:[] });
+    if(k.slice(0,2) === 'b:') return fleetLookup(k.slice(2));
+    return null;
+  }
+  /* 스페아면 소득세 3.3%, 정직원이면 4대보험 9.404% — 사람이 직접 넣은 다른 율은 그대로 둔다 */
+  function payRateFor(spare, rate){
+    var r = (rate==null || rate==='') ? null : payRateNum(rate);
+    if(r == null) return spare ? SPARE_RATE : PAY_RATE;
+    if(spare && Math.abs(r - PAY_RATE) < 0.0005) return SPARE_RATE;
+    if(!spare && Math.abs(r - SPARE_RATE) < 0.0005) return PAY_RATE;
+    return r;
+  }
   /* 기사등록(fleet)에 저장한 급여통장 — 차량번호 우선, 없으면 기사님 이름으로 찾는다 */
   function payFleetBank(g){
     var i, r, nm = normName(g && g.name);
@@ -4821,10 +4905,12 @@
   function payDraftFor(key){
     if(!payDraft[key]){
       var s = payDraft[key] || pay[key] || null;
+      var fr = payFleetByKey(key);
+      var sp = fr ? !!fr.spare : !!(s && s.spare);
       payDraft[key] = payNorm({ key:key, name:(s?s.name:''), bus:(s?s.bus:''),
         base:(s?s.base:0), perTrip:(s?s.perTrip:0), extra:(s?s.extra:0),
-        mode:(s?s.mode:'rate'), rate:(s?s.rate:(s&&s.spare?SPARE_RATE:PAY_RATE)), deduct:(s?s.deduct:0),
-        spare:(s?!!s.spare:false), bank:(s?String(s.bank||''):''), at:(s?s.at:'') });
+        mode:(s?s.mode:'rate'), rate:payRateFor(sp, s?s.rate:null), deduct:(s?s.deduct:0),
+        spare:sp, bank:(s?String(s.bank||''):''), at:(s?s.at:'') });
     }
     return payDraft[key];
   }
@@ -4854,11 +4940,16 @@
     list.forEach(function(g){
       var s = (useDraft && payDraft[g.key]) ? payDraft[g.key] : (pay[g.key] || null);
       if(s && !g.name && s.name) g.name = s.name;
+      /* 스페아 여부는 🚌 기사등록(VEHICLE)이 기준이다 — 등록된 기사인데 spare 가 적혀 있으면
+         그 값을 쓰고, 기사등록에 없는 기사만 예전 급여 기준(PAYROLL) 값을 따른다. */
+      var fr = payFleetRec(g);
+      var sp = fr ? !!fr.spare : !!(s && s.spare);
+      g.fleet = fr;
       g.rec = { base:(s?s.base:0), perTrip:(s?s.perTrip:0), extra:(s?s.extra:0),
                 mode:((s&&s.mode==='amount')?'amount':'rate'),
-                rate:(s && s.rate!=null ? s.rate : PAY_RATE), deduct:(s?s.deduct:0),
-                spare:!!(s && s.spare), bank:String(s && s.bank || '') };
-      /* 급여통장은 기사등록(VEHICLE)의 값을 먼저 보고, 없으면 급여 기준(PAYROLL) 값으로 */
+                rate:payRateFor(sp, (s && s.rate!=null) ? s.rate : null), deduct:(s?s.deduct:0),
+                spare:sp, bank:String(s && s.bank || '') };
+      /* 급여통장도 기사등록(VEHICLE)의 값을 먼저 보고, 없으면 급여 기준(PAYROLL) 값으로 */
       g.bank = payFleetBank(g) || g.rec.bank;
       g.count = g.trips.length;
       g.fare = 0;
@@ -4947,7 +5038,7 @@
     if(payIsEditor()){
       return '<div class="payfix two">'+
         '<div class="fx"><b>월 고정매출</b><span>통근·셔틀처럼 배차 건수와 별도로 매달 들어오는 계약 정액</span>'+
-          '<div class="inp"><input type="text" inputmode="numeric" id="payFixedRev" data-payf="fixedRev" value="'+money(o.fixedRev)+'" aria-label="월 고정매출 (원)"><span class="won">원</span></div></div>'+
+          '<div class="inp"><input type="text" inputmode="numeric" id="payFixedRev" data-payf="fixedRev" data-won="1" value="'+money(o.fixedRev)+'" aria-label="월 고정매출 (원)"><span class="won">원</span></div></div>'+
         '<button type="button" data-act="payfixedsave">고정매출 저장</button></div>';
     }
     return '<div class="payfix two">'+
@@ -4984,7 +5075,7 @@
   function payPeopleHTML(o){
     var ed = payIsEditor();
     var top = '<div class="paynote">'+(ed
-      ? '기사별 <b>기본급 · 추가수당</b>과 <b>공제</b>를 넣습니다. 기본 <b>'+PAY_RATE+'%</b> = 국민연금 4.5 + 건강 3.545 + 장기요양 0.459 + 고용 0.9 — 정직원은 <b>4대보험을 기본급에서만</b> 떼고(추가수당 제외), <b>스페아 기사</b>는 <b>총 지급액 전체에서 소득세 3.3%</b>(사업소득세 3% + 지방소득세 0.3%)를 뺍니다. 기사님별로 % 또는 직접 금액(원)으로 바꿀 수 있습니다.'
+      ? '기사별 <b>기본급 · 추가수당</b>과 <b>공제</b>를 넣습니다. 기본 <b>'+PAY_RATE+'%</b> = 국민연금 4.5 + 건강 3.545 + 장기요양 0.459 + 고용 0.9 — 정직원은 <b>4대보험을 기본급에서만</b> 떼고(추가수당 제외), <b>스페아 기사</b>는 <b>총 지급액 전체에서 소득세 3.3%</b>(사업소득세 3% + 지방소득세 0.3%)를 뺍니다. <b>스페아 여부는 🚌 기사·차량 입력 → 기사등록</b>에서 정합니다. 공제는 기사님별로 % 또는 직접 금액(원)으로 바꿀 수 있습니다.'
       : '관리자 앱은 <b>읽기 전용</b>입니다. 사무실 관제판에서 저장한 급여 기준이 그대로 보입니다.')+'</div>';
     if(!o.groups.length){
       return top+'<div class="fltempty">이 달에 등록된 기사·배차가 없습니다.<span>사무실 <b>🚌 기사·차량 입력</b>에서 기사를 등록하거나 배차를 넣으면 여기에 나옵니다.</span></div>';
@@ -4995,16 +5086,17 @@
       var head = '<div class="pcch"><b>'+esc(g.name||'이름 없음')+'</b>'+
         '<span>'+(g.buses.length ? ('차량 '+esc(g.buses.join(' · '))) : '차량 미등록')+'</span>'+
         '<em>배차 '+g.count+'건 · 운임 '+money(g.fare)+'원</em></div>'+
-        (ed
-          ? '<label class="pcspare'+(r.spare?' on':'')+'"><input type="checkbox" data-payf="spare" data-i="'+i+'"'+(r.spare?' checked':'')+' aria-label="'+esc(g.name||'기사')+' 스페아 기사 (소득세 3.3%)"><span class="bx" aria-hidden="true">✓</span><span class="tx">스페아 기사 <em>소득세 3.3%</em></span></label>'
-          : (r.spare ? '<div class="pcspare ro"><span class="tx">스페아 기사 · 소득세 3.3%</span></div>' : ''));
+        /* 스페아 여부는 🚌 기사등록에서 체크한다 — 여기서는 읽기만 한다 */
+        (r.spare
+          ? '<div class="pcspare ro" title="🚌 기사·차량 입력 → 기사등록에서 지정합니다"><span class="tx">스페아 기사 · 소득세 3.3%</span>'+(ed?'<em>기사등록에서 지정</em>':'')+'</div>'
+          : '');
       var fields;
       if(ed){
         fields = '<div class="pcg">'+
-          '<label><em>기본급 (원)</em><input type="text" inputmode="numeric" data-payf="base" data-i="'+i+'" value="'+money(r.base)+'" aria-label="'+esc(g.name||'기사')+' 기본급"></label>'+
+          '<label><em>기본급 (원)</em><input type="text" inputmode="numeric" data-payf="base" data-won="1" data-i="'+i+'" value="'+money(r.base)+'" aria-label="'+esc(g.name||'기사')+' 기본급"></label>'+
           '<label><em>'+(r.spare?'소득세 공제 (3.3%)':'4대보험 공제')+'</em><span class="pc4"><select data-payf="mode" data-i="'+i+'" aria-label="'+esc(g.name||'기사')+' 공제 방식"><option value="rate"'+(r.mode==='rate'?' selected':'')+'>%</option><option value="amount"'+(r.mode==='amount'?' selected':'')+'>원</option></select>'+
-            '<input type="text" inputmode="decimal" data-payf="'+(r.mode==='amount'?'deduct':'rate')+'" data-i="'+i+'" value="'+(r.mode==='amount'? money(r.deduct) : r.rate)+'" aria-label="'+esc(g.name||'기사')+' 공제 값"></span></label>'+
-          '<label><em>(수작업)추가수당(원)</em><input type="text" inputmode="numeric" data-payf="perTrip" data-i="'+i+'" value="'+money(r.perTrip)+'" aria-label="'+esc(g.name||'기사')+' 추가수당"></label>'+
+            '<input type="text" inputmode="'+(r.mode==='amount'?'numeric':'decimal')+'"'+(r.mode==='amount'?' data-won="1"':'')+' data-payf="'+(r.mode==='amount'?'deduct':'rate')+'" data-i="'+i+'" value="'+(r.mode==='amount'? money(r.deduct) : r.rate)+'" aria-label="'+esc(g.name||'기사')+' 공제 값"></span></label>'+
+          '<label><em>(수작업)추가수당(원)</em><input type="text" inputmode="numeric" data-payf="perTrip" data-won="1" data-i="'+i+'" value="'+money(r.perTrip)+'" aria-label="'+esc(g.name||'기사')+' 추가수당"></label>'+
         '</div>' +
         payBankHTML(g) +
         '<div class="pcmeta">기본급 '+money(r.base)+'원 + 추가수당 '+money(r.perTrip)+'원 = 총 지급액 '+money(g.gross)+'원'+payCutNote(r, g)+'</div>';
@@ -5211,10 +5303,13 @@
   function payEnqueue(row){ payQueue.push(row); payDrain(); }
   function payRecOf(g){
     var r = payDraft[g.key] || pay[g.key] || null;
+    /* 스페아 여부는 기사등록이 기준 — 시트 메모·엑셀 '고용 구분'까지 같은 값으로 나간다 */
+    var fr = payFleetRec(g);
+    var sp = fr ? !!fr.spare : !!(r && r.spare);
     return payNorm({ key:g.key, name:(g.name || (r?r.name:'')), bus:(g.buses[0] || (r?r.bus:'')),
       base:(r?r.base:0), perTrip:(r?r.perTrip:0), extra:(r?r.extra:0),
-      mode:(r?r.mode:'rate'), rate:(r?r.rate:(r&&r.spare?SPARE_RATE:PAY_RATE)), deduct:(r?r.deduct:0),
-      spare:(r?!!r.spare:false), bank:(g.bank || (r?String(r.bank||''):'')), at:new Date().toISOString() });
+      mode:(r?r.mode:'rate'), rate:payRateFor(sp, r?r.rate:null), deduct:(r?r.deduct:0),
+      spare:sp, bank:(g.bank || (r?String(r.bank||''):'')), at:new Date().toISOString() });
   }
   function paySaveOne(i){
     var g = (payCache && payCache.groups) ? payCache.groups[i] : null;
@@ -5360,10 +5455,10 @@
   function payInput(el){
     var f = el.dataset.payf;
     if(f === 'fixed' || f === 'fixedRev'){
-      var raw = String(el.value||'').replace(/[^0-9]/g,'');
-      if(raw !== el.value) el.value = raw;
-      if(f === 'fixedRev') payFixedRevDraft = raw === '' ? 0 : payRound(raw);
-      else payFixedDraft = raw === '' ? 0 : payRound(raw);
+      /* 값은 '2,500,000' 처럼 콤마가 붙어 들어온다 — 계산은 콤마를 뺀 숫자로 */
+      var raw = numOf(el.value);
+      if(f === 'fixedRev') payFixedRevDraft = payRound(raw);
+      else payFixedDraft = payRound(raw);
       payRefreshNumbers();
       return;
     }
@@ -5375,13 +5470,9 @@
       if(rr !== el.value) el.value = rr;
       d.rate = payRateNum(rr);
     } else if(f === 'deduct'){
-      var dd = String(el.value||'').replace(/[^0-9]/g,'');
-      if(dd !== el.value) el.value = dd;
-      d.deduct = payRound(dd);
+      d.deduct = payRound(numOf(el.value));
     } else if(f === 'base' || f === 'perTrip' || f === 'extra'){
-      var nn = String(el.value||'').replace(/[^0-9]/g,'');
-      if(nn !== el.value) el.value = nn;
-      d[f] = payRound(nn);
+      d[f] = payRound(numOf(el.value));
     } else {
       return;
     }
@@ -5393,18 +5484,6 @@
     var d = payDraftFor(g.key);
     d.mode = (el.value === 'amount') ? 'amount' : 'rate';
     renderPay();
-  }
-  function paySpareChange(el){
-    var g = (payCache && payCache.groups) ? payCache.groups[Number(el.dataset.i)] : null;
-    if(!g || !payIsEditor()) return;
-    var d = payDraftFor(g.key);
-    d.spare = !!el.checked;
-    d.mode = 'rate';
-    d.rate = d.spare ? SPARE_RATE : PAY_RATE;
-    renderPay();
-    toast(d.spare
-      ? '스페아 기사 — 총 지급액에서 소득세 3.3%를 뺍니다.'
-      : '정직원 — 기본급에서 4대보험 9.404%를 뺍니다.');
   }
 
   /* ══════════ 실시간 날씨 (Open-Meteo · API 키 없음) ══════════
@@ -5689,7 +5768,7 @@
          ☎ 인솔자 전화 버튼과 엑셀이 그대로 이어받는다. */
       '<div class="fgrid">'+
         '<label class="f"><span>단체 이름 <em>선택 · 예: ○○초등학교 6학년</em></span><input type="text" name="customer" value="'+esc(t.customer||'')+'" placeholder="예: ○○초등학교 6학년 · 통근노선이면 비워 두세요" autocomplete="off"></label>'+
-        '<label class="f"><span>금액 <em>원</em></span><input type="number" name="pay" value="'+(t.pay||'')+'" placeholder="예: 320000" min="0" step="1000" inputmode="numeric"></label>'+
+        '<label class="f"><span>금액 <em>원</em></span><input type="text" name="pay" data-won="1" value="'+(t.pay?money(t.pay):'')+'" placeholder="예: 320,000" inputmode="numeric" autocomplete="off"></label>'+
       '</div>'+
       '<div class="fgrid">'+
         '<label class="f"><span>인솔자 (이름·직함) <em>선택 · 예: 김민수 선생님</em></span><input type="text" name="leader" value="'+esc(t.leader||'')+'" placeholder="예: 김민수 선생님" autocomplete="off"></label>'+
@@ -5772,7 +5851,7 @@
       customer: get('customer').trim(), customerPhone: get('leaderTel').trim(),
       mgrTel: get('mgrTel').trim(),
       leader: get('leader').trim().slice(0,30),
-      pay: Number(get('pay'))||0, memo: String(get('memo')).trim().slice(0,100), stops: stops
+      pay: payRound(numOf(get('pay'))), memo: String(get('memo')).trim().slice(0,100), stops: stops
     };
   }
 
@@ -6693,7 +6772,6 @@
     }
     /* 📊 매출현황 — 4대보험 공제 방식(% ↔ 원) */
     if(el.dataset && el.dataset.payf === 'mode'){ payModeChange(el); return; }
-    if(el.dataset && el.dataset.payf === 'spare'){ paySpareChange(el); return; }
     /* 배차 선택 체크박스 · 전체 선택 */
     if(el.dataset && el.dataset.selall){
       selAll(!!el.checked);
@@ -6781,14 +6859,20 @@
       if(e.target.classList) e.target.classList.remove('bad');
       return;
     }
+    /* 💰 단위가 원인 칸 — 입력하는 동안 천단위 콤마가 붙는다(%·L·km 칸은 그대로) */
+    if(e.target && e.target.dataset && e.target.dataset.won){ wonInput(e.target); }
     /* 📊 매출현황 — 급여·월 고정매출 입력칸 */
     if(e.target && e.target.dataset && e.target.dataset.payf){ payInput(e.target); return; }
     if(e.target.id==='fuelOdo' || e.target.id==='fuelL' || e.target.id==='fuelUnit'){
       var raw = String(e.target.value);
-      var clean = (e.target.id==='fuelL')
-        ? raw.replace(/[^0-9.]/g,'').replace(/(\..*)\./,'$1')
-        : raw.replace(/[^0-9]/g,'');
-      if(clean!==raw) e.target.value = clean;
+      if(e.target.id==='fuelUnit'){
+        wonInput(e.target);            /* L단가(원/L)만 천단위 콤마 — 주유량 L 은 소수점 그대로 */
+      } else {
+        var clean = (e.target.id==='fuelL')
+          ? raw.replace(/[^0-9.]/g,'').replace(/(\..*)\./,'$1')
+          : raw.replace(/[^0-9]/g,'');
+        if(clean!==raw) e.target.value = clean;
+      }
       if(e.target.classList) e.target.classList.remove('bad');
       fuelPreview();
       return;
