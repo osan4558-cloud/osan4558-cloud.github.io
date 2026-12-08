@@ -585,22 +585,42 @@
     background:#1E293B;box-shadow:inset 0 1px 2px rgba(0,0,0,.9), 0 0 0 1px #0B1220;
     transition:background .18s ease, box-shadow .18s ease;
   }
-  /* 점등 — 운행 중(또는 도착·고정배차) 배차가 있어 바로 마감할 수 있을 때 */
-  .finishbtn[aria-disabled="false"]{
-    background:linear-gradient(180deg,#0F766E 0%,#115E59 48%,#0B3F3B 100%);
+  /* 점등 — 아직 마감 전(운행중·탑승중·도착·고정배차) — 시동 ON, 색이 흘러 가는 중 */
+  .finishbtn[data-state="on"]{
+    background-image:linear-gradient(110deg,#0F766E 0%,#14B8A6 28%,#0284C7 55%,#14B8A6 78%,#0F766E 100%);
+    background-size:280% 100%;
     border-color:#0B3F3B;color:#F0FDFA;
-    box-shadow:0 3px 0 #0B3F3B, 0 8px 14px -7px rgba(15,118,110,.85), inset 0 1px 0 rgba(255,255,255,.26);
+    box-shadow:0 3px 0 #0B3F3B, 0 8px 16px -7px rgba(15,118,110,.9), inset 0 1px 0 rgba(255,255,255,.26);
+    animation:keyflow 3.4s linear infinite;
   }
-  .finishbtn[aria-disabled="false"] .key{
+  @keyframes keyflow{ 0%{background-position:0% 50%} 100%{background-position:280% 50%} }
+  .finishbtn[data-state="on"] .key{
     color:#5EEAD4;
     background:radial-gradient(circle at 34% 26%, #5EEAD4 0%, #14B8A6 40%, #0F766E 72%, #0B3F3B 100%);
     box-shadow:inset 0 1px 1px rgba(255,255,255,.5), inset 0 -3px 5px rgba(0,0,0,.45), 0 0 10px 1px rgba(45,212,191,.55);
   }
-  .finishbtn[aria-disabled="false"] .led{
+  .finishbtn[data-state="on"] .led{
     background:#2DD4BF;
-    box-shadow:0 0 8px 2px rgba(45,212,191,.8), 0 0 0 1px #0B3F3B;
+    animation:ledpulse 1.6s ease-in-out infinite;
   }
-  .finishbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #0B1220, inset 0 2px 6px rgba(0,0,0,.45)}
+  @keyframes ledpulse{
+    0%,100%{ box-shadow:0 0 6px 1px rgba(45,212,191,.65), 0 0 0 1px #0B3F3B }
+    50%{ box-shadow:0 0 13px 4px rgba(45,212,191,.95), 0 0 0 1px #0B3F3B }
+  }
+  /* 마감된 상태 — 시동 OFF, 차분한 회색 */
+  .finishbtn[data-state="off"]{
+    background:linear-gradient(180deg,#64748B 0%,#475569 48%,#334155 100%);
+    border-color:#334155;color:#E2E8F0;
+    box-shadow:0 3px 0 #1E293B, 0 7px 12px -8px rgba(15,23,42,.6), inset 0 1px 0 rgba(255,255,255,.18);
+    animation:none;
+  }
+  .finishbtn[data-state="off"] .key{
+    color:#CBD5E1;
+    background:radial-gradient(circle at 34% 26%, #94A3B8 0%, #64748B 45%, #475569 75%, #334155 100%);
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.35), inset 0 -3px 5px rgba(0,0,0,.4), 0 1px 0 rgba(148,163,184,.4);
+  }
+  .finishbtn[data-state="off"] .led{ background:#94A3B8; box-shadow:inset 0 1px 2px rgba(0,0,0,.7), 0 0 0 1px #334155; }
+  .finishbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #0F172A, inset 0 2px 6px rgba(0,0,0,.45)}
   .finishbtn[aria-disabled="false"]:active{box-shadow:0 1px 0 #0B3F3B, inset 0 2px 6px rgba(0,0,0,.35)}
   .finishbtn[hidden]{display:none !important}
   .finishbtn[aria-disabled="true"]{opacity:.72}
@@ -2172,6 +2192,7 @@
       pay:Number(t.pay)||0, memo:memo,
       status:st,
       fixed:!!dec.fixed || /^b\d+-\d+$/.test(String(t.id||'')),
+      finishBack:dec.finBack || '',
       startedAt:t.startedAt||'', arrivedAt:t.arrivedAt||'', updatedAt:String(t.updatedAt||''),
       stops:dec.points, geo:dec.geo, alert:al
     };
@@ -2186,10 +2207,12 @@
         {kind:'return',name:'회차지',done:false}]   ← 왕복일 때만, 편도면 생략 */
   function decodeStops(raw){
     var arr = (raw instanceof Array) ? raw : [];
-    var cust = '', tel = '', mgr = '', leader = '', pts = [], geo = null, al = null, fx = false;
+    var cust = '', tel = '', mgr = '', leader = '', pts = [], geo = null, al = null, fx = false, fb = '';
     arr.forEach(function(x){
       if(!x) return;
       if(x.fixed) fx = true;
+      /* 운행종료 직전 상태 — 메인키를 다시 눌러 되살릴 때 쓴다 */
+      if(x.kind==='fin'){ if(x.back && (x.back==='none' || ST_LABEL[x.back])) fb = String(x.back); return; }
       if(x.kind==='info' || x.kind==='passenger'){
         if(!cust) cust = String(x.cust||x.customer||'');
         if(!tel) tel = String(x.tel||x.phone||x.customerPhone||'');
@@ -2230,7 +2253,7 @@
         for(var ei=pts.length-1;ei>=0;ei--){ if(pts[ei].kind!=='return'){ pts[ei].kind='end'; break; } }
       }
     }
-    return {points:pts, cust:cust, tel:tel, mgr:mgr, leader:leader, geo:geo, alert:al, fixed:fx};
+    return {points:pts, cust:cust, tel:tel, mgr:mgr, leader:leader, geo:geo, alert:al, fixed:fx, finBack:fb};
   }
   function wireStops(t){
     var arr = [];
@@ -2256,6 +2279,7 @@
     if(t.geo && isFinite(Number(t.geo.lat)) && isFinite(Number(t.geo.lng))){
       arr.push({kind:'geo', lat:Number(t.geo.lat), lng:Number(t.geo.lng), at:String(t.geo.at||'')});
     }
+    if(t.finishBack) arr.push({kind:'fin', back:String(t.finishBack)});
     return arr;
   }
   function wireTrip(t){
@@ -3527,11 +3551,16 @@
 
     var fb = document.getElementById('fuelBtn');
     if(fb) fb.hidden = locked;
-    /* 🏁 운행종료(머리 단추) — 마감할 배차가 있을 때만 램프가 켜진다. */
+    /* 🏁 운행종료(시동키) — 마감 전이면 색이 흐르는 ON, 마감했으면 회색 OFF, 대상이 없으면 꺼진 모습 */
     var fbn = document.getElementById('finishBtn');
     if(fbn){
+      var ft = locked ? null : driverKeyTarget();
+      var fst = ft ? stKey(ft.status) : '';
       fbn.hidden = locked;
-      fbn.setAttribute('aria-disabled', (!locked && !!driverFinishTarget()) ? 'false' : 'true');
+      fbn.setAttribute('aria-disabled', ft ? 'false' : 'true');
+      fbn.setAttribute('data-state', ft ? (fst==='finish' ? 'off' : 'on') : 'idle');
+      fbn.title = !ft ? '지금 마감할 배차가 없습니다'
+        : (fst==='finish' ? '한 번 더 누르면 운행을 되살립니다 (직전 상태로 복구)' : '지금 운행 중인 배차를 운행종료로 마감합니다');
     }
 
     if(locked){
@@ -6671,6 +6700,8 @@
     var prev = stKey(t.status);
     st = stKey(st);
     var now = new Date().toISOString();
+    if(st==='finish' && prev!=='finish') t.finishBack = prev;   /* 되살릴 때 돌아갈 상태 */
+    if(st!=='finish') t.finishBack = '';
     if(st==='done'){ if(!t.startedAt) t.startedAt = now; t.arrivedAt = now; }
     /* 운행종료 — 도착 시각은 그대로 두고 운행만 마친다. */
     else if(st==='finish'){ if(!t.startedAt) t.startedAt = now; if(!t.arrivedAt) t.arrivedAt = now; }
@@ -6718,51 +6749,52 @@
     toast(msg || (routeText(t)+' · '+stLabel(t.status)+' 상태로 바꿨습니다.'));
   }
 
-  /* ══════════ 🏁 운행종료 — 기사님 폰 머리 단추 ══════════
-     ⛽ 주유일보 바로 아래의 버스 시동키 단추.
-     누르면 지금 길 위에 있는(운행중) 내 배차를 곧바로 '운행종료'로 마감한다.
-     운행중인 배차가 없으면 도착한 배차 중 가장 늦은 것 하나를 마감한다. */
+  /* ══════════ 🏁 운행종료 — 날짜 줄 오른쪽 '버스 시동키' ══════════
+     · 아직 마감 전(운행중·대기중)에는 색이 흐르고 램프가 켜진다 (시동 ON)
+     · 누르면 「운행종료」로 마감 — 회색(시동 OFF)
+     · 회색 버튼을 다시 누르면 직전 상태로 되살아난다 (토글) */
   var finishGuardAt = 0;
-  function driverFinishTarget(){
+  function driverKeyTarget(){
     var list = sorted(dayTrips(selectedDate)).filter(tripMine);
-    var pick = null, i, k;
+    /* 지금 손대야 할 배차 하나 — 운행중 > 탑승중 > 도착 > 탑승지 출발 > 마감된 것 > 고정배차 미선택 */
+    var order = ['run','wait','done','pickup_go','finish'];
+    var best = null, bestRank = 99, i, k, r;
     for(i=0;i<list.length;i++){
       k = stKey(list[i].status);
-      if(k==='run') pick = list[i];            /* 시간 순으로 마지막 '운행중' */
+      r = order.indexOf(k);
+      if(r < 0){
+        if(!(isFixedTrip(list[i]) && k==='none')) continue;
+        r = 5;
+      }
+      if(r <= bestRank){ bestRank = r; best = list[i]; }
     }
-    if(pick) return pick;
-    for(i=0;i<list.length;i++){
-      k = stKey(list[i].status);
-      if(k==='done') pick = list[i];           /* 아직 마감 안 한 '도착' */
-    }
-    if(pick) return pick;
-    /* ↻ 고정배차 — 탑승지 출발만 누르고 바로 마감하는 일이 많다. 진행 중인 고정배차도 대상. */
-    for(i=0;i<list.length;i++){
-      k = stKey(list[i].status);
-      if(isFixedTrip(list[i]) && k!=='finish' && k!=='none') pick = list[i];
-    }
-    if(pick) return pick;
-    for(i=0;i<list.length;i++){
-      if(isFixedTrip(list[i]) && stKey(list[i].status)!=='finish') pick = list[i];
-    }
-    return pick;
+    return best;
   }
   function driverFinishNow(){
     if(ROLE !== 'driver' && document.documentElement.getAttribute('data-view') !== 'driver') return;
     if(!me){ toast('본인 확인을 먼저 해 주세요.'); return; }
-    /* 연달아 눌러 여러 배차가 한꺼번에 마감되지 않게 2.5초 쉰다 */
-    if(finishGuardAt && (Date.now() - finishGuardAt) < 2500) return;
-    var t = driverFinishTarget();
+    if(finishGuardAt && (Date.now() - finishGuardAt) < 600) return;   /* 한 번 누른 것이 두 번 들어가는 것만 막는다 */
+    var t = driverKeyTarget();
     if(!t){
       toast(fmtDate(selectedDate)+'에 운행 중이거나 도착한 내 배차가 없습니다.');
       return;
     }
     finishGuardAt = Date.now();
+    var k = stKey(t.status);
+    if(k === 'finish'){
+      /* 잘못 눌렀을 때 — 마감 직전 상태로 되살린다(없으면 운행중) */
+      var back = (t.finishBack && (t.finishBack==='none' || ST_LABEL[t.finishBack])) ? t.finishBack : 'run';
+      applyStatusFields(t, back);
+      save(); renderAll();
+      remoteWrite('update', wireTrip(t));
+      toast((routeText(t)||'배차')+' · '+(back==='none' ? '미선택' : '「'+stLabel(back)+'」')+'으로 되살렸습니다.');
+      return;
+    }
     applyStatusFields(t, 'finish');
     save(); renderAll();
     remoteWrite('update', wireTrip(t));
     if(geo.tripId === t.id) stopGeo(true);     /* 운행이 끝났으니 위치 공유도 멈춘다 */
-    toast((routeText(t)||'배차')+' · 운행종료로 마감했습니다.');
+    toast((routeText(t)||'배차')+' · 운행종료로 마감했습니다. 한 번 더 누르면 되살아납니다.');
   }
 
   /* ══════════ 이상 신고 처리 ══════════ */
