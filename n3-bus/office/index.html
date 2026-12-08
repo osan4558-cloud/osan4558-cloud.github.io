@@ -4786,8 +4786,8 @@
     }
     var idVal = c.bizno ? esc(c.bizno) : DEF_ID_TXT;
     var note = real
-      ? 'ID는 <b>사업자번호</b>(하이픈 없이 넣어도 됩니다), PW는 사무실에서 정한 비밀번호입니다. 비밀번호를 잊으면 구글 시트 <b>배차표</b>의 <b>COMPANY</b> 행을 지우면 임시 계정(ID '+DEF_ID_TXT+' / PW '+DEF_PW+')으로 다시 들어올 수 있습니다.'
-      : '임시 계정: <b>ID '+DEF_ID_TXT+' ('+DEF_ID+') / PW '+DEF_PW+'</b> · 로그인 후 <b>[기사·차량 입력 → 회사정보등록]</b>에서 실제 사업자번호와 비밀번호로 변경할 수 있습니다.';
+      ? 'ID는 <b>사업자번호</b>(하이픈 없이 넣어도 됩니다), PW는 사무실에서 정한 비밀번호입니다. 비밀번호를 잊으면 구글 시트 <b>배차표</b>의 <b>COMPANY</b> 행을 지우면 임시 계정(ID '+DEF_ID+' / PW '+DEF_PW+')으로 다시 들어올 수 있습니다.'
+      : '임시 계정: <b>ID '+DEF_ID+' ('+DEF_ID_TXT+') / PW '+DEF_PW+'</b> · 로그인 후 <b>[기사·차량 입력 → 회사정보등록]</b>에서 실제 사업자번호와 비밀번호로 변경할 수 있습니다.';
     return hero +
       '<p class="n3gsub c">' + (nm ? '<b>'+nm+'</b> · ' : '') + '사업자번호(ID)와 비밀번호(PW)를 넣어 주세요.</p>' +
       '<form class="n3gform" novalidate>' +
