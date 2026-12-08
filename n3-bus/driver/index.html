@@ -1254,7 +1254,7 @@
     <div class="dlrow">
       <button type="button" class="dlbtn cons" data-act="xlconsult">
         <span class="dlico" aria-hidden="true">📋</span>
-        <span class="dltxt"><b>전체 배차 내역 엑셀</b><i>운행일 · 노선 · 기사 · 단체 · 금액</i></span>
+        <span class="dltxt"><b id="dlConsTitle">배차일지 엑셀</b><i>이 달 운행일 · 노선 · 기사 · 단체 · 금액</i></span>
         <span class="dltag" aria-hidden="true">.xlsx</span>
       </button>
       <button type="button" class="dlbtn fuel" data-act="xlfuel">
@@ -2560,6 +2560,9 @@
     if(pcs) pcs.textContent = relDay(selectedDate);
     if(mb) mb.textContent = fmtDate(selectedDate);
     if(mbs) mbs.textContent = relDay(selectedDate);
+    /* 📊 엑셀 자료실 첫 버튼 — 지금 보고 있는 달로 '12월 배차일지 엑셀' */
+    var dlt = document.getElementById('dlConsTitle');
+    if(dlt) dlt.textContent = (+String(selectedDate).slice(5,7) || (new Date()).getMonth()+1) + '월 배차일지 엑셀';
   }
 
   /* ══════════ 상황판 표 ══════════ */
@@ -6122,11 +6125,12 @@
     });
   }
 
-  /* ── ① 전체 배차 내역 엑셀 ── */
-  function buildConsultBook(){
-    var list = trips.slice().sort(function(a,b){
+  /* ── ① 배차일지 엑셀 (지금 보고 있는 달만) ── */
+  function buildConsultBook(ym){
+    var list = trips.filter(function(t){ return String(t.date||'').slice(0,7) === ym; }).sort(function(a,b){
       return String(a.date+''+(a.time||'')).localeCompare(String(b.date+''+(b.time||'')));
     });
+    var mlab = (+String(ym).slice(5,7)) + '월';
     var done = 0, fixed = 0, sum = 0, canceled = 0;
     var head = ['번호','상담일','진행상태','단체 이름','인솔자 연락처','운행일','출발시각','출발지','출발주소','경유지',
                 '도착지','도착주소','회차지','인원(명)','차종','금액(원)','포함조건(도로비·주차·식비)','배차비고·상담메모(100자)',
@@ -6143,7 +6147,7 @@
               t.memo||'', t.driver||'', t.busNo||'', stLabel(t.status)||'미선택'];
     });
     var aoa = [
-      ['n3 버스 · 전체 배차 내역'],
+      ['n3 버스 · '+mlab+' 배차일지'],
       ['총 '+list.length+'건 · 배차완료 '+done+'건 · 예약확정 '+fixed+'건 · 확정 금액 '+sum.toLocaleString('ko-KR')+'원 · 내려받은 시각 '+xlsxNow()],
       ['구글 시트 「n3 버스 실시간 배차 장부」의 배차 기록을 그대로 옮겼습니다. 인원·포함조건은 앱에 입력칸이 없어 비어 있습니다.'],
       head
@@ -6161,8 +6165,8 @@
       xlsxSetZ(ws, row, 15, '#,##0');
     });
     var wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, '전체 배차 내역');
-    return {wb:wb, count:list.length, sum:sum};
+    XLSX.utils.book_append_sheet(wb, ws, mlab+' 배차일지');
+    return {wb:wb, count:list.length, sum:sum, mlab:mlab};
   }
 
   /* ── ② 월단위 주유일보 집계 엑셀 (3장) ── */
@@ -6268,14 +6272,17 @@
   }
 
   function exportConsult(){
-    if(!trips.length){ dlMsg('아직 장부에 배차가 없습니다. 구글 시트 「배차표」에 배차를 넣은 뒤 다시 눌러 주세요.', true); return; }
-    dlMsg('전체 배차 내역 엑셀을 만드는 중…');
+    var ym = String(selectedDate||todayISO()).slice(0,7);
+    if(!/^\d{4}-\d{2}$/.test(ym)) ym = todayISO().slice(0,7);
+    var mlab = (+ym.slice(5,7)) + '월';
+    dlMsg(mlab+' 배차일지 엑셀을 만드는 중…');
     withXlsx(function(){
       try{
-        var out = buildConsultBook();
-        xlsxSave(out.wb, 'N3버스_전체배차내역_'+xlsxStamp()+'.xlsx');
-        dlMsg('✅ 전체 배차 내역 '+out.count+'건 · 금액 '+out.sum.toLocaleString('ko-KR')+'원 → 엑셀(.xlsx)로 내려받았습니다.');
-        toast('전체 배차 내역 엑셀을 내려받았습니다.');
+        var out = buildConsultBook(ym);
+        if(!out.count){ dlMsg(mlab+'에는 배차가 없습니다. 그 달 배차를 넣은 뒤 다시 눌러 주세요.', true); return; }
+        xlsxSave(out.wb, 'N3버스_'+mlab+'_배차일지_'+xlsxStamp().slice(0,8)+'.xlsx');
+        dlMsg('✅ '+mlab+' 배차일지 '+out.count+'건 · 금액 '+out.sum.toLocaleString('ko-KR')+'원 → 엑셀(.xlsx)로 내려받았습니다.');
+        toast(mlab+' 배차일지 엑셀을 내려받았습니다.');
       }catch(err){ dlMsg('엑셀 파일을 만들지 못했습니다. ('+(err && err.message ? err.message : '오류')+')', true); }
     });
   }
