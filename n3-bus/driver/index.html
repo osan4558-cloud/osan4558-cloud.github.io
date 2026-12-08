@@ -296,6 +296,20 @@
   .fxhead .fxset button{height:28px;padding:0 10px;border-radius:8px;font-size:.75rem;font-weight:800;color:#1E40AF;background:transparent;cursor:pointer;white-space:nowrap}
   .fxhead .fxset button[aria-pressed="true"]{background:#1D4ED8;color:#fff}
   .fxclose{border:1px solid #93C5FD;background:#fff;color:#1E3A8A;border-radius:9px;font-weight:800;font-size:.75rem;padding:6px 10px;cursor:pointer;flex:0 0 auto}
+  /* ↻ 고정배차 현황 — 사무실 PC 전용 일괄 삭제 막대(관리자 폰은 읽기 전용) */
+  .fxbulk{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px 14px 0}
+  .fxbulk[hidden]{display:none !important}
+  .fxbulk button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:38px;padding:0 13px;border-radius:10px;font-size:.8125rem;font-weight:800;letter-spacing:-.01em;cursor:pointer}
+  .fxbulk .fxselall{border:1px solid #CBD5E1;background:#fff;color:#334155}
+  .fxbulk .fxselall:hover{border-color:#1D4ED8;color:#1D4ED8}
+  .fxbulk .fxdel{margin-left:auto;border:1px solid #FECACA;background:#FEF2F2;color:#B91C1C}
+  .fxbulk .fxdel:disabled{opacity:.45;background:#F8FAFC;border-color:#E2E8F0;color:#94A3B8;cursor:default}
+  .fxbulk .fxdel.arm{background:#DC2626;border-color:#DC2626;color:#fff}
+  .fxbulk .fxhint{flex:1 1 100%;font-size:.6875rem;font-weight:700;color:#94A3B8;line-height:1.45}
+  .fxbulk .fxhint.warn{color:#B91C1C}
+  table.fxtbl .cx{width:38px;padding-right:0;padding-top:9px}
+  table.fxtbl .cx input{width:22px;height:22px;accent-color:#DC2626;cursor:pointer;vertical-align:middle}
+  table.fxtbl tr.fxsel td{background:#FEF2F2}
   .fxsum{display:flex;gap:8px;padding:10px 14px 0;flex-wrap:wrap}
   .fxsum > div{flex:1 1 110px;border:1px solid var(--line);border-radius:11px;padding:8px 11px;background:#F8FAFC;min-width:0}
   .fxsum .l{font-size:.6875rem;font-weight:800;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1639,6 +1653,7 @@
       <button type="button" class="fxclose" data-act="fixclose" aria-label="고정배차 현황 닫기">닫기 ✕</button>
     </div>
     <div class="fxsum" id="fixSum"></div>
+    <div class="fxbulk" id="fixBulk" hidden></div>
     <div class="fxbody" id="fixBody"></div>
   </div>
 </div>
@@ -3186,6 +3201,94 @@
   var fixOpen = false;
   var fixScope = 'day';                 /* day = 지금 보고 있는 날짜 · today = 오늘 · month = 이번 달 */
   var FIX_SCOPES = [['day','선택한 날짜'],['today','오늘'],['month','이번 달']];
+  var fixSel = {};                      /* 사무실 PC에서 일괄 삭제하려고 체크한 고정배차 id */
+  var fixArmAt = 0;                     /* 「선택 삭제」 두 번 누르기 확인 시각 — 6초 안에 한 번 더 */
+  function fixCanDel(){ return ROLE !== 'admin' && ROLE !== 'driver'; }
+  function fixSelCount(list){
+    var n = 0;
+    (list || []).forEach(function(t){ if(fixSel[t.id]) n++; });
+    return n;
+  }
+  /* 일괄 삭제 막대 — 사무실 PC에서만. 관리자 폰·기사님 폰은 읽기 전용이라 숨간다 */
+  function renderFixBulk(list){
+    var bar = document.getElementById('fixBulk');
+    if(!bar) return;
+    if(!fixCanDel()){ bar.hidden = true; bar.innerHTML = ''; return; }
+    bar.hidden = false;
+    var n = fixSelCount(list);
+    var allOn = !!list.length && n === list.length;
+    var armed = !!fixArmAt && (Date.now() - fixArmAt) < 6000;
+    bar.innerHTML =
+      '<button type="button" class="fxselall" data-act="fixselall">'+(allOn ? '전체 선택 해제' : '☑ 전체 선택')+'</button>'+
+      '<button type="button" class="fxdel'+(armed?' arm':'')+'" data-act="fixdel"'+(n?'':' disabled')+'>'+
+        (armed ? ('정말 삭제? 한 번 더 ('+n+'건)') : ('🗑️ 선택 삭제'+(n?(' ('+n+'건)'):'')))+
+      '</button>'+
+      '<div class="fxhint'+(armed?' warn':'')+'">'+
+        (armed ? ('한 번 더 누르면 체크한 '+n+'건이 구글 시트 장부에서 지워집니다 — 되돌릴 수 없습니다.')
+               : '지울 고정배차만 체크하고 「선택 삭제」를 두 번 누르면 지워집니다(이번 달 전체도 한 번에).')+
+      '</div>';
+  }
+  function fixSetSel(id, on, el){
+    if(!id) return;
+    if(on) fixSel[id] = 1; else delete fixSel[id];
+    fixArmAt = 0;
+    var row = (el && el.closest) ? el.closest('tr') : null;
+    if(row && row.classList) row.classList.toggle('fxsel', !!on);
+    renderFixBulk(fixScopeList());
+  }
+  function fixSelAll(){
+    var list = fixScopeList();
+    if(!list.length){ toast('이 화면에는 고정배차가 없습니다.'); return; }
+    if(fixSelCount(list) === list.length) fixSel = {};
+    else list.forEach(function(t){ fixSel[t.id] = 1; });
+    fixArmAt = 0;
+    renderFix();
+  }
+  function fixDelAsk(){
+    var n = 0;
+    Object.keys(fixSel).forEach(function(k){ if(fixSel[k]) n++; });
+    if(!n){ toast('삭제할 고정배차를 먼저 체크해 주세요.'); return; }
+    if(!fixArmAt || (Date.now() - fixArmAt) > 6000){
+      fixArmAt = Date.now();
+      renderFixBulk(fixScopeList());
+      setTimeout(function(){ if(fixArmAt && (Date.now() - fixArmAt) > 6000){ fixArmAt = 0; if(fixOpen) renderFixBulk(fixScopeList()); } }, 6300);
+      return;
+    }
+    fixArmAt = 0;
+    fixDeleteSelected();
+  }
+  /* 고정배차 일괄 삭제 — 차량 관제 현황의 「선택 삭제」와 같은 방식:
+     화면에서는 먼저 지우고, 장부(구글 시트)에는 한 건씩 delete 를 순서대로 부른다.
+     id 로 지우므로 주유·기사·차량 행은 건드리지 않는다. */
+  function fixDeleteSelected(){
+    var ids = [];
+    Object.keys(fixSel).forEach(function(k){ if(fixSel[k]) ids.push(k); });
+    if(!ids.length){ toast('삭제할 고정배차를 먼저 체크해 주세요.'); return; }
+    var n = ids.length;
+    trips = trips.filter(function(t){ return ids.indexOf(t.id) < 0; });
+    if(editingId && ids.indexOf(editingId) >= 0) editingId = null;
+    fixSel = {};
+    save();
+    renderFormPC();
+    renderAll();
+    toast('고정배차 '+n+'건을 지우는 중입니다…');
+    var i = 0, okN = 0, failN = 0;
+    function next(){
+      if(i >= ids.length){
+        toast(failN ? (okN+'건 삭제 · '+failN+'건 실패 — 연결을 확인해 주세요') : (n+'건의 고정배차를 삭제했습니다.'));
+        pull();
+        return;
+      }
+      var id = ids[i++];
+      sync.pending++;
+      apiCall({action:'delete', payload:JSON.stringify({id:id})}, function(err, d){
+        if(sync.pending > 0) sync.pending--;
+        if(err || !d || d.ok !== true) failN++; else okN++;
+        next();
+      });
+    }
+    next();
+  }
   function fixScopeDate(){ return fixScope==='today' ? todayISO() : selectedDate; }
   function fixScopeList(){
     var d = fixScopeDate(), ym = String(d).slice(0,7);
@@ -3244,6 +3347,12 @@
       }).join('');
     }
     var list = fixScopeList();
+    /* 체크는 지금 보고 있는 범위(선택한 날짜·오늘·이번 달) 안에서만 유지한다 */
+    var live = {};
+    list.forEach(function(t){ live[t.id] = 1; });
+    Object.keys(fixSel).forEach(function(k){ if(!live[k]) delete fixSel[k]; });
+    renderFixBulk(list);
+    var canDel = fixCanDel();
     var on = 0, off = 0, wait = 0;
     list.forEach(function(t){
       var s = fixCrewState(t);
@@ -3274,11 +3383,13 @@
         lastDate = t.date;
         var n = 0;
         list.forEach(function(x){ if(x.date===t.date) n++; });
-        rows += '<tr class="fxdayrow"><td colspan="4">'+esc(fmtDate(t.date))+' · '+n+'건</td></tr>';
+        rows += '<tr class="fxdayrow"><td colspan="'+(canDel?5:4)+'">'+esc(fmtDate(t.date))+' · '+n+'건</td></tr>';
       }
       var k = stKey(t.status);
       var stcls = isAlertStatus(k) ? 'style="color:#B91C1C"' : '';
-      rows += '<tr'+(isAlertStatus(k)?' class="alerted"':'')+'>'+
+      rows += '<tr'+(isAlertStatus(k)?' class="alerted"':'')+((canDel && fixSel[t.id])?' fxsel':'')+'>'+
+        (canDel ? ('<td class="cx"><input type="checkbox" data-fixsel="1" data-id="'+esc(t.id)+'"'+(fixSel[t.id]?' checked':'')+
+          ' aria-label="'+esc((t.date+' '+(t.time||'')+' '+(t.driver||'')).trim())+' 고정배차 선택"></td>') : '')+
         '<td class="ctime">'+esc(t.time||'—')+'</td>'+
         '<td class="cdrv"><b>'+esc(t.driver||'기사 미정')+'</b><span>'+esc(t.busNo||'차량 미정')+(t.busType?' · '+esc(t.busType):'')+'</span></td>'+
         '<td class="crt">'+fixRouteHTML(t)+'</td>'+
@@ -3288,6 +3399,7 @@
     /* 달 보기는 「12월 8일(화) · 3건」 줄로 날짜를 나누므로 행마다 날짜를 또 찍지 않는다 */
     body.innerHTML =
       '<table class="fxtbl"><thead><tr>'+
+        (canDel ? '<th class="cx"><span class="sr" hidden>선택</span></th>' : '')+
         '<th class="ctime">출발</th><th class="cdrv">기사님 · 차량</th><th class="crt">노선 (출발 → 도착 → 회차)</th><th class="cst">상태</th>'+
       '</tr></thead><tbody>'+rows+'</tbody></table>'+
       '<div class="fxfoot">출근 = 기사님이 「탑승지 출발」을 누른 상태 · 퇴근 = 「운행종료」까지 마친 상태 · 대기 = 아직 누르지 않은 상태.<br>사무실 배차 입력에서 「↻ 고정배차 (주5일 · 주말/공휴일 제외)」로 등록한 통근·셔틀 배차만 모았습니다.</div>';
@@ -3303,6 +3415,8 @@
   }
   function closeFix(){
     fixOpen = false;
+    fixSel = {};
+    fixArmAt = 0;
     var p = document.getElementById('fixModal');
     if(!p) return;
     p.classList.remove('open');
@@ -7762,7 +7876,9 @@
     }
     if(act==='fixopen'){ openFix(); return; }
     if(act==='fixclose'){ closeFix(); return; }
-    if(act==='fixscope'){ fixScope = (el.dataset.scope==='month'||el.dataset.scope==='today') ? el.dataset.scope : 'day'; renderFix(); return; }
+    if(act==='fixscope'){ fixScope = (el.dataset.scope==='month'||el.dataset.scope==='today') ? el.dataset.scope : 'day'; fixArmAt = 0; renderFix(); return; }
+    if(act==='fixselall'){ fixSelAll(); return; }
+    if(act==='fixdel'){ fixDelAsk(); return; }
     if(act==='openadd'){ openSheet(null); return; }
     if(act==='fleetopen'){ openFleet(); return; }
     if(act==='fleetclose'){ closeFleet(false); return; }
@@ -7886,6 +8002,11 @@
     if(el.dataset && el.dataset.payf === 'mode'){ payModeChange(el); return; }
     /* 📊 매출현황 — 스페아 지급일자(달력) */
     if(el.dataset && el.dataset.payf === 'paidDate'){ payInput(el); return; }
+    /* ↻ 고정배차 현황 — 일괄 삭제할 고정배차 체크 */
+    if(el.dataset && el.dataset.fixsel){
+      fixSetSel(el.dataset.id, !!el.checked, el);
+      return;
+    }
     /* 배차 선택 체크박스 · 전체 선택 */
     if(el.dataset && el.dataset.selall){
       selAll(!!el.checked);
