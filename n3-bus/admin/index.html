@@ -1629,7 +1629,7 @@
     <div class="paybody" id="payBody"></div>
     <div class="payfoot">
       <span class="paymsg" id="payMsg" role="status" aria-live="polite"></span>
-      <button type="button" class="payxls" id="payXlsBtn" data-act="payxlsx">📥 급여·손익 엑셀 (.xlsx)</button>
+      <button type="button" class="payxls" id="payXlsBtn" data-act="payxlsx">📥 급여·손익·회계장부 엑셀 (.xlsx)</button>
     </div>
   </div>
 </div>
@@ -5644,9 +5644,67 @@
     }
 
     var wb = XLSX.utils.book_new();
+    var led = payLedgerBook(o, m);
+    XLSX.utils.book_append_sheet(wb, led.ws, '회계 차변·대변 장부');
     XLSX.utils.book_append_sheet(wb, ws1, '손익 요약');
     XLSX.utils.book_append_sheet(wb, ws3, '기사별 급여');
-    return { wb:wb, month:m, groups:o.groups.length };
+    return { wb:wb, month:m, groups:o.groups.length, debit:led.debit, credit:led.credit };
+  }
+  /* ── 회계 차변·대변 장부 (복식부기 분개장) ─────────────────────────────
+     그 달의 모든 거래를 차변/대변 한 줄씩 적는다 — 각 줄의 차변 금액과
+     대변 금액이 같아서 차변 합계와 대변 합계는 언제나 일치한다.
+       운송매출      차변 보통예금(매출채권) / 대변 운송매출
+       정직원 급여   차변 급여 / 대변 보통예금(급여지급) + 대변 예수금(4대보험)
+       스페아 급여   차변 외주용역비(스페아) / 대변 보통예금(급여지급) + 대변 예수금(원천세 3.3%)
+       주유          차변 차량유지비(주유비) / 대변 보통예금(카드·미지급) */
+  function payLedgerBook(o, m){
+    var F = '#,##0';
+    var last = payLastDay(m), rows = [], dr = 0, cr = 0;
+    function put(d, label, dAcct, amt, cAcct, memo){
+      amt = Math.round(Number(amt)||0);
+      if(!amt) return;
+      rows.push([String(d||last), label, dAcct, amt, cAcct, amt, memo||'']);
+      dr += amt; cr += amt;
+    }
+    o.trips.forEach(function(t){
+      var pay0 = Math.round(Number(t.pay)||0);
+      if(!pay0) return;
+      var who = (t.driver ? t.driver+' ' : '');
+      put(t.date, '배차 운임 · '+who+(originOf(t)||'출발지')+' → '+(destOf(t)||'도착지'),
+          '보통예금(매출채권)', pay0, '운송매출',
+          (t.customer ? t.customer+' · ' : '')+(t.busNo ? ('차량 '+t.busNo) : ''));
+    });
+    if(o.fixedRev) put(last, '월 고정매출 (통근·셔틀·계약 정액)', '보통예금(매출채권)', o.fixedRev, '운송매출', '배차 건수와 별도로 들어오는 월 정액');
+    o.groups.forEach(function(g){
+      var nm = g.name || ('차량 '+g.buses.join('·'));
+      var sp = !!(g.rec && g.rec.spare);
+      var acct = sp ? '외주용역비(스페아)' : '급여';
+      var taxAcct = sp ? '예수금(원천세 3.3%)' : '예수금(4대보험)';
+      var bank = g.bank ? (' · 급여통장 '+g.bank) : '';
+      put(last, '급여 지급 · '+nm+' 실수령', acct, g.net, '보통예금(급여지급)', nm+' · '+(sp?'스페아':'정직원')+bank);
+      put(last, (sp ? '원천세 3.3% 예수금 · ' : '4대보험 예수금 · ')+nm, acct, g.cut, taxAcct,
+          nm+' · '+(sp ? '소득세 3.3%'
+                     : ('4대보험 '+(g.rec.mode==='amount' ? ('직접 '+money(g.rec.deduct)+'원') : (g.rec.rate+'%')))));
+    });
+    o.fuel.forEach(function(r){
+      var c = Math.round(Number(fuelCostOf(r))||0);
+      if(!c) return;
+      put(r.d, '주유 · '+(fuelStationOf(r)||'주유소')+' · '+fmtL(r.L)+'L'+(r.bus ? (' · 차량 '+r.bus) : ''),
+          '차량유지비(주유비)', c, '보통예금(카드·미지급)', r.bus ? ('차량 '+r.bus) : '');
+    });
+    var s = [
+      ['n3 버스 · 회계 차변·대변 장부 ('+monthLabel(m)+')'],
+      ['복식부기 분개장 · '+xlsxNow()+' · 구글 시트 「n3 버스 실시간 배차 장부」 기준 · 차변 합계 = 대변 합계'],
+      [],
+      ['일자','적요','차변 계정과목','차변 금액(원)','대변 계정과목','대변 금액(원)','비고']
+    ];
+    rows.forEach(function(r){ s.push(r); });
+    s.push(['', '합계', '', dr, '', cr, (dr===cr ? ('차변 합계 = 대변 합계 · '+money(dr)+'원 일치') : ('차액 '+money(dr-cr)+'원'))]);
+    var ws = XLSX.utils.aoa_to_sheet(s);
+    ws['!cols'] = [{wch:12},{wch:46},{wch:22},{wch:15},{wch:22},{wch:15},{wch:42}];
+    ws['!merges'] = [{s:{r:0,c:0},e:{r:0,c:6}},{s:{r:1,c:0},e:{r:1,c:6}}];
+    for(var i=4;i<s.length;i++){ xlsxSetZ(ws, i, 3, F); xlsxSetZ(ws, i, 5, F); }
+    return { ws:ws, debit:dr, credit:cr };
   }
   function exportPay(){
     if(!payIsEditor()) return;
@@ -5655,7 +5713,9 @@
       try{
         var out = buildPayBook();
         xlsxSave(out.wb, 'N3버스_급여손익_'+String(out.month).replace('-','')+'_'+xlsxStamp()+'.xlsx');
-        payMsg('✅ '+monthLabel(out.month)+' 손익 요약·기사별 급여('+out.groups+'명)를 엑셀(.xlsx)로 내려받았습니다.');
+        payMsg('✅ '+monthLabel(out.month)+' 손익 요약·기사별 급여('+out.groups+'명)'+
+          (out.debit === out.credit ? ('· 회계 장부 차변=대변 '+money(out.debit)+'원') : '')+
+          '을 엑셀(.xlsx)로 내려받았습니다.');
         toast('급여·손익 엑셀을 내려받았습니다.');
       }catch(err){ payMsg('엑셀 파일을 만들지 못했습니다. ('+((err&&err.message)||'오류')+')', true); }
     });
