@@ -102,6 +102,22 @@
   /* ─────────── 사무실 관제판 ─────────── */
   .pcmain{max-width:1440px;margin:0 auto;padding:14px 24px 40px}
 
+  /* 관리자 폰 상단 KPI — 배차 현황 6칸 (관리자 앱은 관제 전용) */
+  .mbkpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 12px 9px}
+  html[data-view="pc"] .mbkpis{display:none}
+  .mbkpi{background:#fff;border:1px solid var(--line);border-radius:11px;padding:7px 9px 7px 11px;box-shadow:var(--sh);position:relative;overflow:hidden}
+  .mbkpi .l{display:block;font-size:.65625rem;font-weight:800;color:var(--faint);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mbkpi .v{display:block;font-size:1.375rem;font-weight:800;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:1px}
+  .mbkpi .v small{font-size:.75rem;font-weight:800;color:var(--sub);margin-left:2px}
+  .mbkpi .s{display:block;font-size:.625rem;font-weight:800;color:var(--faint);margin-top:1px}
+  .mbkpi::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:#CBD5E1}
+  .mbkpi.total::after{background:#0F172A}
+  .mbkpi.pickup::after{background:#0369A1}
+  .mbkpi.wait::after{background:#EA580C}
+  .mbkpi.run::after{background:#DC2626}
+  .mbkpi.done::after{background:#059669}
+  .mbkpi.alert::after{background:#B91C1C}
+
   .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:12px}
   @media (max-width:1179px){ .kpis{grid-template-columns:repeat(3,minmax(0,1fr))} }
   .kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 15px 10px;box-shadow:var(--sh);position:relative;overflow:hidden}
@@ -1214,6 +1230,7 @@
     <button type="button" class="dtext dbtn" id="mbDateBtn" data-act="monthopen" aria-haspopup="dialog" aria-controls="monthSheet" title="누르면 이 달 전체 일정과 예약 현황을 한눈에 봅니다"><b id="mbDate">—</b><span id="mbDateSub"></span><i class="dcal" aria-hidden="true">📅</i></button>
     <button type="button" data-act="date" data-delta="1" aria-label="다음 날">›</button>
   </div>
+  <section class="mbkpis" id="mbKpis" aria-label="배차 현황 요약"></section>
   <div class="mbnote" id="mbNote"></div>
   <div class="mbfleet">
     <button type="button" class="fleetopen lt" data-act="fleetopen" aria-haspopup="dialog" aria-controls="fleetModal"><span aria-hidden="true">🚌</span> 기사·차량 관리</button>
@@ -1514,13 +1531,22 @@
     var dead = document.getElementById('dlbar');
     if(dead && dead.parentNode) dead.parentNode.removeChild(dead);
   })();
-  /* 🚌 기사·차량 관리는 사무실·관리자 전용 — 기사님 화면에서는 아예 지운다 */
+  /* 🚌 기사·차량 관리 버튼 — 사무실(/office/)에만. 기사님·관리자 화면에서는 아예 지운다 */
   (function(){
-    if(ROLE!=='driver') return;
+    if(ROLE!=='driver' && ROLE!=='admin') return;
     var bars = document.querySelectorAll('.mbfleet');
     for(var bi=0;bi<bars.length;bi++){ if(bars[bi].parentNode) bars[bi].parentNode.removeChild(bars[bi]); }
     var btns = document.querySelectorAll('.fleetopen');
     for(var ci=0;ci<btns.length;ci++){ if(btns[ci].parentNode) btns[ci].parentNode.removeChild(btns[ci]); }
+  })();
+  /* 📱 관리자 앱(/admin/)은 순수 관제 전용 — 배차 추가·입력·수정·선택 삭제를 아예 만들지 않는다 */
+  (function(){
+    if(ROLE!=='admin') return;
+    var fab = document.querySelector('.fab');
+    if(fab && fab.parentNode) fab.parentNode.removeChild(fab);
+    var sheet = document.getElementById('sheet');
+    if(sheet && sheet.parentNode) sheet.parentNode.removeChild(sheet);
+    document.documentElement.classList.add('adminonly');
   })();
   var GEOSTEP = 15000;
   var geo = {tripId:'', lastAt:'', timer:null, busy:false};
@@ -2002,6 +2028,28 @@
         '<div class="ks">사고 '+s.st.accident+' · 고장 '+s.st.breakdown+'</div></div>';
   }
 
+  /* ══════════ 관리자 폰 요약(관제 전용) ══════════
+     관리자 앱은 '지금 운행상황'만 본다 — 배차 입력·수정·삭제 없이 현황만. */
+  function isAdminApp(){ return ROLE === 'admin'; }
+  function renderMobileKpis(){
+    var host = document.getElementById('mbKpis');
+    if(!host) return;
+    var s = stats(selectedDate);
+    var cells = [
+      ['total','전체', s.total, s.none ? '미선택 '+s.none+'건' : fmtDate(selectedDate)],
+      ['pickup','탑승지 출발', s.sum.pickup_go, '지금 '+s.st.pickup_go+'대'],
+      ['wait','탑승중', s.sum.wait, '지금 '+s.st.wait+'대'],
+      ['run','운행중', s.sum.run, '지금 '+s.st.run+'대'],
+      ['done','도착', s.sum.done, '지점 '+s.stopsDone+'/'+s.stopsAll],
+      ['alert','사고·고장', s.st.accident+s.st.breakdown, '사고 '+s.st.accident+' · 고장 '+s.st.breakdown]
+    ];
+    host.innerHTML = cells.map(function(c){
+      return '<div class="mbkpi '+c[0]+'"><span class="l">'+esc(c[1])+'</span>'+
+             '<span class="v">'+c[2]+'<small>건</small></span>'+
+             '<span class="s">'+esc(c[3])+'</span></div>';
+    }).join('');
+  }
+
   /* ══════════ 필터 칩 ══════════ */
   function chipsHTML(cur, s, labels){
     /* 칩 숫자는 위 요약 카드와 같은 누적 값 — 칩을 누르면 그 단계까지 온 배차를 모두 본다. */
@@ -2135,6 +2183,13 @@
     }));
   }
   function renderBulk(){
+    if(isAdminApp()){
+      var b1 = document.getElementById('mbBulk');
+      if(b1){ b1.innerHTML = ''; var w1 = b1.closest('.drvrow'); if(w1) w1.style.display = 'none'; }
+      var b2 = document.getElementById('pcBulk');
+      if(b2) b2.innerHTML = '';
+      return;
+    }
     var n = selIdsOf().length;
     var vis = visibleTrips(), on = 0;
     vis.forEach(function(t){ if(selIds[t.id]) on++; });
@@ -2320,8 +2375,9 @@
     var badge = (k==='none')
       ? '<span class="pill solid n" title="기사님이 아직 상태를 누르지 않았습니다">—</span>'
       : '<span class="pill solid '+({pickup_go:'p',wait:'w',run:'r',rest:'rs',via:'v',done:'d',accident:'a',breakdown:'b'}[k]||'w')+'">'+stLabel(k)+'</span>';
+    var adminView = isAdminApp();
     return '<article class="mcard s-'+k+((alertInfo(t))?' alerted':'')+'" data-id="'+t.id+'">'+
-      '<div class="mc-top"><label class="mcsel" title="이 배차 선택"><input type="checkbox" class="selbox" data-sel="1" data-id="'+esc(t.id)+'"'+(selIds[t.id]?' checked':'')+' aria-label="'+esc(((t.time||'')+' '+(t.driver||'')).trim()+' 배차 선택')+'"></label>'+ badge +
+      '<div class="mc-top">'+(adminView ? '' : '<label class="mcsel" title="이 배차 선택"><input type="checkbox" class="selbox" data-sel="1" data-id="'+esc(t.id)+'"'+(selIds[t.id]?' checked':'')+' aria-label="'+esc(((t.time||'')+' '+(t.driver||'')).trim()+' 배차 선택')+'"></label>')+ badge +
         alertBadgeHTML(t)+
         lateTag+
         '<span class="mc-time">'+esc(t.time)+'</span>'+
@@ -2332,9 +2388,9 @@
       (t.memo ? '<div class="mcmemo"><b>배차비고</b>'+esc(t.memo)+'</div>' : '')+
       '<div class="mc-geo">'+geoCellHTML(t)+'</div>'+
       '<div class="mc-prog"><div class="pbar"><i class="'+cls+'" style="width:'+pg.pct+'%"></i></div><span>지점 '+pg.done+'/'+pg.total+'</span></div>'+
-      '<div class="mc-acts">'+primary+
+      '<div class="mc-acts">'+(adminView ? '' : primary)+
         '<button type="button" class="mbtn ghost" data-act="togglestops" data-id="'+t.id+'" aria-expanded="'+isOpen+'">경로 '+(isOpen?'▴':'▾')+'</button>'+
-        '<button type="button" class="mbtn ghost" data-act="mbedit" data-id="'+t.id+'">수정</button>'+
+        (adminView ? '' : '<button type="button" class="mbtn ghost" data-act="mbedit" data-id="'+t.id+'">수정</button>')+
       '</div>'+
       '<div class="mc-stops'+(isOpen?' open':'')+'">'+stopsHTML+'</div>'+
     '</article>';
@@ -3769,16 +3825,19 @@
       else past.push(t);
     });
     var reg = d.bus ? fleetLookup(d.bus) : null;
+    var adminView = isAdminApp();
     var nm = d.name || (reg && reg.driver) || '';
     var tp = reg ? (reg.type||'차종 미지정') : (d.bus ? '등록 전 차량' : '차량 미지정');
     /* 기사님 한 사람 기준으로 모으되, 그 차(차량번호)로 뛴 건수를 함께 알려 준다 */
     var busN = 0;
     if(d.bus) list.forEach(function(t){ if(busTail(t.busNo) === d.bus) busN++; });
     var h = '<div class="fltdhead">'+
-      '<button type="button" class="fltback" data-act="fleetdrvback">‹ 목록</button>'+
+      (adminView
+        ? '<button type="button" class="fltback" data-act="fleetclose">‹ 닫기</button>'
+        : '<button type="button" class="fltback" data-act="fleetdrvback">‹ 목록</button>')+
       '<div class="who"><b>'+esc(nm||'기사님')+' 기사님'+(d.bus?' · '+esc(d.bus):'')+'</b>'+
         '<span>'+esc(tp)+(d.bus?' · 이 차 '+busN+'건':'')+' · 오늘 '+todayL.length+'건 · 전체 '+list.length+'건</span></div>'+
-      (reg ? '<button type="button" class="fltbtn" data-act="fleeteditset" data-id="'+esc(reg.id)+'">수정</button>' : '')+
+      ((reg && !adminView) ? '<button type="button" class="fltbtn" data-act="fleeteditset" data-id="'+esc(reg.id)+'">수정</button>' : '')+
     '</div>';
     if(!list.length){
       return h+'<div class="fltempty">아직 이 기사님 배차가 장부에 없습니다.<span>배차를 등록하면 여기에 오늘·예정·지난 배차가 모입니다.</span></div>';
@@ -3924,6 +3983,10 @@
   function renderFleet(){
     var body = document.getElementById('fleetBody');
     if(!body) return;
+    if(isAdminApp()){
+      body.innerHTML = fleetDriverHTML();
+      return;
+    }
     var tabs = '<div class="flttabs" role="group" aria-label="기사·차량 관리 보기 전환">'+
       '<button type="button" class="flttab'+(fleetTab==='manage'?' on':'')+'" data-act="fleettab" data-tab="manage" aria-pressed="'+(fleetTab==='manage')+'">🚌 차량 등록·목록</button>'+
       '<button type="button" class="flttab'+(fleetTab==='status'?' on':'')+'" data-act="fleettab" data-tab="status" aria-pressed="'+(fleetTab==='status')+'">🔄 기사 현황</button>'+
@@ -4897,6 +4960,7 @@
   /* ══════════ 전체 그리기 ══════════ */
   function renderAll(){
     renderKpis();
+    renderMobileKpis();
     renderDates();
     renderChips();
     renderDrivers();
