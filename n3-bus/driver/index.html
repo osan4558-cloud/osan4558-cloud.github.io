@@ -3782,8 +3782,9 @@
   function crewCode(t){
     if(!isFixedTrip(t)) return '';
     var k = stKey(t && t.status);
-    if(isAlertStatus(k)) return '';            /* 사고·고장은 빨간 경고판·사이렌이 따로 알린다 */
     if(k === 'finish') return 'off';
+    /* 사고·고장 중에도 신고 전에 지나온 단계로 본다 — 신고를 끄고 돌아왔을 때
+       이미 출근한 배차가 또 "출근"으로 울리지 않게 한다. */
     return (tripStep(t) >= 1) ? 'on' : 'none';
   }
   /* 새로 받은 목록과 바로 앞 목록을 비교해 '출근'·'퇴근'으로 새로 바뀐 고정배차를 찾는다. */
@@ -3795,6 +3796,7 @@
     (list||[]).forEach(function(t){
       var now = crewCode(t);
       if(!now || now === 'none') return;
+      if(isAlertStatus(stKey(t.status))) return;         /* 신고 중에는 사이렌·경고판이 알린다 */
       if(prev[String(t.id)] === now) return;             /* 그대로면 알리지 않는다 */
       var key = String(t.id)+':'+now;
       if((Date.now() - (depart.last[key]||0)) < 60000) return;   /* 같은 배차·같은 알림 중복 방지 */
