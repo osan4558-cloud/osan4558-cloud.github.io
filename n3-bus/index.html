@@ -785,6 +785,10 @@
   .rpt .samechk input:focus-visible + .box{outline:2px solid var(--brand-deep);outline-offset:2px}
   .rpt .samechk input:checked ~ .txt{color:#5B21B6}
   .mstop.ret .pp{color:#6D28D9}
+  /* 관리자 앱 읽기 전용 지점 줄 — 체크박스 없이 지점명, 지난 지점만 '✓ 완료' */
+  .mstop.ro{cursor:default}
+  .mstop.ro.on span.nm{color:#94A3B8}
+  .mstop.ro .rdone{margin-left:auto;font-size:.625rem;font-weight:800;color:#059669;white-space:nowrap;letter-spacing:-.02em}
 
   /* ─────────── 기사님 이상 신고 (고장·사고) ─────────── */
   .alertbadge{display:inline-flex;align-items:center;gap:3px;font-size:.65625rem;font-weight:800;color:#fff;background:#B91C1C;border-radius:6px;padding:2px 6px;line-height:1.35;white-space:nowrap;margin-top:4px;letter-spacing:-.01em}
@@ -2358,6 +2362,14 @@
   function mbPointRow(t, p, i){
     var pp = p.kind==='start' ? '출발' : (p.kind==='end' ? '도착' : (p.kind==='return' ? '회차' : '경유'));
     if(p.kind==='via' || p.kind==='return'){
+      /* 관리자 앱(/admin/)은 순수 관제 — 읽기 전용이라 체크박스를 두지 않는다.
+         출발·도착처럼 지점명만 보이고, 지난 지점은 '✓ 완료' 표시만 붙는다. */
+      if(isAdminApp()){
+        var dn = pointDone(t,p);
+        return '<div class="mstop ro'+(p.kind==='return'?' ret':'')+(dn?' on':'')+'">'+
+          '<span class="pp">'+pp+'</span><span class="nm">'+esc(p.name)+'</span>'+
+          (dn ? '<span class="rdone">✓ 완료</span>' : '')+'</div>';
+      }
       return '<label class="mstop'+(p.kind==='return'?' ret':'')+'"><input type="checkbox" class="msdone" data-id="'+t.id+'" data-idx="'+i+'" '+(p.done?'checked':'')+'>'+
         '<span class="box" aria-hidden="true">✓</span><span class="pp">'+pp+'</span>'+
         '<span class="nm">'+esc(p.name)+'</span></label>';
