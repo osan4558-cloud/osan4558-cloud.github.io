@@ -1759,6 +1759,18 @@
   .n3gnote{font-size:.71875rem;font-weight:700;color:var(--faint);line-height:1.6;margin-top:15px;
     padding-top:13px;border-top:1px solid var(--line2)}
   .n3gnote b{color:var(--sub);font-weight:800}
+  /* 비밀번호 찾기 / 재설정 — 로그인 카드 안에서 화면만 바뀐다 */
+  .n3grow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 0 14px;position:relative;z-index:2}
+  .n3grow .n3gchk{margin:0}
+  .n3gfind{border:0;background:none;color:var(--brand);font-size:.8125rem;font-weight:800;cursor:pointer;
+    padding:4px 0;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+  .n3gfind:hover{color:var(--brand-deep)}
+  .n3gback{display:block;width:100%;height:44px;margin-top:12px;border:1.5px solid #CBD5E1;border-radius:11px;
+    background:#F8FAFC;color:var(--sub);font-size:.875rem;font-weight:800;cursor:pointer}
+  .n3gback:hover{background:#F1F5F9;color:var(--ink)}
+  .n3gok{font-size:.8125rem;font-weight:800;color:#0F766E;line-height:1.5;margin:10px 0 0;
+    padding:9px 12px;border-radius:10px;background:#ECFDF5;border:1px solid #A7F3D0}
+  .n3gok:empty{display:none}
   .n3gwait{display:flex;align-items:center;gap:9px;font-size:.875rem;font-weight:800;color:var(--sub);margin-top:18px}
   .n3gwait.c{justify-content:center;margin-top:16px}
   .n3gwait i{width:16px;height:16px;border-radius:50%;border:2.5px solid #E2E8F0;border-top-color:var(--brand);
@@ -5855,7 +5867,8 @@
     if(!name && !pw) return null;
     return { id:CORP_ID, name:name, bizno:bizNo(r.bizno!=null?r.bizno:''),
              owner:String(r.owner!=null?r.owner:(r.ceo||'')).trim().slice(0,30),
-             tel:String(r.tel!=null?r.tel:(r.phone||'')).trim().slice(0,20),
+             tel:String(r.tel!=null?r.tel:'').trim().slice(0,20),
+             phone:String(r.phone!=null?r.phone:'').trim().slice(0,20),   /* ☎ 복구용 연락처 — 비밀번호 찾기 본인 확인에 쓴다 */
              pw:pw, at:String(r.at||'') };
   }
   function corpLoad(){
@@ -5877,12 +5890,13 @@
     }
     if(!rec && t.memo){ try{ var m = JSON.parse(t.memo); if(m && (m.name || m.pw)) rec = m; }catch(e){} }
     if(!rec) return null;
-    return corpNorm({ name:rec.name, bizno:rec.bizno, owner:rec.owner, tel:rec.tel, pw:rec.pw, at:(rec.at||t.startedAt) });
+    return corpNorm({ name:rec.name, bizno:rec.bizno, owner:rec.owner, tel:rec.tel, phone:rec.phone, pw:rec.pw, at:(rec.at||t.startedAt) });
   }
   function corpMerge(){
     var remote = corpRemote ? corpNorm(corpRemote) : null;
-    if(!remote && corpPushPayload && corp){
-      /* 시트에 아직 못 올린 회사 정보 — 이 PC 값을 그대로 두고 다시 올린다 */
+    if(corpPushPayload && corp){
+      /* 이 PC에서 방금 바꿔 아직 시트에 못 올린 회사 정보(비밀번호 재설정 포함) —
+         시트의 옛 값으로 되돌리지 않고 이 PC 값을 그대로 두고 다시 올린다 */
     } else {
       corp = remote;
       /* 시트에 비밀번호가 있으면 이 PC 사본도 맞춘다. 시트에서 COMPANY 행을 통째로 지우면
@@ -5898,7 +5912,7 @@
       id:CORP_ID, date:'COMPANY', time:'', route:CORP_TAG,
       busNo:'', busType:'', driver:'', status:'company', pay:0,
       memo:memo, startedAt:c.at||'', arrivedAt:'',
-      stops:[{kind:'corp', name:c.name||'', bizno:c.bizno||'', owner:c.owner||'', tel:c.tel||'', pw:c.pw||'', at:c.at||''}]
+      stops:[{kind:'corp', name:c.name||'', bizno:c.bizno||'', owner:c.owner||'', tel:c.tel||'', phone:c.phone||'', pw:c.pw||'', at:c.at||''}]
     };
   }
   function corpSync(payload, quiet){
@@ -5942,12 +5956,13 @@
         '<label class="f"><span>대표자 <em>선택</em></span><input type="text" id="corpOwner" value="'+esc(c.owner||'')+'" placeholder="예: 홍길동" autocomplete="off" maxlength="30"></label>'+
         '<label class="f"><span>연락처 <em>선택</em></span><input type="tel" id="corpTel" data-tel="1" value="'+esc(telFmt(c.tel||''))+'" placeholder="031-000-0000" inputmode="tel" autocomplete="off" maxlength="20"></label>'+
       '</div>'+
+      '<label class="f"><span>☎ 복구용 연락처 (휴대폰) <em>선택 · 비밀번호 찾기에 쓰입니다</em></span><input type="tel" id="corpPhone" data-tel="1" value="'+esc(telFmt(c.phone||''))+'" placeholder="010-0000-0000" inputmode="tel" autocomplete="off" maxlength="20"></label>'+
       '<h3 class="fltsech">🔐 사무실 관제판 로그인</h3>'+
       '<div class="fltgrid">'+
         '<label class="f"><span>새 비밀번호 (PW) <em>설정/변경</em></span><input type="password" id="corpPw" value="" placeholder="비워 두면 지금 그대로" autocomplete="new-password" maxlength="64"></label>'+
         '<label class="f"><span>새 비밀번호 확인 <em>선택</em></span><input type="password" id="corpPw2" value="" placeholder="한 번 더 입력" autocomplete="new-password" maxlength="64"></label>'+
       '</div>'+
-      '<p class="formnote">사업자번호가 <b>ID</b>, 여기서 정한 비밀번호가 <b>PW</b>입니다. 아직 정하지 않았으면 <b>임시 계정 ID 0000000000 / PW 000000</b>으로 들어옵니다. 비밀번호는 원문이 아니라 해시로만 저장됩니다.</p>'+
+      '<p class="formnote">사업자번호가 <b>ID</b>, 여기서 정한 비밀번호가 <b>PW</b>입니다. 아직 정하지 않았으면 <b>임시 계정 ID 0000000000 / PW 000000</b>으로 들어옵니다. 비밀번호는 원문이 아니라 해시로만 저장됩니다. <b>비밀번호를 잊어버리면 로그인 화면의 [비밀번호 찾기]</b>에서 사업자번호·회사 상호(·복구용 연락처) 확인 후 새 비밀번호로 바로 재설정할 수 있습니다.</p>'+
       '<div class="fltacts2"><button type="button" class="btn primary" data-act="corpsave">'+(c.name?'회사 정보 저장':'회사 정보 등록')+'</button></div>'+
       '<p class="formnote">한 번 등록하면 <b>사무실·관리자·기사님 화면 상단</b>에 <b>'+esc(c.name||'상호')+'</b>가 표시되고, 구글 장부에 남아 어느 기기에서든 그대로 보입니다.</p>'+
     '</div>';
@@ -5965,17 +5980,24 @@
   function corpSubmit(){
     var nameEl = document.getElementById('corpName'), bizEl = document.getElementById('corpBiz');
     var ownerEl = document.getElementById('corpOwner'), telEl = document.getElementById('corpTel');
+    var phoneEl = document.getElementById('corpPhone');
     var pwEl = document.getElementById('corpPw'), pw2El = document.getElementById('corpPw2');
     var name = nameEl ? String(nameEl.value||'').trim().slice(0,40) : '';
     var biz = bizEl ? bizNo(bizEl.value) : '';
     var owner = ownerEl ? String(ownerEl.value||'').trim().slice(0,30) : '';
     var tel = telEl ? String(telEl.value||'').trim().slice(0,20) : '';
+    var phone = phoneEl ? telFmt(String(phoneEl.value||'').trim().slice(0,20)) : '';
     var pwRaw = pwEl ? String(pwEl.value||'') : '';
     var pw2Raw = pw2El ? String(pw2El.value||'') : '';
     if(!name){ if(nameEl){ nameEl.classList.add('bad'); nameEl.focus(); } toast('상호(회사명)를 넣어 주세요.'); return; }
     if(String(biz).replace(/[^0-9]/g,'').length !== 10){
       if(bizEl){ bizEl.classList.add('bad'); bizEl.focus(); }
       toast('사업자번호 10자리를 넣어 주세요. (예: 123-45-67890)');
+      return;
+    }
+    if(phone && String(phone).replace(/[^0-9]/g,'').length < 9){
+      if(phoneEl){ phoneEl.classList.add('bad'); phoneEl.focus(); }
+      toast('복구용 연락처(휴대폰)를 010-0000-0000 처럼 넣어 주세요.');
       return;
     }
     if(pwRaw && pwRaw.length < 4){
@@ -5989,7 +6011,7 @@
       return;
     }
     var pwNew = pwRaw ? sha256hex(pwRaw) : ((corp && corp.pw) || '');
-    corp = corpNorm({ name:name, bizno:biz, owner:owner, tel:tel, pw:pwNew, at:new Date().toISOString() });
+    corp = corpNorm({ name:name, bizno:biz, owner:owner, tel:tel, phone:phone, pw:pwNew, at:new Date().toISOString() });
     corpSaveLocal();
     if(pwRaw){
       pwMirrorSave(pwNew);
@@ -6090,33 +6112,87 @@
     try{ if(DISK) DISK.removeItem(AUTH_KEY); }catch(e){}
     try{ sessionStorage.removeItem(AUTH_KEY); }catch(e){}
   }
-  function gateHTML(mode){
+  /* 로그인 카드 안에서 바뀌는 화면 — login(로그인) · find(본인 확인) · reset(새 비밀번호) */
+  var gateStep = 'login', gateFlash = '', gatePrefillId = '';
+  function gateHero(){ return '<div class="n3ghero"><span class="lg" aria-hidden="true">N3</span><b>버스</b></div>'; }
+  function gateBack(){ return '<button type="button" class="n3gback" data-gate="back">← 로그인으로 돌아가기</button>'; }
+  /* 회사 상호 비교 — 띄어쓰기·대소문자·(주)/㈜/주식회사 표기를 무시하고 같은 회사로 본다 */
+  function corpNameKey(v){
+    return String(v==null?'':v).toLowerCase().replace(/\s+/g,'')
+      .replace(/\(주\)/g,'').replace(/㈜/g,'').replace(/주식회사/g,'');
+  }
+  function gateLoginHTML(){
     var c = corp || {};
     var nm = c.name ? esc(c.name) : '';
-    var real = !!gatePw();            /* 사업자번호·비밀번호를 실제로 정해 두었는가 */
-    var hero = '<div class="n3ghero"><span class="lg" aria-hidden="true">N3</span><b>버스</b></div>';
-    if(mode === 'check'){
-      if((sync.fails||0) >= 3 && !sync.ok){
-        return hero + '<p class="n3gsub c">구글 장부에 연결하지 못했습니다.<br>사무실 잠금 상태를 확인해야 열 수 있습니다. 인터넷 연결을 확인하고 한 번 더 눌러 주세요.</p>' +
-          '<form class="n3gform" novalidate><button type="submit" class="n3gbtn">다시 확인</button></form>';
-      }
-      return hero + '<p class="n3gsub c">구글 장부에서 회사 정보를 받아 오고 있습니다.</p>' +
-        '<div class="n3gwait c"><i aria-hidden="true"></i><span>잠시만 기다려 주세요</span></div>';
-    }
-    var idVal = c.bizno ? esc(c.bizno) : DEF_ID_TXT;
+    var real = !!gatePw();
+    var idVal = gatePrefillId ? esc(bizFmt(gatePrefillId)) : (c.bizno ? esc(c.bizno) : DEF_ID_TXT);
     var note = real
-      ? 'ID는 <b>사업자번호</b>(하이픈 없이 넣어도 됩니다), PW는 사무실에서 정한 비밀번호입니다. 비밀번호를 잊으면 구글 시트 <b>배차표</b>의 <b>COMPANY</b> 행을 지우면 임시 계정(ID '+DEF_ID+' / PW '+DEF_PW+')으로 다시 들어올 수 있습니다.'
+      ? 'ID는 <b>사업자번호</b>(하이픈 없이 넣어도 됩니다), PW는 사무실에서 정한 비밀번호입니다. 비밀번호를 잊었으면 <b>비밀번호 찾기 / 재설정</b>에서 사업자번호·회사 상호'+(c.phone?'·복구용 연락처':'')+'를 확인하고 새 비밀번호로 바로 다시 정할 수 있습니다.'
       : '임시 계정: <b>ID '+DEF_ID+' ('+DEF_ID_TXT+') / PW '+DEF_PW+'</b> · 로그인 후 <b>[회사·차량 입력 → 회사정보등록]</b>에서 실제 사업자번호와 비밀번호로 변경할 수 있습니다.';
-    return hero +
+    return gateHero() +
       '<p class="n3gsub c">' + (nm ? '<b>'+nm+'</b> · ' : '') + '사업자번호(ID)와 비밀번호(PW)를 넣어 주세요.</p>' +
-      '<form class="n3gform" novalidate>' +
+      '<p class="n3gok" role="status">' + esc(gateFlash) + '</p>' +
+      '<form class="n3gform" data-gateform="login" novalidate>' +
         '<label class="n3gf"><em>사업자번호 (ID)</em><input type="text" name="biz" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="'+DEF_ID_TXT+'" value="'+idVal+'"></label>' +
         '<label class="n3gf"><em>비밀번호 (PW)</em><input type="password" name="pw" autocomplete="current-password" maxlength="64" placeholder="비밀번호"></label>' +
-        '<label class="n3gchk"><input type="checkbox" name="keep" checked><span class="bx" aria-hidden="true">✓</span><span>로그인 상태 유지</span></label>' +
+        '<div class="n3grow">' +
+          '<label class="n3gchk"><input type="checkbox" name="keep" checked><span class="bx" aria-hidden="true">✓</span><span>로그인 상태 유지</span></label>' +
+          '<button type="button" class="n3gfind" data-gate="find">비밀번호 찾기 / 재설정</button>' +
+        '</div>' +
         '<p class="n3gmsg" data-msg></p>' +
         '<button type="submit" class="n3gbtn">로그인</button>' +
       '</form>' +
       '<p class="n3gnote">' + note + '</p>';
+  }
+  function gateFindHTML(){
+    var c = corp || {};
+    /* 아직 임시 계정(실제 비밀번호 없음) — 찾을 비밀번호가 없다. 바로 들어갈 수 있게 채워 준다 */
+    if(!gatePw()){
+      return gateHero() +
+        '<p class="n3gsub c">아직 임시 계정 상태입니다.<br><b>ID '+DEF_ID_TXT+' / PW '+DEF_PW+'</b>으로 바로 들어갈 수 있습니다.</p>' +
+        '<div class="n3gform">' +
+          '<button type="button" class="n3gbtn" data-gate="tempfill">임시 계정 자동 채우기</button>' +
+          gateBack() +
+        '</div>' +
+        '<p class="n3gnote">회사정보등록에서 실제 사업자번호와 비밀번호를 정해 두면, 이 화면에서 <b>사업자번호 · 회사 상호'+(c.phone?' · 복구용 연락처':'')+'</b>를 확인한 뒤 <b>새 비밀번호</b>로 바로 다시 정할 수 있습니다.</p>';
+    }
+    /* 본인 확인을 통과한 뒤 — 새 비밀번호 정하기 */
+    if(gateStep === 'reset'){
+      return gateHero() +
+        '<p class="n3gsub c">본인 확인이 끝났습니다.<br><b>'+esc(c.name||'')+'</b> 사무실 관제판의 <b>새 비밀번호</b>를 정해 주세요.</p>' +
+        '<form class="n3gform" data-gateform="reset" novalidate>' +
+          '<label class="n3gf"><em>새 비밀번호 (4자 이상)</em><input type="password" name="npw" autocomplete="new-password" maxlength="64" placeholder="새 비밀번호"></label>' +
+          '<label class="n3gf"><em>새 비밀번호 확인</em><input type="password" name="npw2" autocomplete="new-password" maxlength="64" placeholder="한 번 더 입력"></label>' +
+          '<p class="n3gmsg" data-msg></p>' +
+          '<button type="submit" class="n3gbtn">새 비밀번호 저장</button>' +
+        '</form>' +
+        '<p class="n3gnote">저장하면 <b>사업자번호 '+esc(c.bizno||'')+'</b>와 새 비밀번호로 들어옵니다. 비밀번호는 원문이 아니라 해시(SHA-256)로만 저장됩니다.</p>' +
+        gateBack();
+    }
+    /* ① 사업자번호 ② 등록된 회사 상호 (③ 복구용 연락처는 등록해 둔 경우에만) */
+    return gateHero() +
+      '<p class="n3gsub c">등록해 둔 정보로 본인 확인을 합니다.<br>맞으면 바로 <b>새 비밀번호</b>를 정할 수 있습니다.</p>' +
+      '<form class="n3gform" data-gateform="find" novalidate>' +
+        (c.bizno ? '<label class="n3gf"><em>① 사업자번호 (ID)</em><input type="text" name="biz" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="'+DEF_ID_TXT+'"></label>' : '') +
+        '<label class="n3gf"><em>② 등록된 회사 상호</em><input type="text" name="corpname" autocomplete="off" maxlength="40" placeholder="회사정보등록에 넣은 상호"></label>' +
+        (c.phone ? '<label class="n3gf"><em>③ 복구용 연락처 (휴대폰)</em><input type="tel" name="phone" data-tel="1" inputmode="tel" autocomplete="off" maxlength="20" placeholder="010-0000-0000"></label>' : '') +
+        '<p class="n3gmsg" data-msg></p>' +
+        '<button type="submit" class="n3gbtn">본인 확인</button>' +
+      '</form>' +
+      '<p class="n3gnote">'+(c.phone?'회사정보등록에 저장한 <b>복구용 연락처</b>까지 맞아야 합니다. ':'')+'모르면 사무실 PC의 <b>회사정보등록</b>과 구글 시트 <b>배차표</b>의 <b>COMPANY</b> 행을 확인해 주세요.</p>' +
+      gateBack();
+  }
+  function gateHTML(mode){
+    if(mode === 'check'){
+      if((sync.fails||0) >= 3 && !sync.ok){
+        return gateHero() + '<p class="n3gsub c">구글 장부에 연결하지 못했습니다.<br>사무실 잠금 상태를 확인해야 열 수 있습니다. 인터넷 연결을 확인하고 한 번 더 눌러 주세요.</p>' +
+          '<form class="n3gform" novalidate><button type="submit" class="n3gbtn">다시 확인</button></form>';
+      }
+      return gateHero() + '<p class="n3gsub c">구글 장부에서 회사 정보를 받아 오고 있습니다.</p>' +
+        '<div class="n3gwait c"><i aria-hidden="true"></i><span>잠시만 기다려 주세요</span></div>';
+    }
+    if(gateStep !== 'login') return gateFindHTML();
+    return gateLoginHTML();
   }
   function paintGate(){
     if(ROLE !== 'office') return;
@@ -6126,7 +6202,8 @@
     if(officeAuth) mode = 'open';
     else if(!gateChecked && !gatePw()) mode = 'check';   /* 시트의 실제 비밀번호를 모를 때는 먼저 확인 */
     else mode = 'login';
-    var key = mode + ((mode === 'check' && (sync.fails||0) >= 3 && !sync.ok) ? ':bad' : '');
+    if(mode !== 'login') gateStep = 'login';             /* 잠금이 풀리거나 확인 중이면 찾기 화면은 접는다 */
+    var key = mode + '|' + gateStep + ((mode === 'check' && (sync.fails||0) >= 3 && !sync.ok) ? ':bad' : '');
     if(out) out.classList.toggle('on', mode === 'open');
     if(mode === 'open'){
       g.hidden = true;
@@ -6142,21 +6219,104 @@
     g.innerHTML = '<div class="n3gcard">' + gateHTML(mode) + '</div>';
     var f = g.querySelector('form');
     if(f) f.addEventListener('submit', function(e){ e.preventDefault(); gateSubmit(mode, f); });
+    var acts = g.querySelectorAll('[data-gate]');
+    for(var i=0;i<acts.length;i++){
+      (function(b){ b.addEventListener('click', function(){ gateAct(b.getAttribute('data-gate')); }); })(acts[i]);
+    }
     var pwIn = g.querySelector('input[name="pw"]');
-    if(pwIn && mode === 'login'){ try{ pwIn.focus(); }catch(e){} }
+    if(pwIn && mode === 'login' && gateStep === 'login'){ try{ pwIn.focus(); }catch(e){} }
+  }
+  /* 카드 안 단추 — 찾기 화면 열기 · 로그인으로 돌아가기 · 임시 계정 채우기 */
+  function gateAct(act){
+    if(act === 'find'){
+      gateStep = 'find'; gateFlash = ''; gatePaint = '';
+      paintGate();
+      var nm = document.querySelector('#n3gate input[name="corpname"]');
+      if(nm){ try{ nm.focus(); }catch(e){} }
+      return;
+    }
+    if(act === 'back'){
+      gateStep = 'login'; gatePaint = ''; paintGate(); return;
+    }
+    if(act === 'tempfill'){
+      gateStep = 'login'; gatePrefillId = DEF_ID; gatePaint = '';
+      paintGate();
+      var f = document.querySelector('#n3gate form[data-gateform="login"]');
+      if(f){
+        var pw = f.querySelector('input[name="pw"]'); if(pw) pw.value = DEF_PW;
+        var go = f.querySelector('button[type="submit"]'); if(go){ try{ go.focus(); }catch(e){} }
+      }
+      toast('임시 계정(ID '+DEF_ID_TXT+' / PW '+DEF_PW+')을 채웠습니다. 로그인을 눌러 주세요.');
+      return;
+    }
+  }
+  function gateMsgClear(f){
+    if(!f) return null;
+    var msgEl = f.querySelector('[data-msg]');
+    if(msgEl) msgEl.textContent = '';
+    var bx = f.querySelectorAll('input');
+    for(var i=0;i<bx.length;i++) bx[i].classList.remove('bad');
+    return msgEl;
+  }
+  function gateMsgFail(f, t, el){
+    var msgEl = f.querySelector('[data-msg]');
+    if(msgEl) msgEl.textContent = t;
+    if(el){ el.classList.add('bad'); try{ el.focus(); }catch(e){} }
+  }
+  /* ② 본인 확인 — 사업자번호 + 회사 상호 (+ 복구용 연락처) */
+  function gateVerify(f){
+    var c = corp || {};
+    gateMsgClear(f);
+    var bizEl = f.querySelector('[name="biz"]'), nmEl = f.querySelector('[name="corpname"]'), phEl = f.querySelector('[name="phone"]');
+    if(c.bizno && gateDigits(bizEl ? bizEl.value : '') !== gateDigits(c.bizno)){
+      gateMsgFail(f, (bizEl && !gateDigits(bizEl.value)) ? '사업자번호(ID)를 넣어 주세요.' : '사업자번호가 회사정보와 맞지 않습니다.', bizEl);
+      return;
+    }
+    if(corpNameKey(nmEl ? nmEl.value : '') !== corpNameKey(c.name)){
+      gateMsgFail(f, (nmEl && !String(nmEl.value||'').trim()) ? '등록된 회사 상호를 넣어 주세요.' : '회사 상호가 회사정보와 맞지 않습니다.', nmEl);
+      return;
+    }
+    if(c.phone && gateDigits(phEl ? phEl.value : '') !== gateDigits(c.phone)){
+      gateMsgFail(f, (phEl && !gateDigits(phEl.value)) ? '복구용 연락처(휴대폰)를 넣어 주세요.' : '복구용 연락처가 회사정보와 맞지 않습니다.', phEl);
+      return;
+    }
+    gateStep = 'reset'; gatePaint = '';
+    paintGate();
+    var np = document.querySelector('#n3gate input[name="npw"]');
+    if(np){ try{ np.focus(); }catch(e){} }
+  }
+  /* ③ 새 비밀번호 저장 — 구글 시트 COMPANY 행과 이 PC 사본을 바로 바꾼다 */
+  function gateResetSave(f){
+    gateMsgClear(f);
+    var a = f.querySelector('[name="npw"]'), b = f.querySelector('[name="npw2"]');
+    var pw = String(a ? a.value : ''), pw2 = String(b ? b.value : '');
+    if(pw.length < 4){ gateMsgFail(f, '새 비밀번호는 4자 이상으로 정해 주세요.', a); return; }
+    if(pw !== pw2){ gateMsgFail(f, '비밀번호가 두 번 다르게 입력됐습니다. 다시 확인해 주세요.', b); return; }
+    var h = sha256hex(pw), base = corp || {};
+    corp = corpNorm({ name:base.name, bizno:base.bizno, owner:base.owner, tel:base.tel,
+                      phone:base.phone, pw:h, at:base.at });
+    corpSaveLocal();
+    pwMirrorSave(h);
+    authPw = h;
+    officeAuth = false;
+    authClear();
+    gateChecked = true;
+    gateStep = 'login';
+    gatePaint = '';
+    gateFlash = '비밀번호를 새로 정했습니다. 새 비밀번호로 로그인해 주세요.';
+    gatePrefillId = (corp && corp.bizno) ? corp.bizno : '';
+    paintGate();
+    toast('사무실 로그인 비밀번호를 새로 정했습니다.');
+    corpSync(corpWire(corp));    /* 구글 시트 COMPANY 행에도 바로 반영 */
   }
   function gateSubmit(mode, f){
     if(!f) return;
     if(mode === 'check'){ sync.fails = 0; pull(true); return; }
+    var kind = f.getAttribute('data-gateform') || 'login';
+    if(kind === 'find'){ gateVerify(f); return; }
+    if(kind === 'reset'){ gateResetSave(f); return; }
     var bizEl = f.querySelector('[name="biz"]'), pwEl = f.querySelector('[name="pw"]');
-    var msgEl = f.querySelector('[data-msg]');
-    if(msgEl) msgEl.textContent = '';
-    if(bizEl) bizEl.classList.remove('bad');
-    if(pwEl) pwEl.classList.remove('bad');
-    function fail(t, el){
-      if(msgEl) msgEl.textContent = t;
-      if(el){ el.classList.add('bad'); try{ el.focus(); }catch(e){} }
-    }
+    gateMsgClear(f);
     /* '0'이 빈 값으로 바뀌지 않게 숫자로 바꾸지 않고 글자 그대로 비교한다 */
     var biz = gateDigits(bizEl ? bizEl.value : '');
     var pw = pwEl ? String(pwEl.value || '') : '';
@@ -6169,12 +6329,13 @@
       ok = biz === DEF_ID && pw === DEF_PW;
     }
     if(!ok){
-      fail(biz ? '사업자번호 또는 비밀번호가 맞지 않습니다.' : '사업자번호(ID)를 넣어 주세요.', biz && pw !== '' ? pwEl : (biz ? pwEl : bizEl));
+      gateMsgFail(f, biz ? '사업자번호 또는 비밀번호가 맞지 않습니다.' : '사업자번호(ID)를 넣어 주세요.', biz && pw !== '' ? pwEl : (biz ? pwEl : bizEl));
       return;
     }
     officeAuth = true; gateChecked = true;
     authPw = need;
     authWrite(need, !!(f.querySelector('[name="keep"]') || {}).checked);
+    gateFlash = ''; gatePrefillId = '';
     paintGate();
     toast(need ? '사무실 관제판에 들어왔습니다.'
                : '임시 계정으로 들어왔습니다. 회사정보등록에서 실제 사업자번호·비밀번호를 정해 두세요.');
