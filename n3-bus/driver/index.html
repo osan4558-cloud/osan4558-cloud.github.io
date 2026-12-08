@@ -7991,7 +7991,7 @@
     }
     if(act==='fixopen'){ openFix(); return; }
     if(act==='fixclose'){ closeFix(); return; }
-    if(act==='fixscope'){ fixScope = (el.dataset.scope==='month'||el.dataset.scope==='today') ? el.dataset.scope : 'day'; fixArmAt = 0; renderFix(); return; }
+    if(act==='fixscope'){ var fsc = el.dataset.scope; fixScope = (fsc==='month'||fsc==='q3') ? fsc : 'day'; fixArmAt = 0; renderFix(); return; }
     if(act==='fixselall'){ fixSelAll(); return; }
     if(act==='fixdel'){ fixDelAsk(); return; }
     if(act==='openadd'){ openSheet(null); return; }
