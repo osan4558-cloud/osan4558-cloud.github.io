@@ -2207,9 +2207,11 @@
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
     });
   }
+  /* 새 배차 입력의 출발시각 기본값 — 2026-12-08 사용자 요청으로 "00:00" 고정.
+     (예전에는 지금 시각+30분을 10분 단위로 반올림해 17:50 처럼 채웠다.
+      기존 배차를 수정 모드로 열 때는 폼이 그 배차의 실제 time 을 그대로 쓴다.) */
   function defaultTime(){
-    var d=new Date(); d.setMinutes(d.getMinutes()+30); d.setMinutes(Math.floor(d.getMinutes()/10)*10, 0, 0);
-    return pad2(d.getHours())+':'+pad2(d.getMinutes());
+    return '00:00';
   }
   function normTime(s){
     var v = String(s==null?'':s).replace(/[^0-9]/g,'');
@@ -7098,7 +7100,10 @@
     var mlen = String(t.memo||'').length;
     return '<form class="tripform'+(isEdit?' editing':'')+'" id="'+prefix+'Form" data-edit="'+(t.id||'')+'" novalidate>'+
       '<div class="fgrid">'+
-        '<label class="f"><span>날짜</span><input type="date" name="date" value="'+esc(t.date||selectedDate)+'" required></label>'+
+        /* 날짜 기본값 — 새 배차는 언제나 오늘(todayISO()). 오른쪽 표에서 보던 날짜(selectedDate)를
+           따라가지 않는다(2026-12-08 사용자 요청). 수정 모드에서는 그 배차의 date 를 그대로 쓴다.
+           사용자가 날짜를 직접 고친 뒤에는 다시 그리지 않는 한 그 값이 그대로 남는다. */
+        '<label class="f"><span>날짜</span><input type="date" name="date" value="'+esc(t.date||todayISO())+'" required></label>'+
         '<label class="f"><span>출발시각 <em>24시간 · 예: 18:10</em></span><input type="text" name="time" value="'+esc(t.time||defaultTime())+'" placeholder="18:10" inputmode="numeric" maxlength="5" autocomplete="off" required></label>'+
       '</div>'+
       (prefix === 'pc' && !isEdit ? fixedBlockHTML(t) : '')+
