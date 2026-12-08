@@ -4656,17 +4656,17 @@
       if(ed){
         fields = '<div class="pcg">'+
           '<label><em>기본급 (원)</em><input type="text" inputmode="numeric" data-payf="base" data-i="'+i+'" value="'+money(r.base)+'" aria-label="'+esc(g.name||'기사')+' 기본급"></label>'+
-          '<label><em>추가수당 (원)</em><input type="text" inputmode="numeric" data-payf="perTrip" data-i="'+i+'" value="'+money(r.perTrip)+'" aria-label="'+esc(g.name||'기사')+' 추가수당"></label>'+
           '<label><em>'+(r.spare?'소득세 공제 (3.3%)':'4대보험 공제')+'</em><span class="pc4"><select data-payf="mode" data-i="'+i+'" aria-label="'+esc(g.name||'기사')+' 공제 방식"><option value="rate"'+(r.mode==='rate'?' selected':'')+'>%</option><option value="amount"'+(r.mode==='amount'?' selected':'')+'>원</option></select>'+
             '<input type="text" inputmode="decimal" data-payf="'+(r.mode==='amount'?'deduct':'rate')+'" data-i="'+i+'" value="'+(r.mode==='amount'? money(r.deduct) : r.rate)+'" aria-label="'+esc(g.name||'기사')+' 공제 값"></span></label>'+
+          '<label><em>추가수당 (원)</em><input type="text" inputmode="numeric" data-payf="perTrip" data-i="'+i+'" value="'+money(r.perTrip)+'" aria-label="'+esc(g.name||'기사')+' 추가수당"></label>'+
         '</div>' +
         '<label class="pcbank"><em>급여통장 (은행 · 계좌번호)</em><input type="text" data-payf="bank" data-i="'+i+'" value="'+esc(r.bank||'')+'" placeholder="예: 농협 352-1234-5678-00" maxlength="40" autocomplete="off" aria-label="'+esc(g.name||'기사')+' 급여통장 (은행 · 계좌번호)"></label>'+
         '<div class="pcmeta">기본급 '+money(r.base)+'원 + 추가수당 '+money(r.perTrip)+'원 = 총 지급액 '+money(g.gross)+'원'+payCutNote(r, g)+'</div>';
       } else {
         fields = '<div class="pcg ro">'+
           '<div><em>기본급</em><b>'+money(r.base)+'원</b></div>'+
-          '<div><em>추가수당</em><b>'+money(r.perTrip)+'원</b></div>'+
           '<div><em>'+(r.spare?'소득세 공제':'4대보험 공제')+'</em><b>'+(r.mode==='amount' ? (money(r.deduct)+'원 직접') : (r.rate+'%'))+'</b></div>'+
+          '<div><em>추가수당</em><b>'+money(r.perTrip)+'원</b></div>'+
         '</div>' +
         (r.bank ? '<div class="pcbank ro"><em>급여통장</em><b>'+esc(r.bank)+'</b></div>' : '')+
         '<div class="pcmeta">기본급 '+money(r.base)+'원 + 추가수당 '+money(r.perTrip)+'원 = 총 지급액 '+money(g.gross)+'원'+payCutNote(r, g)+'</div>';
