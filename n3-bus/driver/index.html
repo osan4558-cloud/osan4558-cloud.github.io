@@ -4278,6 +4278,14 @@
     if(d.length === 10) return d.slice(0,3)+'-'+d.slice(3,5)+'-'+d.slice(5);
     return String(v).trim().slice(0,20);
   }
+  /* 사업자번호 칸에 치는 대로 000-00-00000 (3-2-5) 하이픈 — 숫자 10자리까지만 */
+  function bizFmt(v){
+    var d = String(v==null?'':v).replace(/[^0-9]/g,'').slice(0,10);
+    if(!d) return '';
+    if(d.length < 4) return d;
+    if(d.length < 6) return d.slice(0,3)+'-'+d.slice(3);
+    return d.slice(0,3)+'-'+d.slice(3,5)+'-'+d.slice(5);
+  }
   function corpNorm(r){
     if(!r) return null;
     var name = String(r.name||'').trim().slice(0,40);
@@ -6761,6 +6769,18 @@
   });
 
   document.addEventListener('input', function(e){
+    /* 🔐 사업자번호(ID) 칸 — 숫자만 10자리, 000-00-00000 으로 하이픈이 저절로 들어간다 */
+    if(e.target && (e.target.id==='corpBiz' || e.target.name==='biz')){
+      var zRaw = String(e.target.value||'');
+      var zFmt = bizFmt(zRaw);
+      if(zFmt !== zRaw){
+        var atEnd = (typeof e.target.selectionStart === 'number') ? e.target.selectionStart >= zRaw.length : true;
+        e.target.value = zFmt;
+        if(atEnd){ try{ e.target.setSelectionRange(zFmt.length, zFmt.length); }catch(err){} }
+      }
+      if(e.target.classList) e.target.classList.remove('bad');
+      return;
+    }
     /* 📊 매출현황 — 급여·월 고정매출 입력칸 */
     if(e.target && e.target.dataset && e.target.dataset.payf){ payInput(e.target); return; }
     if(e.target.id==='fuelOdo' || e.target.id==='fuelL' || e.target.id==='fuelUnit'){
