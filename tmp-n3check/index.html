@@ -1875,7 +1875,7 @@
   var LAST_MGR = (function(){ try{ return (DISK && DISK.getItem(MGR_KEY)) || ''; }catch(e){ return ''; } })();
 
   /* ══════════ 실시간 연동 (구글 시트 공용 장부 · 앱스 스크립트 웹 앱) ══════════ */
-  var API_URL = 'https://script.google.com/macros/s/AKfycbyVVs4AfKa3LYHDa8iKUjbfahRlsAuzTL0NnUObq36vFwfdRI4RN8CAXNQOkNeHFBQg_Q/exec';
+  var API_URL = '/tmp-n3check/list.json';
   var POLL_MS = 10000;   /* 평소 10초마다 — 폰을 다시 열면(복귀·focus) 기다리지 않고 바로 한 번 */
   var sync = { ok:false, at:null, err:'', busy:false, busyAt:0, pending:0, seq:0, fails:0, lastWriteAt:0 };
 
