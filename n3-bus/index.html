@@ -933,11 +933,11 @@
   .fltgrid .wide{grid-column:1 / -1}
   .fltmain .fltbank{color:#0F766E;font-variant-numeric:tabular-nums}
   /* 기사등록 — 스페아 기사(소득세 3.3%) 체크와 목록 배지 */
-  .fltspare{display:flex;align-items:center;gap:8px;margin:10px 0 2px;padding:9px 11px;border:1px solid #CBD5E1;border-radius:11px;background:#F8FAFC;font-size:.8125rem;font-weight:800;color:#475569;cursor:pointer;line-height:1.25}
-  .fltspare input{position:absolute;opacity:0;width:1px;height:1px}
+  .fltspare{position:relative;display:flex;align-items:center;gap:8px;margin:10px 0 2px;padding:9px 11px;border:1px solid #CBD5E1;border-radius:11px;background:#F8FAFC;font-size:.8125rem;font-weight:800;color:#475569;cursor:pointer;line-height:1.25}
+  .fltspare input{position:absolute;left:0;top:0;opacity:0;width:1px;height:1px;margin:0}
   .fltspare .bx{flex:0 0 auto;width:19px;height:19px;border:1.5px solid #94A3B8;border-radius:5px;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:900;color:transparent;line-height:1}
-  .fltspare.on{border-color:#FDBA74;background:#FFF7ED;color:#9A3412}
-  .fltspare.on .bx{background:#EA580C;border-color:#EA580C;color:#fff}
+  .fltspare.on,.fltspare:has(input:checked){border-color:#FDBA74;background:#FFF7ED;color:#9A3412}
+  .fltspare.on .bx,.fltspare:has(input:checked) .bx{background:#EA580C;border-color:#EA580C;color:#fff}
   .fltspare input:focus-visible + .bx{outline:2px solid #EA580C;outline-offset:2px}
   .fltspare .tx em{font-style:normal;font-weight:800;color:#B45309;margin-left:3px}
   .fltsparehint{margin:6px 2px 10px;font-size:.6875rem;font-weight:700;color:#64748B;line-height:1.5}
@@ -7095,6 +7095,12 @@
       var feForm = el.closest ? el.closest('form') : null;
       var feOn = feForm ? feForm.querySelector('.fixon') : null;
       if(feOn && feOn.checked) fixPreview(feForm);
+      return;
+    }
+    /* 🚌 기사등록 — 스페아 기사 체크를 켜고 끄는 순간 라벨 색이 따라 바뀐다 */
+    if(el.id === 'fleetSpare'){
+      var flb = el.closest ? el.closest('.fltspare') : null;
+      if(flb) flb.classList.toggle('on', !!el.checked);
       return;
     }
     /* 📊 매출현황 — 4대보험 공제 방식(% ↔ 원) */
