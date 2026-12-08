@@ -1103,8 +1103,6 @@
   @keyframes mshflash{0%{background:#FED7AA}100%{background:var(--soft)}}
   .mshdeth b{font-size:.8125rem;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
   .mshdeth .rel{font-size:.6875rem;font-weight:700;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-  .mshdeth .mshgo{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:#C2410C;color:#fff;font-size:.71875rem;font-weight:800;white-space:nowrap}
-  .mshdeth .mshgo:active{background:#C2410C}
   .mshitem{display:flex;align-items:flex-start;gap:9px;width:100%;text-align:left;padding:9px 12px;border-top:1px solid var(--line2)}
   .mshitem:first-of-type{border-top:0}
   .mshitem:active{background:#FFF7ED}
@@ -3268,8 +3266,7 @@
     if(list.length) bits.push((drv?'내 배차 ':'배차 ')+list.length+'건');
     if(gas.length) bits.push('주유 '+gas.length+'회');
     var html = '<div class="mshdeth"><b>'+esc(fmtDate(d))+'</b>'+
-      '<span class="rel">'+esc(relDay(d))+(bits.length?' · '+esc(bits.join(' · ')):'')+'</span>'+
-      '<button type="button" class="mshgo" data-act="monthgo" data-date="'+esc(d)+'">상황판 열기 ›</button></div>';
+      '<span class="rel">'+esc(relDay(d))+(bits.length?' · '+esc(bits.join(' · ')):'')+'</span></div>';
     if(!list.length && !gas.length){
       return html+'<div class="mshempty">선택한 날 일정이 없습니다<span>달력에서 다른 날짜를 눌러 보세요</span></div>';
     }
@@ -3386,7 +3383,7 @@
   }
 
   /* 달력 칸을 두 번 빠르게 누르기(더블탭 / 더블클릭) — 400ms 안에 같은 날짜를 다시 누르면
-     아래 '상황판 열기 ›'를 누른 것과 똑같이 그 날 배차 화면으로 바로 넘어간다.
+     그 날 배차 화면으로 바로 넘어간다('상황판 열기' 버튼은 2026-12-08 빼앗다).
      한 번만 누르면 예전처럼 그 날짜를 고르고 아래 요약만 바뀐다. */
   var MONTH_DBL_MS = 400, monthTapDate = '', monthTapAt = 0;
   function monthTapReset(){ monthTapDate = ''; monthTapAt = 0; }
