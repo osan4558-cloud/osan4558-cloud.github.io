@@ -33,6 +33,14 @@ ROLES = {
     ),
 }
 
+# 기사님 화면(/driver/)에서는 사무실·관리자 전용 화면(매출현황·회계장부·기사별 급여)을
+# 파일에서 아예 빼고 만든다 — 화면(DOM)에도 스타일(CSS)에도 남기지 않는다.
+STRIP_FOR_DRIVER = [
+    (r"<!-- \u26d4 PAYBTN -->.*?<!-- /PAYBTN -->", ""),
+    (r"<!-- \u26d4 PAYUI -->.*?<!-- /PAYUI -->", ""),
+    (r"/\* \u26d4 PAYCSS \*/.*?/\* /PAYCSS \*/", ""),
+]
+
 HEAD_RE = re.compile(r'<html lang="ko" data-view="(pc|mobile|driver)" data-role="(auto|office|admin|driver)">')
 
 
@@ -52,6 +60,9 @@ def main() -> None:
             html,
             count=1,
         )
+        if role == "driver":
+            for pat, rep in STRIP_FOR_DRIVER:
+                html = re.sub(pat, rep, html, count=1, flags=re.S)
         out = BASE / role
         out.mkdir(exist_ok=True)
         (out / "index.html").write_text(html, encoding="utf-8")

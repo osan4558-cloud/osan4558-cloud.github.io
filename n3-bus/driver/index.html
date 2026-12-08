@@ -264,6 +264,7 @@
     font-size:1rem;line-height:1;background:var(--brand-soft);color:var(--brand-deep)
   }
   .dlbtn.fuel .dlico{background:#E7EDF7;color:#1E3A8A}
+  .dlbtn.pay .dlico{background:#ECFDF5;color:#047857}
   .dlbtn .dltxt{display:block;min-width:0}
   .dlbtn .dltxt b{display:block;font-size:.8125rem;font-weight:900;color:var(--ink);letter-spacing:-.02em;white-space:nowrap}
   .dlbtn .dltxt i{display:block;margin-top:1px;font-size:.6875rem;font-style:normal;font-weight:600;color:var(--faint);white-space:nowrap}
@@ -1122,6 +1123,8 @@
     .mshcell{min-height:54px}
   }
 
+  
+
   @media (prefers-reduced-motion:reduce){
     *{animation:none !important;transition:none !important}
   }
@@ -1141,6 +1144,7 @@
       <span class="bdiv" aria-hidden="true"></span>
       <span class="bview" id="viewLabel">사무실 관제판</span>
     </div>
+    
     <div class="clock">
       <b id="clock">--:--</b>
       <i id="clockDate">--</i>
@@ -1178,6 +1182,11 @@
         <span class="dlico" aria-hidden="true">⛽</span>
         <span class="dltxt"><b>월단위 주유일보 집계 엑셀</b><i>월별 주유 증감 · 차량별 연비 3장</i></span>
         <span class="dltag" aria-hidden="true">.xlsx</span>
+      </button>
+      <button type="button" class="dlbtn pay" data-act="payopen" aria-haspopup="dialog" aria-controls="payModal">
+        <span class="dlico" aria-hidden="true">📊</span>
+        <span class="dltxt"><b>매출현황 · 회계장부</b><i>기사별 급여·4대보험 · 월 손익</i></span>
+        <span class="dltag" aria-hidden="true">정산</span>
       </button>
     </div>
     <div class="dlmsg" id="dlMsg" role="status" aria-live="polite"></div>
@@ -1299,6 +1308,8 @@
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
+
+
 
 <!-- ══════════ 기사님 폰 ══════════ -->
 <main class="dvmain">
@@ -1558,6 +1569,20 @@
     var sheet = document.getElementById('sheet');
     if(sheet && sheet.parentNode) sheet.parentNode.removeChild(sheet);
     document.documentElement.classList.add('adminonly');
+  })();
+  /* 📊 매출현황·급여는 사무실·관리자 전용 — 기사님 화면(/driver/)에는 단추도 모달도 아예 지운다 */
+  (function(){
+    if(ROLE!=='driver') return;
+    ['payBtn','payModal'].forEach(function(id){
+      var el = document.getElementById(id);
+      if(el && el.parentNode) el.parentNode.removeChild(el);
+    });
+  })();
+  /* 관리자 앱은 완전 읽기 전용 — 급여·손익 엑셀 내려받기 단추도 두지 않는다 */
+  (function(){
+    if(ROLE!=='admin') return;
+    var xb = document.getElementById('payXlsBtn');
+    if(xb && xb.parentNode) xb.parentNode.removeChild(xb);
   })();
   var GEOSTEP = 15000;
   var geo = {tripId:'', lastAt:'', timer:null, busy:false};
@@ -1944,6 +1969,7 @@
       if(d.trips instanceof Array){
         /* 주유일보·기사·차량 행은 배차(trips)와 갈라 둔다 — 사무실·관리자 배차 목록에 절대 섞이지 않게 */
         var tri = [], fts = [], fals = [], vhs = [], corpRow = null;
+        var prs = {}, finRec = null;
         d.trips.forEach(function(raw){
           if(isFuelRow(raw)){
             var fr = fuelFromRow(raw);
@@ -1957,6 +1983,12 @@
           } else if(isCorpRow(raw)){
             var cr = corpFromRow(raw);                 /* 🏢 우리 회사 정보 */
             if(cr) corpRow = cr;
+          } else if(isPayrollRow(raw)){
+            /* 💰 기사별 급여 기준 — 기사님 폰에는 읽지도 않는다 */
+            if(ROLE !== 'driver'){ var pr = payFromRow(raw); if(pr) prs[pr.key] = pr; }
+          } else if(isFinanceRow(raw)){
+            /* 🧾 월 고정비 — 기사님 폰에는 읽지도 않는다 */
+            if(ROLE !== 'driver'){ var frw = finFromRow(raw); if(frw) finRec = frw; }
           } else {
             tri.push(normTrip(raw));
           }
@@ -1966,13 +1998,19 @@
         fuelAll = fals;
         fleetRemote = vhs;
         corpRemote = corpRow;
+        if(ROLE !== 'driver'){ payRemote = prs; payFixedRemote = finRec ? finRec.fixed : null; }
         if(me) fuelMerge();
         fleetMerge();
         corpMerge();
+        if(ROLE !== 'driver') payMerge();
         save();
       }
       sync.ok = true; sync.err = ''; sync.at = new Date();
       paintSync();
+      if(payOpen && payReloadPending){
+        payReloadPending = false;
+        if(!payDraftAny()){ payDraft = {}; payFixedDraft = null; renderPay(); }
+      }
       renderAll();
     });
   }
@@ -4103,6 +4141,705 @@
     corpSync(corpWire(corp));
   }
 
+  /* ══════════ 📊 매출현황 · 회계장부 · 기사별 급여 ══════════
+     사무실(/office/)은 입력·저장, 관리자(/admin/)는 완전 읽기 전용,
+     기사님(/driver/)에는 단추도 모달도 만들지 않는다.
+     저장은 '배차표' 시트에 date='PAYROLL'(기사 한 사람당 한 줄) · date='FINANCE'(고정비 한 줄)로
+     남긴다 — 앱스 스크립트를 다시 배포하지 않고 add/update/delete 그대로 쓴다.
+     이 행들은 isPayrollRow·isFinanceRow 로 걸러 배차 목록·달력·주유일보·엑셀에 절대 섞이지 않는다. */
+  var PAY_KEY = 'n3bus:payroll:v1';
+  var PAY_TAG = '💰 급여 기준';
+  var FIN_KEY = 'n3bus:finance:v1';
+  var FIN_ID = 'FINANCE-FIXED';
+  var FIN_TAG = '🧾 월 고정비';
+  var PAY_RATE = 9.404;            /* 국민연금 4.5 + 건강 3.545 + 장기요양 0.459 + 고용 0.9 = 9.404% */
+  var PAY_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1oLGsHT9TWwA9qWPE23bkT7FLza9KZKcC2w3_TJdl1w4/edit';
+  var pay = {}, payRemote = {}, payFixed = 0, payFixedRemote = null, payFixedPending = false, payFixedDraft = null;
+  var payOpen = false, payTab = 'ledger', payMonth = '', payDraft = {}, payHist = false, payReloadPending = false;
+  var payCache = null, payQueue = [], payBusy = false;
+
+  function payIsEditor(){ return ROLE !== 'admin' && ROLE !== 'driver'; }
+  function payNum(v){
+    var s = String(v==null?'':v).replace(/[^0-9.\-]/g,'');
+    if(!s || s==='-' || s==='.' || s==='-.') return 0;
+    var n = Number(s);
+    return isFinite(n) ? n : 0;
+  }
+  function payRound(n){ return Math.round(Number(n)||0); }
+  function payRateNum(v){
+    var n = payNum(v);
+    if(n < 0) n = 0;
+    if(n > 100) n = 100;
+    return Math.round(n*1000)/1000;
+  }
+  /* 기사 한 사람을 가리는 열쇠 — 이름이 있으면 이름, 없으면 차량번호 뒤 4자리 */
+  function payKeyOf(name, bus){
+    var nm = normName(name);
+    if(nm) return 'n:'+nm;
+    var b = busTail(bus);
+    return b ? ('b:'+b) : '';
+  }
+  function payNorm(r){
+    if(!r) return null;
+    var key = String(r.key||'').trim();
+    if(!key) return null;
+    return { key:key,
+      name:String(r.name!=null?r.name:(r.driver||'')).trim().slice(0,20),
+      bus:String(r.bus||'').trim().slice(0,12),
+      base:Math.max(0, payRound(r.base)),
+      perTrip:Math.max(0, payRound(r.perTrip)),
+      extra:payRound(r.extra),
+      mode:(r.mode==='amount') ? 'amount' : 'rate',
+      rate:(r.rate==null || r.rate==='') ? PAY_RATE : payRateNum(r.rate),
+      deduct:Math.max(0, payRound(r.deduct)),
+      at:String(r.at||''), pending:!!r.pending };
+  }
+  function payLoadLocal(){
+    pay = {}; payFixed = 0;
+    try{
+      var raw = DISK && DISK.getItem(PAY_KEY);
+      if(!raw) return;
+      var o = JSON.parse(raw) || {};
+      var d = o.drivers || {};
+      for(var k in d){ if(Object.prototype.hasOwnProperty.call(d,k)){ var r = payNorm(d[k]); if(r) pay[r.key] = r; } }
+      payFixed = Math.max(0, payRound(o.fixed));
+    }catch(e){ pay = {}; payFixed = 0; }
+  }
+  function paySaveLocal(){
+    if(ROLE === 'driver') return;
+    try{ if(DISK) DISK.setItem(PAY_KEY, JSON.stringify({drivers:pay, fixed:payFixed})); }catch(e){}
+  }
+
+  /* ── 시트 행 읽기/쓰기 ── */
+  function isPayrollRow(t){
+    if(!t) return false;
+    return /^PAYROLL-/i.test(String(t.id||'')) || String(t.date||'')==='PAYROLL' ||
+           String(t.status||'')==='payroll' || String(t.route||'').indexOf('급여 기준')>=0;
+  }
+  function payFromRow(t){
+    var rec = null;
+    if(t && t.stops instanceof Array){
+      for(var i=0;i<t.stops.length;i++){ var x = t.stops[i]; if(x && x.kind==='payroll'){ rec = x; break; } }
+    }
+    if(!rec && t && t.memo){ try{ var m = JSON.parse(t.memo); if(m && m.key) rec = m; }catch(e){} }
+    return rec ? payNorm(rec) : null;
+  }
+  function payWire(r){
+    var at = r.at || new Date().toISOString();
+    var memo = '급여 ' + (r.name||'기사') + ' · 기본급 ' + fmtWon(r.base) + '원 · 건당 ' + fmtWon(r.perTrip) +
+               '원 · 기타 ' + fmtWon(r.extra) + '원 · 4대보험 ' +
+               (r.mode==='amount' ? (fmtWon(r.deduct)+'원 직접') : (r.rate+'%'));
+    return { id:'PAYROLL-' + String(r.key).replace(/^[nb]:/,'').slice(0,24), date:'PAYROLL', time:'', route:PAY_TAG,
+      busNo:r.bus||'', busType:'', driver:r.name||'', status:'payroll', pay:0, memo:memo,
+      startedAt:at, arrivedAt:'',
+      stops:[{kind:'payroll', key:r.key, name:r.name||'', bus:r.bus||'', base:r.base, perTrip:r.perTrip,
+              extra:r.extra, mode:r.mode, rate:r.rate, deduct:r.deduct, at:at}] };
+  }
+  function isFinanceRow(t){
+    if(!t) return false;
+    return String(t.id||'')===FIN_ID || String(t.date||'')==='FINANCE' ||
+           String(t.status||'')==='finance' || String(t.route||'').indexOf('월 고정비')>=0;
+  }
+  function finFromRow(t){
+    var rec = null;
+    if(t && t.stops instanceof Array){
+      for(var i=0;i<t.stops.length;i++){ var x = t.stops[i]; if(x && x.kind==='finance'){ rec = x; break; } }
+    }
+    if(!rec && t && t.memo){ try{ var m = JSON.parse(t.memo); if(m && m.fixed!=null) rec = m; }catch(e){} }
+    if(!rec) return null;
+    return { fixed:Math.max(0, payRound(rec.fixed)), at:String(rec.at||'') };
+  }
+  function finWire(n){
+    var at = new Date().toISOString();
+    return { id:FIN_ID, date:'FINANCE', time:'', route:FIN_TAG, busNo:'', busType:'', driver:'',
+      status:'finance', pay:0, memo:'월 고정비 ' + fmtWon(n) + '원', startedAt:at, arrivedAt:'',
+      stops:[{kind:'finance', fixed:n, at:at}] };
+  }
+  /* 시트에서 받은 값이 기준 — 이 기기에만 남은(아직 못 올린) 기록은 살려 둔다 */
+  function payMerge(){
+    var out = {}, k;
+    for(k in payRemote){ if(Object.prototype.hasOwnProperty.call(payRemote,k) && payRemote[k]) out[k] = payRemote[k]; }
+    for(k in pay){ if(Object.prototype.hasOwnProperty.call(pay,k) && pay[k] && pay[k].pending && !out[k]) out[k] = pay[k]; }
+    pay = out;
+    if(payFixedRemote != null) payFixed = payFixedRemote;
+    paySaveLocal();
+  }
+
+  /* ── 계산 ── */
+  function payMonthKey(){
+    if(!/^\d{4}-\d{2}$/.test(String(payMonth))) payMonth = monthKeyOf(todayISO());
+    return payMonth;
+  }
+  function payTripsOf(m){ return trips.filter(function(t){ return String(t.date||'').slice(0,7) === m; }); }
+  function payFuelOf(m){ return (fuelAll||[]).filter(function(r){ return r && String(r.d||'').slice(0,7) === m; }); }
+  function payLastDay(m){
+    var p = String(m||'').split('-');
+    if(p.length !== 2) return '';
+    var d = new Date(+p[0], (+p[1]), 0);
+    return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+  }
+  function payDateShort(d){
+    var p = String(d||'').split('-');
+    if(p.length !== 3) return String(d||'');
+    return (+p[1])+'/'+pad2(+p[2]);
+  }
+  function payDraftFor(key){
+    if(!payDraft[key]){
+      var s = payDraft[key] || pay[key] || null;
+      payDraft[key] = payNorm({ key:key, name:(s?s.name:''), bus:(s?s.bus:''),
+        base:(s?s.base:0), perTrip:(s?s.perTrip:0), extra:(s?s.extra:0),
+        mode:(s?s.mode:'rate'), rate:(s?s.rate:PAY_RATE), deduct:(s?s.deduct:0), at:(s?s.at:'') });
+    }
+    return payDraft[key];
+  }
+  function payGroupsOf(m, useDraft){
+    var map = {}, order = [];
+    function ensure(key, name, bus){
+      if(!key) return null;
+      var g = map[key];
+      if(!g){ g = map[key] = {key:key, name:'', buses:[], trips:[]}; order.push(key); }
+      if(name && !g.name) g.name = String(name).trim().slice(0,20);
+      var b = String(bus||'').trim();
+      if(b){
+        var tail = busTail(b), dup = false;
+        for(var bi=0;bi<g.buses.length;bi++){
+          if(g.buses[bi] === b || (tail && busTail(g.buses[bi]) === tail)){ dup = true; break; }
+        }
+        if(!dup) g.buses.push(b);
+      }
+      return g;
+    }
+    (fleet||[]).forEach(function(v){ if(v) ensure(payKeyOf(v.driver, v.bus), v.driver, v.bus); });
+    payTripsOf(m).forEach(function(t){
+      var g = ensure(payKeyOf(t.driver, t.busNo), t.driver, t.busNo);
+      if(g) g.trips.push(t);
+    });
+    var list = order.map(function(k){ return map[k]; });
+    list.forEach(function(g){
+      var s = (useDraft && payDraft[g.key]) ? payDraft[g.key] : (pay[g.key] || null);
+      if(s && !g.name && s.name) g.name = s.name;
+      g.rec = { base:(s?s.base:0), perTrip:(s?s.perTrip:0), extra:(s?s.extra:0),
+                mode:((s&&s.mode==='amount')?'amount':'rate'),
+                rate:(s && s.rate!=null ? s.rate : PAY_RATE), deduct:(s?s.deduct:0) };
+      g.count = g.trips.length;
+      g.fare = 0;
+      g.trips.forEach(function(t){ g.fare += Number(t.pay)||0; });
+      g.addon = g.count * g.rec.perTrip;
+      g.gross = g.rec.base + g.addon + g.rec.extra;
+      g.cut = (g.rec.mode === 'amount') ? g.rec.deduct : Math.round(g.gross * g.rec.rate / 100);
+      g.net = g.gross - g.cut;
+    });
+    list.sort(function(a,b){ return String(a.name||a.buses[0]||'').localeCompare(String(b.name||b.buses[0]||''),'ko'); });
+    return list;
+  }
+  function payCalc(m, useDraft){
+    var list = payTripsOf(m), groups = payGroupsOf(m, useDraft);
+    var revenue = 0, gross = 0, cut = 0, net = 0, fuelSum = 0;
+    list.forEach(function(t){ revenue += Number(t.pay)||0; });
+    groups.forEach(function(g){ gross += g.gross; cut += g.cut; net += g.net; });
+    var fuelList = payFuelOf(m);
+    fuelList.forEach(function(r){ fuelSum += (fuelCostOf(r)||0); });
+    var fixed = (useDraft && payFixedDraft != null) ? payFixedDraft : payFixed;
+    fixed = Math.max(0, payRound(fixed));
+    /* 자료가 하나도 없는 달(앱을 쓰기 전 달)에 고정비만 적자가 되면 없는 장부를 만드는 셈이라 0으로 둔다 */
+    var hasAny = list.length > 0 || fuelList.length > 0;
+    groups.forEach(function(g){ if(g.gross) hasAny = true; });
+    if(!hasAny) fixed = 0;
+    return { month:m, trips:list, fuel:fuelList, groups:groups,
+             revenue:revenue, fuelCost:fuelSum, fixed:fixed,
+             payrollGross:gross, payrollCut:cut, payrollNet:net,
+             expense:gross + fuelSum + fixed, net:revenue - (gross + fuelSum + fixed) };
+  }
+  function payLedgerRows(o){
+    var rows = [], last = payLastDay(o.month);
+    o.trips.forEach(function(t){
+      var pay0 = Number(t.pay)||0;
+      rows.push({ d:String(t.date||''), order:0, kind:'수입', acct:'운송매출',
+        label:'배차 운임 · ' + (t.driver ? t.driver+' ' : '') + (originOf(t)||'출발지') + ' → ' + (destOf(t)||'도착지') + (pay0 ? '' : ' (운임 미정)'),
+        amount:pay0 });
+    });
+    o.groups.forEach(function(g){
+      var nm = g.name || ('차량 '+g.buses.join('·'));
+      if(g.net) rows.push({ d:last, order:1, kind:'지출', acct:'급여·수당',
+        label:nm + ' 실수령 (배차 '+g.count+'건 · 총지급 '+money(g.gross)+'원)', amount:-g.net });
+      if(g.cut) rows.push({ d:last, order:2, kind:'지출', acct:'보험료·공제',
+        label:nm + ' 4대보험 ' + (g.rec.mode==='amount' ? ('직접 '+money(g.rec.deduct)+'원') : (g.rec.rate+'%')), amount:-g.cut });
+    });
+    o.fuel.forEach(function(r){
+      rows.push({ d:String(r.d||''), order:3, kind:'지출', acct:'차량유지비',
+        label:'주유 · ' + (fuelStationOf(r)||'주유소') + ' · ' + fmtL(r.L) + 'L' + (r.bus ? (' · 차량 '+r.bus) : ''),
+        amount:-(fuelCostOf(r)||0) });
+    });
+    if(o.fixed) rows.push({ d:last, order:4, kind:'지출', acct:'고정관리비',
+      label:'월 고정관리비 (차량 할부·리스·보험·사무실 관리비)', amount:-o.fixed });
+    rows.sort(function(a,b){
+      var x = String(a.d), y = String(b.d);
+      if(x !== y) return x < y ? -1 : 1;
+      return a.order - b.order;
+    });
+    return rows;
+  }
+
+  /* ── 화면 ── */
+  function paySumHTML(o){
+    return '<div class="payk rev"><i>운송매출 (월 매출)</i><b>'+money(o.revenue)+'원</b><span>배차 '+o.trips.length+'건</span></div>'+
+      '<div class="payk lab"><i>급여·수당 + 보험료·공제</i><b>'+money(o.payrollGross)+'원</b><span>기사 '+o.groups.length+'명 · 실수령 '+money(o.payrollNet)+'</span></div>'+
+      '<div class="payk cost"><i>차량유지비 + 고정관리비</i><b>'+money(o.fuelCost+o.fixed)+'원</b><span>차량유지비 '+money(o.fuelCost)+' · 고정관리비 '+money(o.fixed)+'</span></div>'+
+      '<div class="payk net'+(o.net<0?' neg':'')+'"><i>당기순이익</i><b class="'+(o.net<0?'neg':'pos')+'">'+(o.net<0?'-':'')+money(Math.abs(o.net))+'원</b><span>운송매출 − 총 지출</span></div>';
+  }
+  function payFixedHTML(o){
+    if(payIsEditor()){
+      return '<div class="payfix"><div class="lb"><b>고정관리비 · 월 고정비</b><span>차량 할부·리스 · 보험 · 사무실 관리비 등을 고정비로 넣습니다(모든 달에 같이 적용)</span></div>'+
+        '<input type="text" inputmode="numeric" id="payFixed" data-payf="fixed" value="'+money(o.fixed)+'" aria-label="월 고정비 (원)"><span class="won">원</span>'+
+        '<button type="button" data-act="payfixedsave">고정비 저장</button></div>';
+    }
+    return '<div class="payfix"><div class="lb"><b>고정관리비 · 월 고정비</b><span>차량 할부·리스 · 보험 · 사무실 관리비</span></div><div class="ro">'+money(o.fixed)+'원</div></div>';
+  }
+  function payLedgerHTML(o){
+    var rows = payLedgerRows(o);
+    if(!rows.length){
+      return '<div class="fltempty">'+monthLabel(o.month)+' 장부가 아직 비어 있습니다.<span>배차·주유일보·급여가 들어오면 여기에 바로 쌓입니다.</span></div>';
+    }
+    var body = rows.map(function(r){
+      return '<tr><td class="d">'+esc(payDateShort(r.d))+'</td>'+
+        '<td class="k"><span class="kbadge '+(r.kind==='수입'?'in':'out')+'">'+r.kind+'</span></td>'+
+        '<td class="acct">'+esc(r.acct)+'</td>'+
+        '<td>'+esc(r.label)+'</td>'+
+        '<td class="n '+(r.amount<0?'out':'in')+'">'+(r.amount<0?'-':'')+money(Math.abs(r.amount))+'</td></tr>';
+    }).join('');
+    return '<div class="payled"><table>'+
+      '<thead><tr><th>날짜</th><th>구분</th><th>계정과목</th><th>내역</th><th style="text-align:right">금액 (원)</th></tr></thead>'+
+      '<tbody>'+body+'</tbody>'+
+      '<tfoot>'+
+        '<tr><td colspan="4">총 수입 — 운송매출</td><td class="n in">'+money(o.revenue)+'</td></tr>'+
+        '<tr><td colspan="4">총 지출 — 급여·수당 '+money(o.payrollNet)+' + 보험료·공제 '+money(o.payrollCut)+' + 차량유지비 '+money(o.fuelCost)+' + 고정관리비 '+money(o.fixed)+'</td><td class="n out">'+(o.expense ? ('-'+money(o.expense)) : money(0))+'</td></tr>'+
+        '<tr class="net"><td colspan="4">당기순이익 (운송매출 − 총 지출)</td><td class="n '+(o.net<0?'neg':'pos')+'">'+(o.net<0?'-':'')+money(Math.abs(o.net))+'</td></tr>'+
+      '</tfoot></table></div>';
+  }
+  function payPeopleHTML(o){
+    var ed = payIsEditor();
+    var top = '<div class="paynote">'+(ed
+      ? '기사별 <b>기본급 · 건당 추가수당(그 달 배차 건수 × 단가) · 기타 추가수당</b>과 <b>4대보험 공제</b>를 넣습니다. 기본 <b>'+PAY_RATE+'%</b> = 국민연금 4.5 + 건강 3.545 + 장기요양 0.459 + 고용 0.9 — 기사님별로 % 또는 직접 금액(원)으로 바꿀 수 있습니다.'
+      : '관리자 앱은 <b>읽기 전용</b>입니다. 사무실 관제판에서 저장한 급여 기준이 그대로 보입니다.')+'</div>';
+    if(!o.groups.length){
+      return top+'<div class="fltempty">이 달에 등록된 기사·배차가 없습니다.<span>사무실 <b>🚌 기사·차량 입력</b>에서 기사를 등록하거나 배차를 넣으면 여기에 나옵니다.</span></div>';
+    }
+    if(ed) top += '<div class="payacts"><button type="button" class="paysaveall" data-act="paysaveall">💰 입력한 급여 모두 저장</button><span>기사별로 저장하거나 한 번에 저장하세요</span></div>';
+    var cards = o.groups.map(function(g,i){
+      var r = g.rec;
+      var head = '<div class="pcch"><b>'+esc(g.name||'이름 없음')+'</b>'+
+        '<span>'+(g.buses.length ? ('차량 '+esc(g.buses.join(' · '))) : '차량 미등록')+'</span>'+
+        '<em>배차 '+g.count+'건 · 운임 '+money(g.fare)+'원</em></div>';
+      var fields;
+      if(ed){
+        fields = '<div class="pcg">'+
+          '<label><em>기본급 (원)</em><input type="text" inputmode="numeric" data-payf="base" data-i="'+i+'" value="'+money(r.base)+'" aria-label="'+esc(g.name||'기사')+' 기본급"></label>'+
+          '<label><em>건당 추가수당 (원)</em><input type="text" inputmode="numeric" data-payf="perTrip" data-i="'+i+'" value="'+money(r.perTrip)+'" aria-label="'+esc(g.name||'기사')+' 건당 추가수당"></label>'+
+          '<label><em>기타 추가수당 (원)</em><input type="text" inputmode="numeric" data-payf="extra" data-i="'+i+'" value="'+money(r.extra)+'" aria-label="'+esc(g.name||'기사')+' 기타 추가수당"></label>'+
+          '<label><em>4대보험 공제</em><span class="pc4"><select data-payf="mode" data-i="'+i+'" aria-label="'+esc(g.name||'기사')+' 4대보험 공제 방식"><option value="rate"'+(r.mode==='rate'?' selected':'')+'>%</option><option value="amount"'+(r.mode==='amount'?' selected':'')+'>원</option></select>'+
+            '<input type="text" inputmode="decimal" data-payf="'+(r.mode==='amount'?'deduct':'rate')+'" data-i="'+i+'" value="'+(r.mode==='amount'? money(r.deduct) : r.rate)+'" aria-label="'+esc(g.name||'기사')+' 4대보험 공제 값"></span></label>'+
+        '</div>' +
+        '<div class="pcmeta">건당 수당 합계 = 배차 '+g.count+'건 × '+money(r.perTrip)+'원 = '+money(g.addon)+'원</div>';
+      } else {
+        fields = '<div class="pcg ro">'+
+          '<div><em>기본급</em><b>'+money(r.base)+'원</b></div>'+
+          '<div><em>건당 추가수당</em><b>'+money(r.perTrip)+'원</b></div>'+
+          '<div><em>기타 추가수당</em><b>'+money(r.extra)+'원</b></div>'+
+          '<div><em>4대보험 공제</em><b>'+(r.mode==='amount' ? (money(r.deduct)+'원 직접') : (r.rate+'%'))+'</b></div>'+
+        '</div>' +
+        '<div class="pcmeta">건당 수당 합계 = 배차 '+g.count+'건 × '+money(r.perTrip)+'원 = '+money(g.addon)+'원</div>';
+      }
+      var lines = '<div class="pcl">'+
+        '<div><i>총 지급액</i><b data-out="gross">'+money(g.gross)+'원</b></div>'+
+        '<div><i>4대보험 차감</i><b class="cut" data-out="cut">'+(g.cut ? ('-'+money(g.cut)) : money(0))+'원</b></div>'+
+        '<div><i>실수령액</i><b class="net" data-out="net">'+money(g.net)+'원</b></div>'+
+      '</div>';
+      var act = ed ? '<div class="pcact"><button type="button" data-act="paysave" data-i="'+i+'">이 기사 급여 저장</button></div>' : '';
+      return '<div class="paycard'+(ed?'':' ro')+'" data-i="'+i+'">'+head+fields+lines+act+'</div>';
+    }).join('');
+    return top + cards;
+  }
+  function payShort(n){
+    var v = Math.abs(Number(n)||0), sign = (Number(n) < 0 ? '-' : '');
+    if(v >= 100000000) return sign + (Math.round(v/10000000)/10) + '억';
+    if(v >= 10000) return sign + Math.round(v/10000).toLocaleString('ko-KR') + '만';
+    if(v >= 1000) return sign + Math.round(v/1000) + '천';
+    return sign + v.toLocaleString('ko-KR');
+  }
+  function payChartData(){
+    var end = monthKeyOf(todayISO()), months = [], i;
+    for(i=5;i>=0;i--) months.push(monthAdd(end,-i));
+    return months.map(function(m){
+      var c = payCalc(m, m === payMonthKey());
+      return { m:m, rev:c.revenue, net:c.net, trips:c.trips.length };
+    });
+  }
+  function payChartHTML(){
+    var data = payChartData();
+    var W = 720, H = 300, pl = 50, pr = 14, pt = 30, pb = 42;
+    var maxPos = 1, maxNeg = 0;
+    data.forEach(function(d){
+      if(d.rev > maxPos) maxPos = d.rev;
+      if(d.net > maxPos) maxPos = d.net;
+      if(-d.net > maxNeg) maxNeg = -d.net;
+    });
+    var span = maxPos + maxNeg;
+    var plotH = H - pt - pb;
+    var zeroY = pt + plotH * (maxPos / span);
+    var gw = (W - pl - pr) / data.length;
+    var bw = Math.min(22, Math.max(9, gw/5));
+    var o = ['<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="최근 6개월 월별 매출·당기순이익 막대 그래프">'];
+    o.push('<line x1="'+pl+'" y1="'+pt+'" x2="'+(W-pr)+'" y2="'+pt+'" stroke="#E2E8F0" stroke-width="1"/>');
+    o.push('<line x1="'+pl+'" y1="'+zeroY+'" x2="'+(W-pr)+'" y2="'+zeroY+'" stroke="#94A3B8" stroke-width="1.2"/>');
+    if(maxNeg > 0) o.push('<line x1="'+pl+'" y1="'+(H-pb)+'" x2="'+(W-pr)+'" y2="'+(H-pb)+'" stroke="#E2E8F0" stroke-width="1"/>');
+    o.push('<text class="paychg sub" x="'+(pl-7)+'" y="'+(pt+4)+'" text-anchor="end">'+payShort(maxPos)+'</text>');
+    o.push('<text class="paychg sub" x="'+(pl-7)+'" y="'+(zeroY+4)+'" text-anchor="end">0</text>');
+    if(maxNeg > 0) o.push('<text class="paychg sub" x="'+(pl-7)+'" y="'+(H-pb+4)+'" text-anchor="end">-'+payShort(maxNeg)+'</text>');
+    data.forEach(function(d,i){
+      var cx = pl + gw*i + gw/2;
+      var sel = (d.m === payMonthKey());
+      if(sel) o.push('<rect x="'+(pl+gw*i+4)+'" y="'+(pt-10)+'" width="'+(gw-8)+'" height="'+(plotH+18)+'" rx="9" fill="#FFF7ED"/>');
+      var hR = plotH * (Math.max(0, d.rev) / span);
+      var hN = plotH * (Math.abs(d.net) / span);
+      var xR = cx - bw - 4, xN = cx + 4;
+      var yR = zeroY - hR - 5, yN = (d.net >= 0) ? (zeroY - hN - 5) : (zeroY + hN + 12);
+      if(d.rev > 0 && d.net !== 0 && Math.abs(yR - yN) < 14) yN = yR - 14;
+      o.push('<g data-act="paymonth" data-m="'+d.m+'" style="cursor:pointer">');
+      o.push('<title>'+monthLabel(d.m)+' · 매출 '+money(d.rev)+'원 · 순이익 '+money(d.net)+'원</title>');
+      /* 달 칸 전체를 누를 수 있게 투명한 판을 깔아 둔다(막대가 작아도 쉽게 눌리게) */
+      o.push('<rect x="'+(pl+gw*i+2)+'" y="'+(pt-12)+'" width="'+(gw-4)+'" height="'+(plotH+30)+'" fill="transparent"/>');
+      if(d.rev > 0) o.push('<rect x="'+xR+'" y="'+(zeroY-hR)+'" width="'+bw+'" height="'+Math.max(1,hR)+'" rx="3" fill="#EA580C" opacity="'+(sel?'1':'.55')+'"/>');
+      if(d.net !== 0) o.push('<rect x="'+xN+'" y="'+(d.net>=0 ? (zeroY-hN) : zeroY)+'" width="'+bw+'" height="'+Math.max(1,hN)+'" rx="3" fill="'+(d.net>=0?'#047857':'#B91C1C')+'" opacity="'+(sel?'1':'.6')+'"/>');
+      if(d.rev > 0) o.push('<text class="paychg" x="'+(xR+bw/2)+'" y="'+yR+'" text-anchor="middle">'+payShort(d.rev)+'</text>');
+      if(d.net !== 0 && d.net !== d.rev){
+        o.push('<text class="paychg" x="'+(xN+bw/2)+'" y="'+yN+'" text-anchor="middle">'+payShort(d.net)+'</text>');
+      }
+      o.push('<text class="paychg'+(sel?'':' sub')+'" x="'+cx+'" y="'+(H-16)+'" text-anchor="middle">'+(+String(d.m).slice(5))+'월</text>');
+      o.push('</g>');
+    });
+    o.push('</svg>');
+    var first = data.length ? data[0].m : '';
+    var last = data.length ? data[data.length-1].m : '';
+    var tbl = '<div class="payled" style="margin-top:10px"><table><thead><tr><th>월</th><th>배차</th><th style="text-align:right">매출 (원)</th><th style="text-align:right">당기순이익 (원)</th></tr></thead><tbody>'+
+      data.map(function(d){
+        return '<tr><td class="d">'+esc(monthLabel(d.m))+'</td><td class="d">'+d.trips+'건</td>'+
+          '<td class="n in">'+money(d.rev)+'</td>'+
+          '<td class="n '+(d.net<0?'out':'in')+'">'+(d.net<0?'-':'')+money(Math.abs(d.net))+'</td></tr>';
+      }).join('')+'</tbody></table></div>';
+    return '<div class="paychart">'+o.join('')+'<div class="lg"><i>월 매출</i><i class="p">순이익</i><i class="n">적자</i></div></div>'+
+      '<div class="payhint">'+monthLabel(first)+' ~ '+monthLabel(last)+' · 막대를 누르면 그 달 회계장부로 바로 넘어갑니다.</div>'+
+      tbl;
+  }
+  function payMsg(txt, bad){
+    var el = document.getElementById('payMsg');
+    if(!el) return;
+    el.textContent = txt || '';
+    el.className = 'paymsg' + (bad ? ' bad' : '');
+  }
+  function renderPay(){
+    if(ROLE === 'driver') return;
+    var box = document.getElementById('payModal');
+    if(!box) return;
+    var m = payMonthKey();
+    var o = payCalc(m, true);
+    payCache = o;
+    var mt = document.getElementById('payMonth');
+    if(mt) mt.textContent = monthLabel(m);
+    var sum = document.getElementById('paySum');
+    if(sum) sum.innerHTML = paySumHTML(o);
+    var live = document.getElementById('payLive');
+    if(live){
+      live.textContent = sync.ok ? '구글 시트 실시간' : '연결 끊김 · 이 기기 값';
+      live.className = 'paylive' + (sync.ok ? '' : ' bad');
+    }
+    var tabs = document.querySelectorAll('#payTabs .paytab');
+    for(var t=0;t<tabs.length;t++){
+      var on = tabs[t].dataset.tab === payTab;
+      tabs[t].classList.toggle('on', on);
+      tabs[t].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    var body = document.getElementById('payBody');
+    if(body){
+      if(payTab === 'people') body.innerHTML = payPeopleHTML(o);
+      else if(payTab === 'chart') body.innerHTML = payChartHTML();
+      else body.innerHTML = payFixedHTML(o) + '<div id="payLedger">' + payLedgerHTML(o) + '</div>';
+      body.scrollTop = 0;
+    }
+    var xls = document.getElementById('payXlsBtn');
+    if(xls) xls.style.display = payIsEditor() ? '' : 'none';
+  }
+  function payRefreshNumbers(){
+    var o = payCalc(payMonthKey(), true);
+    payCache = o;
+    var sum = document.getElementById('paySum');
+    if(sum) sum.innerHTML = paySumHTML(o);
+    if(payTab === 'people'){
+      o.groups.forEach(function(g,i){
+        var card = document.querySelector('.paycard[data-i="'+i+'"]');
+        if(!card) return;
+        var gEl = card.querySelector('[data-out="gross"]'), cEl = card.querySelector('[data-out="cut"]'), nEl = card.querySelector('[data-out="net"]');
+        if(gEl) gEl.textContent = money(g.gross)+'원';
+        if(cEl) cEl.textContent = (g.cut ? ('-'+money(g.cut)) : money(0))+'원';
+        if(nEl) nEl.textContent = money(g.net)+'원';
+      });
+    }
+    if(payTab === 'ledger'){
+      var holder = document.getElementById('payLedger');
+      if(holder) holder.innerHTML = payLedgerHTML(o);
+    }
+  }
+  function openPay(){
+    var box = document.getElementById('payModal');
+    if(!box || ROLE === 'driver') return;
+    payOpen = true;
+    payMonthKey();
+    payDraft = {}; payFixedDraft = null;
+    box.classList.add('open');
+    box.setAttribute('aria-hidden','false');
+    document.documentElement.classList.add('paymode');
+    payMsg('');
+    renderPay();
+    var x = box.querySelector('.payx');
+    if(x) setTimeout(function(){ try{ x.focus(); }catch(e){} }, 60);
+    try{ history.pushState({n3pay:1}, ''); payHist = true; }catch(e){ payHist = false; }
+    payReloadPending = true;
+    pull(true);
+  }
+  function closePay(fromPop){
+    if(!payOpen) return;
+    payOpen = false;
+    payDraft = {}; payFixedDraft = null;
+    var box = document.getElementById('payModal');
+    if(box){ box.classList.remove('open'); box.setAttribute('aria-hidden','true'); }
+    document.documentElement.classList.remove('paymode');
+    if(!fromPop && payHist){ payHist = false; try{ if(history.length>1) history.back(); }catch(e){} }
+  }
+  function payDraftAny(){
+    if(payFixedDraft != null) return true;
+    for(var k in payDraft){ if(Object.prototype.hasOwnProperty.call(payDraft,k)) return true; }
+    return false;
+  }
+
+  /* ── 저장 ── */
+  function payDrain(){
+    if(payBusy || !payQueue.length) return;
+    payBusy = true;
+    var row = payQueue.shift();
+    var key = (row.stops && row.stops[0]) ? row.stops[0].key : '';
+    apiCall({action:'add', payload:JSON.stringify({trip:row})}, function(err, d){
+      payBusy = false;
+      if(err || !d || d.ok !== true){
+        if(key && pay[key]){ pay[key].pending = true; paySaveLocal(); }
+        payMsg('일부 급여를 구글 장부에 올리지 못했습니다. 연결을 확인해 주세요.', true);
+      } else {
+        if(key && pay[key]){ pay[key].pending = false; paySaveLocal(); }
+        payMsg('구글 장부에 저장했습니다.', false);
+      }
+      if(payQueue.length){ payDrain(); return; }
+      if(payOpen) payReloadPending = true;
+      pull();
+    });
+  }
+  function payEnqueue(row){ payQueue.push(row); payDrain(); }
+  function payRecOf(g){
+    var r = payDraft[g.key] || pay[g.key] || null;
+    return payNorm({ key:g.key, name:(g.name || (r?r.name:'')), bus:(g.buses[0] || (r?r.bus:'')),
+      base:(r?r.base:0), perTrip:(r?r.perTrip:0), extra:(r?r.extra:0),
+      mode:(r?r.mode:'rate'), rate:(r?r.rate:PAY_RATE), deduct:(r?r.deduct:0), at:new Date().toISOString() });
+  }
+  function paySaveOne(i){
+    var g = (payCache && payCache.groups) ? payCache.groups[i] : null;
+    if(!g || !payIsEditor()) return;
+    var rec = payRecOf(g);
+    pay[rec.key] = rec;
+    delete payDraft[rec.key];
+    paySaveLocal();
+    toast((g.name||'급여')+' 기준을 저장했습니다.');
+    payMsg('구글 장부에 저장하는 중…');
+    payEnqueue(payWire(rec));
+    renderPay();
+  }
+  function paySaveAll(){
+    if(!payIsEditor()) return;
+    var groups = (payCache && payCache.groups) ? payCache.groups : [];
+    var n = 0;
+    groups.forEach(function(g){
+      /* 입력했거나 이미 저장된 기사만 올린다 — 손대지 않은 기사에 0원짜리 급여 행을 만들지 않는다 */
+      if(!payDraft[g.key] && !pay[g.key]) return;
+      var rec = payRecOf(g);
+      pay[rec.key] = rec;
+      delete payDraft[rec.key];
+      payEnqueue(payWire(rec));
+      n++;
+    });
+    if(!n){ toast('먼저 기사 급여를 입력해 주세요.'); return; }
+    paySaveLocal();
+    toast('기사 '+n+'명 급여 기준을 저장했습니다.');
+    payMsg('구글 장부에 저장하는 중…');
+    renderPay();
+  }
+  function paySaveFixed(){
+    if(!payIsEditor()) return;
+    var n = (payFixedDraft != null) ? payFixedDraft : payFixed;
+    payFixed = Math.max(0, payRound(n));
+    payFixedDraft = null;
+    paySaveLocal();
+    toast('이 달 고정비를 저장했습니다.');
+    payMsg('구글 장부에 저장하는 중…');
+    renderPay();
+    apiCall({action:'add', payload:JSON.stringify({trip:finWire(payFixed)})}, function(err, d){
+      if(err || !d || d.ok !== true){ payFixedPending = true; payMsg('이 기기에는 저장했습니다. 연결되면 다시 올립니다.', true); return; }
+      payFixedPending = false;
+      payMsg('구글 장부에 저장했습니다.', false);
+      if(payOpen) payReloadPending = true;
+      pull();
+    });
+  }
+
+  /* ── 급여·손익 엑셀 ── */
+  function buildPayBook(){
+    var m = payMonthKey(), o = payCalc(m, true);
+    var F = '#,##0';
+    var s1 = [
+      ['n3 버스 · 매출현황 · 회계장부 ('+monthLabel(m)+')'],
+      ['내려받은 시각 '+xlsxNow()+' · 구글 시트 「n3 버스 실시간 배차 장부」 기준 · 4대보험 기본 '+PAY_RATE+'% (국민연금 4.5 + 건강 3.545 + 장기요양 0.459 + 고용 0.9)'],
+      [],
+      ['계정과목','금액 (원)','비고'],
+      ['운송매출', o.revenue, '배차 운임 · 배차 '+o.trips.length+'건'],
+      ['급여·수당', o.payrollNet, '기사 실수령 합계 · 기사 '+o.groups.length+'명'],
+      ['보험료·공제', o.payrollCut, '4대보험 공제 합계 (급여·수당과 합치면 총지급 '+o.payrollGross+'원)'],
+      ['차량유지비', o.fuelCost, '주유 '+o.fuel.length+'건'],
+      ['고정관리비', o.fixed, '차량 할부·리스·보험·사무실 관리비'],
+      ['총 지출', o.expense, '급여·수당 + 보험료·공제 + 차량유지비 + 고정관리비'],
+      ['당기순이익', o.net, '운송매출 − 총 지출'],
+      [],
+      ['최근 6개월 매출·당기순이익'],
+      ['년-월','배차 건수','운송매출 (원)','당기순이익 (원)']
+    ];
+    payChartData().forEach(function(d){
+      var c = payCalc(d.m, false);
+      s1.push([d.m, c.trips.length, d.rev, d.net]);
+    });
+    var ws1 = XLSX.utils.aoa_to_sheet(s1);
+    ws1['!cols'] = [{wch:26},{wch:16},{wch:52},{wch:18}];
+    ws1['!merges'] = [{s:{r:0,c:0},e:{r:0,c:3}},{s:{r:1,c:0},e:{r:1,c:3}},{s:{r:12,c:0},e:{r:12,c:3}}];
+    [4,5,6,7,8,9,10].forEach(function(r){ xlsxSetZ(ws1, r, 1, F); });
+    for(var i=0;i<6;i++){ xlsxSetZ(ws1, 14+i, 3, F); }
+
+    var rows = payLedgerRows(o);
+    var s2 = [
+      ['n3 버스 · 회계장부 ('+monthLabel(m)+')'],
+      ['날짜 · 구분(수입/지출) · 계정과목 · 내역 · 금액 — 운송매출·급여·수당·보험료·공제·차량유지비·고정관리비를 그대로 옮겼습니다. '+xlsxNow()],
+      ['날짜','구분','계정과목','내역','금액 (원)']
+    ];
+    rows.forEach(function(r){ s2.push([r.d, r.kind, r.acct, r.label, r.amount]); });
+    s2.push([]);
+    s2.push(['','','총 수입 — 운송매출','', o.revenue]);
+    s2.push(['','','총 지출','급여·수당 '+o.payrollNet+' + 보험료·공제 '+o.payrollCut+' + 차량유지비 '+o.fuelCost+' + 고정관리비 '+o.fixed, -o.expense]);
+    s2.push(['','','당기순이익','', o.net]);
+    var ws2 = XLSX.utils.aoa_to_sheet(s2);
+    ws2['!cols'] = [{wch:12},{wch:8},{wch:14},{wch:58},{wch:16}];
+    ws2['!merges'] = [{s:{r:0,c:0},e:{r:0,c:4}},{s:{r:1,c:0},e:{r:1,c:4}}];
+    for(var j=3;j<s2.length;j++) xlsxSetZ(ws2, j, 4, '#,##0;[Red]-#,##0');
+
+    var s3 = [
+      ['n3 버스 · 기사별 급여 ('+monthLabel(m)+')'],
+      ['총 지급액 = 기본급 + (배차 건수 × 건당 수당) + 기타 추가수당 · 실수령액 = 총 지급액 − 4대보험 공제. '+xlsxNow()],
+      ['기사명','차량번호','배차 건수','운임 합계 (원)','기본급 (원)','건당 추가수당 (원)','건당 수당 합계 (원)','기타 추가수당 (원)','총 지급액 (원)','4대보험 방식','공제율 (%)','직접 차감 (원)','4대보험 공제액 (원)','실수령액 (원)']
+    ];
+    o.groups.forEach(function(g){
+      s3.push([g.name||'(이름 없음)', g.buses.join(' · '), g.count, g.fare, g.rec.base, g.rec.perTrip, g.addon, g.rec.extra, g.gross,
+        (g.rec.mode==='amount'?'직접 금액':'공제율'), (g.rec.mode==='amount'?'':g.rec.rate),
+        (g.rec.mode==='amount'?g.rec.deduct:''), g.cut, g.net]);
+    });
+    s3.push(['합계','', o.trips.length, o.revenue, '', '', '', '', o.payrollGross, '', '', '', o.payrollCut, o.payrollNet]);
+    var ws3 = XLSX.utils.aoa_to_sheet(s3);
+    ws3['!cols'] = [{wch:12},{wch:14},{wch:9},{wch:14},{wch:13},{wch:16},{wch:16},{wch:16},{wch:15},{wch:12},{wch:10},{wch:13},{wch:17},{wch:15}];
+    ws3['!merges'] = [{s:{r:0,c:0},e:{r:0,c:13}},{s:{r:1,c:0},e:{r:1,c:13}}];
+    for(var k=3;k<s3.length;k++){
+      [3,4,5,6,7,8,11,12,13].forEach(function(c){ xlsxSetZ(ws3, k, c, F); });
+      xlsxSetZ(ws3, k, 10, '0.000');
+    }
+
+    var wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws1, '손익 요약');
+    XLSX.utils.book_append_sheet(wb, ws2, '회계장부');
+    XLSX.utils.book_append_sheet(wb, ws3, '기사별 급여');
+    return { wb:wb, month:m, groups:o.groups.length };
+  }
+  function exportPay(){
+    if(!payIsEditor()) return;
+    payMsg('급여·손익 엑셀을 만드는 중…');
+    withXlsx(function(){
+      try{
+        var out = buildPayBook();
+        xlsxSave(out.wb, 'N3버스_급여손익_'+String(out.month).replace('-','')+'_'+xlsxStamp()+'.xlsx');
+        payMsg('✅ '+monthLabel(out.month)+' 회계장부·기사별 급여('+out.groups+'명)를 엑셀(.xlsx)로 내려받았습니다.');
+        toast('급여·손익 엑셀을 내려받았습니다.');
+      }catch(err){ payMsg('엑셀 파일을 만들지 못했습니다. ('+((err&&err.message)||'오류')+')', true); }
+    });
+  }
+
+  /* ── 단추·입력 처리 ── */
+  function payAction(act, el){
+    if(act === 'payopen'){ openPay(); return true; }
+    if(act === 'payclose'){ closePay(false); return true; }
+    if(act === 'payprev'){ payMonth = monthAdd(payMonthKey(), -1); payDraft = {}; payFixedDraft = null; payMsg(''); renderPay(); return true; }
+    if(act === 'paynext'){ payMonth = monthAdd(payMonthKey(), 1); payDraft = {}; payFixedDraft = null; payMsg(''); renderPay(); return true; }
+    if(act === 'paynow'){ payMonth = monthKeyOf(todayISO()); payDraft = {}; payFixedDraft = null; payMsg(''); renderPay(); return true; }
+    if(act === 'payrefresh'){ payReloadPending = true; payDraft = {}; payFixedDraft = null; payMsg('구글 장부에서 다시 받아 오는 중…'); pull(true); return true; }
+    if(act === 'paytab'){
+      payTab = (el.dataset.tab === 'people' || el.dataset.tab === 'chart') ? el.dataset.tab : 'ledger';
+      payMsg(''); renderPay(); return true;
+    }
+    if(act === 'paymonth'){
+      var m = String(el.dataset.m||'');
+      if(/^\d{4}-\d{2}$/.test(m)){ payMonth = m; payTab = 'ledger'; payDraft = {}; payFixedDraft = null; payMsg(''); renderPay(); }
+      return true;
+    }
+    if(act === 'paysave'){ paySaveOne(Number(el.dataset.i)); return true; }
+    if(act === 'paysaveall'){ paySaveAll(); return true; }
+    if(act === 'payfixedsave'){ paySaveFixed(); return true; }
+    if(act === 'payxlsx'){ exportPay(); return true; }
+    return false;
+  }
+  function payInput(el){
+    var f = el.dataset.payf;
+    if(f === 'fixed'){
+      var raw = String(el.value||'').replace(/[^0-9]/g,'');
+      if(raw !== el.value) el.value = raw;
+      payFixedDraft = raw === '' ? 0 : payRound(raw);
+      payRefreshNumbers();
+      return;
+    }
+    var g = (payCache && payCache.groups) ? payCache.groups[Number(el.dataset.i)] : null;
+    if(!g) return;
+    var d = payDraftFor(g.key);
+    if(f === 'rate'){
+      var rr = String(el.value||'').replace(/[^0-9.]/g,'').replace(/(\..*)\./g,'$1');
+      if(rr !== el.value) el.value = rr;
+      d.rate = payRateNum(rr);
+    } else if(f === 'deduct'){
+      var dd = String(el.value||'').replace(/[^0-9]/g,'');
+      if(dd !== el.value) el.value = dd;
+      d.deduct = payRound(dd);
+    } else if(f === 'base' || f === 'perTrip' || f === 'extra'){
+      var nn = String(el.value||'').replace(/[^0-9]/g,'');
+      if(nn !== el.value) el.value = nn;
+      d[f] = payRound(nn);
+    } else {
+      return;
+    }
+    payRefreshNumbers();
+  }
+  function payModeChange(el){
+    var g = (payCache && payCache.groups) ? payCache.groups[Number(el.dataset.i)] : null;
+    if(!g) return;
+    var d = payDraftFor(g.key);
+    d.mode = (el.value === 'amount') ? 'amount' : 'rate';
+    renderPay();
+  }
+
   /* ══════════ 실시간 날씨 (Open-Meteo · API 키 없음) ══════════
      기사님 폰에서는 GPS 권한이 이미 허용돼 있으면 현재 위치 기준,
      아니면 바로 오산 기준으로 보여 준다. 15분마다 자동 갱신, 누르면 새로고침. */
@@ -4989,6 +5726,8 @@
     var el = e.target.closest ? e.target.closest('[data-act]') : null;
     if(!el) return;
     var act = el.dataset.act;
+    /* 📊 매출현황·회계장부·급여는 한곳에서 처리한다 */
+    if(act && act.indexOf('pay') === 0){ if(payAction(act, el)) return; }
 
     if(act==='view'){
       applyView(el.dataset.setview, true);
@@ -5223,6 +5962,8 @@
   document.addEventListener('change', function(e){
     var el = e.target;
     if(!el) return;
+    /* 📊 매출현황 — 4대보험 공제 방식(% ↔ 원) */
+    if(el.dataset && el.dataset.payf === 'mode'){ payModeChange(el); return; }
     /* 배차 선택 체크박스 · 전체 선택 */
     if(el.dataset && el.dataset.selall){
       selAll(!!el.checked);
@@ -5296,6 +6037,8 @@
   });
 
   document.addEventListener('input', function(e){
+    /* 📊 매출현황 — 급여·고정비 입력칸 */
+    if(e.target && e.target.dataset && e.target.dataset.payf){ payInput(e.target); return; }
     if(e.target.id==='fuelOdo' || e.target.id==='fuelL' || e.target.id==='fuelUnit'){
       var raw = String(e.target.value);
       var clean = (e.target.id==='fuelL')
@@ -5343,7 +6086,8 @@
 
   document.addEventListener('keydown', function(e){
     if(e.key==='Escape'){
-      if(monthOpen) closeMonth(false);
+      if(payOpen) closePay(false);
+      else if(monthOpen) closeMonth(false);
       else if(fuelOpen) closeFuel(false);
       else if(fleetOpen) closeFleet(false);
       else closeSheet();
@@ -5351,6 +6095,7 @@
   });
 
   window.addEventListener('popstate', function(){
+    if(payOpen){ payHist = false; closePay(true); return; }
     if(monthOpen){ monthHist = false; closeMonth(true); return; }
     if(fuelOpen){ fuelHist = false; closeFuel(true); return; }
     if(fleetOpen){ fleetHist = false; closeFleet(true); }
@@ -5364,6 +6109,7 @@
   fuelLoad();
   fleetLoad();
   corpLoad();
+  payLoadLocal();
   paintCorp();
   wxLoadCache();
   autoView();
