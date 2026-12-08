@@ -1129,7 +1129,7 @@
 </head>
 <body>
 
-<div class="notice">구글 시트 공용 장부와 실시간으로 연결됩니다. 8초마다 자동으로 새로고침되고, 바꾸면 바로 저장됩니다.</div>
+<div class="notice">구글 시트 공용 장부와 실시간으로 연결됩니다. 10초마다 자동으로 새로고침되고, 폰을 다시 열면 바로 반영되며, 바꾸면 바로 저장됩니다.</div>
 <div class="copybar" role="contentinfo">© N3 · 상표출원 제40-2026-0263428호 · 무단 복제·배포 금지</div>
 
 <header class="top">
@@ -1427,7 +1427,7 @@
 
   /* ══════════ 실시간 연동 (구글 시트 공용 장부 · 앱스 스크립트 웹 앱) ══════════ */
   var API_URL = 'https://script.google.com/macros/s/AKfycbyVVs4AfKa3LYHDa8iKUjbfahRlsAuzTL0NnUObq36vFwfdRI4RN8CAXNQOkNeHFBQg_Q/exec';
-  var POLL_MS = 8000;   /* 평소 8초마다 — 폰을 다시 열면(복귀·focus) 기다리지 않고 바로 한 번 */
+  var POLL_MS = 10000;   /* 평소 10초마다 — 폰을 다시 열면(복귀·focus) 기다리지 않고 바로 한 번 */
   var sync = { ok:false, at:null, err:'', busy:false, busyAt:0, pending:0, seq:0, fails:0, lastWriteAt:0 };
 
   /* ══════════ 날짜·숫자 도우미 ══════════ */
