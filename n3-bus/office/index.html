@@ -252,6 +252,9 @@
   .fixgo{margin-top:9px;width:100%;background:#1D4ED8;border-color:#1D4ED8;color:#fff}
   .fixgo:hover{background:#1E40AF;border-color:#1E40AF}
   .fixgo[disabled]{opacity:.6;cursor:progress;background:#2563EB;border-color:#2563EB}
+  /* ↻ 고정배차 영역과 아래 일반 입력(경로·출발지…) 사이를 확실히 나누는 굵은 선 */
+  .fixdivide{height:0;border:0;border-top:3px solid #1E3A8A;margin:14px 0 15px;border-radius:3px;
+             box-shadow:0 2px 0 -1px rgba(30,58,138,.18)}
 
   /* 상황판 */
   .board{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--ink);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;min-width:0}
@@ -980,6 +983,9 @@
   .alertbar .abmsg{flex:1 1 auto;min-width:0}
   .alertbar .abmsg b{font-weight:900;margin-right:6px}
   .alertbar .abmsg span{font-weight:700;color:#FEE2E2;margin-right:12px;white-space:nowrap}
+  .alertbar .abmsg span.abitem{white-space:normal}
+  .alertbar .abmsg a.abtel{color:#fff;font-weight:900;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+  .alertbar .abmsg span.abnotel{color:#FECACA;font-weight:700}
   .alertbar .abbtn{flex:0 0 auto;border:0;border-radius:9px;background:#fff;color:#991B1B;font-weight:900;font-size:.75rem;padding:7px 11px;cursor:pointer;white-space:nowrap}
   .alertbar .abbtn.off{background:rgba(255,255,255,.2);color:#fff}
   html[data-view="driver"] .alertbar{display:none}
@@ -1002,6 +1008,15 @@
   .alrow .route{margin-top:4px;font-size:.6875rem;font-weight:700;color:#64748B;line-height:1.45}
   .alrow .acts{margin-top:7px;display:flex;gap:6px}
   .alrow .acts button{border:1px solid #FCA5A5;background:#fff;color:#991B1B;border-radius:8px;font-weight:800;font-size:.6875rem;padding:5px 9px;cursor:pointer}
+  /* 📞 기사님 연락처 — 누르면 바로 전화(tel:) */
+  .alrow .telrow{margin-top:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .drvtel{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:.8125rem;line-height:1.2;
+          color:#1D4ED8;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:9px;padding:6px 10px;text-decoration:none}
+  .drvtel > span{font-size:.9375rem;line-height:1}
+  .drvtel:hover{background:#DBEAFE;border-color:#93C5FD}
+  .drvtel:active{transform:translateY(1px)}
+  .drvtel.big{font-size:.9375rem;padding:8px 12px}
+  .drvtel.none{color:#94A3B8;background:#F8FAFC;border-color:#E2E8F0;font-weight:800;font-size:.75rem;padding:5px 9px}
   .alempty{padding:24px 8px;text-align:center;font-weight:800;color:#64748B;line-height:1.6}
   .alfoot{margin-top:6px;font-size:.6875rem;color:var(--faint);font-weight:700;text-align:center;line-height:1.5}
   /* KPI 카드(사고·고장) 단추 · 7개 카드 배치 */
@@ -1110,6 +1125,19 @@
   .mbfleet{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 9px}
   html[data-view="pc"] .mbfleet{display:none}
   html[data-view="driver"] .mbfleet,html[data-view="driver"] .fleetopen{display:none !important}
+
+  /* ─────── ↻ 고정배차 현황 — 관리자 폰(/admin/)·폰 화면용 단추 + 건수 배지 ─────── */
+  .mbfix{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 9px}
+  html[data-view="pc"] .mbfix{display:none}
+  html[data-view="driver"] .mbfix{display:none !important}
+  .fixmb{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:9px;
+          border:1px solid #BFDBFE;background:#F7FAFF;color:#1E3A8A;font-size:.8125rem;font-weight:900;
+          letter-spacing:-.01em;white-space:nowrap;box-shadow:var(--sh)}
+  .fixmb > span{font-size:.9375rem;line-height:1}
+  .fixmb:hover{background:#EFF6FF;border-color:#93C5FD}
+  .fixmb:active{transform:translateY(1px)}
+  .fixmb .fixcount{font-size:.6875rem;font-weight:900;padding:2px 8px;border-radius:999px;background:#E2E8F0;
+                   border:1px solid #CBD5E1;color:#64748B;font-variant-numeric:tabular-nums;letter-spacing:0}
 
   html.fleetmode body{overflow:hidden}
   .flt{position:fixed;inset:0;z-index:88;display:none;align-items:center;justify-content:center;padding:14px}
@@ -1726,7 +1754,7 @@
       <button type="button" class="dlbtn fix" data-act="fixopen" aria-haspopup="dialog" aria-controls="fixModal" title="↻ 고정배차(통근·셔틀) 진행 상황만 모아 봅니다">
         <span class="dlico" aria-hidden="true">↻</span>
         <span class="dltxt"><b>↻ 고정배차 현황</b><i>통근·셔틀만 · 누르면 상황 창</i></span>
-        <span class="dltag fxn" id="fixBtnCount" aria-hidden="true">0</span>
+        <span class="dltag fxn" id="fixBtnCount" data-fixcount aria-hidden="true">0</span>
       </button>
       <button type="button" class="dlbtn cons" data-act="xlconsult">
         <span class="dlico" aria-hidden="true">📋</span>
@@ -1800,6 +1828,13 @@
     <button type="button" data-act="date" data-delta="1" aria-label="다음 날">›</button>
   </div>
   <section class="mbkpis" id="mbKpis" aria-label="배차 현황 요약"></section>
+  <!-- ↻ 고정배차 현황 — 관리자 폰(/admin/)·폰 화면에서도 연다(기사님 화면에는 나오지 않음) -->
+  <div class="mbfix">
+    <button type="button" class="fixmb" data-act="fixopen" aria-haspopup="dialog" aria-controls="fixModal" title="↻ 고정배차(통근·셔틀) 진행 상황만 모아 봅니다">
+      <span aria-hidden="true">↻</span> 고정배차 현황
+      <b class="fixcount" data-fixcount aria-hidden="true">0</b>
+    </button>
+  </div>
   <div class="mbnote" id="mbNote"></div>
   <div class="mbfleet">
     <button type="button" class="fleetopen lt" data-act="fleetopen" aria-haspopup="dialog" aria-controls="fleetModal"><span aria-hidden="true">🚌</span> 회사·차량 입력</button>
@@ -2775,6 +2810,32 @@
       '<span aria-hidden="true">☎</span> 인솔자 '+(leader ? esc(leader)+' · ' : '')+esc(telShow(t.customerPhone))+'</a>';
   }
 
+  /* ══════════ 📞 그 배차의 기사님 연락처 — 사고·고장 알림에 함께 보여 준다 ══════════
+     출처는 사무실·관리자 「🚌 기사·차량 입력 → 기사등록」에 넣은 전화번호(fleet[].tel) 하나뿐이다.
+     ① 차량번호 뒤 4자리로 찾고 ② 없으면 기사님 이름으로 찾는다. 둘 다 없으면 빈 값. */
+  function driverTelOf(t){
+    if(!t) return '';
+    var rec = null;
+    try{ rec = fleetMatch(t.busNo); }catch(e){ rec = null; }
+    if(rec && telShow(rec.tel)) return String(rec.tel);
+    var name = String(t.driver||'').trim();
+    if(name){
+      for(var i=0;i<fleet.length;i++){
+        var r = fleet[i];
+        if(r && telShow(r.tel) && String(r.driver||'').trim() === name) return String(r.tel);
+      }
+    }
+    return '';
+  }
+  /* 번호가 있으면 누르면 바로 걸리는 tel: 단추, 없으면 '연락처 미등록' */
+  function drvTelHTML(t, big){
+    var tel = driverTelOf(t);
+    var who = esc(String(t && t.driver || '').trim() || '기사');
+    if(!tel) return '<span class="drvtel none">연락처 미등록 · 기사등록에서 넣어 주세요</span>';
+    return '<a class="drvtel'+(big?' big':'')+'" href="'+telHref(tel)+'" aria-label="'+who+' 기사님께 전화 걸기">'+
+      '<span aria-hidden="true">📞</span> '+who+' 기사님 '+esc(telShow(tel))+'</a>';
+  }
+
   /* ══════════ 기사님 위치 ══════════ */
   function geoAt(t){
     var g = t && t.geo;
@@ -3292,7 +3353,11 @@
     var head = (na && nb) ? '🚨 사고·고장 발생' : (na ? '🚨 사고 발생' : '🔧 고장 발생');
     var cnt = (na && nb) ? ('사고 '+na+' · 고장 '+nb+'') : (list.length+'대');
     var shows = list.slice(0,2).map(function(x){
-      return '<span>'+esc(x.a.label)+' · '+esc(x.t.busNo||'차량 미정')+(x.t.driver?(' '+esc(x.t.driver)+' 기사님'):'')+' · '+esc(x.a.where)+'</span>';
+      var tel = driverTelOf(x.t);
+      return '<span class="abitem">'+esc(x.a.label)+' · '+esc(x.t.busNo||'차량 미정')+(x.t.driver?(' '+esc(x.t.driver)+' 기사님'):'')+
+        (tel ? (' <a class="abtel" href="'+telHref(tel)+'" title="'+esc(x.t.driver||'기사')+' 기사님께 전화">📞 '+esc(telShow(tel))+'</a>')
+             : '<span class="abnotel"> · 연락처 미등록</span>')+
+        ' · '+esc(x.a.where)+'</span>';
     }).join('');
     msg.innerHTML = '<b>'+head+'</b>'+cnt+shows+(list.length>2?('<span>외 '+(list.length-2)+'대</span>'):'');
     var acked = (sirenAck === sirenSig());
@@ -3343,12 +3408,13 @@
         '<div class="hd"><b class="bus">'+esc(t.busNo||'차량 미정')+'</b>'+
           '<span class="who">'+esc(t.driver||'기사님 미지정')+' 기사님</span>'+
           '<span class="hm">'+(a.hm ? (esc(a.hm)+' 신고') : '')+'</span></div>'+
+        '<div class="telrow">'+drvTelHTML(t, true)+'</div>'+
         '<div class="loc">'+icon+' '+label+' 위치 · '+
           (map ? ('<a href="'+map+'" target="_blank" rel="noopener" title="카카오맵에서 위치 열기">'+esc(a.where)+'</a>') : esc(a.where))+'</div>'+
         '<div class="route">노선 · '+esc(route)+(t.time ? (' · 출발 '+esc(t.time)) : '')+'</div>'+
         (canClear ? ('<div class="acts"><button type="button" data-act="alert" data-id="'+esc(t.id)+'" data-type="'+type+'">'+label+' 신고 해제</button></div>') : '')+
       '</div>';
-    }).join('')+'<div class="alfoot">위치가 GPS로 안 오면 배차 노선(출발지 → 도착지)으로 보입니다. 위치를 누르면 카카오맵이 열립니다.</div>';
+    }).join('')+'<div class="alfoot">위치가 GPS로 안 오면 배차 노선(출발지 → 도착지)으로 보입니다. 위치를 누르면 카카오맵이 열립니다.<br>📞 기사님 연락처는 사무실·관리자 「🚌 회사·차량 입력 → 기사등록」에 넣은 번호이고, 누르면 바로 전화가 걸립니다.</div>';
   }
 
   /* ══════════ ↻ 고정배차 현황 — 통근·셔틀 고정배차만 모아 보는 전용 창 ══════════
@@ -3370,16 +3436,19 @@
       return String(a.date+''+(a.time||'')).localeCompare(String(b.date+''+(b.time||'')));
     });
   }
-  /* 엑셀 자료실 단추의 건수 — 지금 보고 있는 날짜의 고정배차 수 */
+  /* 엑셀 자료실 단추 · 관리자 폰 단추의 건수 — 지금 보고 있는 날짜의 고정배차 수 */
   function paintFixBtn(){
-    var b = document.getElementById('fixBtnCount');
-    if(!b) return;
     var n = 0;
     trips.forEach(function(t){ if(String(t.date||'')===selectedDate && isFixedTrip(t)) n++; });
-    b.textContent = n;
-    b.style.background = n ? '#1D4ED8' : '#E2E8F0';
-    b.style.borderColor = n ? '#1D4ED8' : '#CBD5E1';
-    b.style.color = n ? '#FFFFFF' : '#64748B';
+    var bs = document.querySelectorAll('[data-fixcount]');
+    for(var i=0;i<bs.length;i++){
+      var b = bs[i];
+      if(!b) continue;
+      b.textContent = n;
+      b.style.background = n ? '#1D4ED8' : '#E2E8F0';
+      b.style.borderColor = n ? '#1D4ED8' : '#CBD5E1';
+      b.style.color = n ? '#FFFFFF' : '#64748B';
+    }
   }
   /* 출근 / 퇴근 / 대기 — 고정배차 현황은 세 가지로만 보여 준다(2026-12-08 지시).
      기사 폰의 「탑승지 출발」 이후 어느 단계든 = 출근, 「운행종료」 = 퇴근, 아직 안 누름 = 대기. */
@@ -6871,6 +6940,7 @@
         '<label class="f"><span>출발시각 <em>24시간 · 예: 18:10</em></span><input type="text" name="time" value="'+esc(t.time||defaultTime())+'" placeholder="18:10" inputmode="numeric" maxlength="5" autocomplete="off" required></label>'+
       '</div>'+
       (prefix === 'pc' && !isEdit ? fixedBlockHTML(t) : '')+
+      (prefix === 'pc' && !isEdit ? '<div class="fixdivide" role="separator" aria-hidden="true"></div>' : '')+
       '<div class="f"><span>경로 <em class="vsum">출발지 · 경유지 '+vias.length+'곳 · 도착지 · 회차지(선택)</em></span>'+
         '<div class="rpts">'+
           '<div class="rpt"><span class="tag s">출발지</span><input type="text" class="rt-name" name="origin" value="'+esc(origin)+'" placeholder="예: 오산역 광장" autocomplete="off"></div>'+
