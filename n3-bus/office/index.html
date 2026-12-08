@@ -1197,13 +1197,13 @@
 
   .paysum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px 12px 0}
   /* 색 구분 — 🟦 자동 계산·연동 / 🟨 직접 입력(수작업) */
-  .paylegend{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 0}
-  .paylegend .lg{display:inline-flex;align-items:center;gap:5px;font-size:.6875rem;font-weight:800;border-radius:999px;padding:3px 9px;border:1px solid;white-space:nowrap}
-  .paylegend .lg i{display:inline-block;width:12px;height:12px;border-radius:3px}
-  .paylegend .lg.auto{background:#FEFCE8;border-color:#FCD34D;color:#92400E}
-  .paylegend .lg.auto i{background:#FEFCE8;border:1.5px solid #FCD34D}
+  .paylegend{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:10px 12px 2px}
+  .paylegend .lg{display:inline-flex;align-items:center;gap:7px;font-size:.9375rem;font-weight:800;border-radius:999px;padding:8px 18px;border:1.5px solid;white-space:nowrap;letter-spacing:-.02em}
+  .paylegend .lg i{display:inline-block;width:16px;height:16px;border-radius:4px}
+  .paylegend .lg.auto{background:#FEFCE8;border-color:#FACC15;color:#92400E}
+  .paylegend .lg.auto i{background:#FEFCE8;border:2px solid #FACC15}
   .paylegend .lg.man{background:#FEF2F2;border-color:#FCA5A5;color:#991B1B}
-  .paylegend .lg.man i{background:#FEF2F2;border:1.5px solid #FCA5A5}
+  .paylegend .lg.man i{background:#FEF2F2;border:2px solid #FCA5A5}
   .payk{position:relative;overflow:hidden;background:#FEFCE8;border:1px solid #FCD34D;border-radius:12px;padding:8px 10px 8px 12px;box-shadow:var(--sh)}
   .payk i{display:block;font-style:normal;font-size:.6875rem;font-weight:800;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .payk b{display:block;margin-top:2px;font-size:1.0625rem;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
