@@ -1201,7 +1201,7 @@
           <span class="bhint">행을 누르면 왼쪽에서 수정합니다</span>
           <div class="bulkbar" id="pcBulk"></div>
         </div>
-        <div class="drvrow" id="pcDrivers" aria-label="기사별 배차 빠른 선택"></div>
+        <div class="drvrow" id="pcDrivers" aria-label="기사명 배차 빠른 선택"></div>
         <div class="alertstrip" id="pcAlerts"></div>
       </div>
 
@@ -1243,7 +1243,7 @@
     <button type="button" class="fleetopen lt" data-act="fleetopen" aria-haspopup="dialog" aria-controls="fleetModal"><span aria-hidden="true">🚌</span> 기사·차량 관리</button>
   </div>
   <div class="mbchips" id="mbChips"></div>
-  <div class="drvrow" id="mbDrivers" aria-label="기사별 배차 빠른 선택"></div>
+  <div class="drvrow" id="mbDrivers" aria-label="기사명 배차 빠른 선택"></div>
   <div class="drvrow" style="justify-content:flex-end"><div class="bulkbar" id="mbBulk"></div></div>
   <div id="mbList"></div>
   <button type="button" class="fab" data-act="openadd">＋ 배차 추가</button>
@@ -2155,7 +2155,7 @@
     var list = driverRosterOfDay(selectedDate), i, has = false;
     if(!list.length) return '';
     for(i=0;i<list.length;i++){ if(list[i].key === driverFilter){ has = true; break; } }
-    var h = '<span class="drvlb">기사별</span>'+
+    var h = '<span class="drvlb">기사명</span>'+
       '<button type="button" class="drvchip'+(!driverFilter?' on':'')+'" data-act="drvfilter" data-key="" aria-pressed="'+(!driverFilter)+'">전체</button>';
     if(driverFilter && !has){
       h += '<button type="button" class="drvchip on" data-act="drvfilter" data-key="'+esc(driverFilter)+'" aria-pressed="true">'+esc(driverLabelOf(driverFilter))+'</button>';
