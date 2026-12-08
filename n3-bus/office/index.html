@@ -1427,8 +1427,8 @@
 
   /* ══════════ 실시간 연동 (구글 시트 공용 장부 · 앱스 스크립트 웹 앱) ══════════ */
   var API_URL = 'https://script.google.com/macros/s/AKfycbyVVs4AfKa3LYHDa8iKUjbfahRlsAuzTL0NnUObq36vFwfdRI4RN8CAXNQOkNeHFBQg_Q/exec';
-  var POLL_MS = 10000;
-  var sync = { ok:false, at:null, err:'', busy:false, pending:0, seq:0 };
+  var POLL_MS = 5000;   /* 사무실에서 배차하고 몇 초 안에 관리자 폰 관제에 뜨도록 5초마다 */
+  var sync = { ok:false, at:null, err:'', busy:false, busyAt:0, pending:0, seq:0 };
 
   /* ══════════ 날짜·숫자 도우미 ══════════ */
   var WD = ['일','월','화','수','목','금','토'];
@@ -1910,8 +1910,9 @@
   function pull(manual){
     /* 방금 누른 변경이 아직 시트에 닿기 전(저장 중)이면 자동 새로고침을 잠긴다.
        안 그러면 방금 끈 버튼이 저장 전 예전 상태로 잠깐 되살아나 보인다. */
+    if(sync.busy && sync.busyAt && (Date.now() - sync.busyAt) > 20000) sync.busy = false;
     if(sync.busy || (sync.pending>0 && !manual)) return;
-    sync.busy = true;
+    sync.busy = true; sync.busyAt = Date.now();
     apiCall({action:'list'}, function(err, d){
       sync.busy = false;
       if(err || !d || d.ok !== true){
@@ -4934,6 +4935,7 @@
 
   /* ══════════ 전체 그리기 ══════════ */
   function renderAll(){
+    paintCorp();
     renderKpis();
     renderMobileKpis();
     renderDates();
@@ -4944,7 +4946,9 @@
     renderMobile();
     renderDriver();
     if(monthOpen) renderMonth();
-    renderFuel();
+    /* 주유일보를 쓰고 있는 중이면 다시 그리지 않는다 — 5초마다 새로 받는 사이에
+       입력하던 주유량·단가가 날아가면 안 된다. 모달을 열 때 openFuel 이 직접 그린다. */
+    if(!fuelOpen) renderFuel();
     if(fleetOpen){ if(fleetTab==='driver') renderFleet(); else if(fleetTab!=='corp') renderFleetList(); }
     tick();
   }
@@ -5345,7 +5349,18 @@
   setInterval(function(){ if(document.visibilityState !== 'hidden') pull(); }, POLL_MS);
   wxLoad();
   setInterval(function(){ if(document.visibilityState !== 'hidden') wxLoad(); }, WX_MS);
-  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible'){ pull(); if(geo.tripId) pushGeo(); if(!WX.at || (Date.now()-WX.at.getTime())>WX_MS) wxLoad(); } });
+  /* 폰에서 앱·탭을 다시 열었을 때 — 기다리지 않고 바로 한 번 받아 온다.
+     입력 중인 폼(시트·배차입력 칸·기사등록 칸)은 다시 그리기에 손대지 않으므로
+     입력값이 날아가거나 커서가 튀지 않는다. */
+  function pullNow(){
+    if(document.visibilityState === 'hidden') return;
+    pull();
+    if(geo.tripId) pushGeo();
+    if(!WX.at || (Date.now()-WX.at.getTime())>WX_MS) wxLoad();
+  }
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') pullNow(); });
+  window.addEventListener('focus', pullNow);
+  window.addEventListener('pageshow', function(e){ if(e && e.persisted) pullNow(); });
   window.addEventListener('online', function(){ pull(true); });
   window.addEventListener('hashchange', autoView);
 })();
