@@ -1649,6 +1649,10 @@
   .stimes .tb{display:inline-flex;align-items:center;gap:3px;background:#F1F5F9;border:1px solid #E2E8F0;
     border-radius:999px;padding:1px 7px;white-space:nowrap}
   .stimes .tb i{font-style:normal;font-size:.625rem;font-weight:800;color:#64748B;letter-spacing:-.02em}
+  .timesview{margin:2px 0 12px;padding:9px 11px;border:1px solid #E2E8F0;border-radius:10px;background:#F8FAFC}
+  .timesview>span{display:block;font-size:.75rem;font-weight:800;color:#475569;margin-bottom:2px}
+  .timesview>span em{font-style:normal;font-weight:700;color:#94A3B8;font-size:.6875rem}
+  .timesview .stimes{margin-top:4px}
   .dvstage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15;padding:5px 6px}
   .dvstage .dvt{font-style:normal;font-size:.75rem;font-weight:900;letter-spacing:.01em;
     font-variant-numeric:tabular-nums;opacity:.92}
@@ -7985,6 +7989,8 @@
         '<label class="f"><span>날짜</span><input type="date" name="date" value="'+esc(t.date||todayISO())+'" required></label>'+
         '<label class="f"><span>출발시각 <em>24시간 · 예: 18:10</em></span><input type="text" name="time" value="'+esc(t.time||defaultTime())+'" placeholder="18:10" inputmode="numeric" maxlength="5" autocomplete="off" required></label>'+
       '</div>'+
+      /* 배차 상세 — 기사님이 누른 단계 시각을 수정 화면에서도 그대로 보여 준다(읽기 전용) */
+      (isEdit && timesHTML(t) ? '<div class="timesview"><span>단계별 누른 시각 <em>기사님 폰에서 누른 시각 · 고칠 수 없습니다</em></span>'+timesHTML(t)+'</div>' : '')+
       (prefix === 'pc' && !isEdit ? fixedBlockHTML(t) : '')+
       (prefix === 'pc' && !isEdit ? '<div class="fixdivide" role="separator" aria-hidden="true"></div>' : '')+
       '<div class="f"><span>경로 <em class="vsum">출발지 · 경유지 '+vias.length+'곳 · 도착지 · 회차지(선택)</em></span>'+
