@@ -8375,9 +8375,16 @@
           kk = ST_TIME_KEYS[si-1];
           if(tm[kk]) delete tm[kk];
         }
-        for(si=1; si<=toStep; si++){
-          kk = ST_TIME_KEYS[si-1];
+        if(isFixedTrip(t)){
+          /* ↻ 고정배차는 「탑승지 출발(출근)」과 「운행종료(퇴근)」만 누를 수 있다.
+             안 쓰는 탑승중·운행중·도착 칸을 퇴근 시각으로 채우면 오해를 부른다 — 누른 것만 남긴다. */
+          kk = ST_TIME_KEYS[toStep-1];
           if(!tm[kk]) tm[kk] = now;
+        } else {
+          for(si=1; si<=toStep; si++){
+            kk = ST_TIME_KEYS[si-1];
+            if(!tm[kk]) tm[kk] = now;
+          }
         }
       }
     }
