@@ -3956,15 +3956,19 @@
       order.push(k);
     });
     var today = todayISO();
+    var nowD = new Date(), nowMin = nowD.getHours()*60 + nowD.getMinutes();
     var rows = order.map(function(k){
       var o = map[k];
       var rec = attFind(o.d, o.driver, o.bus);
       var st = attState(rec);
-      var state = (st === 'on') ? 'in' : (st === 'off' ? 'out' : ((o.d > today) ? 'plan' : 'miss'));
       var plan = o.times.slice().sort()[0] || '';
+      var planMin = plan ? (parseInt(plan.slice(0,2),10)*60 + parseInt(plan.slice(3,5)||'0',10)) : 0;
+      /* 오늘인데 아직 출발시각 전이면 '미출근'이 아니라 '예정'으로 둔다 */
+      var future = (o.d > today) || (o.d === today && planMin && nowMin < planMin);
+      var state = (st === 'on') ? 'in' : (st === 'off' ? 'out' : (future ? 'plan' : 'miss'));
       var late = false, mins = null;
       if(rec && rec.in && plan){
-        var pm = parseInt(plan.slice(0,2),10)*60 + parseInt(plan.slice(3,5)||'0',10);
+        var pm = planMin;
         var im = attMins(rec.in);
         if(im != null && pm && im > pm) late = true;
       }
