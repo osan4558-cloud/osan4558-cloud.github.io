@@ -385,6 +385,108 @@
   html[data-view="mobile"] table.fxtbl td{padding:9px 5px}
   html[data-view="mobile"] .fxfoot{padding:0 4px}
 
+  /* ─────── 📋 고정배차 출근일지 — 엑셀 자료실 단추 · 근태 모달 · 운행일보 인쇄 ───────
+     2026-12-09 지시: 기사님이 고정배차에서 「운행시작(출근)」·「운행종료(퇴근)」를 누른 시각을
+     기사·날짜별로 모아 사무실에서 근태를 관리하고, 버스운송관리공단에 낼 운행일보로 바로 인쇄한다. */
+  .dlbtn.att{min-width:232px;border-color:#BBF7D0;background:#F7FEF9}
+  .dlbtn.att:hover{border-color:#86EFAC;box-shadow:0 6px 16px -12px rgba(21,128,61,.7)}
+  .dlbtn.att .dlico{background:#DCFCE7;color:#15803D;font-size:1.0625rem}
+  .atpanel{position:fixed;inset:0;z-index:185;display:none}
+  .atpanel.open{display:block}
+  .atbk{position:absolute;inset:0;background:rgba(15,23,42,.55)}
+  .atcard{position:relative;margin:4vh auto 0;width:min(1000px,96vw);max-height:90vh;background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(15,23,42,.35);display:flex;flex-direction:column;overflow:hidden}
+  .athead{display:flex;align-items:center;gap:8px;padding:11px 14px;background:#F0FDF4;border-bottom:1px solid #BBF7D0;flex-wrap:wrap}
+  .athead h2{margin:0;font-size:1rem;font-weight:900;color:#14532D;display:flex;align-items:center;gap:7px;white-space:nowrap}
+  .atnav{margin-left:auto;display:flex;align-items:center;gap:3px;background:#fff;border:1px solid #BBF7D0;border-radius:10px;padding:2px}
+  .atnav .atarw{width:28px;height:28px;border-radius:8px;font-size:1.125rem;line-height:1;color:#166534;background:transparent;cursor:pointer}
+  .atnav .atarw:hover{background:#DCFCE7}
+  .atnav b{min-width:96px;text-align:center;font-size:.8125rem;font-weight:900;color:#14532D;font-variant-numeric:tabular-nums}
+  .atnav .atnow{height:28px;padding:0 9px;border-radius:8px;font-size:.75rem;font-weight:800;color:#166534;background:#DCFCE7;cursor:pointer}
+  .atclose{border:1px solid #86EFAC;background:#fff;color:#166534;border-radius:9px;font-weight:800;font-size:.75rem;padding:6px 10px;cursor:pointer;flex:0 0 auto}
+  .atsum{display:flex;gap:8px;padding:10px 14px 0;flex-wrap:wrap}
+  .atsum > div{flex:1 1 96px;border:1px solid var(--line);border-radius:11px;padding:8px 11px;background:#F8FAFC;min-width:0}
+  .atsum .l{font-size:.6875rem;font-weight:800;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .atsum .v{font-size:1.25rem;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:1px;line-height:1.2}
+  .atsum .v small{font-size:.75rem;font-weight:800;color:var(--faint);margin-left:2px}
+  .atsum .tot{background:#EFF6FF;border-color:#BFDBFE} .atsum .tot .v{color:#1E3A8A}
+  .atsum .in{background:#DCFCE7;border-color:#86EFAC} .atsum .in .v{color:#15803D}
+  .atsum .out{background:#E2E8F0;border-color:#CBD5E1} .atsum .out .v{color:#334155}
+  .atsum .late{background:#FEF3C7;border-color:#FCD34D} .atsum .late .v{color:#92400E}
+  .atsum .miss{background:#FEF2F2;border-color:#FECACA} .atsum .miss .v{color:#B91C1C}
+  .atchips{display:flex;gap:6px;padding:9px 14px 0;flex-wrap:wrap}
+  .atchips button{height:29px;padding:0 11px;border-radius:999px;border:1px solid #CBD5E1;background:#fff;color:#475569;font-size:.75rem;font-weight:800;cursor:pointer;white-space:nowrap}
+  .atchips button[aria-pressed="true"]{background:#15803D;border-color:#15803D;color:#fff}
+  .atbody{overflow:auto;padding:10px 14px 12px}
+  table.atbl{width:100%;border-collapse:collapse;table-layout:fixed}
+  table.atbl th{position:sticky;top:0;background:#fff;text-align:left;font-size:.6875rem;font-weight:800;color:var(--faint);border-bottom:1px solid var(--line);padding:6px;z-index:1;white-space:nowrap}
+  table.atbl td{border-bottom:1px solid var(--line2);padding:7px 6px;vertical-align:middle;font-size:.8125rem}
+  table.atbl .cdate{width:96px;font-weight:800;color:#0F172A;white-space:nowrap}
+  table.atbl .cdate span{display:block;font-size:.625rem;font-weight:700;color:var(--faint)}
+  table.atbl .cdrv{width:118px}
+  table.atbl .cdrv b{display:block;font-weight:900;font-size:.875rem;color:#0F172A;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  table.atbl .cdrv span{display:block;font-size:.6875rem;font-weight:700;color:var(--faint);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  table.atbl .crt{color:#334155;font-weight:700;line-height:1.35}
+  table.atbl .chin,table.atbl .chout{width:66px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.atbl .chin{color:#15803D} table.atbl .chout{color:#334155}
+  table.atbl .cwork{width:62px;font-weight:800;color:#1E40AF;font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.atbl .cnote{width:120px;color:#64748B;font-weight:700;font-size:.75rem}
+  table.atbl .cst{width:92px}
+  .atpill{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:70px;border-radius:9px;padding:4px 8px;font-size:.75rem;font-weight:900;border:1px solid transparent;white-space:nowrap}
+  .atpill.in{background:linear-gradient(135deg,#16A34A 0%,#0D9488 100%);color:#fff;border-color:#15803D}
+  .atpill.out{background:#475569;color:#fff;border-color:#334155}
+  .atpill.miss{background:#FEF2F2;color:#B91C1C;border-color:#FECACA}
+  .atpill.plan{background:#F8FAFC;color:#64748B;border-color:#CBD5E1}
+  .atpill.late{background:#FEF3C7;color:#92400E;border-color:#FCD34D}
+  .atlate{display:inline-block;margin-left:4px;font-size:.625rem;font-weight:900;color:#92400E;background:#FEF3C7;border:1px solid #FCD34D;border-radius:5px;padding:1px 4px;vertical-align:middle}
+  .atempty{padding:28px 8px;text-align:center;font-weight:800;color:#64748B;line-height:1.65}
+  .atfoot{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--line);background:#F8FAFC;flex-wrap:wrap}
+  .atfoot button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border-radius:10px;font-size:.8125rem;font-weight:900;letter-spacing:-.01em;cursor:pointer}
+  .atfoot .atxl{border:1px solid #86EFAC;background:#DCFCE7;color:#14532D}
+  .atfoot .atpr{border:1px solid #1E3A8A;background:#1D4ED8;color:#fff}
+  .atfoot .atpr:hover{background:#1E40AF}
+  .atfoot .atmsg{flex:1 1 180px;font-size:.71875rem;font-weight:700;color:var(--faint);line-height:1.4}
+  .atfoot .atmsg.bad{color:var(--danger)}
+
+  /* 🖨️ 운행일보 인쇄 미리보기 — 화면은 회색 바탕에 A4 한 장, 인쇄하면 흰 바탕·검은 글씨만 */
+  .apwrap{position:fixed;inset:0;z-index:400;background:#E2E8F0;display:none;flex-direction:column}
+  .apwrap.open{display:flex}
+  .apbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#0F172A;color:#E2E8F0;flex-wrap:wrap}
+  .apbar b{font-size:.9375rem;font-weight:900;letter-spacing:-.02em}
+  .apbar span{font-size:.75rem;font-weight:700;color:#94A3B8}
+  .apbar .apgo{margin-left:auto;height:40px;padding:0 16px;border-radius:10px;border:1px solid #15803D;background:#16A34A;color:#fff;font-size:.875rem;font-weight:900;cursor:pointer}
+  .apbar .apclose{height:40px;padding:0 14px;border-radius:10px;border:1px solid #475569;background:#1E293B;color:#E2E8F0;font-size:.8125rem;font-weight:800;cursor:pointer}
+  .apscroll{flex:1 1 auto;overflow:auto;padding:16px 10px 40px}
+  .appage{width:210mm;min-height:297mm;margin:0 auto;background:#fff;padding:14mm 12mm;box-shadow:0 10px 30px rgba(15,23,42,.25);color:#000;
+          font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+  .appage .aptop{text-align:center;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:8px}
+  .appage .aptop h1{margin:0;font-size:19pt;font-weight:900;letter-spacing:.02em}
+  .appage .aptop p{margin:3px 0 0;font-size:8.5pt;font-weight:700;color:#222}
+  .appage table.apmeta{width:100%;border-collapse:collapse;margin-bottom:7px}
+  .appage table.apmeta th,.appage table.apmeta td{border:1px solid #444;padding:3.5px 6px;font-size:8.6pt;text-align:left}
+  .appage table.apmeta th{background:#F1F5F9;width:17mm;font-weight:800;white-space:nowrap}
+  .appage table.apmeta td{font-weight:700}
+  .appage .apsum{margin:6px 0 5px;font-size:8.6pt;font-weight:800}
+  .appage table.aptbl{width:100%;border-collapse:collapse;table-layout:fixed}
+  .appage table.aptbl th,.appage table.aptbl td{border:1px solid #444;padding:3px 4px;font-size:8.2pt;line-height:1.3}
+  .appage table.aptbl th{background:#F1F5F9;font-weight:900;text-align:center}
+  .appage table.aptbl td{text-align:center;vertical-align:middle;word-break:keep-all}
+  .appage table.aptbl td.rt{text-align:left}
+  .appage table.aptbl tr:nth-child(even) td{background:#FAFAFA}
+  .appage .apnote{margin-top:8px;font-size:7.6pt;color:#333;line-height:1.5}
+  .appage .apsign{display:flex;justify-content:flex-end;gap:18px;margin-top:12px;font-size:9pt;font-weight:800}
+  .appage .apsign .sig{border:1px solid #444;width:52mm;height:17mm;display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px;font-size:8pt;color:#555}
+  @media print{
+    @page{size:A4 portrait;margin:12mm 10mm}
+    html,body{background:#fff !important}
+    body > *:not(#attPrint){display:none !important}
+    .apwrap{position:static !important;display:block !important;background:#fff !important;inset:auto !important}
+    .apbar{display:none !important}
+    .apscroll{overflow:visible !important;padding:0 !important}
+    .appage{width:auto !important;min-height:0 !important;margin:0 !important;padding:0 !important;box-shadow:none !important}
+    .appage table.aptbl tr{page-break-inside:avoid}
+    .appage thead{display:table-header-group}
+  }
+
   /* ─────────── 📊 엑셀 자료실 (사무실 PC 전용) ─────────── */
   .dlbar{
     margin:0 0 14px;padding:13px 16px;border:1px solid var(--line);border-radius:var(--r);
@@ -1605,6 +1707,11 @@
         <span class="dltxt"><b>↻ 고정배차 현황</b><i>통근·셔틀만 · 누르면 상황 창</i></span>
         <span class="dltag fxn" id="fixBtnCount" data-fixcount aria-hidden="true">0</span>
       </button>
+      <button type="button" class="dlbtn att" data-act="attopen" aria-haspopup="dialog" aria-controls="attModal" title="고정배차 출근·퇴근 시각으로 기사님 근태를 모아 보고, 버스운송관리공단에 낼 운행일보로 인쇄합니다">
+        <span class="dlico" aria-hidden="true">📋</span>
+        <span class="dltxt"><b>📋 고정배차 출근일지</b><i>기사님 근태 · 엑셀 · 운행일보 인쇄</i></span>
+        <span class="dltag" aria-hidden="true">근태</span>
+      </button>
       <button type="button" class="dlbtn cons" data-act="xlconsult">
         <span class="dlico" aria-hidden="true">📋</span>
         <span class="dltxt"><b id="dlConsTitle">배차일지 엑셀</b><i>이 달 운행일 · 노선 · 기사 · 단체 · 금액</i></span>
@@ -1730,6 +1837,42 @@
     <div class="fxbulk" id="fixBulk" hidden></div>
     <div class="fxbody" id="fixBody"></div>
   </div>
+</div>
+
+<!-- ══════════ 📋 고정배차 출근일지 — 엑셀 자료실 「고정배차 출근일지」 단추를 누르면 열린다 (사무실 PC 전용) ══════════ -->
+<div class="atpanel" id="attModal" aria-hidden="true">
+  <div class="atbk" data-act="attclose"></div>
+  <div class="atcard" role="dialog" aria-modal="true" aria-labelledby="attTitle">
+    <div class="athead">
+      <h2 id="attTitle"><span aria-hidden="true">📋</span> 고정배차 출근일지</h2>
+      <div class="atnav" role="group" aria-label="출근일지 대상 달">
+        <button type="button" class="atarw" data-act="attprev" aria-label="이전 달">‹</button>
+        <b id="attMonthLabel">—</b>
+        <button type="button" class="atarw" data-act="attnext" aria-label="다음 달">›</button>
+        <button type="button" class="atnow" data-act="attnow" title="이번 달로 돌아갑니다">이번 달</button>
+      </div>
+      <button type="button" class="atclose" data-act="attclose" aria-label="고정배차 출근일지 닫기">닫기 ✕</button>
+    </div>
+    <div class="atsum" id="attSum"></div>
+    <div class="atchips" id="attChips" role="group" aria-label="기사별 보기"></div>
+    <div class="atbody" id="attBody"></div>
+    <div class="atfoot">
+      <button type="button" class="atxl" data-act="attxlsx" title="이 달 고정배차 출근일지를 엑셀(.xlsx)로 내려받습니다"><span aria-hidden="true">📥</span> 엑셀(.xlsx) 다운로드</button>
+      <button type="button" class="atpr" data-act="attprint" title="버스운송관리공단 제출용 운행일보로 인쇄합니다"><span aria-hidden="true">🖨️</span> 운행일보 인쇄(출력)</button>
+      <span class="atmsg" id="attMsg" role="status" aria-live="polite"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 🖨️ 운행일보 인쇄 미리보기 — A4 한 장. 「인쇄하기」를 누르면 브라우저 인쇄 창이 뜼다 ══════════ -->
+<div class="apwrap" id="attPrint" aria-hidden="true">
+  <div class="apbar">
+    <b><span aria-hidden="true">🖨️</span> 운행일보 인쇄 미리보기</b>
+    <span>A4 세로 · 흰 바탕·검은 글씨 · 버스운송관리공단 제출용</span>
+    <button type="button" class="apgo" data-act="attprintgo">🖨️ 인쇄하기</button>
+    <button type="button" class="apclose" data-act="attprintclose">닫기 ✕</button>
+  </div>
+  <div class="apscroll"><div class="appage" id="attPrintPage"></div></div>
 </div>
 
 <!-- ══════════ 🚌 회사·차량 입력 — 회사정보등록 · 기사등록 두 탭 ══════════ -->
@@ -2773,11 +2916,14 @@
       sync.fails = 0;
       if(d.trips instanceof Array){
         /* 주유일보·기사·차량 행은 배차(trips)와 갈라 둔다 — 사무실·관리자 배차 목록에 절대 섞이지 않게 */
-        var tri = [], fts = [], fals = [], vhs = [], corpRow = null;
+        var tri = [], fts = [], fals = [], vhs = [], corpRow = null, ats = [];
         var prs = {}, finRec = null;
         var departPrev = departSnap();     /* 🌅 출근 알림 — 새 목록으로 갈아 끼우기 전 상태 */
         d.trips.forEach(function(raw){
-          if(isFuelRow(raw)){
+          if(isAttendRow(raw)){
+            var ar = attFromRow(raw);                   /* 📋 고정배차 출근일지 */
+            if(ar) ats.push(ar);
+          } else if(isFuelRow(raw)){
             var fr = fuelFromRow(raw);
             if(fr){
               fals.push(fr);                            /* 사무실·관리자 달력용 — 전체 기사 */
@@ -2808,6 +2954,9 @@
         if(me) fuelMerge();
         fleetMerge();
         corpMerge();
+        attRemote = ats;
+        attMerge();
+        attResend();       /* 시트에 못 올린 출근·퇴근 기록이 있으면 다시 올린다 */
         if(corpPushPayload && (Date.now() - corpPushAt) > 60000) corpSync(corpPushPayload, true);   /* 못 올린 회사 정보 재전송 */
         if(ROLE !== 'driver') payMerge();
         save();
@@ -3341,6 +3490,174 @@
     }).join('')+'<div class="alfoot">지도는 신고 위치(없으면 출발지)이고, 아래 단추로 네이버지도·카카오맵에서 크게 볼 수 있습니다. GPS가 안 오면 배차 노선(출발지 → 도착지)으로 보입니다.<br>📞 기사님 연락처는 사무실·관리자 「🚌 회사·차량 입력 → 기사등록」에 넣은 번호이고, 누르면 바로 전화가 걸립니다.</div>';
   }
 
+  /* ══════════ 📋 고정배차 근태 (출근·퇴근 일지) ══════════
+     2026-12-09 지시: 기사 APP 날짜 줄 오른쪽 시동키는 고정배차 전용 토글이다.
+       · 아침에 집에서 차고지로 출발할 때 누르면 「운행시작」으로 색이 흐르고 출근 시각이 잡힌다.
+       · 일을 모두 마치고 차고지에 세운 뒤 한 번 더 누르면 「운행종료」(회색)로 돌아오고 퇴근 시각이 잡힌다.
+       · 잘못 눌렀으면 또 누르면 다시 「운행시작」으로 되살아난다.
+     기록은 '배차표' 시트에 date='ATTEND' 한 줄로 남긴다(앱스 스크립트 재배포 없이 add/list/delete 그대로).
+     배차·주유일보·기사차량·회사정보 행과 섞이지 않게 isAttendRow 로 걸러 낸다. */
+  var ATT_KEY = 'n3bus:attend:v1';
+  var ATT_TAG = '📋 고정배차 출근일지';
+  var att = [], attRemote = [], attRetryAt = {};
+
+  function attSlug(s){
+    var t = String(s||''), h = 0, i;
+    for(i=0;i<t.length;i++){ h = ((h<<5) - h + t.charCodeAt(i)) | 0; }
+    return (h>>>0).toString(36);
+  }
+  /* 한 사람·하루에 한 줄 — 날짜 + 차량번호 뒤 4자리 + 기사명(있으면)으로 id 를 만든다 */
+  function attIdOf(d, driver, bus){
+    var nm = normName(driver);
+    return 'ATT-' + String(d||'').replace(/[^0-9]/g,'') + '-' + (busTail(bus)||'0000') + (nm ? ('-'+attSlug(nm)) : '');
+  }
+  function attNorm(r){
+    if(!r) return null;
+    var d = String(r.d || r.date || '').trim();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return null;
+    var vin = String(r.in != null ? r.in : (r.startedAt||'')).trim();
+    var vout = String(r.out != null ? r.out : (r.arrivedAt||'')).trim();
+    if(!vin && !vout) return null;
+    var driver = String(r.driver||'').trim().slice(0,20);
+    var bus = busTail(r.bus != null ? r.bus : (r.busNo||''));
+    return {
+      id: String(r.id || attIdOf(d, driver, bus)),
+      d: d, driver: driver, bus: bus,
+      in: vin, out: vout,
+      note: String(r.note||'').slice(0,60),
+      at: String(r.at||''), pending: !!r.pending
+    };
+  }
+  function attLoad(){
+    var arr = [];
+    try{ var raw = DISK && DISK.getItem(ATT_KEY); if(raw) arr = JSON.parse(raw); }catch(e){ arr = []; }
+    att = [];
+    if(arr instanceof Array){ arr.forEach(function(x){ var a = attNorm(x); if(a){ a.pending = !!x.pending; att.push(a); } }); }
+  }
+  function attSaveLocal(){ try{ if(DISK) DISK.setItem(ATT_KEY, JSON.stringify(att)); }catch(e){} }
+  /* 시트 한 줄이 고정배차 출근일지인지 — 배차와 절대 섞이지 않게 표식으로 알아본다 */
+  function isAttendRow(t){
+    if(!t) return false;
+    return /^ATT-/i.test(String(t.id||'')) || String(t.date||'')==='ATTEND' ||
+           String(t.status||'')==='attend' || String(t.route||'').indexOf('출근일지')>=0;
+  }
+  function attFromRow(t){
+    var rec = null;
+    if(t.stops instanceof Array){
+      for(var i=0;i<t.stops.length;i++){
+        var x = t.stops[i];
+        if(x && x.kind === 'attend'){ rec = x; break; }
+      }
+    }
+    if(!rec && t.memo){
+      try{ var m = JSON.parse(t.memo); if(m && (m.in || m.out)) rec = m; }catch(e){}
+    }
+    if(!rec) rec = {d:t.date, driver:t.driver, bus:t.busNo, in:t.startedAt, out:t.arrivedAt};
+    return attNorm({ id:t.id, d:rec.d || t.date, driver:rec.driver != null ? rec.driver : t.driver,
+                     bus:rec.bus != null ? rec.bus : t.busNo, in:rec.in, out:rec.out,
+                     note:rec.note, at:(rec.at || t.updatedAt) });
+  }
+  function attWire(a){
+    var memo = '출근 ' + (hmOfISO(a.in)||'--:--') + (a.out ? (' · 퇴근 ' + hmOfISO(a.out)) : ' · 운행 중');
+    if(a.note) memo += ' · ' + a.note;
+    return {
+      id:a.id, date:'ATTEND', time:'', route:ATT_TAG,
+      busNo:a.bus||'', busType:'', driver:a.driver||'', status:'attend', pay:0,
+      memo:memo, startedAt:a.in||'', arrivedAt:a.out||'',
+      stops:[{kind:'attend', d:a.d, driver:a.driver||'', bus:a.bus||'', in:a.in||'', out:a.out||'', note:a.note||'', at:a.at||''}]
+    };
+  }
+  /* 같은 id 면 앱스 스크립트가 알아서 update 로 바꿔 준다(findRow_ > 0) — 새 기록도 늘 add 로 보낸다 */
+  function attSync(a, quiet){
+    if(!a) return;
+    apiCall({action:'add', payload:JSON.stringify({trip:attWire(a)})}, function(err, d){
+      if(err || !d || d.ok !== true){
+        a.pending = true; attSaveLocal();
+        if(!quiet) toast('출근일지는 이 기기에 저장했습니다. 구글 장부는 연결되면 다시 올립니다.');
+        return;
+      }
+      a.pending = false; attSaveLocal();
+      pull();
+    });
+  }
+  function attMerge(){
+    var map = {}, out = [];
+    att.forEach(function(r){ if(r && r.pending) map[r.id] = r; });
+    attRemote.forEach(function(r){ if(r) map[r.id] = r; });
+    for(var k in map){ if(Object.prototype.hasOwnProperty.call(map,k)) out.push(map[k]); }
+    att = out;
+    attSaveLocal();
+  }
+  /* 시트에 못 올린 기록이 있으면 20초에 한 번 다시 올린다 — add 는 같은 id 면 update 라 안전하다 */
+  function attResend(){
+    att.forEach(function(a){
+      if(!a || !a.pending) return;
+      if((Date.now() - (attRetryAt[a.id]||0)) < 20000) return;
+      attRetryAt[a.id] = Date.now();
+      attSync(a, true);
+    });
+  }
+  function attState(a){
+    if(!a) return 'none';
+    if(a.out) return 'off';
+    if(a.in) return 'on';
+    return 'none';
+  }
+  function attHm(iso){ return hmOfISO(iso); }
+  function attWho(a){
+    var nm = String((a && a.driver)||'').trim();
+    if(nm) return nm;
+    var b = busTail(a && a.bus);
+    return b ? ('차량 '+b) : '기사 미정';
+  }
+  /* 그 날·그 기사(차량)의 출근 기록 — 이름이 있으면 이름으로, 없으면 차량번호 뒤 4자리로 찾는다 */
+  function attFind(d, driver, bus){
+    var dd = String(d||'');
+    if(!dd) return null;
+    var nm = normName(driver), b = busTail(bus), byBus = null;
+    for(var i=0;i<att.length;i++){
+      var a = att[i];
+      if(!a || String(a.d) !== dd) continue;
+      if(nm && normName(a.driver) === nm) return a;
+      if(b && busTail(a.bus) === b && !byBus) byBus = a;
+    }
+    return byBus;
+  }
+  function attMins(iso){
+    var d = new Date(iso);
+    if(isNaN(d.getTime())) return null;
+    return d.getHours()*60 + d.getMinutes();
+  }
+  /* 「운행시작」↔「운행종료」 토글 — 한 번 누를 때마다 출근/퇴근 시각을 잡는다 */
+  function attToggleFor(t){
+    if(!t) return;
+    var now = new Date().toISOString();
+    var rec = attFind(t.date, t.driver, t.busNo);
+    var on = !!(rec && rec.in && !rec.out);
+    if(!rec){
+      rec = attNorm({ id:attIdOf(t.date, t.driver, t.busNo), d:t.date, driver:t.driver, bus:t.busNo,
+                      in:now, out:'', at:now, pending:true });
+      if(!rec) return;
+      att.push(rec);
+    } else if(on){
+      rec.out = now; rec.at = now; rec.pending = true;      /* 운행종료 = 퇴근 */
+    } else {
+      rec.in = now; rec.out = ''; rec.at = now; rec.pending = true;   /* 잘못 눌렀으면 다시 운행시작 */
+    }
+    attSaveLocal();
+    /* 배차 상태도 같이 맞춘다 — 관리자 앱 출·퇴근 알림과 기존 장부(엑셀)가 같은 흐름으로 남는다 */
+    applyStatusFields(t, on ? 'finish' : 'pickup_go');
+    save(); renderAll();
+    remoteWrite('update', wireTrip(t), true);
+    attSync(rec, true);
+    if(on){
+      if(geo.tripId === t.id) stopGeo(true);
+      toast('운행종료 · 퇴근 '+attHm(rec.out)+' 기록했습니다. 한 번 더 누르면 운행시작으로 되살아납니다.');
+    } else {
+      toast('운행시작 · 출근 '+attHm(rec.in)+' 기록했습니다. 관리자 앱에 출근 알림이 갑니다.');
+    }
+  }
+
   /* ══════════ ↻ 고정배차 현황 — 통근·셔틀 고정배차만 모아 보는 전용 창 ══════════
      2026-12-08 지시: 「차량 관제 현황」표에는 고정/일반 구분 배지를 넣지 않는다(관제에서는 의미 없음).
      대신 📊 엑셀 자료실 바의 「배차일지 엑셀」 바로 왼쪽 「↻ 고정배차 현황」을 누르면 고정배차(isFixedTrip)만
@@ -3472,8 +3789,13 @@
     }
   }
   /* 출근 / 퇴근 / 대기 — 고정배차 현황은 세 가지로만 보여 준다(2026-12-08 지시).
-     기사 폰의 「탑승지 출발」 이후 어느 단계든 = 출근, 「운행종료」 = 퇴근, 아직 안 누름 = 대기. */
+     기사 폰 시동키의 「운행시작」(출근) · 「운행종료」(퇴근) · 아직 안 누름(대기)과 같은 값이다. */
   function fixCrewState(t){
+    var a = attFind(t && t.date, t && t.driver, t && t.busNo);
+    if(a){
+      var s0 = attState(a);
+      return s0 === 'off' ? 'off' : (s0 === 'on' ? 'on' : 'wait');
+    }
     var k = stKey(t && t.status);
     if(k === 'finish') return 'off';
     if(!k || k === 'none') return 'wait';
@@ -3482,12 +3804,14 @@
   function fixStatePill(t){
     var s = fixCrewState(t);
     var k = stKey(t.status);
-    var sub = (s === 'on') ? (k === 'pickup_go' ? '탑승지 출발' : '운행 중')
-            : (s === 'off' ? '운행종료' : '미출발');
+    var a = attFind(t && t.date, t && t.driver, t && t.busNo);
+    var sub = (s === 'on') ? (a ? '운행시작' : (k === 'pickup_go' ? '탑승지 출발' : '운행 중'))
+            : (s === 'off' ? '운행종료' : (a ? '미출근' : '미출발'));
     var lab = '<span class="hd"><span class="led" aria-hidden="true"></span><b>'+
               (s === 'on' ? '출근' : (s === 'off' ? '퇴근' : '대기'))+'</b></span><i>'+sub+'</i>';
-    var tip = (s === 'on') ? '기사님이 「탑승지 출발」을 눌렀습니다'
-            : (s === 'off' ? '기사님이 「운행종료」까지 마쳤습니다' : '기사님이 아직 누르지 않았습니다');
+    var tip = (s === 'on') ? (a ? '기사님이 시동키를 눌러 운행시작(출근)으로 기록됐습니다'
+                                 : '기사님이 「탑승지 출발」을 눌렀습니다')
+            : (s === 'off' ? '기사님이 「운행종료」(퇴근)까지 마쳤습니다' : '기사님이 아직 누르지 않았습니다');
     var al = (isAlertStatus(k))
       ? '<span class="fst al" title="사고·고장을 알렸습니다">'+(k==='accident'?'🚨':'🔧')+'</span>' : '';
     return '<span class="fst '+s+'" title="'+tip+'">'+lab+'</span>'+al;
@@ -3571,7 +3895,7 @@
         (canDel ? '<th class="cx"><span class="sr" hidden>선택</span></th>' : '')+
         '<th class="ctime">출발</th><th class="cdrv">차량번호 · 기사님</th><th class="crt">노선 (출발 → 도착 → 회차)</th><th class="cst">상태</th>'+
       '</tr></thead><tbody>'+rows+'</tbody></table>'+
-      '<div class="fxfoot"><b style="color:#15803D">초록 · 출근</b> = 기사님이 「탑승지 출발」 이후(운행 중) · <b style="color:#334155">회색 · 퇴근</b> = 「운행종료」까지 마친 상태 · <b style="color:#94A3B8">흰색 · 대기</b> = 아직 누르지 않은 상태.<br>사무실 배차 입력에서 「↻ 고정배차 (주5일 · 주말/공휴일 제외)」로 등록한 통근·셔틀 배차만 모았습니다.</div>';
+      '<div class="fxfoot"><b style="color:#15803D">초록 · 출근</b> = 기사님이 시동키를 눌러 「운행시작」(운행 중) · <b style="color:#334155">회색 · 퇴근</b> = 「운행종료」까지 마친 상태 · <b style="color:#94A3B8">흰색 · 대기</b> = 아직 누르지 않은 상태.<br>사무실 배차 입력에서 「↻ 고정배차 (주5일 · 주말/공휴일 제외)」로 등록한 통근·셔틀 배차만 모았습니다.</div>';
   }
   function openFix(){
     paintFixBtn();
@@ -3587,6 +3911,306 @@
     fixSel = {};
     fixArmAt = 0;
     var p = document.getElementById('fixModal');
+    if(!p) return;
+    p.classList.remove('open');
+    p.setAttribute('aria-hidden','true');
+  }
+
+  /* ══════════ 📋 고정배차 출근일지 — 사무실 PC 전용 ══════════
+     기사 APP 시동키로 남긴 고정배차 근태(운행시작=출근 · 운행종료=퇴근)를
+     달·기사별로 모아 기사 근태를 관리하고, 엑셀(.xlsx)과 버스운송관리공단 제출용
+     운행일보(A4 인쇄)로 바로 낸다. */
+  var attOpen = false, attMonth = '', attDriver = '';
+
+  function attMonthKey(){ return /^\d{4}-\d{2}$/.test(attMonth) ? attMonth : monthKeyOf(todayISO()); }
+  function attWorkText(m){ return Math.floor(m/60)+':'+pad2(m%60); }
+  function attSay(msg, bad){
+    var el = document.getElementById('attMsg');
+    if(!el) return;
+    el.textContent = msg || '';
+    el.className = 'atmsg' + (bad ? ' bad' : '');
+  }
+  /* 그 달 고정배차를 기사·날짜별로 묶어 근태 한 줄씩 — 고정배차가 지워진 날의 출근 기록도 빠뜨리지 않는다 */
+  function attRowsOf(ym){
+    var map = {}, order = [];
+    trips.forEach(function(t){
+      if(!isFixedTrip(t)) return;
+      var d = String(t.date||'');
+      if(d.slice(0,7) !== ym) return;
+      var k = d + '|' + (normName(t.driver) || ('bus'+busTail(t.busNo)));
+      var o = map[k];
+      if(!o){ o = map[k] = {d:d, driver:String(t.driver||'').trim(), bus:busTail(t.busNo)||'', times:[], routes:[]}; order.push(k); }
+      if(!o.bus) o.bus = busTail(t.busNo) || '';
+      if(!o.driver && t.driver) o.driver = String(t.driver).trim();
+      var tm = String(t.time||'').trim();
+      if(tm) o.times.push(tm);
+      var rt = routeText(t);
+      if(rt && o.routes.indexOf(rt) < 0) o.routes.push(rt);
+    });
+    att.forEach(function(a){
+      if(!a || String(a.d||'').slice(0,7) !== ym) return;
+      var k = a.d + '|' + (normName(a.driver) || ('bus'+busTail(a.bus)));
+      if(map[k]) return;
+      map[k] = {d:a.d, driver:String(a.driver||'').trim(), bus:busTail(a.bus)||'', times:[], routes:[]};
+      order.push(k);
+    });
+    var today = todayISO();
+    var rows = order.map(function(k){
+      var o = map[k];
+      var rec = attFind(o.d, o.driver, o.bus);
+      var st = attState(rec);
+      var state = (st === 'on') ? 'in' : (st === 'off' ? 'out' : ((o.d > today) ? 'plan' : 'miss'));
+      var plan = o.times.slice().sort()[0] || '';
+      var late = false, mins = null;
+      if(rec && rec.in && plan){
+        var pm = parseInt(plan.slice(0,2),10)*60 + parseInt(plan.slice(3,5)||'0',10);
+        var im = attMins(rec.in);
+        if(im != null && pm && im > pm) late = true;
+      }
+      if(rec && rec.in && rec.out){
+        var mi = attMins(rec.in), mo = attMins(rec.out);
+        if(mi != null && mo != null && mo >= mi) mins = mo - mi;
+      }
+      return {d:o.d, driver:o.driver, bus:o.bus, route:o.routes.join(' / '), plan:plan, rec:rec, state:state, late:late, mins:mins};
+    });
+    return rows.sort(function(a,b){
+      return String(a.d).localeCompare(String(b.d)) || String(a.plan).localeCompare(String(b.plan)) || String(a.driver).localeCompare(String(b.driver));
+    });
+  }
+  function attSummaryOf(rows){
+    var s = {days:0, inN:0, outN:0, lateN:0, missN:0, people:{}, peopleN:0};
+    (rows||[]).forEach(function(r){
+      s.days++;
+      if(r.state === 'in') s.inN++;
+      else if(r.state === 'out') s.outN++;
+      else if(r.state === 'miss') s.missN++;
+      if(r.late) s.lateN++;
+      s.people[normName(r.driver) || ('bus'+r.bus)] = 1;
+    });
+    s.peopleN = Object.keys(s.people).length;
+    return s;
+  }
+  function attRowsFiltered(ym){
+    var all = attRowsOf(ym);
+    if(!attDriver) return all;
+    return all.filter(function(r){ return (normName(r.driver) || ('bus'+r.bus)) === attDriver; });
+  }
+  function renderAtt(){
+    var ym = attMonthKey();
+    var lab = document.getElementById('attMonthLabel');
+    if(lab) lab.textContent = monthLabel(ym);
+    var all = attRowsOf(ym);
+    var rows = attDriver ? all.filter(function(r){ return (normName(r.driver) || ('bus'+r.bus)) === attDriver; }) : all;
+    var s = attSummaryOf(rows);
+    var sum = document.getElementById('attSum');
+    if(sum){
+      sum.innerHTML =
+        '<div class="tot"><div class="l">근무일</div><div class="v">'+s.days+'<small>일</small></div></div>'+
+        '<div class="in"><div class="l">출근(운행시작)</div><div class="v">'+(s.inN+s.outN)+'<small>일</small></div></div>'+
+        '<div class="out"><div class="l">퇴근완료</div><div class="v">'+s.outN+'<small>일</small></div></div>'+
+        '<div class="late"><div class="l">지각</div><div class="v">'+s.lateN+'<small>일</small></div></div>'+
+        '<div class="miss"><div class="l">미출근</div><div class="v">'+s.missN+'<small>일</small></div></div>'+
+        '<div class="tot"><div class="l">기사님</div><div class="v">'+s.peopleN+'<small>명</small></div></div>';
+    }
+    var chips = document.getElementById('attChips');
+    if(chips){
+      var names = {}, order = [];
+      all.forEach(function(r){
+        var k = normName(r.driver) || ('bus'+r.bus);
+        if(!names[k]){ names[k] = {label:(r.driver || ('차량 '+r.bus)), bus:r.bus}; order.push(k); }
+      });
+      order.sort();
+      chips.innerHTML = '<button type="button" data-act="attwho" data-key="" aria-pressed="'+(attDriver?'false':'true')+'">전체 기사님 '+order.length+'명</button>'+
+        order.map(function(k){
+          var o = names[k];
+          return '<button type="button" data-act="attwho" data-key="'+esc(k)+'" aria-pressed="'+(attDriver===k?'true':'false')+'" title="'+esc(o.label+' 기사님 근태만 봅니다')+'">'+esc(o.label)+(o.bus?(' · '+esc(o.bus)):'')+'</button>';
+        }).join('');
+    }
+    var body = document.getElementById('attBody');
+    if(!body) return;
+    if(!rows.length){
+      body.innerHTML = '<div class="atempty">'+esc(monthLabel(ym))+'에는 고정배차 출근 기록이 없습니다'+
+        '<span style="display:block;margin-top:5px;font-weight:700;font-size:.75rem">사무실 배차 입력의 「↻ 고정배차 (주5일)」로 통근·셔틀 배차를 등록하고, 기사님이 기사 APP 시동키를 누르면 여기에 출근·퇴근 시각이 쌓입니다.</span></div>';
+      attSay(monthLabel(ym)+' · 기록 0건');
+      return;
+    }
+    var trs = rows.map(function(r){
+      var pill = (r.state === 'in') ? '<span class="atpill in">출근중</span>'
+               : (r.state === 'out') ? '<span class="atpill out">퇴근완료</span>'
+               : (r.state === 'miss') ? '<span class="atpill miss">미출근</span>'
+               : '<span class="atpill plan">예정</span>';
+      var wk = WD[dateObj(r.d).getDay()];
+      return '<tr>'+
+        '<td class="cdate">'+esc(r.d)+'<span>'+esc(wk)+'요일</span></td>'+
+        '<td class="cdrv"><b>'+esc(r.driver||'기사 미정')+'</b><span>'+esc(r.bus?('차량 '+r.bus):'차량 미정')+'</span></td>'+
+        '<td class="crt">'+esc(r.route||'—')+(r.plan?' <span style="color:#94A3B8;font-weight:800;font-size:.75rem">('+esc(r.plan)+' 출발)</span>':'')+'</td>'+
+        '<td class="chin">'+(r.rec && r.rec.in ? esc(attHm(r.rec.in)) : '—')+(r.late?'<span class="atlate">지각</span>':'')+'</td>'+
+        '<td class="chout">'+(r.rec && r.rec.out ? esc(attHm(r.rec.out)) : '—')+'</td>'+
+        '<td class="cwork">'+(r.mins != null ? attWorkText(r.mins) : '—')+'</td>'+
+        '<td class="cnote">'+esc((r.rec && r.rec.note) || '')+'</td>'+
+        '<td class="cst">'+pill+'</td>'+
+      '</tr>';
+    }).join('');
+    body.innerHTML = '<table class="atbl"><thead><tr>'+
+        '<th class="cdate">날짜</th><th class="cdrv">기사 · 차량</th><th class="crt">고정배차 노선</th>'+
+        '<th class="chin">출근</th><th class="chout">퇴근</th><th class="cwork">근무</th><th class="cnote">비고</th><th class="cst">상태</th>'+
+      '</tr></thead><tbody>'+trs+'</tbody></table>';
+    attSay(monthLabel(ym)+' · '+rows.length+'일 · 출근 '+(s.inN+s.outN)+'일 · 퇴근완료 '+s.outN+'일 · 지각 '+s.lateN+'일 · 미출근 '+s.missN+'일');
+  }
+  function openAtt(){
+    if(!/^\d{4}-\d{2}$/.test(attMonth)) attMonth = monthKeyOf(todayISO());
+    attOpen = true;
+    renderAtt();
+    var p = document.getElementById('attModal');
+    if(!p) return;
+    p.classList.add('open');
+    p.setAttribute('aria-hidden','false');
+  }
+  function closeAtt(){
+    attOpen = false;
+    var p = document.getElementById('attModal');
+    if(!p) return;
+    p.classList.remove('open');
+    p.setAttribute('aria-hidden','true');
+  }
+  function attStep(n){
+    attMonth = monthAdd(attMonthKey(), n);
+    attDriver = '';
+    renderAtt();
+  }
+
+  /* ── 📥 엑셀(.xlsx) — 이 달 출근일지 + 기사별 요약 두 장 ── */
+  function attXlsx(){
+    if(!window.XLSX){
+      ensureXlsx(function(err){
+        if(err){ attSay('엑셀 도구를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 누르세요.', true); return; }
+        attXlsx();
+      });
+      return;
+    }
+    var ym = attMonthKey();
+    var rows = attRowsFiltered(ym);
+    if(!rows.length){ attSay(monthLabel(ym)+'에는 내려받을 출근 기록이 없습니다.', true); return; }
+    var s = attSummaryOf(rows);
+    var c = corp || {};
+    var mlab = (+String(ym).slice(5,7)) + '월';
+    var head = ['번호','날짜','요일','기사명','차량번호','고정배차 노선','출발시각','출근시각(운행시작)','퇴근시각(운행종료)','근무시간','근무상태','지각','비고'];
+    var body = rows.map(function(r,i){
+      var rstate = (r.state==='in') ? '출근중' : (r.state==='out') ? '퇴근완료' : (r.state==='miss') ? '미출근' : '예정';
+      return [i+1, r.d, WD[dateObj(r.d).getDay()], r.driver||'', r.bus||'', r.route||'', r.plan||'',
+              (r.rec && r.rec.in ? attHm(r.rec.in) : ''), (r.rec && r.rec.out ? attHm(r.rec.out) : ''),
+              (r.mins != null ? attWorkText(r.mins) : ''), rstate, (r.late ? '지각' : ''), (r.rec && r.rec.note) || ''];
+    });
+    var aoa = [
+      ['N3 버스 · '+mlab+' 고정배차 출근일지 (기사 근태)'],
+      ['회사: '+(c.name||'미등록')+(c.bizno?' · 사업자번호 '+c.bizno:'')+(c.owner?' · 대표 '+c.owner:'')+(c.tel?' · '+c.tel:'')+' · 내려받은 시각 '+xlsxNow()],
+      ['기간 '+ym+' · 근무일 '+s.days+'일 · 출근 '+(s.inN+s.outN)+'일 · 퇴근완료 '+s.outN+'일 · 지각 '+s.lateN+'일 · 미출근 '+s.missN+'일 · 기사님 '+s.peopleN+'명'],
+      ['출근시각은 기사님 폰 시동키 「운행시작」, 퇴근시각은 「운행종료」를 누른 시각입니다. 지각은 그날 첫 고정배차 출발시각보다 출근이 늦은 날입니다.'],
+      head
+    ].concat(body);
+    var ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws['!cols'] = [{wch:5},{wch:11},{wch:5},{wch:10},{wch:9},{wch:32},{wch:8},{wch:12},{wch:12},{wch:8},{wch:9},{wch:5},{wch:20}];
+    ws['!merges'] = [
+      {s:{r:0,c:0},e:{r:0,c:12}},
+      {s:{r:1,c:0},e:{r:1,c:12}},
+      {s:{r:2,c:0},e:{r:2,c:12}},
+      {s:{r:3,c:0},e:{r:3,c:12}}
+    ];
+    /* 기사별 요약 */
+    var by = {}, ord = [];
+    rows.forEach(function(r){
+      var k = normName(r.driver) || ('bus'+r.bus);
+      var o = by[k];
+      if(!o){ o = by[k] = {name:r.driver||('차량 '+r.bus), bus:r.bus, days:0, out:0, inN:0, late:0, miss:0}; ord.push(k); }
+      o.days++;
+      if(r.state === 'out') o.out++;
+      else if(r.state === 'in') o.inN++;
+      else if(r.state === 'miss') o.miss++;
+      if(r.late) o.late++;
+    });
+    var sh = [
+      ['N3 버스 · '+mlab+' 기사별 근태 요약'],
+      ['기사명','차량번호','근무일','출근일수','퇴근완료','출근중','지각','미출근'],
+    ].concat(ord.sort().map(function(k){
+      var o = by[k];
+      return [o.name, o.bus, o.days, o.out + o.inN, o.out, o.inN, o.late, o.miss];
+    }));
+    var ws2 = XLSX.utils.aoa_to_sheet(sh);
+    ws2['!cols'] = [{wch:14},{wch:10},{wch:8},{wch:9},{wch:9},{wch:8},{wch:6},{wch:8}];
+    ws2['!merges'] = [{s:{r:0,c:0},e:{r:0,c:7}}];
+    var wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, mlab+' 출근일지');
+    XLSX.utils.book_append_sheet(wb, ws2, '기사별 요약');
+    xlsxSave(wb, 'N3버스_고정배차_출근일지_'+ym+'.xlsx', [{sheet:1, cells:['A5','B5','C5','D5','E5','F5','G5','H5','I5','J5','K5','L5','M5']}]);
+    attSay('✅ '+mlab+' 출근일지 '+rows.length+'일 → 엑셀(.xlsx) 두 장으로 내려받았습니다.');
+  }
+
+  /* ── 🖨️ 운행일보 인쇄 — 버스운송관리공단 제출용 A4 한 장 ── */
+  function attPrintHTML(ym, rows, s){
+    var c = corp || {};
+    var who = attDriver ? (rows.length ? (String(rows[0].driver||'').trim() || ('차량 '+rows[0].bus)) : '') : '';
+    var body = rows.map(function(r,i){
+      var rstate = (r.state==='in') ? '출근중' : (r.state==='out') ? '퇴근완료' : (r.state==='miss') ? '미출근' : '예정';
+      var memo = r.late ? '지각' : '';
+      return '<tr>'+
+        '<td>'+(i+1)+'</td>'+
+        '<td>'+esc(r.d)+' ('+esc(WD[dateObj(r.d).getDay()])+')</td>'+
+        '<td>'+esc(r.driver||'—')+'</td>'+
+        '<td>'+esc(r.bus||'—')+'</td>'+
+        '<td class="rt">'+esc(r.route||'—')+(r.plan?(' ('+esc(r.plan)+' 출발)'):'')+'</td>'+
+        '<td>'+(r.rec && r.rec.in ? esc(attHm(r.rec.in)) : '')+'</td>'+
+        '<td>'+(r.rec && r.rec.out ? esc(attHm(r.rec.out)) : '')+'</td>'+
+        '<td>'+esc(rstate)+'</td>'+
+        '<td class="rt">'+esc(memo)+'</td>'+
+      '</tr>';
+    }).join('');
+    return '<div class="aptop">'+
+        '<h1>고정배차 운행일보 (출근일지)</h1>'+
+        '<p>대상 기간: '+esc(monthLabel(ym))+' &nbsp;·&nbsp; 출력일: '+esc(todayISO())+' &nbsp;·&nbsp; N3 버스'+(who?(' &nbsp;·&nbsp; 기사: '+esc(who)):'')+'</p>'+
+      '</div>'+
+      '<table class="apmeta">'+
+        '<tr><th>회사명(상호)</th><td>'+esc(c.name||'')+'</td><th>사업자번호</th><td>'+esc(c.bizno||'')+'</td></tr>'+
+        '<tr><th>대표자</th><td>'+esc(c.owner||'')+'</td><th>연락처</th><td>'+esc(c.tel||'')+'</td></tr>'+
+      '</table>'+
+      '<div class="apsum">근무일 '+s.days+'일 · 출근 '+(s.inN+s.outN)+'일 · 퇴근완료 '+s.outN+'일 · 출근중 '+s.inN+'일 · 지각 '+s.lateN+'일 · 미출근 '+s.missN+'일 · 기사님 '+s.peopleN+'명</div>'+
+      '<table class="aptbl">'+
+        '<colgroup><col style="width:8mm"><col style="width:24mm"><col style="width:18mm"><col style="width:18mm"><col><col style="width:15mm"><col style="width:15mm"><col style="width:17mm"><col style="width:14mm"></colgroup>'+
+        '<thead><tr><th>연번</th><th>날짜</th><th>기사명</th><th>차량번호</th><th>운행노선 (고정배차)</th><th>출근시각</th><th>퇴근시각</th><th>근무상태</th><th>비고</th></tr></thead>'+
+        '<tbody>'+body+'</tbody>'+
+      '</table>'+
+      '<div class="apnote">※ 출근시각은 기사님이 기사 APP 시동키 「운행시작」을 누른 시각, 퇴근시각은 「운행종료」를 누른 시각입니다. 「지각」은 그날 첫 고정배차 출발시각보다 출근이 늦은 날입니다.</div>'+
+      '<div class="apsum" style="margin-top:10px">위와 같이 고정배차 운행일지를 확인합니다.</div>'+
+      '<div class="apsign">'+
+        '<div class="sig">작성자 (서명)</div>'+
+        '<div class="sig">확인자 (서명)</div>'+
+        '<div class="sig" style="width:38mm">'+(c.name?esc(c.name)+' ':'')+'직인</div>'+
+      '</div>';
+  }
+  function attPrintOpen(){
+    var ym = attMonthKey();
+    var rows = attRowsFiltered(ym);
+    if(!rows.length){ attSay(monthLabel(ym)+'에는 인쇄할 출근 기록이 없습니다.', true); return; }
+    var s = attSummaryOf(rows);
+    var page = document.getElementById('attPrintPage');
+    if(page) page.innerHTML = attPrintHTML(ym, rows, s);
+    var p = document.getElementById('attPrint');
+    if(!p) return;
+    p.classList.add('open');
+    p.setAttribute('aria-hidden','false');
+    var info = p.querySelector('.apbar span');
+    if(info){
+      info.textContent = (corp && corp.name)
+        ? ('A4 세로 · '+corp.name+(corp.bizno?' · '+corp.bizno:'')+' · 버스운송관리공단 제출용')
+        : 'A4 세로 · 회사정보가 비어 있습니다 — 「회사·차량 입력 → 회사정보등록」에서 상호·사업자번호를 넣으면 인쇄물에 자동으로 들어갑니다';
+    }
+    var sc = p.querySelector('.apscroll'); if(sc) sc.scrollTop = 0;
+    attSay('인쇄 미리보기 — 「🖨️ 인쇄하기」를 누르면 브라우저 인쇄 창이 뜼다.');
+  }
+  function attPrintGo(){
+    try{ window.print(); }catch(e){ attSay('브라우저가 인쇄를 막았습니다. Ctrl+P 로 인쇄해 주세요.', true); }
+  }
+  function attPrintClose(){
+    var p = document.getElementById('attPrint');
     if(!p) return;
     p.classList.remove('open');
     p.setAttribute('aria-hidden','true');
@@ -3790,9 +4414,14 @@
     if(isNaN(d.getTime())) return '';
     return pad2(d.getHours())+':'+pad2(d.getMinutes());
   }
-  /* 그 배차가 지금 어느 처지인가 — none(대기) · on(출근: 탑승지 출발 이후) · off(퇴근: 운행종료) */
+  /* 그 배차가 지금 어느 처지인가 — none(대기) · on(출근) · off(퇴근)
+    2026-12-09부터는 기사 APP 시동키로 남긴 고정배차 근태(출근·퇴근 시각)를 먼저 본다 —
+     시동키 버튼 상태와 관리자 「고정배차 현황」·사무실 출근일지가 한 값으로 맞는다.
+     근태 기록이 없는 예전 장부는 지금까지처럼 배차 단계(탑승지 출발 이후 = 출근)로 본다. */
   function crewCode(t){
     if(!isFixedTrip(t)) return '';
+    var a = attFind(t && t.date, t && t.driver, t && t.busNo);
+    if(a) return attState(a);
     var k = stKey(t && t.status);
     if(k === 'finish') return 'off';
     /* 사고·고장 중에도 신고 전에 지나온 단계로 본다 — 신고를 끄고 돌아왔을 때
@@ -3804,16 +4433,20 @@
     if(ROLE !== 'admin') return;
     /* 첫 로드에 이미 출근·퇴근이던 배차는 울리지 않는다 — 이제부터 바뀌는 것만 본다 */
     if(!depart.ready){ depart.ready = true; return; }
-    var hits = [];
+    var hits = [], seen = {};
     (list||[]).forEach(function(t){
       var now = crewCode(t);
       if(!now || now === 'none') return;
       if(isAlertStatus(stKey(t.status))) return;         /* 신고 중에는 사이렌·경고판이 알린다 */
       if(prev[String(t.id)] === now) return;             /* 그대로면 알리지 않는다 */
+      /* 근태는 기사·하루에 하나 — 같은 기사의 고정배차가 여러 건이어도 한 번만 울린다 */
+      var person = String(t.date||'')+'|'+(normName(t.driver)||('bus'+busTail(t.busNo)))+'|'+now;
+      if(seen[person]) return;
+      seen[person] = 1;
       var key = String(t.id)+':'+now;
       if((Date.now() - (depart.last[key]||0)) < 60000) return;   /* 같은 배차·같은 알림 중복 방지 */
       depart.last[key] = Date.now();
-      hits.push({t:t, kind:(now === 'off' ? 'off' : 'in')});
+      hits.push({t:t, kind:(now === 'off' ? 'off' : 'in'), att:!!attFind(t.date, t.driver, t.busNo)});
     });
     if(!hits.length) return;
     departShow(hits);
@@ -3840,7 +4473,7 @@
       return '<div class="dprow"><span class="dpi" aria-hidden="true">'+(isOff?'🏁':'🌅')+'</span>'+
         '<div class="dptx"><b>'+esc(String(t.busNo||'').trim())+' '+esc(who)+' 기사님 '+(isOff?'퇴근':'출근')+'!</b>'+
         (when ? '<span class="dpwhen">'+esc(when)+'</span>' : '')+
-        '<span class="dpsub">'+(isOff?'(운행종료)':'(탑승지 출발)')+(items.length>3?'':(rt ? (' · '+esc(rt)) : ''))+'</span></div></div>';
+        '<span class="dpsub">'+(isOff ? '(운행종료)' : (it.att ? '(운행시작)' : '(탑승지 출발)'))+(items.length>3?'':(rt ? (' · '+esc(rt)) : ''))+'</span></div></div>';
     }).join('') + (items.length>3 ? ('<div class="dprow"><span class="dpi" aria-hidden="true">'+(off?'🏁':'🌅')+'</span><div class="dptx"><b>외 '+(items.length-3)+'명 더 '+(off?'퇴근':'출근')+'!</b></div></div>') : '');
     box.className = 'departbar'+off;
     box.innerHTML = '<div class="dpcard"><div class="dprows">'+rows+
@@ -4309,16 +4942,32 @@
 
     var fb = document.getElementById('fuelBtn');
     if(fb) fb.hidden = locked;
-    /* 🏁 운행종료(시동키) — 마감 전이면 색이 흐르는 ON, 마감했으면 회색 OFF, 대상이 없으면 꺼진 모습 */
+    /* 🏁 시동키 — 고정배차는 「운행시작 ↔ 운행종료」 근태 토글, 일반배차는 지금처럼 마감/되살리기 */
     var fbn = document.getElementById('finishBtn');
     if(fbn){
-      var ft = locked ? null : driverKeyTarget();
-      var fst = ft ? stKey(ft.status) : '';
+      var pick = locked ? null : driverKeyPick();
+      var kt = fbn.querySelector('.kt');
       fbn.hidden = locked;
-      fbn.setAttribute('aria-disabled', ft ? 'false' : 'true');
-      fbn.setAttribute('data-state', ft ? (fst==='finish' ? 'off' : 'on') : 'idle');
-      fbn.title = !ft ? '지금 마감할 배차가 없습니다'
-        : (fst==='finish' ? '한 번 더 누르면 운행을 되살립니다 (직전 상태로 복구)' : '지금 운행 중인 배차를 운행종료로 마감합니다');
+      fbn.setAttribute('aria-disabled', pick ? 'false' : 'true');
+      if(pick && pick.mode === 'attend'){
+        var aOn = !!(pick.rec && pick.rec.in && !pick.rec.out);
+        var canNow = (selectedDate === todayISO());
+        fbn.setAttribute('data-state', aOn ? 'on' : 'off');
+        fbn.setAttribute('aria-pressed', aOn ? 'true' : 'false');
+        fbn.setAttribute('aria-disabled', (pick && canNow) ? 'false' : 'true');
+        if(kt) kt.textContent = aOn ? '운행시작' : '운행종료';
+        fbn.title = !canNow ? '출근·퇴근은 오늘 날짜에서만 기록합니다'
+          : (aOn ? '운행 중입니다 — 일 마치고 차고지에 세운 뒤 한 번 더 누르면 운행종료(퇴근)로 기록합니다'
+                 : '아침에 집에서 차고지로 출발할 때 누르면 운행시작(출근)으로 기록합니다');
+      } else {
+        var ft = pick ? pick.trip : null;
+        var fst = ft ? stKey(ft.status) : '';
+        fbn.setAttribute('data-state', ft ? (fst==='finish' ? 'off' : 'on') : 'idle');
+        fbn.removeAttribute('aria-pressed');
+        if(kt) kt.textContent = '운행종료';
+        fbn.title = !ft ? '지금 마감할 배차가 없습니다'
+          : (fst==='finish' ? '한 번 더 누르면 운행을 되살립니다 (직전 상태로 복구)' : '지금 운행 중인 배차를 운행종료로 마감합니다');
+      }
     }
 
     if(locked){
@@ -7688,37 +8337,63 @@
     toast(msg || (routeText(t)+' · '+stLabel(t.status)+' 상태로 바꿨습니다.'));
   }
 
-  /* ══════════ 🏁 운행종료 — 날짜 줄 오른쪽 '버스 시동키' ══════════
-     · 아직 마감 전(운행중·대기중)에는 색이 흐르고 램프가 켜진다 (시동 ON)
-     · 누르면 「운행종료」로 마감 — 회색(시동 OFF)
-     · 회색 버튼을 다시 누르면 직전 상태로 되살아난다 (토글) */
+  /* ══════════ 🏁 시동키 — 날짜 줄 오른쪽 '버스 시동키' ══════════
+     · 고정배차(통근·셔틀) — 기사 근태 토글
+         아직 안 누름/퇴근 = 회색 「운행종료」 → 누르면 출근 시각과 함께 「운행시작」(색이 흐르는 운행중 색)
+         운행 중 = 「운행시작」 → 누르면 퇴근 시각과 함께 「운행종료」(회색)
+         잘못 눌렀으면 또 누르면 다시 운행시작으로 되살아난다.
+     · 일반배차 — 지금까지처럼 운행중이면 운행종료로 마감, 마감했으면 한 번 더 눌러 되살린다. */
   var finishGuardAt = 0;
   function driverKeyTarget(){
     var list = sorted(dayTrips(selectedDate)).filter(tripMine);
-    /* 지금 손대야 할 배차 하나 — 운행중 > 탑승중 > 도착 > 탑승지 출발 > 마감된 것 > 고정배차 미선택 */
     var order = ['run','wait','done','pickup_go','finish'];
-    var best = null, bestRank = 99, i, k, r;
+    var best = null, bestRank = 99, i, r;
     for(i=0;i<list.length;i++){
-      k = stKey(list[i].status);
-      r = order.indexOf(k);
-      if(r < 0){
-        if(!(isFixedTrip(list[i]) && k==='none')) continue;
-        r = 5;
-      }
+      if(isFixedTrip(list[i])) continue;      /* 고정배차는 근태 토글이 따로 본다 */
+      r = order.indexOf(stKey(list[i].status));
+      if(r < 0) continue;
       if(r <= bestRank){ bestRank = r; best = list[i]; }
     }
     return best;
+  }
+  function driverFixedTarget(){
+    var list = sorted(dayTrips(selectedDate)).filter(function(t){ return tripMine(t) && isFixedTrip(t); });
+    if(!list.length) return null;
+    var rec = attFind(selectedDate, me && me.name, me && me.bus);
+    if(rec){
+      for(var i=0;i<list.length;i++){
+        if(attIdOf(selectedDate, list[i].driver, list[i].busNo) === rec.id) return list[i];
+      }
+    }
+    return list[0];
+  }
+  function driverKeyPick(){
+    if(!me) return null;
+    var t = driverKeyTarget();
+    if(t) return {trip:t, mode:'trip'};
+    var fx = driverFixedTarget();
+    if(fx) return {trip:fx, mode:'attend', rec:attFind(selectedDate, fx.driver, fx.busNo)};
+    return null;
   }
   function driverFinishNow(){
     if(ROLE !== 'driver' && document.documentElement.getAttribute('data-view') !== 'driver') return;
     if(!me){ toast('본인 확인을 먼저 해 주세요.'); return; }
     if(finishGuardAt && (Date.now() - finishGuardAt) < 600) return;   /* 한 번 누른 것이 두 번 들어가는 것만 막는다 */
-    var t = driverKeyTarget();
-    if(!t){
+    var pick = driverKeyPick();
+    if(!pick){
       toast(fmtDate(selectedDate)+'에 운행 중이거나 도착한 내 배차가 없습니다.');
       return;
     }
     finishGuardAt = Date.now();
+    if(pick.mode === 'attend'){
+      if(selectedDate !== todayISO()){
+        toast('출근·퇴근은 오늘 날짜에서만 기록합니다. 날짜를 오늘로 맞춰 주세요.');
+        return;
+      }
+      attToggleFor(pick.trip);
+      return;
+    }
+    var t = pick.trip;
     var k = stKey(t.status);
     if(k === 'finish'){
       /* 잘못 눌렀을 때 — 마감 직전 상태로 되살린다(없으면 운행중) */
@@ -8199,6 +8874,7 @@
     /* 사고·고장 상세 창이 열려 있으면 내용도 같이 새로 — 사이렌은 새 신고가 생기면 다시 운다 */
     if(alertOpenType) renderAlertPanel();
     if(fixOpen) renderFix();
+    if(attOpen) renderAtt();
     sirenSync();
     tick();
   }
@@ -8382,6 +9058,22 @@
     }
     if(act==='fixopen'){ openFix(); return; }
     if(act==='fixclose'){ closeFix(); return; }
+    /* 📋 고정배차 출근일지 (사무실 PC) */
+    if(act==='attopen'){ openAtt(); return; }
+    if(act==='attclose'){ closeAtt(); return; }
+    if(act==='attprev'){ attStep(-1); return; }
+    if(act==='attnext'){ attStep(1); return; }
+    if(act==='attnow'){ attMonth = monthKeyOf(todayISO()); attDriver = ''; renderAtt(); return; }
+    if(act==='attwho'){
+      var ak = el.dataset.key || '';
+      attDriver = (ak && attDriver === ak) ? '' : ak;
+      renderAtt();
+      return;
+    }
+    if(act==='attxlsx'){ attXlsx(); return; }
+    if(act==='attprint'){ attPrintOpen(); return; }
+    if(act==='attprintgo'){ attPrintGo(); return; }
+    if(act==='attprintclose'){ attPrintClose(); return; }
     if(act==='fixscope'){ var fsc = el.dataset.scope; fixScope = (fsc==='month'||fsc==='q3') ? fsc : 'day'; fixArmAt = 0; renderFix(); return; }
     if(act==='fixselall'){ fixSelAll(); return; }
     if(act==='fixdel'){ fixDelAsk(); return; }
@@ -8657,7 +9349,9 @@
 
   document.addEventListener('keydown', function(e){
     if(e.key==='Escape'){
-      if(payOpen) closePay(false);
+      if(document.getElementById('attPrint') && document.getElementById('attPrint').classList.contains('open')) attPrintClose();
+      else if(payOpen) closePay(false);
+      else if(attOpen) closeAtt();
       else if(fixOpen) closeFix();
       else if(monthOpen) closeMonth(false);
       else if(fuelOpen) closeFuel(false);
@@ -8680,6 +9374,7 @@
   me = meRead();
   applyUrlMe();
   fuelLoad();
+  attLoad();
   fleetLoad();
   corpLoad();
   payLoadLocal();
