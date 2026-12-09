@@ -452,7 +452,7 @@
   .apwrap.open{display:flex}
   .apbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#0F172A;color:#E2E8F0;flex-wrap:wrap}
   .apbar b{font-size:.9375rem;font-weight:900;letter-spacing:-.02em}
-  .apbar span{font-size:.75rem;font-weight:700;color:#94A3B8}
+  .apbar .apinfo{font-size:.75rem;font-weight:700;color:#94A3B8}
   .apbar .apgo{margin-left:auto;height:40px;padding:0 16px;border-radius:10px;border:1px solid #15803D;background:#16A34A;color:#fff;font-size:.875rem;font-weight:900;cursor:pointer}
   .apbar .apclose{height:40px;padding:0 14px;border-radius:10px;border:1px solid #475569;background:#1E293B;color:#E2E8F0;font-size:.8125rem;font-weight:800;cursor:pointer}
   .apscroll{flex:1 1 auto;overflow:auto;padding:16px 10px 40px}
@@ -1869,7 +1869,7 @@
 <div class="apwrap" id="attPrint" aria-hidden="true">
   <div class="apbar">
     <b><span aria-hidden="true">🖨️</span> 운행일보 인쇄 미리보기</b>
-    <span>A4 세로 · 흰 바탕·검은 글씨 · 버스운송관리공단 제출용</span>
+    <span class="apinfo" id="apInfo">A4 세로 · 흰 바탕·검은 글씨 · 버스운송관리공단 제출용</span>
     <button type="button" class="apgo" data-act="attprintgo">🖨️ 인쇄하기</button>
     <button type="button" class="apclose" data-act="attprintclose">닫기 ✕</button>
   </div>
@@ -4200,7 +4200,7 @@
     p.classList.add('open');
     p.setAttribute('aria-hidden','false');
     document.documentElement.classList.add('attprinting');   /* 인쇄할 때 다른 화면은 숨긴다 */
-    var info = p.querySelector('.apbar span');
+    var info = document.getElementById('apInfo');
     if(info){
       info.textContent = (corp && corp.name)
         ? ('A4 세로 · '+corp.name+(corp.bizno?' · '+corp.bizno:'')+' · 버스운송관리공단 제출용')
