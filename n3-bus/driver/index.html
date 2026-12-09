@@ -1642,6 +1642,18 @@
   .n3out.on{display:inline-flex}
   html[data-role="admin"] .n3out,html[data-role="driver"] .n3out{display:none !important}
 
+  /* ─────────── ⏱ 단계별 누른 시각 (2026-12-09) ───────────
+     사무실 관제·관리자 카드의 한 줄, 기사 APP 단추 아래 작은 시각 */
+  .stimes{margin-top:5px;display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:.6875rem;
+    font-weight:800;color:#475569;font-variant-numeric:tabular-nums;line-height:1.5}
+  .stimes .tb{display:inline-flex;align-items:center;gap:3px;background:#F1F5F9;border:1px solid #E2E8F0;
+    border-radius:999px;padding:1px 7px;white-space:nowrap}
+  .stimes .tb i{font-style:normal;font-size:.625rem;font-weight:800;color:#64748B;letter-spacing:-.02em}
+  .dvstage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15;padding:5px 6px}
+  .dvstage .dvt{font-style:normal;font-size:.75rem;font-weight:900;letter-spacing:.01em;
+    font-variant-numeric:tabular-nums;opacity:.92}
+  .dvstage[aria-pressed="true"] .dvt,.dvstage[data-pass="1"] .dvt{opacity:1}
+
   @media (prefers-reduced-motion:reduce){
     *{animation:none !important;transition:none !important}
   }
@@ -2535,6 +2547,9 @@
      고장·사고 중에는 신고 전(alert.back)에 지나온 단계까지만 센다. */
   var ST_STEP = {none:0, pickup_go:1, wait:2, run:3, done:4, finish:5};
   var ST_PREV = {pickup_go:'none', wait:'pickup_go', run:'wait', done:'run', finish:'done'};
+  /* 단계별로 누른 시각 — stops_json 안 kind:'times' 한 줄로 오간다(앱스 스크립트 수정 없음).
+     실제로 그 단추를 누른 순간의 ISO 시각을 남긴다. */
+  var ST_TIME_KEYS = ['pickup_go','wait','run','done','finish'];
   function stepOf(st){ return ST_STEP[stKey(st)] || 0; }
   function tripStep(t){
     var k = stKey(t && t.status);
@@ -2563,6 +2578,7 @@
       status:st,
       fixed:!!dec.fixed || /^b\d+-\d+$/.test(String(t.id||'')),
       finishBack:dec.finBack || '',
+      times:dec.times || {},            /* 단계별 누른 시각 (pickup_go·wait·run·done·finish) */
       startedAt:t.startedAt||'', arrivedAt:t.arrivedAt||'', updatedAt:String(t.updatedAt||''),
       stops:dec.points, geo:dec.geo, alert:al
     };
@@ -2577,7 +2593,7 @@
         {kind:'return',name:'회차지',done:false}]   ← 왕복일 때만, 편도면 생략 */
   function decodeStops(raw){
     var arr = (raw instanceof Array) ? raw : [];
-    var cust = '', tel = '', mgr = '', leader = '', pts = [], geo = null, al = null, fx = false, fb = '';
+    var cust = '', tel = '', mgr = '', leader = '', pts = [], geo = null, al = null, fx = false, fb = '', tm = null;
     arr.forEach(function(x){
       if(!x) return;
       if(x.fixed) fx = true;
@@ -2595,6 +2611,12 @@
         if(isFinite(la) && isFinite(ln) && (la || ln)) geo = {lat:la, lng:ln, at:String(x.at||'')};
         return;
       }
+      /* 단계별 누른 시각 — {kind:'times', pickup_go:'2026-12-10T…', wait:…} */
+      if(x.kind==='times'){
+        tm = {};
+        ST_TIME_KEYS.forEach(function(k){ var v = String(x[k]||'').trim(); if(v) tm[k] = v; });
+        return;
+      }
       if(x.kind==='alert'){
         var tp = (x.type==='accident') ? 'accident' : (x.type==='breakdown' ? 'breakdown' : '');
         if(tp) al = {type:tp, at:String(x.at||'')};
@@ -2606,7 +2628,7 @@
       var name = String(x.name||'').trim();
       var kind = (x.kind==='start'||x.kind==='end'||x.kind==='via'||x.kind==='return') ? x.kind : '';
       if(!name) return;
-      pts.push({kind:kind, name:name, done:!!x.done, addr:String(x.addr||'')});
+      pts.push({kind:kind, name:name, done:!!x.done, addr:String(x.addr||''), at:String(x.at||'')});
     });
     if(pts.length){
       var hasKind = false;
@@ -2623,7 +2645,7 @@
         for(var ei=pts.length-1;ei>=0;ei--){ if(pts[ei].kind!=='return'){ pts[ei].kind='end'; break; } }
       }
     }
-    return {points:pts, cust:cust, tel:tel, mgr:mgr, leader:leader, geo:geo, alert:al, fixed:fx, finBack:fb};
+    return {points:pts, cust:cust, tel:tel, mgr:mgr, leader:leader, geo:geo, alert:al, fixed:fx, finBack:fb, times:tm};
   }
   function wireStops(t){
     var arr = [];
@@ -2638,8 +2660,17 @@
       if(!p || !String(p.name||'').trim()) return;
       var item = {kind:p.kind||'via', name:String(p.name).trim(), done:(p.kind==='via'||p.kind==='return')?!!p.done:false};
       if(p.addr && String(p.addr).trim()) item.addr = String(p.addr).trim();
+      if(p.at && String(p.at).trim()) item.at = String(p.at).trim();   /* 경유지·회차지 도착 누른 시각 */
       arr.push(item);
     });
+    /* 단계별로 누른 시각 — 하나라도 있으면 한 줄 남긴다 */
+    var tmOut = {kind:'times'}, tmAny = false;
+    ST_TIME_KEYS.forEach(function(k){
+      var v = (t.times && t.times[k]) ? String(t.times[k]) : '';
+      tmOut[k] = v;
+      if(v) tmAny = true;
+    });
+    if(tmAny) arr.push(tmOut);
     if(t.alert && t.alert.type){
       var al = {kind:'alert', type:(t.alert.type==='accident'?'accident':'breakdown'), at:String(t.alert.at||'')};
       if(t.alert.back) al.back = String(t.alert.back);
@@ -3396,7 +3427,8 @@
       '<td><div class="rt"><b class="rtime">'+esc(t.time)+'</b>'+esc(routeText(t)||'—')+'</div>'+lateTag+
         (t.customer?'<div class="rtm ell">손님 '+esc(t.customer)+'</div>':'')+
         (viasOf(t).length?'<div class="rtm ell">'+esc(viaSummary(t))+'</div>':'')+
-        (t.memo?'<div class="rtm ell">비고 '+esc(t.memo)+'</div>':'')+'</td>'+
+        (t.memo?'<div class="rtm ell">비고 '+esc(t.memo)+'</div>':'')+
+        timesHTML(t)+'</td>'+
       '<td>'+statusPill(t.status)+alertBadgeHTML(t)+'</td>'+
       '<td>'+geoCellHTML(t)+'</td>'+
       '<td class="r-n">'+money(t.pay)+'</td>'+
@@ -4594,6 +4626,7 @@
       '<div class="mc-meta">'+esc(t.busNo||'차량 미정')+(t.busType?' · '+esc(t.busType):'')+' · <b>'+esc(t.driver||'기사 미정')+'</b> 기사님'+arrived+'</div>'+
       (t.customer ? '<div class="mc-meta custline" style="margin-top:4px"><span class="custname"><em>손님</em>'+esc(t.customer)+'</span>'+callHTML(t,false)+'</div>' : '')+
       (t.memo ? '<div class="mcmemo"><b>배차비고</b>'+esc(t.memo)+'</div>' : '')+
+      timesHTML(t)+
       '<div class="mc-geo">'+geoCellHTML(t)+'</div>'+
       '<div class="mc-prog"><div class="pbar"><i class="'+cls+'" style="width:'+pg.pct+'%"></i></div><span>지점 '+pg.done+'/'+pg.total+'</span></div>'+
       '<div class="mc-acts">'+(adminView ? '' : primary)+
@@ -4862,6 +4895,7 @@
       var pass = !on && mine > (ST_STEP[p[0]]||0);
       var prev = ST_PREV[p[0]] || 'none';
       var off = fixed && !!offSteps[p[0]];
+      var hm = timeAt(t, p[0]);          /* 그 단계를 누른 시각 — 단추 아래 ✓ 07:10 */
       var tip = off ? ('고정배차는 「탑승지 출발」·「운행종료」만 쓸 수 있습니다')
         : (on
           ? (prev==='none' ? p[1]+' 단계입니다 — 다시 누르면 취소(미선택)로 돌아갑니다'
@@ -4869,7 +4903,8 @@
           : (pass ? '✓ '+p[1]+' 완료 — 누르면 이 단계로 되돌립니다' : p[1]+' 단계로 진행합니다'));
       return '<button type="button" class="dvstage" data-act="dvstatus" data-id="'+esc(t.id)+'" data-st="'+p[0]+'" aria-pressed="'+(on?'true':'false')+'"'+
         (pass?' data-pass="1"':'')+(off?' data-lock="1" disabled aria-disabled="true"':'')+' title="'+esc(tip)+'">'+
-        (pass?'✓ ':'')+p[1]+'</button>';
+        '<span>'+(pass?'✓ ':'')+p[1]+'</span>'+
+        (hm ? '<i class="dvt">'+hm+'</i>' : '')+'</button>';
     }).join('');
   }
   function driverCard(t, seq){
@@ -4890,8 +4925,9 @@
         if(!isRet) viaN++;
         var num = isRet ? '↩' : (seq>0 ? seq+'-'+viaN : String(viaN));
         var dn = pointDone(t,p);
+        var vhm = dn ? hmOfISO(p.at) : '';
         return '<div class="dvstoprow"><button type="button" class="dvstop'+(isRet?' ret':'')+'" data-act="dvstop" data-id="'+esc(t.id)+'" data-idx="'+o.i+'" aria-pressed="'+(dn?'true':'false')+'">'+
-          '<i aria-hidden="true">'+num+'</i>'+(isRet?'<b class="rtag">회차</b>':'')+'<span>'+esc(p.name)+'</span><em>'+(dn?'도착':'대기')+'</em></button>'+mini(isRet?'회차':num)+'</div>';
+          '<i aria-hidden="true">'+num+'</i>'+(isRet?'<b class="rtag">회차</b>':'')+'<span>'+esc(p.name)+'</span><em>'+(dn?'도착'+(vhm?' '+vhm:''):'대기')+'</em></button>'+mini(isRet?'회차':num)+'</div>';
       }
       var on = pointDone(t,p);
       var addrHTML = (p.addr && String(p.addr).trim() && p.kind!=='return') ? '<div class="dvaddr"><b>📍 주소</b> '+esc(String(p.addr).trim())+'</div>' : '';
@@ -8036,9 +8072,19 @@
     var sameEl = f.querySelector('.retsame');
     if(sameEl && sameEl.checked) ret = origin;
     var prevRetDone = false;
+    var prevPts2 = [];
     if(f.dataset.edit && byId(f.dataset.edit)){
       var prevPts = byId(f.dataset.edit).stops || [];
+      prevPts2 = prevPts;
       for(var pi=0;pi<prevPts.length;pi++){ if(prevPts[pi].kind==='return') prevRetDone = !!prevPts[pi].done; }
+    }
+    /* 수정 저장해도 경유지·회차지 도착 누른 시각(at)은 그대로 살려 둔다 — 같은 지점 이름으로 찾아 옮긴다 */
+    function prevAtOf(kind, name){
+      for(var qi=0;qi<prevPts2.length;qi++){
+        var q = prevPts2[qi];
+        if(q && q.kind===kind && String(q.name||'').trim()===String(name||'').trim()) return String(q.at||'');
+      }
+      return '';
     }
     var stops = [];
     if(origin) stops.push({kind:'start', name:origin, done:false, addr:originAddr});
@@ -8046,10 +8092,10 @@
       var name = r.querySelector('.rt-name');
       var done = r.querySelector('.vdone');
       var v = name ? name.value.trim() : '';
-      if(v) stops.push({kind:'via', name:v, done:!!(done && done.checked)});
+      if(v) stops.push({kind:'via', name:v, done:!!(done && done.checked), at:prevAtOf('via', v)});
     });
     if(dest) stops.push({kind:'end', name:dest, done:false, addr:destAddr});
-    if(ret) stops.push({kind:'return', name:ret, done:prevRetDone});
+    if(ret) stops.push({kind:'return', name:ret, done:prevRetDone, at:prevAtOf('return', ret)});
     return {
       date: get('date'), time: normTime(get('time')), status: stSel ? stKey(stSel.value) : '',
       route: (origin && dest) ? (origin+' → '+dest+(ret?' → '+ret:'')) : '', origin: origin, dest: dest, ret: ret,
@@ -8292,11 +8338,49 @@
   }
 
   /* ══════════ 상태 변경 ══════════ */
+  /* 단계별 누른 시각 담는 곳 — 없으면 새로 만든다 */
+  function tripTimes(t){
+    if(!t) return {};
+    if(!t.times || typeof t.times !== 'object') t.times = {};
+    return t.times;
+  }
+  function timesOf(t){ var x = t && t.times; return (x && typeof x === 'object') ? x : {}; }
+  function timeAt(t, k){ return hmOfISO(timesOf(t)[k]); }
+  var TIME_LBL = {pickup_go:'출발', wait:'탑승', run:'운행', done:'도착', finish:'종료'};
+  /* `⏱ 출발 07:10 · 탑승 07:22 · 운행 07:30 · 도착 08:31` — 사무실 관제·관리자 카드 공통 한 줄 */
+  function timesHTML(t){
+    var tm = timesOf(t), out = [];
+    ST_TIME_KEYS.forEach(function(k){
+      var hm = hmOfISO(tm[k]);
+      if(hm) out.push('<span class="tb" title="'+esc(ST_LABEL[k])+' 누른 시각 '+hm+'"><i>'+TIME_LBL[k]+'</i>'+hm+'</span>');
+    });
+    return out.length ? ('<div class="stimes" aria-label="단계별 누른 시각">⏱ '+out.join('')+'</div>') : '';
+  }
   function applyStatusFields(t, st){
     if(!t || !st) return;
     var prev = stKey(t.status);
     st = stKey(st);
     var now = new Date().toISOString();
+    /* ── 단계별 누른 시각 기록 ──
+       · 그 단계를 누른 순간의 시각을 남긴다(이미 있으면 그대로 — 사고 해제 복귀 등).
+       · 앞 단계를 건너뛰고 눌렀으면 빈 앞 단계는 누른 시각으로 채운다(누적 단계와 같은 셈).
+       · 취소·되돌리기(그 단계보다 앞으로)하면 그 단계와 뒤 단계 시각만 지운다. */
+    if(!isAlertStatus(st)){
+      var toStep = ST_STEP[st] || 0;
+      if(toStep <= 0){
+        t.times = {};                              /* 미선택 — 모두 지운다 */
+      } else {
+        var tm = tripTimes(t), si, kk;
+        for(si=toStep+1; si<=ST_TIME_KEYS.length; si++){
+          kk = ST_TIME_KEYS[si-1];
+          if(tm[kk]) delete tm[kk];
+        }
+        for(si=1; si<=toStep; si++){
+          kk = ST_TIME_KEYS[si-1];
+          if(!tm[kk]) tm[kk] = now;
+        }
+      }
+    }
     if(st==='finish' && prev!=='finish') t.finishBack = prev;   /* 되살릴 때 돌아갈 상태 */
     if(st!=='finish') t.finishBack = '';
     if(st==='done'){ if(!t.startedAt) t.startedAt = now; t.arrivedAt = now; }
@@ -8624,31 +8708,36 @@
     var done = 0, fixed = 0, sum = 0, canceled = 0;
     var head = ['번호','상담일','진행상태','단체 이름','인솔자 연락처','운행일','출발시각','출발지','출발주소','경유지',
                 '도착지','도착주소','회차지','인원(명)','차종','금액(원)','포함조건(도로비·주차·식비)','배차비고·상담메모(100자)',
-                '기사님','차량번호','앱 운행상태'];
+                '기사님','차량번호','앱 운행상태','탑승지출발시각','탑승중시각','운행중시각','도착시각'];
     var body = list.map(function(t,i){
       var pay = Number(t.pay)||0;
       var isDone = !!String(t.driver||'').trim();
       if(isDone){ done++; } else { fixed++; }
       sum += pay;
+      /* ⏱ 단계별 누른 시각 — HH:MM, 안 누른 단계는 '-' */
+      var tm = timesOf(t);
+      function hh(k){ return hmOfISO(tm[k]) || '-'; }
       return [i+1, String(t.updatedAt||'').slice(0,10) || String(t.date||''), isDone ? '배차완료' : '예약확정',
               t.customer||'', t.customerPhone||'', t.date||'', t.time||'',
               originOf(t), addrOf(t,'start'), viasOf(t).map(function(p){ return p.name; }).join(' / '),
               destOf(t), addrOf(t,'end'), returnOf(t), '', t.busType||'', pay, '',
-              t.memo||'', t.driver||'', t.busNo||'', stLabel(t.status)||'미선택'];
+              t.memo||'', t.driver||'', t.busNo||'', stLabel(t.status)||'미선택',
+              hh('pickup_go'), hh('wait'), hh('run'), hh('done')];
     });
     var aoa = [
       ['n3 버스 · '+mlab+' 배차일지'],
       ['총 '+list.length+'건 · 배차완료 '+done+'건 · 예약확정 '+fixed+'건 · 확정 금액 '+sum.toLocaleString('ko-KR')+'원 · 내려받은 시각 '+xlsxNow()],
-      ['구글 시트 「n3 버스 실시간 배차 장부」의 배차 기록을 그대로 옮겼습니다. 인원·포함조건은 앱에 입력칸이 없어 비어 있습니다.'],
+      ['구글 시트 「n3 버스 실시간 배차 장부」의 배차 기록을 그대로 옮겼습니다. 인원·포함조건은 앱에 입력칸이 없어 비어 있고, 오른쪽 네 칸은 기사님이 앱에서 탑승지 출발·탑승중·운행중·도착을 누른 시각입니다.'],
       head
     ].concat(body);
     var ws = XLSX.utils.aoa_to_sheet(aoa);
     ws['!cols'] = [{wch:6},{wch:11},{wch:10},{wch:22},{wch:15},{wch:11},{wch:8},{wch:18},{wch:22},{wch:24},
-                   {wch:18},{wch:22},{wch:18},{wch:8},{wch:14},{wch:12},{wch:18},{wch:32},{wch:9},{wch:10},{wch:11}];
+                   {wch:18},{wch:22},{wch:18},{wch:8},{wch:14},{wch:12},{wch:18},{wch:32},{wch:9},{wch:10},{wch:11},
+                   {wch:14},{wch:11},{wch:11},{wch:11}];
     ws['!merges'] = [
-      {s:{r:0,c:0},e:{r:0,c:20}},
-      {s:{r:1,c:0},e:{r:1,c:20}},
-      {s:{r:2,c:0},e:{r:2,c:20}}
+      {s:{r:0,c:0},e:{r:0,c:24}},
+      {s:{r:1,c:0},e:{r:1,c:24}},
+      {s:{r:2,c:0},e:{r:2,c:24}}
     ];
     body.forEach(function(_,i){
       var row = 4+i;                 /* 0-based — 헤더가 4번째 줄(3) */
@@ -8962,6 +9051,8 @@
       var dvt = byId(dvid);
       if(dvt && dvt.stops && dvt.stops[dvix]){
         dvt.stops[dvix].done = !dvt.stops[dvix].done;
+        /* 경유지·회차지 도착을 누른 시각도 함께 남긴다 — 취소하면 지운다 */
+        dvt.stops[dvix].at = dvt.stops[dvix].done ? new Date().toISOString() : '';
         save(); renderAll();
         remoteWrite('stop', {id:dvid, stops:wireStops(dvt)});
       }
@@ -9231,6 +9322,7 @@
       var idx = Number(el.dataset.idx);
       if(t && t.stops && t.stops[idx]){
         t.stops[idx].done = !!el.checked;
+        t.stops[idx].at = el.checked ? new Date().toISOString() : '';
         save();
         renderAll();
         remoteWrite('stop', {id:el.dataset.id, stops:wireStops(t)});
