@@ -786,8 +786,9 @@
     box-shadow:inset 0 1px 1px rgba(255,255,255,.3), inset 0 -3px 5px rgba(0,0,0,.6), 0 1px 0 rgba(148,163,184,.5);
     transition:color .18s ease, background .18s ease, box-shadow .18s ease;
   }
-  /* 아이콘은 버스 메인키(열쇠) 모양 — 안드로이드에서 유니코드 특수문자(🔑·⏻)가 네모(▯)로 깨져서 인라인 SVG 로 그린다 */
-  .finishbtn .key svg{width:16px;height:16px;display:block}
+  /* 아이콘은 실제 버스 배터리 메인 스위치(사진) 모양 — 가로 단자선 → 긴 극판 → 짧은 극판 → 긴 극판 → 짧은 극판 → 가로 단자선.
+     안드로이드에서 유니코드 특수문자(🔑·⏻)가 네모(▯)로 깨져서 인라인 SVG 로 그린다(2026-12-10 지시: 열쇠 → 메인키 실물 마크) */
+  .finishbtn .key svg{width:21px;height:19px;display:block}
   .finishbtn .kt{flex:0 1 auto;min-width:0}
   /* 상태 램프(LED) — 마감할 배차가 있을 때만 켜진다 */
   .finishbtn .led{
@@ -1942,9 +1943,9 @@
         <button type="button" class="dvtxt dbtn" id="dvDateBtn" data-act="monthopen" aria-haspopup="dialog" aria-controls="monthSheet" title="누르면 이 달 전체 일정과 예약 현황을 한눈에 봅니다"><b id="dvDate">—</b><span id="dvDateSub"></span><i class="dcal" aria-hidden="true">📅</i></button>
         <button type="button" data-act="date" data-delta="1" aria-label="다음 날">›</button>
       </div>
-      <!-- 🏁 운행종료 메인키 — 날짜 줄 오른쪽. 아이콘은 버스 메인키(열쇠) 모양 SVG 로 그린다(폰에서 네모로 깨지지 않게) -->
+      <!-- 🏁 운행종료 메인키 — 날짜 줄 오른쪽. 아이콘은 버스 배터리 메인 스위치 실물 마크 SVG 로 그린다(폰에서 네모로 깨지지 않게) -->
       <button type="button" class="finishbtn" id="finishBtn" data-act="drvfinish" aria-disabled="true" title="아침에 집에서 출발할 때 누르면 「출근」 — 근무 중에는 붉은 「근무중」, 일을 마치고 차고지에 세운 뒤 누르면 「퇴근」으로 바뀝니다" hidden>
-        <span class="key" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.4" cy="12" r="4.1"/><path d="M11.5 12h9.4"/><path d="M16.9 12v3.4"/><path d="M20.4 12v2.6"/></svg></span><span class="kt">출근</span><span class="led" aria-hidden="true"></span>
+        <span class="key" aria-hidden="true"><svg viewBox="0 0 27 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.4 12H5.8"/><path d="M5.8 3.9v16.2"/><path d="M10.6 8.8v6.4"/><path d="M15.4 3.9v16.2"/><path d="M20.2 8.6v6.8"/><path d="M20.2 12h5.4"/></svg></span><span class="kt">출근</span><span class="led" aria-hidden="true"></span>
       </button>
     </div>
     <div class="dvwho" id="dvWho" hidden></div>
