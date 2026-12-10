@@ -777,7 +777,7 @@
     font-size:.875rem;font-weight:900;letter-spacing:-.03em;white-space:nowrap;
     transition:transform .08s ease, box-shadow .08s ease, background .18s ease;
   }
-  /* 동그란 키(버스 시동·전원 스위치) — 메탈릭 메달 */
+  /* 동그란 키(버스 메인키·시동 열쇠) — 메탈릭 메달 */
   .finishbtn .key{
     width:30px;height:30px;border-radius:999px;flex:0 0 auto;
     display:inline-flex;align-items:center;justify-content:center;
@@ -786,7 +786,7 @@
     box-shadow:inset 0 1px 1px rgba(255,255,255,.3), inset 0 -3px 5px rgba(0,0,0,.6), 0 1px 0 rgba(148,163,184,.5);
     transition:color .18s ease, background .18s ease, box-shadow .18s ease;
   }
-  /* 유니코드 특수문자(⏻)는 안드로이드에서 네모(▯)로 깨져서 인라인 SVG 로 그린년다 */
+  /* 아이콘은 버스 메인키(열쇠) 모양 — 안드로이드에서 유니코드 특수문자(🔑·⏻)가 네모(▯)로 깨져서 인라인 SVG 로 그린다 */
   .finishbtn .key svg{width:16px;height:16px;display:block}
   .finishbtn .kt{flex:0 1 auto;min-width:0}
   /* 상태 램프(LED) — 마감할 배차가 있을 때만 켜진다 */
@@ -795,27 +795,27 @@
     background:#1E293B;box-shadow:inset 0 1px 2px rgba(0,0,0,.9), 0 0 0 1px #0B1220;
     transition:background .18s ease, box-shadow .18s ease;
   }
-  /* 점등 — 아직 마감 전(운행중·탑승중·도착·고정배차) — 시동 ON, 색이 흘러 가는 중 */
+  /* 점등(근무중) — 2026-12-10 지시: 활성색은 초록이 아니라 붉은색 계통(선명한 시동 불빛) */
   .finishbtn[data-state="on"]{
-    background-image:linear-gradient(110deg,#0F766E 0%,#14B8A6 28%,#0284C7 55%,#14B8A6 78%,#0F766E 100%);
+    background-image:linear-gradient(110deg,#B91C1C 0%,#EF4444 28%,#DC2626 55%,#EF4444 78%,#B91C1C 100%);
     background-size:280% 100%;
-    border-color:#0B3F3B;color:#F0FDFA;
-    box-shadow:0 3px 0 #0B3F3B, 0 8px 16px -7px rgba(15,118,110,.9), inset 0 1px 0 rgba(255,255,255,.26);
+    border-color:#7F1D1D;color:#FEF2F2;
+    box-shadow:0 3px 0 #7F1D1D, 0 8px 16px -7px rgba(185,28,28,.9), inset 0 1px 0 rgba(255,255,255,.28);
     animation:keyflow 3.4s linear infinite;
   }
   @keyframes keyflow{ 0%{background-position:0% 50%} 100%{background-position:280% 50%} }
   .finishbtn[data-state="on"] .key{
-    color:#5EEAD4;
-    background:radial-gradient(circle at 34% 26%, #5EEAD4 0%, #14B8A6 40%, #0F766E 72%, #0B3F3B 100%);
-    box-shadow:inset 0 1px 1px rgba(255,255,255,.5), inset 0 -3px 5px rgba(0,0,0,.45), 0 0 10px 1px rgba(45,212,191,.55);
+    color:#FEE2E2;
+    background:radial-gradient(circle at 34% 26%, #FCA5A5 0%, #EF4444 40%, #B91C1C 72%, #7F1D1D 100%);
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.5), inset 0 -3px 5px rgba(0,0,0,.45), 0 0 10px 1px rgba(248,113,113,.6);
   }
   .finishbtn[data-state="on"] .led{
-    background:#2DD4BF;
+    background:#FECACA;
     animation:ledpulse 1.6s ease-in-out infinite;
   }
   @keyframes ledpulse{
-    0%,100%{ box-shadow:0 0 6px 1px rgba(45,212,191,.65), 0 0 0 1px #0B3F3B }
-    50%{ box-shadow:0 0 13px 4px rgba(45,212,191,.95), 0 0 0 1px #0B3F3B }
+    0%,100%{ box-shadow:0 0 6px 1px rgba(248,113,113,.85), 0 0 0 1px #7F1D1D }
+    50%{ box-shadow:0 0 13px 4px rgba(254,202,202,1), 0 0 0 1px #7F1D1D }
   }
   /* 마감된 상태 — 시동 OFF, 차분한 회색 */
   .finishbtn[data-state="off"]{
@@ -831,7 +831,7 @@
   }
   .finishbtn[data-state="off"] .led{ background:#94A3B8; box-shadow:inset 0 1px 2px rgba(0,0,0,.7), 0 0 0 1px #334155; }
   .finishbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #0F172A, inset 0 2px 6px rgba(0,0,0,.45)}
-  .finishbtn[aria-disabled="false"]:active{box-shadow:0 1px 0 #0B3F3B, inset 0 2px 6px rgba(0,0,0,.35)}
+  .finishbtn[aria-disabled="false"]:active{box-shadow:0 1px 0 #7F1D1D, inset 0 2px 6px rgba(0,0,0,.35)}
   .finishbtn[hidden]{display:none !important}
   .finishbtn[aria-disabled="true"]{opacity:.72}
 
@@ -1062,7 +1062,7 @@
   .dvstage[data-st="finish"][aria-pressed="true"]{background:#0F766E;border-color:#0F766E;color:#FFFFFF}
   /* 기사님 폰 — 출근·퇴근 상태 칩 */
   .dvshift{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:5px 11px;font-size:.75rem;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
-  .dvshift.on{background:#ECFDF5;border:1px solid #A7F3D0;color:#047857}
+  .dvshift.on{background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C}
   .dvshift.off{background:#F1F5F9;border:1px solid #E2E8F0;color:#64748B}
   /* 이미 지나온 단계 — 지금 단계가 아니라 '완료'로 남는다 */
   .dvstage[data-pass="1"]{background:#ECFDF5;border-color:#A7F3D0;color:#047857}
@@ -2229,9 +2229,9 @@
         <button type="button" class="dvtxt dbtn" id="dvDateBtn" data-act="monthopen" aria-haspopup="dialog" aria-controls="monthSheet" title="누르면 이 달 전체 일정과 예약 현황을 한눈에 봅니다"><b id="dvDate">—</b><span id="dvDateSub"></span><i class="dcal" aria-hidden="true">📅</i></button>
         <button type="button" data-act="date" data-delta="1" aria-label="다음 날">›</button>
       </div>
-      <!-- 🏁 운행종료 메인키 — 날짜 줄 오른쪽. 아이콘은 폰에서 깨지지 않게 SVG 로 그린다 -->
-      <button type="button" class="finishbtn" id="finishBtn" data-act="drvfinish" aria-disabled="true" title="아침에 집에서 출발할 때 누르면 「출근」 — 근무 중에는 초록 「근무중」, 일을 마치고 차고지에 세운 뒤 누르면 「퇴근」으로 바뀝니다" hidden>
-        <span class="key" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3.2v8.2"/><path d="M7.1 6.4a7.6 7.6 0 1 0 9.8 0"/></svg></span><span class="kt">출근</span><span class="led" aria-hidden="true"></span>
+      <!-- 🏁 운행종료 메인키 — 날짜 줄 오른쪽. 아이콘은 버스 메인키(열쇠) 모양 SVG 로 그린다(폰에서 네모로 깨지지 않게) -->
+      <button type="button" class="finishbtn" id="finishBtn" data-act="drvfinish" aria-disabled="true" title="아침에 집에서 출발할 때 누르면 「출근」 — 근무 중에는 붉은 「근무중」, 일을 마치고 차고지에 세운 뒤 누르면 「퇴근」으로 바뀝니다" hidden>
+        <span class="key" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.4" cy="12" r="4.1"/><path d="M11.5 12h9.4"/><path d="M16.9 12v3.4"/><path d="M20.4 12v2.6"/></svg></span><span class="kt">출근</span><span class="led" aria-hidden="true"></span>
       </button>
     </div>
     <div class="dvwho" id="dvWho" hidden></div>
@@ -3824,9 +3824,9 @@
 
   /* ══════════ 📋 고정배차 근태 (출근·퇴근 일지) ══════════
      2026-12-10 지시: 기사 APP 날짜 줄 오른쪽 시동키 라벨은 「출근」→「근무중」→「퇴근」 세 단계다.
-       · 아침에 집에서 차고지로 출발할 때 회색 「출근」을 누르면 초록 「근무중」으로 켜지고 출근 시각이 잡힌다(위치 공유도 켜진다).
-       · 일을 모두 마치고 차고지에 세운 뒤 초록 「근무중」을 누르면 회색 「퇴근」으로 바뀌고 퇴근 시각이 잡힌다(위치 공유 꺼짐).
-       · 잘못 눌렀으면 회색 「퇴근」을 또 누르면 다시 초록 「근무중」으로 되살아난다.
+       · 아침에 집에서 차고지로 출발할 때 회색 「출근」을 누르면 붉은 「근무중」으로 켜지고 출근 시각이 잡힌다(위치 공유도 켜진다).
+       · 일을 모두 마치고 차고지에 세운 뒤 붉은 「근무중」을 누르면 회색 「퇴근」으로 바뀌고 퇴근 시각이 잡힌다(위치 공유 꺼짐).
+       · 잘못 눌렀으면 회색 「퇴근」을 또 누르면 다시 붉은 「근무중」으로 되살아난다.
      기록은 '배차표' 시트에 date='ATTEND' 한 줄로 남긴다(앱스 스크립트 재배포 없이 add/list/delete 그대로).
      배차·주유일보·기사차량·회사정보 행과 섞이지 않게 isAttendRow 로 걸러 낸다. */
   var ATT_KEY = 'n3bus:attend:v1';
@@ -4269,7 +4269,7 @@
         (canDel ? '<th class="cx"><span class="sr" hidden>선택</span></th>' : '')+
         '<th class="ctime">출발</th><th class="cdrv">차량번호 · 기사님</th><th class="crt">노선 (출발 → 도착 → 회차)</th><th class="cst">상태</th>'+
       '</tr></thead><tbody>'+rows+'</tbody></table>'+
-      '<div class="fxfoot"><b style="color:#15803D">초록 · 출근</b> = 기사님이 시동키 「출근」을 눌러 근무 중(폰에서는 초록 「근무중」) · <b style="color:#334155">회색 · 퇴근</b> = 「퇴근」까지 마친 상태 · <b style="color:#94A3B8">흰색 · 대기</b> = 아직 누르지 않은 상태.<br>사무실 배차 입력에서 「↻ 고정배차 (주5일 · 주말/공휴일 제외)」로 등록한 통근·셔틀 배차만 모았습니다.</div>';
+      '<div class="fxfoot"><b style="color:#15803D">초록 · 출근</b> = 기사님이 시동키 「출근」을 눌러 근무 중(폰에서는 붉은 「근무중」) · <b style="color:#334155">회색 · 퇴근</b> = 「퇴근」까지 마친 상태 · <b style="color:#94A3B8">흰색 · 대기</b> = 아직 누르지 않은 상태.<br>사무실 배차 입력에서 「↻ 고정배차 (주5일 · 주말/공휴일 제외)」로 등록한 통근·셔틀 배차만 모았습니다.</div>';
   }
   function openFix(){
     paintFixBtn();
@@ -5438,9 +5438,9 @@
     var fb = document.getElementById('fuelBtn');
     if(fb) fb.hidden = locked;
     /* 🏁 시동키 — 라벨 3단계 (2026-12-10 지시)
-       회색 「출근」 → 누르면 초록 「근무중」으로 켜지고 출근 알림·위치 공유
-       초록 「근무중」 → 누르면 회색 「퇴근」으로 꺼지고 퇴근 기록·위치 공유 정지(알림 없음)
-       회색 「퇴근」 → 또 누르면 다시 초록 「근무중」(잘못 눌렀을 때 되살리기) */
+       회색 「출근」 → 누르면 붉은 「근무중」으로 켜지고 출근 알림·위치 공유
+       붉은 「근무중」 → 누르면 회색 「퇴근」으로 꺼지고 퇴근 기록·위치 공유 정지(알림 없음)
+       회색 「퇴근」 → 또 누르면 다시 붉은 「근무중」(잘못 눌렀을 때 되살리기) */
     var fbn = document.getElementById('finishBtn');
     if(fbn){
       var sOn = !locked && shiftOn();
@@ -5481,7 +5481,7 @@
       var gtxt = geo.tripId ? '📍 위치 공유 중' : (geoCarrier() ? '📍 위치 권한 확인' : '📍 보낼 배차 없음');
       var shiftChip = !sm2 ? ''
         : (sm2.rec && sm2.rec.in && !sm2.rec.out)
-          ? '<span class="dvshift on">🟢 출근 '+attHm(sm2.rec.in)+' · '+gtxt+'</span>'
+          ? '<span class="dvshift on">🔴 출근 '+attHm(sm2.rec.in)+' · '+gtxt+'</span>'
           : '<span class="dvshift off">⚪ '+(sm2.rec && sm2.rec.out ? '퇴근 '+attHm(sm2.rec.out) : '아직 출근 전')+'</span>';
       who.innerHTML = '<b>'+esc(meLabel())+'</b>' + shiftChip + wxChipHTML();
     }
@@ -8897,9 +8897,9 @@
   }
 
   /* ══════════ 🏁 시동키 — 날짜 줄 오른쪽 '버스 시동키' ══════════
-     · 회색 「출근」 → 누르면 초록 「근무중」으로 켜지고 출근 시각·출근 알림·위치 공유
-     · 초록 「근무중」 → 누르면 회색 「퇴근」으로 꺼지고 퇴근 시각(알림 없음)·위치 공유 정지
-     · 잘못 눌렀으면 회색 「퇴근」을 또 누르면 다시 초록 「근무중」으로 되살아난다.
+     · 회색 「출근」 → 누르면 붉은 「근무중」으로 켜지고 출근 시각·출근 알림·위치 공유
+     · 붉은 「근무중」 → 누르면 회색 「퇴근」으로 꺼지고 퇴근 시각(알림 없음)·위치 공유 정지
+     · 잘못 눌렀으면 회색 「퇴근」을 또 누르면 다시 붉은 「근무중」으로 되살아난다.
      배차를 마감하는 「운행종료」는 카드 맨 아래 단추가 맡는다. */
   function driverFinishNow(){ shiftToggle(); }
   /* ══════════ 이상 신고 처리 ══════════ */
