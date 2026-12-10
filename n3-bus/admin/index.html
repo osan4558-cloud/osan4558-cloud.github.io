@@ -5410,13 +5410,15 @@
           dvPill(t.status)+'</span></div>'+
       '<h3 class="dvroute">'+esc(routeText(t)||'경로 미정')+'</h3>'+
       '<div class="dvmeta">'+esc(t.busNo||'차량 미정')+(t.busType?' · '+esc(t.busType):'')+' · 지점 '+pg.done+'/'+pg.total+'</div>'+
+      /* 2026-12-11 지시: 운행 단계 네 단추(탑승지 출발·탑승중·운행중·도착)를 배차 현황(시간·노선)
+         바로 아래로 올렸다 — 예전에는 인솔자 전화·출발/도착 지점 아래라 화면을 내려 눌러야 했다. */
+      '<div class="dvbign" role="group" aria-label="운행 단계">'+dvbignInner(t)+'</div>'+
+      (isFixedTrip(t) ? '<div class="dvbignhint"><b>↻ 고정배차</b> 잘못 눌렀으면 누른 단추를 한 번 더 — 취소됩니다</div>' : '')+
       (t.customer ? '<div class="custline" style="margin-top:6px"><span class="custname"><em>손님</em>'+esc(t.customer)+'</span></div>' : '')+
       (t.customerPhone || t.customer ? '<div class="dvcallwrap">'+callHTML(t,true)+'</div>' : '')+
       (t.memo ? '<div class="dvmemo2"><b>배차비고</b>'+esc(t.memo)+'</div>' : '')+
       dvAlertBanner(t)+
       '<div class="dvroute2">'+pointsHTML+'</div>'+
-      '<div class="dvbign" role="group" aria-label="운행 단계">'+dvbignInner(t)+'</div>'+
-      (isFixedTrip(t) ? '<div class="dvbignhint"><b>↻ 고정배차</b> 잘못 눌렀으면 누른 단추를 한 번 더 — 취소됩니다</div>' : '')+
       dvAlertBtns(t)+
       /* 위치 공유는 운행 단계(탑승지 출발·탑승중·운행중)를 누를 때 자동으로 켜진다 —
          2026-12-10 지시로 수동 「📍 위치」 단추는 없앴다(경로 복사 단추가 가로 폭을 다 쓴다). */
