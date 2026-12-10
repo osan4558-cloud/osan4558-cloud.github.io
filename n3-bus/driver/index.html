@@ -743,9 +743,9 @@
      (2026-12-11: 날짜 줄 아래 칩 줄을 없애고 헤더로 올리면서 작은 크기로 줄였다) */
   html[data-view="driver"] .dvwx{display:inline-flex;min-width:0;flex:0 1 auto}
   .dvwx:empty{display:none}
-  html[data-view="driver"] #wxDrv{min-height:24px;padding:0 9px;font-size:.6875rem;gap:4px;border-width:1px;box-shadow:none}
-  html[data-view="driver"] #wxDrv i{font-size:.8125rem}
-  html[data-view="driver"] #wxDrv b{font-size:.75rem}
+  html[data-view="driver"] #wxDrv{min-height:22px;padding:0 7px;font-size:.625rem;gap:3px;border-width:1px;box-shadow:none}
+  html[data-view="driver"] #wxDrv i{font-size:.75rem}
+  html[data-view="driver"] #wxDrv b{font-size:.6875rem}
   /* 회사명이 들어와도 헤더가 넘치지 않게 */
   html[data-view="driver"] .bcorp{max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   /* 기사님 폰 날씨 배지 — 운전 중 한눈에 들어오도록 진한 바탕 + 굵은 흰 글씨 (실내 흰 바탕과 확실히 구분) */
@@ -853,9 +853,13 @@
     align-items:center;gap:8px 8px;
   }
   /* 브랜드 한 줄이 좁은 폰에서 길어지면 통째로 다음 줄로 넘긴다 — 글자가 겹치지 않게 */
-  html[data-view="driver"] .brand{grid-area:brand;min-width:0;flex-wrap:wrap;gap:5px 7px}
-  /* 2026-12-11 지시: 「· 기사 APP」 자리에 기사님 이름 · 출근 상태를 올리고, 날씨는 그 오른쪽에 */
+  html[data-view="driver"] .brand{grid-area:brand;min-width:0;flex-wrap:wrap;gap:5px 6px}
+  /* 2026-12-11 지시: 「· 기사 APP」 자리에 기사님 이름을, 그 오른쪽에 출근 상태 칩·날씨 배지를 */
   html[data-view="driver"] .bview{color:#F1F5F9;font-weight:800;font-size:.6875rem;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  html[data-view="driver"] .dvsft{align-items:center;font-size:.59375rem;font-weight:800;border-radius:999px;padding:2px 7px;white-space:nowrap;letter-spacing:-.02em;line-height:1.25}
+  html[data-view="driver"] .dvsft[hidden]{display:none !important}
+  html[data-view="driver"] .dvsft.on{display:inline-flex;background:#FEE2E2;border:1px solid #FCA5A5;color:#B91C1C}
+  html[data-view="driver"] .dvsft.off{display:inline-flex;background:#334155;border:1px solid #475569;color:#E2E8F0}
   html[data-view="driver"] .bname{font-size:.9375rem}
   html[data-view="driver"] .logo{min-width:32px;height:23px;font-size:1.0625rem;border-radius:7px}
   html[data-view="driver"] .clock b{font-size:.9375rem}
@@ -1700,7 +1704,8 @@
       <span class="bcorp" id="brandCorp"></span>
       <span class="bdiv" aria-hidden="true"></span>
       <span class="bview" id="viewLabel">사무실 관제판</span>
-      <!-- 기사님 폰 날씨 배지 자리 — 2026-12-11 기사님 이름·출근 상태 칩 줄을 없애고 이름 오른쪽으로 올렸다 -->
+      <!-- 기사님 폰 — 출근 상태 칩과 날씨 배지. 이름(· 기사 APP 자리) 오른쪽에 붙는다 -->
+      <span class="dvsft" id="dvShiftLabel" hidden></span>
       <span class="dvwx" id="dvWxHost"></span>
     </div>
     
@@ -5233,16 +5238,26 @@
     /* 2026-12-11 지시: 기사님 이름·출근 상태를 상단 파란 헤더의 「· 기사 APP」 자리로 올리고,
        날짜 줄 아래 칩 줄(이름 · 아직 출근 전 · 날씨)은 없앴다. 날씨 배지는 헤더 2줄로 옮겼다. */
     var sm2 = shiftMine();
-    function shiftHeadText(){
+    function shiftState(){
       var r = sm2 && sm2.rec;
-      if(r && r.in && !r.out) return '근무중 '+attHm(r.in);
-      if(r && r.out) return '퇴근 '+attHm(r.out);
-      return '아직 출근 전';
+      if(r && r.in && !r.out) return {txt:'근무중 '+attHm(r.in), on:true};
+      if(r && r.out) return {txt:'퇴근 '+attHm(r.out), on:false};
+      return {txt:'아직 출근 전', on:false};
     }
     if(who){ who.hidden = true; who.innerHTML = ''; }
     if(isDriverView()){
       var vl = document.getElementById('viewLabel');
-      if(vl) vl.textContent = me ? (meLabel()+' · '+shiftHeadText()) : '기사 APP';
+      if(vl) vl.textContent = me ? meLabel() : '기사 APP';
+      var sl = document.getElementById('dvShiftLabel');
+      if(sl){
+        if(!me){ sl.hidden = true; sl.textContent = ''; }
+        else{
+          var sh = shiftState();
+          sl.hidden = false;
+          sl.className = 'dvsft ' + (sh.on ? 'on' : 'off');
+          sl.textContent = (sh.on ? '🔴 ' : '⚪ ') + sh.txt;
+        }
+      }
     }
     var wxh = document.getElementById('dvWxHost');
     if(wxh) wxh.innerHTML = wxChipHTML();
