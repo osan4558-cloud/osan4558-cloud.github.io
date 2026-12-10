@@ -847,12 +847,13 @@
   .finishbtn[hidden]{display:none !important}
   .finishbtn[aria-disabled="true"]{opacity:.72}
 
-  /* 기사님 폰 상단 — 좁은 화면에서도 안 깨지게 2줄 고정
-     1줄: 브랜드(이름·출근 상태) · 날씨 · 시계 / 2줄: 실시간 연결 · ⛽ 주유일보 */
+  /* 기사님 폰 상단 — 2026-12-11 최종 지시: 버튼은 모두 날짜 줄로 내리고
+     파란 헤더는 「N3 버스 · 기사님 이름 · 날씨」 + 오른쪽 시각·날짜만 남긴 얇은 바로.
+     「실시간 연결」 큰 버튼은 지웠다(10초 자동 동기화는 그대로 돈다). */
   html[data-view="driver"] .topInner{
-    display:grid;grid-template-columns:minmax(0,1fr) auto;
-    grid-template-areas:"brand clock" "live fuel";
-    align-items:center;gap:8px 8px;
+    display:grid;grid-template-columns:minmax(0,1fr) auto auto;
+    grid-template-areas:"brand clock shift";
+    align-items:center;gap:6px 8px;
   }
   /* 브랜드 한 줄이 좁은 폰에서 길어지면 통째로 다음 줄로 넘긴다 — 글자가 겹치지 않게 */
   html[data-view="driver"] .brand{grid-area:brand;min-width:0;flex-wrap:wrap;gap:5px 6px}
@@ -862,12 +863,28 @@
   html[data-view="driver"] .bname{font-size:.9375rem}
   html[data-view="driver"] .logo{min-width:32px;height:23px;font-size:1.0625rem;border-radius:7px}
   html[data-view="driver"] .clock b{font-size:.9375rem}
-  html[data-view="driver"] .clock i{font-size:.625rem}
+  html[data-view="driver"] .clock i{display:none}   /* 2026-12-11 지시: 시계 아래 날짜는 지운다(날짜 줄에 있음) */
   html[data-view="driver"] .clock{grid-area:clock;margin-left:0;text-align:right}
-  html[data-view="driver"] .live{grid-area:live;justify-self:start;min-width:0;max-width:100%;overflow:hidden;height:32px;padding:0 10px;font-size:.6875rem;border-radius:9px}
+  html[data-view="driver"] .live{display:none !important}   /* 실시간 연결 배지 — 기사님 헤더에서는 감춤 */
   html[data-view="driver"] #liveTxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  html[data-view="driver"] .fuelbtn{grid-area:fuel;justify-self:end}
-  html[data-view="driver"] .switch{grid-column:1 / -1;grid-row:3}
+  html[data-view="driver"] .fuelbtn{grid-column:3;justify-self:end;flex:0 0 auto;align-self:center}
+  html[data-view="driver"] .dvbar{grid-template-columns:1fr auto 1fr;column-gap:8px}
+  html[data-view="driver"] .switch{grid-column:1 / -1;grid-row:2}
+  /* 2026-12-11 최종 지시: 출근 시동키는 상단 헤더 오른쪽(시계 옆)으로,
+     날짜 줄은 「날짜 고르개 + 주유일보」 두 칸만 남긴다.
+     배터리 메인 스위치 마크·붉은 근무중 테마는 그대로 두고 크기만 헤더 높이에 맞춘다. */
+  html[data-view="driver"] .topInner .finishbtn{
+    grid-area:shift;justify-self:end;align-self:center;
+    height:38px;padding:0 9px 0 6px;border-radius:11px;gap:4px;font-size:.8125rem;
+  }
+  html[data-view="driver"] .topInner .finishbtn .key{width:24px;height:24px}
+  html[data-view="driver"] .topInner .finishbtn .key svg{width:16px;height:14px}
+  html[data-view="driver"] .topInner .finishbtn .led{width:7px;height:7px}
+  html[data-view="driver"] .topInner .finishbtn .kt{letter-spacing:-.05em}
+  /* 주유일보 — 부피(높이 32px)는 슬림하게 두고 글씨만 +1 키운다(2026-12-11 지시) */
+  .dvbar .fuelbtn{padding:0 10px;font-size:.875rem;gap:4px}
+  .dvbar .fuelbtn > span{font-size:1rem}
+  html:not([data-view="driver"]) .finishbtn{display:none !important}   /* 사무실·관리자에는 시동키 없음 */
 
   /* 주유일보 — 전체 화면 */
   html.fuelmode, html.fuelmode body{overflow:hidden}
@@ -1000,10 +1017,11 @@
   html[data-view="driver"] .switch button{flex:1 1 0;padding:7px 3px;font-size:.71875rem}
   .dvmain{max-width:540px;margin:0 auto;padding:12px 12px calc(30px + env(safe-area-inset-bottom))}
   .dvhead{padding:2px 0 10px}
-  .dvbar{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:nowrap}
+  .dvbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:7px}
+  .dvbar .dvnv{grid-column:2;justify-self:center}   /* 날짜 고르개는 가운데, 주유일보는 오른쪽 끝 */
   .dvbar .dvnv{flex:0 1 auto;min-width:0}
   .dvbar .dvnv .dvtxt{min-width:96px}
-  @media (max-width:360px){ .dvbar .dvnv .dvtxt{min-width:84px} .finishbtn{padding:0 9px 0 7px} }
+  @media (max-width:360px){ .dvbar .dvnv .dvtxt{min-width:84px} .topInner .finishbtn{padding:0 9px 0 6px} }
   .dvnv{display:flex;align-items:center;gap:1px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:3px}
   .dvnv button[data-delta]{width:34px;height:36px;border-radius:9px;font-size:1.375rem;font-weight:800;color:var(--ink);line-height:1}
   .dvnv button[data-delta]:active{background:#E2E8F0}
@@ -1962,6 +1980,10 @@
       <b id="clock">--:--</b>
       <i id="clockDate">--</i>
     </div>
+    <!-- 🏁 출근 시동키 — 2026-12-11 최종 지시로 상단 헤더 오른쪽(시계 옆)에 콤팩트하게. 아이콘은 버스 배터리 메인 스위치 실물 마크 SVG 로 그린다(폰에서 네모로 깨지지 않게) -->
+    <button type="button" class="finishbtn" id="finishBtn" data-act="drvfinish" aria-disabled="true" title="아침에 집에서 출발할 때 누르면 「출근」 — 근무 중에는 붉은 「근무중」, 일을 마치고 차고지에 세운 뒤 누르면 「퇴근」으로 바뀝니다" hidden>
+      <span class="key" aria-hidden="true"><svg viewBox="0 0 27 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.4 12H5.8"/><path d="M5.8 3.9v16.2"/><path d="M10.6 8.8v6.4"/><path d="M15.4 3.9v16.2"/><path d="M20.2 8.6v6.8"/><path d="M20.2 12h5.4"/></svg></span><span class="kt">출근</span><span class="led" aria-hidden="true"></span>
+    </button>
     <button type="button" class="wx wxtop" id="wxTop" data-act="wxrefresh" aria-label="실시간 날씨 · 누르면 새로고침"></button>
     <span class="live" id="liveDot" data-act="refresh" title="눌러서 지금 새로고침"><i aria-hidden="true"></i><span id="liveTxt">연결 확인 중</span></span>
     <div class="switch" id="viewSwitch" role="group" aria-label="화면 전환">
@@ -1969,9 +1991,6 @@
       <button type="button" data-act="view" data-setview="mobile" id="btnMb" aria-pressed="false">관리자 폰 관제</button>
       <button type="button" data-act="view" data-setview="driver" id="btnDv" aria-pressed="false">기사님 폰</button>
     </div>
-    <button type="button" class="fuelbtn" id="fuelBtn" data-act="fuelopen" aria-haspopup="dialog" aria-controls="fuelWrap" hidden>
-      <span aria-hidden="true">⛽</span> 주유일보
-    </button>
     <button type="button" class="n3out" id="n3out" data-act="n3logout" title="사무실 관제판을 다시 잠급니다"><span aria-hidden="true">🔒</span> 로그아웃</button>
   </div>
 </header>
@@ -2253,9 +2272,9 @@
         <button type="button" class="dvtxt dbtn" id="dvDateBtn" data-act="monthopen" aria-haspopup="dialog" aria-controls="monthSheet" title="누르면 이 달 전체 일정과 예약 현황을 한눈에 봅니다"><b id="dvDate">—</b><span id="dvDateSub"></span><i class="dcal" aria-hidden="true">📅</i></button>
         <button type="button" data-act="date" data-delta="1" aria-label="다음 날">›</button>
       </div>
-      <!-- 🏁 운행종료 메인키 — 날짜 줄 오른쪽. 아이콘은 버스 배터리 메인 스위치 실물 마크 SVG 로 그린다(폰에서 네모로 깨지지 않게) -->
-      <button type="button" class="finishbtn" id="finishBtn" data-act="drvfinish" aria-disabled="true" title="아침에 집에서 출발할 때 누르면 「출근」 — 근무 중에는 붉은 「근무중」, 일을 마치고 차고지에 세운 뒤 누르면 「퇴근」으로 바뀝니다" hidden>
-        <span class="key" aria-hidden="true"><svg viewBox="0 0 27 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.4 12H5.8"/><path d="M5.8 3.9v16.2"/><path d="M10.6 8.8v6.4"/><path d="M15.4 3.9v16.2"/><path d="M20.2 8.6v6.8"/><path d="M20.2 12h5.4"/></svg></span><span class="kt">출근</span><span class="led" aria-hidden="true"></span>
+      <!-- ⛽ 주유일보 — 2026-12-11 지시로 상단 헤더에서 날짜 줄 오른쪽으로 옮겼다(기존 2/3 크기) -->
+      <button type="button" class="fuelbtn" id="fuelBtn" data-act="fuelopen" aria-haspopup="dialog" aria-controls="fuelWrap" hidden>
+        <span aria-hidden="true">⛽</span> 주유일보
       </button>
     </div>
     <div class="dvwho" id="dvWho" hidden></div>
