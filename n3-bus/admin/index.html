@@ -739,6 +739,15 @@
   .wx.cool b,.wx.cool .wxt{color:#1D4ED8}
   .wxtop{margin-left:2px;font-size:.8125rem;padding:4px 10px}
   html[data-view="driver"] .wxtop{display:none !important}
+  /* 상단 헤더 안의 날씨 배지 — 기사님 이름·출근 상태 오른쪽에 한 줄로 붙는다
+     (2026-12-11: 날짜 줄 아래 칩 줄을 없애고 헤더로 올리면서 작은 크기로 줄였다) */
+  html[data-view="driver"] .dvwx{display:inline-flex;min-width:0;flex:0 1 auto}
+  .dvwx:empty{display:none}
+  html[data-view="driver"] #wxDrv{min-height:24px;padding:0 9px;font-size:.6875rem;gap:4px;border-width:1px;box-shadow:none}
+  html[data-view="driver"] #wxDrv i{font-size:.8125rem}
+  html[data-view="driver"] #wxDrv b{font-size:.75rem}
+  /* 회사명이 들어와도 헤더가 넘치지 않게 */
+  html[data-view="driver"] .bcorp{max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   /* 기사님 폰 날씨 배지 — 운전 중 한눈에 들어오도록 진한 바탕 + 굵은 흰 글씨 (실내 흰 바탕과 확실히 구분) */
   #wxDrv{
     min-height:46px;padding:0 16px;font-size:1.0625rem;
@@ -837,13 +846,20 @@
   .finishbtn[aria-disabled="true"]{opacity:.72}
 
   /* 기사님 폰 상단 — 좁은 화면에서도 안 깨지게 2줄 고정
-     1줄: 브랜드 · 시계 / 2줄: 실시간 연결 · ⛽ 주유일보 */
+     1줄: 브랜드(이름·출근 상태) · 날씨 · 시계 / 2줄: 실시간 연결 · ⛽ 주유일보 */
   html[data-view="driver"] .topInner{
     display:grid;grid-template-columns:minmax(0,1fr) auto;
     grid-template-areas:"brand clock" "live fuel";
-    align-items:center;gap:8px 10px;
+    align-items:center;gap:8px 8px;
   }
-  html[data-view="driver"] .brand{grid-area:brand;min-width:0}
+  /* 브랜드 한 줄이 좁은 폰에서 길어지면 통째로 다음 줄로 넘긴다 — 글자가 겹치지 않게 */
+  html[data-view="driver"] .brand{grid-area:brand;min-width:0;flex-wrap:wrap;gap:5px 7px}
+  /* 2026-12-11 지시: 「· 기사 APP」 자리에 기사님 이름 · 출근 상태를 올리고, 날씨는 그 오른쪽에 */
+  html[data-view="driver"] .bview{color:#F1F5F9;font-weight:800;font-size:.6875rem;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  html[data-view="driver"] .bname{font-size:.9375rem}
+  html[data-view="driver"] .logo{min-width:32px;height:23px;font-size:1.0625rem;border-radius:7px}
+  html[data-view="driver"] .clock b{font-size:.9375rem}
+  html[data-view="driver"] .clock i{font-size:.625rem}
   html[data-view="driver"] .clock{grid-area:clock;margin-left:0;text-align:right}
   html[data-view="driver"] .live{grid-area:live;justify-self:start;min-width:0;max-width:100%;overflow:hidden;height:54px;padding:0 13px;font-size:.8125rem;border-radius:13px}
   html[data-view="driver"] #liveTxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1927,6 +1943,8 @@
       <span class="bcorp" id="brandCorp"></span>
       <span class="bdiv" aria-hidden="true"></span>
       <span class="bview" id="viewLabel">사무실 관제판</span>
+      <!-- 기사님 폰 날씨 배지 자리 — 2026-12-11 기사님 이름·출근 상태 칩 줄을 없애고 이름 오른쪽으로 올렸다 -->
+      <span class="dvwx" id="dvWxHost"></span>
     </div>
     <!-- ⛔ PAYBTN -->
     <!-- ⛔ HDRPAY -->
@@ -5498,15 +5516,22 @@
     var dEl = document.getElementById('dvDate'), dSub = document.getElementById('dvDateSub');
     if(dEl) dEl.textContent = fmtDate(selectedDate);
     if(dSub) dSub.textContent = relDay(selectedDate);
-    if(who){
-      var sm2 = shiftMine();
-      var gtxt = geo.tripId ? '📍 위치 공유 중' : (geoCarrier() ? '📍 위치 권한 확인' : '📍 보낼 배차 없음');
-      var shiftChip = !sm2 ? ''
-        : (sm2.rec && sm2.rec.in && !sm2.rec.out)
-          ? '<span class="dvshift on">🔴 출근 '+attHm(sm2.rec.in)+' · '+gtxt+'</span>'
-          : '<span class="dvshift off">⚪ '+(sm2.rec && sm2.rec.out ? '퇴근 '+attHm(sm2.rec.out) : '아직 출근 전')+'</span>';
-      who.innerHTML = '<b>'+esc(meLabel())+'</b>' + shiftChip + wxChipHTML();
+    /* 2026-12-11 지시: 기사님 이름·출근 상태를 상단 파란 헤더의 「· 기사 APP」 자리로 올리고,
+       날짜 줄 아래 칩 줄(이름 · 아직 출근 전 · 날씨)은 없앴다. 날씨 배지는 헤더 2줄로 옮겼다. */
+    var sm2 = shiftMine();
+    function shiftHeadText(){
+      var r = sm2 && sm2.rec;
+      if(r && r.in && !r.out) return '근무중 '+attHm(r.in);
+      if(r && r.out) return '퇴근 '+attHm(r.out);
+      return '아직 출근 전';
     }
+    if(who){ who.hidden = true; who.innerHTML = ''; }
+    if(isDriverView()){
+      var vl = document.getElementById('viewLabel');
+      if(vl) vl.textContent = me ? (meLabel()+' · '+shiftHeadText()) : '기사 APP';
+    }
+    var wxh = document.getElementById('dvWxHost');
+    if(wxh) wxh.innerHTML = wxChipHTML();
 
     var list = sorted(dayTrips(selectedDate)).filter(tripMine);
     var pickup = 0, wait = 0, run = 0, done = 0, finish = 0, none = 0, alerts = 0;
