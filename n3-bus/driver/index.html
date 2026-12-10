@@ -1057,8 +1057,13 @@
   .dvstage[data-st="rest"][aria-pressed="true"]{background:#0891B2;border-color:#0891B2}
   .dvstage[data-st="via"][aria-pressed="true"]{background:#7C3AED;border-color:#7C3AED}
   .dvstage[data-st="done"][aria-pressed="true"]{background:var(--ok);border-color:var(--ok)}
-  /* 마지막 단계(운행종료)는 날짜 줄 오른쪽 메인키로 옮겼다 — 카드에는 단계 버튼이 네 개 */
-  .dvstage[data-st="finish"][aria-pressed="true"]{background:#0F766E;border-color:#0F766E}
+  /* 운행종료 — 2026-12-10부터 시동키는 「출근·퇴근」이라, 배차를 마감하는 단추는 카드 맨 아래 한 줄로 되돌렸다 */
+  .dvstage[data-st="finish"]{grid-column:1 / -1;min-height:48px;background:#F8FAFC;color:#334155}
+  .dvstage[data-st="finish"][aria-pressed="true"]{background:#0F766E;border-color:#0F766E;color:#FFFFFF}
+  /* 기사님 폰 — 출근·퇴근 상태 칩 */
+  .dvshift{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:5px 11px;font-size:.75rem;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+  .dvshift.on{background:#ECFDF5;border:1px solid #A7F3D0;color:#047857}
+  .dvshift.off{background:#F1F5F9;border:1px solid #E2E8F0;color:#64748B}
   /* 이미 지나온 단계 — 지금 단계가 아니라 '완료'로 남는다 */
   .dvstage[data-pass="1"]{background:#ECFDF5;border-color:#A7F3D0;color:#047857}
   .dvstage[data-pass="1"]:active{filter:brightness(.97)}
@@ -1938,8 +1943,8 @@
         <button type="button" data-act="date" data-delta="1" aria-label="다음 날">›</button>
       </div>
       <!-- 🏁 운행종료 메인키 — 날짜 줄 오른쪽. 아이콘은 폰에서 깨지지 않게 SVG 로 그린다 -->
-      <button type="button" class="finishbtn" id="finishBtn" data-act="drvfinish" aria-disabled="true" title="지금 운행 중인 배차를 운행종료로 마감합니다" hidden>
-        <span class="key" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3.2v8.2"/><path d="M7.1 6.4a7.6 7.6 0 1 0 9.8 0"/></svg></span><span class="kt">운행종료</span><span class="led" aria-hidden="true"></span>
+      <button type="button" class="finishbtn" id="finishBtn" data-act="drvfinish" aria-disabled="true" title="아침에 집에서 출발할 때 누르면 출근, 차고지에 세운 뒤 누르면 퇴근" hidden>
+        <span class="key" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3.2v8.2"/><path d="M7.1 6.4a7.6 7.6 0 1 0 9.8 0"/></svg></span><span class="kt">출근</span><span class="led" aria-hidden="true"></span>
       </button>
     </div>
     <div class="dvwho" id="dvWho" hidden></div>
@@ -2436,7 +2441,7 @@
     if(xb && xb.parentNode) xb.parentNode.removeChild(xb);
   })();
   var GEOSTEP = 15000;
-  var geo = {tripId:'', lastAt:'', timer:null, busy:false};
+  var geo = {tripId:'', lastAt:'', timer:null, busy:false, denied:false};
   try{ geo.tripId = (DISK && DISK.getItem('n3bus:geoid')) || ''; }catch(e){}
 
   function save(){
@@ -2995,6 +3000,11 @@
         if(ROLE !== 'driver') payMerge();
         save();
         departCheck(departPrev, tri);      /* 🌅 고정배차가 새로 「탑승지 출발」을 눌렀으면 알림 */
+        /* 출근 중인데 배차가 새로 생겼거나 바뀌었으면 그 배차로 위치를 이어 보낸다 */
+        if(isDriverView() && shiftOn()){
+          var gc = geoCarrier();
+          if(gc && gc !== geo.tripId) geoFollow(true);
+        }
       }
       sync.ok = true; sync.err = ''; sync.at = new Date();
       paintSync();
@@ -3526,10 +3536,10 @@
   }
 
   /* ══════════ 📋 고정배차 근태 (출근·퇴근 일지) ══════════
-     2026-12-09 지시: 기사 APP 날짜 줄 오른쪽 시동키는 고정배차 전용 토글이다.
-       · 아침에 집에서 차고지로 출발할 때 누르면 「운행시작」으로 색이 흐르고 출근 시각이 잡힌다.
-       · 일을 모두 마치고 차고지에 세운 뒤 한 번 더 누르면 「운행종료」(회색)로 돌아오고 퇴근 시각이 잡힌다.
-       · 잘못 눌렀으면 또 누르면 다시 「운행시작」으로 되살아난다.
+     2026-12-10 지시: 기사 APP 날짜 줄 오른쪽 시동키는 「출근」↔「퇴근」 토글이다.
+       · 아침에 집에서 차고지로 출발할 때 누르면 초록으로 켜지고 출근 시각이 잡힌다(위치 공유도 켜진다).
+       · 일을 모두 마치고 차고지에 세운 뒤 누르면 회색 「출근」으로 돌아오고 퇴근 시각이 잡힌다(위치 공유 꺼짐).
+       · 잘못 눌렀으면 또 누르면 다시 출근으로 되살아난다.
      기록은 '배차표' 시트에 date='ATTEND' 한 줄로 남긴다(앱스 스크립트 재배포 없이 add/list/delete 그대로).
      배차·주유일보·기사차량·회사정보 행과 섞이지 않게 isAttendRow 로 걸러 낸다. */
   var ATT_KEY = 'n3bus:attend:v1';
@@ -3663,35 +3673,75 @@
     if(isNaN(d.getTime())) return null;
     return d.getHours()*60 + d.getMinutes();
   }
-  /* 「운행시작」↔「운행종료」 토글 — 한 번 누를 때마다 출근/퇴근 시각을 잡는다 */
-  function attToggleFor(t){
-    if(!t) return;
-    var now = new Date().toISOString();
-    var rec = attFind(t.date, t.driver, t.busNo);
+  /* ══════════ 🏁 출근 · 퇴근 (2026-12-10 지시) ══════════
+     시동키는 배차가 아니라 '오늘 출근'을 켜고 끔다.
+       · 출근 = 오늘 출근일지(in) → 관리자 앱 「띵동 … 출근합니다」 소리 · 위치 공유 켜짐
+       · 퇴근 = 같은 기록에 out → 소리 없이 조용히 기록하고 위치 공유를 끈다
+     출근일지는 지금까지처럼 '배차표' 시트 date='ATTEND' 한 줄로 남는다(앱스 스크립트 수정 없음).
+     배차 상태(탑승지 출발·운행종료)는 카드 단추로 따로 누른다 — 출근이 배차 기록을 바꾸지 않는다. */
+  function shiftMine(){
+    if(!me) return null;
+    var d = todayISO(), drv = me.name || '', bus = me.bus || '';
+    var list = sorted(dayTrips(d)).filter(tripMine);
+    for(var i=0;i<list.length;i++){
+      if(!drv && list[i].driver) drv = String(list[i].driver);
+      if(!bus && list[i].busNo) bus = busTail(list[i].busNo);
+    }
+    return {rec:attFind(d, drv, bus), d:d, driver:drv, bus:bus};
+  }
+  function shiftOn(){
+    var s = shiftMine();
+    return !!(s && s.rec && s.rec.in && !s.rec.out);
+  }
+  /* 출근 중인데 아직 마감하지 않은 내 배차 건수 — 퇴근할 때 안내로 알려 준다 */
+  function openTripCount(){
+    return sorted(dayTrips(todayISO())).filter(tripMine).filter(function(t){
+      var k = stKey(t.status);
+      return k!=='none' && k!=='finish' && !isAlertStatus(k);
+    }).length;
+  }
+  function shiftToggle(){
+    if(!me){ toast('본인 확인을 먼저 해 주세요.'); return; }
+    if(!isDriverView()) return;
+    if(selectedDate !== todayISO()){
+      /* 다른 날짜를 보고 있어도 출근·퇴근은 오늘 일 — 오늘로 맞추고 기록한다 */
+      selectedDate = todayISO(); save();
+    }
+    var s = shiftMine();
+    if(!s || (!s.driver && !s.bus)){
+      toast('출근을 기록하려면 기사등록의 기사명이나 차량번호가 필요합니다.');
+      return;
+    }
+    var rec = s.rec, now = new Date().toISOString();
     var on = !!(rec && rec.in && !rec.out);
     if(!rec){
-      rec = attNorm({ id:attIdOf(t.date, t.driver, t.busNo), d:t.date, driver:t.driver, bus:t.busNo,
+      rec = attNorm({ id:attIdOf(s.d, s.driver, s.bus), d:s.d, driver:s.driver, bus:s.bus,
                       in:now, out:'', at:now, pending:true });
-      if(!rec) return;
+      if(!rec){ toast('출근 기록을 만들지 못했습니다. 기사등록의 이름·차량번호를 확인해 주세요.'); return; }
       att.push(rec);
     } else if(on){
-      rec.out = now; rec.at = now; rec.pending = true;      /* 운행종료 = 퇴근 */
+      rec.out = now; rec.at = now; rec.pending = true;      /* 퇴근 */
     } else {
-      rec.in = now; rec.out = ''; rec.at = now; rec.pending = true;   /* 잘못 눌렀으면 다시 운행시작 */
+      rec.in = now; rec.out = ''; rec.at = now; rec.pending = true;   /* 다시 출근 */
     }
     attSaveLocal();
-    /* 배차 상태도 같이 맞춘다 — 관리자 앱 출·퇴근 알림과 기존 장부(엑셀)가 같은 흐름으로 남는다 */
-    applyStatusFields(t, on ? 'finish' : 'pickup_go');
-    save(); renderAll();
-    remoteWrite('update', wireTrip(t), true);
     attSync(rec, true);
     if(on){
-      if(geo.tripId === t.id) stopGeo(true);
-      toast('운행종료 · 퇴근 '+attHm(rec.out)+' 기록했습니다. 한 번 더 누르면 운행시작으로 되살아납니다.');
+      /* 퇴근 — 오직 여기서만 위치 공유를 끈다 */
+      stopGeo(true);
+      wakeDrop();
+      renderAll();
+      var left = openTripCount();
+      toast('퇴근 '+attHm(rec.out)+' 기록했습니다. 위치 공유를 껐습니다.'+
+            (left ? ' 아직 마감하지 않은 배차 '+left+'건은 카드의 「운행종료」를 눌러 주세요.' : ''));
     } else {
-      /* 운행시작(출근) — 고정배차 운행이 시작됐으니 위치 공유도 저절로 켠다 */
-      if(geo.tripId !== String(t.id)) geoAuto(t.id, 'pickup_go');
-      toast('운행시작 · 출근 '+attHm(rec.in)+' 기록했습니다. 관리자 앱에 출근 알림이 갑니다.');
+      /* 출근 — 위치 공유를 저절로 켜고 관리자 앱에 출근 알림이 간다 */
+      geo.denied = false;                 /* 권한을 다시 허용했을 수 있으니 한 번 더 시도 */
+      var shared = geoFollow(true);
+      wakeHold();
+      renderAll();
+      toast('출근 '+attHm(rec.in)+' 기록했습니다. 관리자 앱에 출근 알림이 갑니다.'+
+            (shared ? ' 위치 공유를 켰습니다.' : ''));
     }
   }
 
@@ -3826,7 +3876,7 @@
     }
   }
   /* 출근 / 퇴근 / 대기 — 고정배차 현황은 세 가지로만 보여 준다(2026-12-08 지시).
-     기사 폰 시동키의 「운행시작」(출근) · 「운행종료」(퇴근) · 아직 안 누름(대기)과 같은 값이다. */
+     기사 폰 시동키의 「출근」·「퇴근」·아직 안 누름(대기)과 같은 값이다. */
   function fixCrewState(t){
     var a = attFind(t && t.date, t && t.driver, t && t.busNo);
     if(a){
@@ -3842,13 +3892,13 @@
     var s = fixCrewState(t);
     var k = stKey(t.status);
     var a = attFind(t && t.date, t && t.driver, t && t.busNo);
-    var sub = (s === 'on') ? (a ? '운행시작' : (k === 'pickup_go' ? '탑승지 출발' : '운행 중'))
-            : (s === 'off' ? '운행종료' : (a ? '미출근' : '미출발'));
+    var sub = (s === 'on') ? (a ? '출근(시동키)' : (k === 'pickup_go' ? '탑승지 출발' : '운행 중'))
+            : (s === 'off' ? '퇴근' : (a ? '미출근' : '미출발'));
     var lab = '<span class="hd"><span class="led" aria-hidden="true"></span><b>'+
               (s === 'on' ? '출근' : (s === 'off' ? '퇴근' : '대기'))+'</b></span><i>'+sub+'</i>';
-    var tip = (s === 'on') ? (a ? '기사님이 시동키를 눌러 운행시작(출근)으로 기록됐습니다'
+    var tip = (s === 'on') ? (a ? '기사님이 시동키 「출근」을 눌렀습니다'
                                  : '기사님이 「탑승지 출발」을 눌렀습니다')
-            : (s === 'off' ? '기사님이 「운행종료」(퇴근)까지 마쳤습니다' : '기사님이 아직 누르지 않았습니다');
+            : (s === 'off' ? '기사님이 시동키 「퇴근」까지 마쳤습니다' : '기사님이 아직 누르지 않았습니다');
     var al = (isAlertStatus(k))
       ? '<span class="fst al" title="사고·고장을 알렸습니다">'+(k==='accident'?'🚨':'🔧')+'</span>' : '';
     return '<span class="fst '+s+'" title="'+tip+'">'+lab+'</span>'+al;
@@ -3932,7 +3982,7 @@
         (canDel ? '<th class="cx"><span class="sr" hidden>선택</span></th>' : '')+
         '<th class="ctime">출발</th><th class="cdrv">차량번호 · 기사님</th><th class="crt">노선 (출발 → 도착 → 회차)</th><th class="cst">상태</th>'+
       '</tr></thead><tbody>'+rows+'</tbody></table>'+
-      '<div class="fxfoot"><b style="color:#15803D">초록 · 출근</b> = 기사님이 시동키를 눌러 「운행시작」(운행 중) · <b style="color:#334155">회색 · 퇴근</b> = 「운행종료」까지 마친 상태 · <b style="color:#94A3B8">흰색 · 대기</b> = 아직 누르지 않은 상태.<br>사무실 배차 입력에서 「↻ 고정배차 (주5일 · 주말/공휴일 제외)」로 등록한 통근·셔틀 배차만 모았습니다.</div>';
+      '<div class="fxfoot"><b style="color:#15803D">초록 · 출근</b> = 기사님이 시동키 「출근」을 누른 상태 · <b style="color:#334155">회색 · 퇴근</b> = 「퇴근」까지 마친 상태 · <b style="color:#94A3B8">흰색 · 대기</b> = 아직 누르지 않은 상태.<br>사무실 배차 입력에서 「↻ 고정배차 (주5일 · 주말/공휴일 제외)」로 등록한 통근·셔틀 배차만 모았습니다.</div>';
   }
   function openFix(){
     paintFixBtn();
@@ -3954,7 +4004,7 @@
   }
 
   /* ══════════ 📋 고정배차 출근일지 — 사무실 PC 전용 ══════════
-     기사 APP 시동키로 남긴 고정배차 근태(운행시작=출근 · 운행종료=퇴근)를
+     기사 APP 시동키로 남긴 고정배차 근태(출근 · 퇴근)를
      달·기사별로 모아 기사 근태를 관리하고, 엑셀(.xlsx)과 버스운송관리공단 제출용
      운행일보(A4 인쇄)로 바로 낸다. */
   var attOpen = false, attMonth = '', attDriver = '';
@@ -4047,7 +4097,7 @@
     if(sum){
       sum.innerHTML =
         '<div class="tot"><div class="l">근무일</div><div class="v">'+s.days+'<small>일</small></div></div>'+
-        '<div class="in"><div class="l">출근(운행시작)</div><div class="v">'+(s.inN+s.outN)+'<small>일</small></div></div>'+
+        '<div class="in"><div class="l">출근(시동키)</div><div class="v">'+(s.inN+s.outN)+'<small>일</small></div></div>'+
         '<div class="out"><div class="l">퇴근완료</div><div class="v">'+s.outN+'<small>일</small></div></div>'+
         '<div class="late"><div class="l">지각</div><div class="v">'+s.lateN+'<small>일</small></div></div>'+
         '<div class="miss"><div class="l">미출근</div><div class="v">'+s.missN+'<small>일</small></div></div>'+
@@ -4136,7 +4186,7 @@
     var s = attSummaryOf(rows);
     var c = corp || {};
     var mlab = (+String(ym).slice(5,7)) + '월';
-    var head = ['번호','날짜','요일','기사명','차량번호','고정배차 노선','출발시각','출근시각(운행시작)','퇴근시각(운행종료)','근무시간','근무상태','지각','비고'];
+    var head = ['번호','날짜','요일','기사명','차량번호','고정배차 노선','출발시각','출근시각(시동키 출근)','퇴근시각(시동키 퇴근)','근무시간','근무상태','지각','비고'];
     var body = rows.map(function(r,i){
       var rstate = (r.state==='in') ? '출근중' : (r.state==='out') ? '퇴근완료' : (r.state==='miss') ? '미출근' : '예정';
       return [i+1, r.d, WD[dateObj(r.d).getDay()], r.driver||'', r.bus||'', r.route||'', r.plan||'',
@@ -4147,7 +4197,7 @@
       ['N3 버스 · '+mlab+' 고정배차 출근일지 (기사 근태)'],
       ['회사: '+(c.name||'미등록')+(c.bizno?' · 사업자번호 '+c.bizno:'')+(c.owner?' · 대표 '+c.owner:'')+(c.tel?' · '+c.tel:'')+' · 내려받은 시각 '+xlsxNow()],
       ['기간 '+ym+' · 근무일 '+s.days+'일 · 출근 '+(s.inN+s.outN)+'일 · 퇴근완료 '+s.outN+'일 · 지각 '+s.lateN+'일 · 미출근 '+s.missN+'일 · 기사님 '+s.peopleN+'명'],
-      ['출근시각은 기사님 폰 시동키 「운행시작」, 퇴근시각은 「운행종료」를 누른 시각입니다. 지각은 그날 첫 고정배차 출발시각보다 출근이 늦은 날입니다.'],
+      ['출근시각은 기사님 폰 시동키 「출근」, 퇴근시각은 「퇴근」을 누른 시각입니다. 지각은 그날 첫 고정배차 출발시각보다 출근이 늦은 날입니다.'],
       head
     ].concat(body);
     var ws = XLSX.utils.aoa_to_sheet(aoa);
@@ -4220,7 +4270,7 @@
         '<thead><tr><th>연번</th><th>날짜</th><th>기사명</th><th>차량번호</th><th>운행노선 (고정배차)</th><th>출근시각</th><th>퇴근시각</th><th>근무상태</th><th>비고</th></tr></thead>'+
         '<tbody>'+body+'</tbody>'+
       '</table>'+
-      '<div class="apnote">※ 출근시각은 기사님이 기사 APP 시동키 「운행시작」을 누른 시각, 퇴근시각은 「운행종료」를 누른 시각입니다. 「지각」은 그날 첫 고정배차 출발시각보다 출근이 늦은 날입니다.</div>'+
+      '<div class="apnote">※ 출근시각은 기사님이 기사 APP 시동키 「출근」을 누른 시각, 퇴근시각은 「퇴근」을 누른 시각입니다. 「지각」은 그날 첫 고정배차 출발시각보다 출근이 늦은 날입니다.</div>'+
       '<div class="apsum" style="margin-top:10px">위와 같이 고정배차 운행일지를 확인합니다.</div>'+
       '<div class="apsign">'+
         '<div class="sig">작성자 (서명)</div>'+
@@ -4482,6 +4532,7 @@
     (list||[]).forEach(function(t){
       var now = crewCode(t);
       if(!now || now === 'none') return;
+      if(now === 'off') return;                          /* 퇴근은 알리지 않는다 (2026-12-10 지시) */
       if(isAlertStatus(stKey(t.status))) return;         /* 신고 중에는 사이렌·경고판이 알린다 */
       if(prev[String(t.id)] === now) return;             /* 그대로면 알리지 않는다 */
       /* 근태는 기사·하루에 하나 — 같은 기사의 고정배차가 여러 건이어도 한 번만 울린다 */
@@ -4491,7 +4542,25 @@
       var key = String(t.id)+':'+now;
       if((Date.now() - (depart.last[key]||0)) < 60000) return;   /* 같은 배차·같은 알림 중복 방지 */
       depart.last[key] = Date.now();
-      hits.push({t:t, kind:(now === 'off' ? 'off' : 'in'), att:!!attFind(t.date, t.driver, t.busNo)});
+      hits.push({t:t, kind:'in', att:!!attFind(t.date, t.driver, t.busNo)});
+    });
+    /* 시동키 「출근」은 배차가 아니라 출근일지(근태)에 먼저 남는다 — 오늘 고정배차가 없는
+       날에도 띵동 출근 알림이 울리도록 출근일지도 같이 살린다. 퇴근은 조용히 넘긴다. */
+    var today = todayISO();
+    (att||[]).forEach(function(a){
+      if(!a || String(a.d) !== today) return;
+      if(attState(a) !== 'on') return;                   /* 아직 출근 전·이미 퇴근 — 알리지 않는다 */
+      var person = today+'|'+(normName(a.driver)||('bus'+busTail(a.bus)))+'|on';
+      if(seen[person]) return;
+      if(prev['att:'+a.id] === 'on') return;             /* 그대로면 알리지 않는다 */
+      /* 오래 전 출근(끊겼던 사이 받은 것)은 울리지 않는다 — 지금 막 누른 출근만 */
+      var inAt = new Date(a.in).getTime();
+      if(isFinite(inAt) && (Date.now() - inAt) > 10*60000) return;
+      var key = 'att:'+a.id+':on';
+      if((Date.now() - (depart.last[key]||0)) < 60000) return;
+      seen[person] = 1;
+      depart.last[key] = Date.now();
+      hits.push({t:{date:a.d, time:'', busNo:a.bus, driver:a.driver, startedAt:a.in, stops:[]}, kind:'in', att:true});
     });
     if(!hits.length) return;
     departShow(hits);
@@ -4503,6 +4572,10 @@
     (trips||[]).forEach(function(t){
       if(!isFixedTrip(t)) return;
       out[String(t.id)] = crewCode(t) || 'none';
+    });
+    (att||[]).forEach(function(a){
+      if(!a) return;
+      out['att:'+a.id] = attState(a);
     });
     return out;
   }
@@ -4518,7 +4591,7 @@
       return '<div class="dprow"><span class="dpi" aria-hidden="true">'+(isOff?'🏁':'🌅')+'</span>'+
         '<div class="dptx"><b>'+esc(String(t.busNo||'').trim())+' '+esc(who)+' 기사님 '+(isOff?'퇴근':'출근')+'!</b>'+
         (when ? '<span class="dpwhen">'+esc(when)+'</span>' : '')+
-        '<span class="dpsub">'+(isOff ? '(운행종료)' : (it.att ? '(운행시작)' : '(탑승지 출발)'))+(items.length>3?'':(rt ? (' · '+esc(rt)) : ''))+'</span></div></div>';
+        '<span class="dpsub">'+(isOff ? '(퇴근)' : (it.att ? '(출근)' : '(탑승지 출발)'))+(items.length>3?'':(rt ? (' · '+esc(rt)) : ''))+'</span></div></div>';
     }).join('') + (items.length>3 ? ('<div class="dprow"><span class="dpi" aria-hidden="true">'+(off?'🏁':'🌅')+'</span><div class="dptx"><b>외 '+(items.length-3)+'명 더 '+(off?'퇴근':'출근')+'!</b></div></div>') : '');
     box.className = 'departbar'+off;
     box.innerHTML = '<div class="dpcard"><div class="dprows">'+rows+
@@ -4686,24 +4759,63 @@
     renderDriver();
     if(!silent) toast('위치 공유를 껐습니다.');
   }
-  /* ── 위치 공유 자동 켜기/끄기 (2026-12-10 지시) ──
-     기사님이 「탑승지 출발」·「탑승중」·「운행중」을 누르면 그 배차 위치 공유가 저절로 켜지고,
-     「운행종료」로 마치면 저절로 꺼진다. 기사님 폰(/driver/)에서만 — 사무실·관리자 화면의
-     상태 입력으로는 켜지 않는다(관리자 폰 위치가 배차 위치로 올라가면 안 된다).
+  /* ── 위치 공유는 시동키가 켜고 끈다 (2026-12-10 지시) ──
+     · 「출근」을 누르면 저절로 켜지고, 앱을 껐다 켜거나 다른 앱에 다녀와도 다시 켜진다
+     · 배차 「도착」·「운행종료」를 눌러도 출근 중이면 계속 보낸다
+     · 오직 「퇴근」만 위치 공유를 끈다
+     기사님 폰(/driver/)에서만 — 사무실·관리자 화면의 상태 입력으로는 켜지 않는다
+     (관리자 폰 위치가 배차 위치로 올라가면 안 된다).
      폰의 위치 권한을 허용하지 않았으면 pushGeo 가 안내 토스트만 띄우고 조용히 지나간다. */
   function isDriverView(){
     return ROLE === 'driver' || document.documentElement.getAttribute('data-view') === 'driver';
+  }
+  /* 위치를 실어 보낼 배차 — 출근 중이면 오늘 내 배차 중 지금 타고 있는 것부터 고른다.
+     하루 배차를 모두 마감했어도 마지막 배차에 계속 실어 보낸다(퇴근 전까지 추적 유지). */
+  function geoCarrier(){
+    var list = sorted(dayTrips(todayISO())).filter(tripMine);
+    if(!list.length) return '';
+    var order = ['run','wait','pickup_go','none','done','finish'];
+    var best = '', rank = 99, i, r;
+    for(i=0;i<list.length;i++){
+      r = order.indexOf(stKey(list[i].status));
+      if(r < 0) continue;
+      if(r < rank){ rank = r; best = String(list[i].id); }
+    }
+    return best || String(list[0].id);
+  }
+  /* 출근 중이면 위치 공유를 켜고, 지금 배차로 계속 보낸다 */
+  function geoFollow(quiet){
+    if(!isDriverView() || !shiftOn() || geo.denied) return false;   /* 권한을 거절했으면 다시 조용히 기다린다 */
+    var id = geoCarrier();
+    if(!id) return false;
+    if(geo.tripId !== id){ startGeo(id, true); }
+    else { armGeoTimer(); pushGeo(); }
+    return true;
   }
   function geoAuto(id, st){
     if(!isDriverView() || !id) return;
     var k = stKey(st);
     if(k==='pickup_go' || k==='wait' || k==='run' || k==='done'){
       if(geo.tripId !== String(id)) startGeo(id, true);
+      else if(!geo.timer) armGeoTimer();
     } else if(k==='finish' || k==='none'){
+      /* 배차를 마감해도 출근 중이면 위치 공유는 그대로 — 다른 배차로 옮겨 계속 보낸다 */
+      if(shiftOn()){ geoFollow(true); return; }
       if(geo.tripId === String(id)) stopGeo(true);
     }
   }
   function resumeGeo(){
+    if(isDriverView() && shiftOn()){
+      /* 출근 중 — 앱을 껐다 켜거나 다른 앱에 다녀와도 위치 공유를 다시 켠다 */
+      var id = geoCarrier();
+      if(id && geo.tripId !== id) geo.tripId = id;
+      if(geo.tripId){
+        try{ if(DISK) DISK.setItem('n3bus:geoid', geo.tripId); }catch(e){}
+        armGeoTimer();
+        pushGeo();
+      }
+      return;
+    }
     if(!geo.tripId) return;
     if(!byId(geo.tripId)){ geo.tripId=''; try{ if(DISK) DISK.removeItem('n3bus:geoid'); }catch(e){} return; }
     if(stKey(byId(geo.tripId).status)==='finish'){
@@ -4712,18 +4824,39 @@
     armGeoTimer();
     pushGeo();
   }
+  /* 화면이 켜져 있는 동안 폰이 잠들지 않게 도와준다 — 안 되는 브라우저에서는 조용히 건너뛴다 */
+  var wakeLock = {sent:null};
+  function wakeHold(){
+    if(!isDriverView() || !shiftOn() || document.visibilityState !== 'visible'){ wakeDrop(); return; }
+    try{
+      if(!navigator.wakeLock || wakeLock.sent) return;
+      navigator.wakeLock.request('screen').then(function(s){
+        wakeLock.sent = s;
+        try{ s.addEventListener('release', function(){ wakeLock.sent = null; }); }catch(e){}
+      }).catch(function(){});
+    }catch(e){}
+  }
+  function wakeDrop(){
+    try{ if(wakeLock.sent){ wakeLock.sent.release(); } }catch(e){}
+    wakeLock.sent = null;
+  }
   function pushGeo(){
-    if(!geo.tripId) return;
+    if(!geo.tripId || geo.denied) return;
     var t = byId(geo.tripId);
-    if(!t){ stopGeo(true); return; }
-    /* 사무실에서 마감했거나 다른 길로 운행이 끝났으면 더 보내지 않는다 */
-    if(stKey(t.status)==='finish'){ stopGeo(true); return; }
+    if(!t){
+      /* 사무실에서 배차를 지웠다 — 출근 중이면 다른 배차로 옮겨 계속 보낸다 */
+      stopGeo(true);
+      geoFollow(true);
+      return;
+    }
+    /* 출근 중에는 배차를 마감해도 위치 공유를 끄지 않는다 — 「퇴근」에서만 끈다 */
+    if(!shiftOn() && stKey(t.status)==='finish'){ stopGeo(true); return; }
     if(!geoSupported() || geo.busy) return;
     geo.busy = true;
     navigator.geolocation.getCurrentPosition(function(pos){
       geo.busy = false;
       var tr = byId(geo.tripId);
-      if(!tr){ stopGeo(true); return; }
+      if(!tr){ stopGeo(true); geoFollow(true); return; }
       var c = pos.coords || {};
       tr.geo = {lat:Math.round(Number(c.latitude)*1e6)/1e6, lng:Math.round(Number(c.longitude)*1e6)/1e6, at:new Date().toISOString()};
       geo.lastAt = tr.geo.at;
@@ -4733,6 +4866,8 @@
     }, function(err){
       geo.busy = false;
       if(err && err.code===1){
+        /* 권한을 거절했다 — 10초마다 다시 묻지 않고 조용히 멈춘다. 「출근」을 다시 누르면 한 번 더 시도한다. */
+        geo.denied = true;
         toast('위치 권한이 꺼져 있습니다. 브라우저 주소창의 위치 권한을 허용해 주세요.');
         stopGeo(true);
       }
@@ -4907,12 +5042,13 @@
   function dvbignInner(t){
     var k = stKey(t.status);
     var mine = tripStep(t);
-    /* 기사 APP 단계 버튼 — 탑승지 출발 → 탑승중 → 운행중 → 도착
-       (운행종료는 날짜 줄 오른쪽 메인키 하나로만 — 카드에는 두지 않는다)
+    /* 기사 APP 단계 버튼 — 탑승지 출발 → 탑승중 → 운행중 → 도착 → 운행종료
+       (시동키는 2026-12-10부터 「출근·퇴근」 — 배차 마감은 카드 맨 아래 「운행종료」가 맡는다.
+        출근 중에 이 단추를 눌러도 위치 공유는 퇴근 전까지 꺼지지 않는다.)
        · 지금 단계: 진한 색 하나만
        · 이미 지나온 앞 단계: 연한 초록 + ✓ (완료)
        · 아직 안 온 단계: 흰색 */
-    var defs = [['pickup_go','탑승지 출발'],['wait','탑승중'],['run','운행중'],['done','도착']];
+    var defs = [['pickup_go','탑승지 출발'],['wait','탑승중'],['run','운행중'],['done','도착'],['finish','운행종료']];
     /* ↻ 고정배차는 탑승지 출발·운행종료 두 단추만 — 탑승중·운행중·도착은 연한 회색으로 끈다. */
     var fixed = isFixedTrip(t);
     var offSteps = {wait:1, run:1, done:1};
@@ -4981,7 +5117,7 @@
       dvNavHTML(t, seq)+
       ((geo.tripId===t.id)
         ? '<div class="dvgeoState">📍 위치 공유 중 · '+(geo.lastAt ? hmOf(new Date(geo.lastAt))+' 갱신' : '위치 받는 중')+'</div>'
-        : (stKey(t.status)==='run' ? '<div class="dvgeoState off">📍 운행 중 · 위치 공유가 켜지지 않았습니다. 폰의 위치 권한을 허용하면 다음 운행부터 자동으로 켜집니다.</div>' : ''))+
+        : (shiftOn() ? '' : (stKey(t.status)==='run' ? '<div class="dvgeoState off">📍 운행 중 · 위치 공유가 켜지지 않았습니다. 「출근」을 누르면 자동으로 켜집니다.</div>' : '')))+
     '</article>';
   }
   function dvSummaryHTML(total, pickup, wait, run, done, finish, alerts){
@@ -5014,32 +5150,23 @@
 
     var fb = document.getElementById('fuelBtn');
     if(fb) fb.hidden = locked;
-    /* 🏁 시동키 — 고정배차는 「운행시작 ↔ 운행종료」 근태 토글, 일반배차는 지금처럼 마감/되살리기 */
+    /* 🏁 시동키 — 오늘 「출근」 ↔ 「퇴근」 토글 (2026-12-10 지시)
+       회색 「출근」 → 누르면 초록으로 켜지고 출근 알림·위치 공유
+       초록 「퇴근」 → 누르면 회색으로 꺼지고 위치 공유 정지(알림 없음) */
     var fbn = document.getElementById('finishBtn');
     if(fbn){
-      var pick = locked ? null : driverKeyPick();
+      var sOn = !locked && shiftOn();
+      var sm = shiftMine();
       var kt = fbn.querySelector('.kt');
       fbn.hidden = locked;
-      fbn.setAttribute('aria-disabled', pick ? 'false' : 'true');
-      if(pick && pick.mode === 'attend'){
-        var aOn = !!(pick.rec && pick.rec.in && !pick.rec.out);
-        var canNow = (selectedDate === todayISO());
-        fbn.setAttribute('data-state', aOn ? 'on' : 'off');
-        fbn.setAttribute('aria-pressed', aOn ? 'true' : 'false');
-        fbn.setAttribute('aria-disabled', (pick && canNow) ? 'false' : 'true');
-        if(kt) kt.textContent = aOn ? '운행시작' : '운행종료';
-        fbn.title = !canNow ? '출근·퇴근은 오늘 날짜에서만 기록합니다'
-          : (aOn ? '운행 중입니다 — 일 마치고 차고지에 세운 뒤 한 번 더 누르면 운행종료(퇴근)로 기록합니다'
-                 : '아침에 집에서 차고지로 출발할 때 누르면 운행시작(출근)으로 기록합니다');
-      } else {
-        var ft = pick ? pick.trip : null;
-        var fst = ft ? stKey(ft.status) : '';
-        fbn.setAttribute('data-state', ft ? (fst==='finish' ? 'off' : 'on') : 'idle');
-        fbn.removeAttribute('aria-pressed');
-        if(kt) kt.textContent = '운행종료';
-        fbn.title = !ft ? '지금 마감할 배차가 없습니다'
-          : (fst==='finish' ? '한 번 더 누르면 운행을 되살립니다 (직전 상태로 복구)' : '지금 운행 중인 배차를 운행종료로 마감합니다');
-      }
+      fbn.setAttribute('aria-disabled', locked ? 'true' : 'false');
+      fbn.setAttribute('data-state', sOn ? 'on' : 'off');
+      fbn.setAttribute('aria-pressed', sOn ? 'true' : 'false');
+      if(kt) kt.textContent = sOn ? '퇴근' : '출근';
+      fbn.title = sOn
+        ? ('출근 중입니다'+(sm && sm.rec && sm.rec.in ? ' ('+attHm(sm.rec.in)+' 출근)' : '')+
+           ' — 위치 공유가 켜져 있습니다. 일을 마치고 차고지에 세운 뒤 누르면 퇴근으로 기록하고 위치 공유를 끕니다')
+        : '아침에 집에서 차고지로 출발할 때 누르면 출근으로 기록하고 위치 공유를 켭니다 (관리자 앱에 출근 알림)';
     }
 
     if(locked){
@@ -5056,7 +5183,15 @@
     var dEl = document.getElementById('dvDate'), dSub = document.getElementById('dvDateSub');
     if(dEl) dEl.textContent = fmtDate(selectedDate);
     if(dSub) dSub.textContent = relDay(selectedDate);
-    if(who) who.innerHTML = '<b>'+esc(meLabel())+'</b>' + wxChipHTML();
+    if(who){
+      var sm2 = shiftMine();
+      var gtxt = geo.tripId ? '📍 위치 공유 중' : (geoCarrier() ? '📍 위치 권한 확인' : '📍 보낼 배차 없음');
+      var shiftChip = !sm2 ? ''
+        : (sm2.rec && sm2.rec.in && !sm2.rec.out)
+          ? '<span class="dvshift on">🟢 출근 '+attHm(sm2.rec.in)+' · '+gtxt+'</span>'
+          : '<span class="dvshift off">⚪ '+(sm2.rec && sm2.rec.out ? '퇴근 '+attHm(sm2.rec.out) : '아직 출근 전')+'</span>';
+      who.innerHTML = '<b>'+esc(meLabel())+'</b>' + shiftChip + wxChipHTML();
+    }
 
     var list = sorted(dayTrips(selectedDate)).filter(tripMine);
     var pickup = 0, wait = 0, run = 0, done = 0, finish = 0, none = 0, alerts = 0;
@@ -8448,7 +8583,8 @@
        (잘못 눌렀을 때 앞 단계 하나가 아니라 여러 단계도 바로 되돌릴 수 있다.) */
     if(!isAlertStatus(cur)){
       if(next!=='none' && cur===next){
-        target = ST_PREV[cur] || 'none';
+        /* ↻ 고정배차의 「운행종료」를 잘못 눌렀으면 「탑승지 출발」로 되살린다(안 쓰는 도착 단계로 보내지 않는다) */
+        target = (cur==='finish' && isFixedTrip(t)) ? 'pickup_go' : (ST_PREV[cur] || 'none');
         msg = (target==='none')
           ? routeText(t)+' · 「'+ST_LABEL[cur]+'」을 취소했습니다. (기사님이 누르기 전 상태)'
           : routeText(t)+' · 「'+ST_LABEL[cur]+'」을 취소해 「'+ST_LABEL[target]+'」 단계로 돌아갔습니다.';
@@ -8463,85 +8599,16 @@
     /* Code.gs 의 status 액션은 wait/run/done 만 허용하므로 update 로 전체 배차를 저장한다. */
     remoteWrite('update', wireTrip(t));
     if(geo.tripId === id) pushGeo();
-    geoAuto(id, target);          /* 운행 단계를 누르면 위치 공유가 저절로 켜지고, 취소면 꺼진다 */
+    geoAuto(id, target);          /* 운행 단계를 누르면 위치 공유가 켜지고, 출근 중에는 마감해도 유지된다 */
     toast(msg || (routeText(t)+' · '+stLabel(t.status)+' 상태로 바꿨습니다.'));
   }
 
   /* ══════════ 🏁 시동키 — 날짜 줄 오른쪽 '버스 시동키' ══════════
-     · 고정배차(통근·셔틀) — 기사 근태 토글
-         아직 안 누름/퇴근 = 회색 「운행종료」 → 누르면 출근 시각과 함께 「운행시작」(색이 흐르는 운행중 색)
-         운행 중 = 「운행시작」 → 누르면 퇴근 시각과 함께 「운행종료」(회색)
-         잘못 눌렀으면 또 누르면 다시 운행시작으로 되살아난다.
-     · 일반배차 — 지금까지처럼 운행중이면 운행종료로 마감, 마감했으면 한 번 더 눌러 되살린다. */
-  var finishGuardAt = 0;
-  function driverKeyTarget(){
-    var list = sorted(dayTrips(selectedDate)).filter(tripMine);
-    var order = ['run','wait','done','pickup_go','finish'];
-    var best = null, bestRank = 99, i, r;
-    for(i=0;i<list.length;i++){
-      if(isFixedTrip(list[i])) continue;      /* 고정배차는 근태 토글이 따로 본다 */
-      r = order.indexOf(stKey(list[i].status));
-      if(r < 0) continue;
-      if(r <= bestRank){ bestRank = r; best = list[i]; }
-    }
-    return best;
-  }
-  function driverFixedTarget(){
-    var list = sorted(dayTrips(selectedDate)).filter(function(t){ return tripMine(t) && isFixedTrip(t); });
-    if(!list.length) return null;
-    var rec = attFind(selectedDate, me && me.name, me && me.bus);
-    if(rec){
-      for(var i=0;i<list.length;i++){
-        if(attIdOf(selectedDate, list[i].driver, list[i].busNo) === rec.id) return list[i];
-      }
-    }
-    return list[0];
-  }
-  function driverKeyPick(){
-    if(!me) return null;
-    var t = driverKeyTarget();
-    if(t) return {trip:t, mode:'trip'};
-    var fx = driverFixedTarget();
-    if(fx) return {trip:fx, mode:'attend', rec:attFind(selectedDate, fx.driver, fx.busNo)};
-    return null;
-  }
-  function driverFinishNow(){
-    if(ROLE !== 'driver' && document.documentElement.getAttribute('data-view') !== 'driver') return;
-    if(!me){ toast('본인 확인을 먼저 해 주세요.'); return; }
-    if(finishGuardAt && (Date.now() - finishGuardAt) < 600) return;   /* 한 번 누른 것이 두 번 들어가는 것만 막는다 */
-    var pick = driverKeyPick();
-    if(!pick){
-      toast(fmtDate(selectedDate)+'에 운행 중이거나 도착한 내 배차가 없습니다.');
-      return;
-    }
-    finishGuardAt = Date.now();
-    if(pick.mode === 'attend'){
-      if(selectedDate !== todayISO()){
-        toast('출근·퇴근은 오늘 날짜에서만 기록합니다. 날짜를 오늘로 맞춰 주세요.');
-        return;
-      }
-      attToggleFor(pick.trip);
-      return;
-    }
-    var t = pick.trip;
-    var k = stKey(t.status);
-    if(k === 'finish'){
-      /* 잘못 눌렀을 때 — 마감 직전 상태로 되살린다(없으면 운행중) */
-      var back = (t.finishBack && (t.finishBack==='none' || ST_LABEL[t.finishBack])) ? t.finishBack : 'run';
-      applyStatusFields(t, back);
-      save(); renderAll();
-      remoteWrite('update', wireTrip(t));
-      geoAuto(t.id, back);          /* 운행을 되살렸으면 위치 공유도 다시 켠다 */
-      toast((routeText(t)||'배차')+' · '+(back==='none' ? '미선택' : '「'+stLabel(back)+'」')+'으로 되살렸습니다.');
-      return;
-    }
-    applyStatusFields(t, 'finish');
-    save(); renderAll();
-    remoteWrite('update', wireTrip(t));
-    if(geo.tripId === t.id) stopGeo(true);     /* 운행이 끝났으니 위치 공유도 멈춘다 */
-    toast((routeText(t)||'배차')+' · 운행종료로 마감했습니다. 한 번 더 누르면 되살아납니다.');
-  }
-
+     · 회색 「출근」 → 누르면 초록으로 켜지고 출근 시각·출근 알림·위치 공유
+     · 초록 「퇴근」 → 누르면 회색으로 꺼지고 퇴근 시각(알림 없음)·위치 공유 정지
+     · 잘못 눌렀으면 또 누르면 다시 출근으로 되살아난다.
+     배차를 마감하는 「운행종료」는 카드 맨 아래 단추가 맡는다. */
+  function driverFinishNow(){ shiftToggle(); }
   /* ══════════ 이상 신고 처리 ══════════ */
   function setAlert(id, type){
     var t = byId(id);
@@ -9522,6 +9589,7 @@
   save();
   pull();
   resumeGeo();
+  wakeHold();
   setInterval(function(){ tick(); }, 20000);
   setInterval(function(){ if(document.visibilityState !== 'hidden') pull(); }, POLL_MS);
   wxLoad();
@@ -9532,10 +9600,15 @@
   function pullNow(){
     if(document.visibilityState === 'hidden') return;
     pull();
-    if(geo.tripId) pushGeo();
+    if(shiftOn()) geoFollow(true);          /* 출근 중이면 앱을 다시 열어도 위치 공유를 이어서 */
+    else if(geo.tripId) pushGeo();
+    wakeHold();
     if(!WX.at || (Date.now()-WX.at.getTime())>WX_MS) wxLoad();
   }
-  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') pullNow(); });
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState === 'visible'){ pullNow(); }
+    else { wakeDrop(); }                    /* 화면이 꺼지면 wakeLock 은 폰이 알아서 놓는다 */
+  });
   window.addEventListener('focus', pullNow);
   window.addEventListener('pageshow', function(e){ if(e && e.persisted) pullNow(); });
   window.addEventListener('online', function(){ pull(true); });
