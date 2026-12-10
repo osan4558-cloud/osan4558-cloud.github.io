@@ -1069,8 +1069,8 @@
   .dvbignhint{margin:7px 2px 0;font-size:.6875rem;font-weight:700;color:#64748B;line-height:1.4;display:flex;align-items:center;gap:5px}
   .dvbignhint b{color:#1D4ED8;font-weight:900}
   .dvfixed{display:inline-flex;align-items:center;gap:4px;font-size:.6875rem;font-weight:800;color:#1D4ED8;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:999px;padding:2px 8px;white-space:nowrap}
-  .dvacts{display:flex;gap:6px;margin-top:8px}
-  .dvcopy{flex:1 1 auto;min-height:48px;border-radius:12px;background:#EFF6FF;border:1.5px solid #93C5FD;color:#1E40AF;font-size:.875rem;font-weight:800}
+  .dvacts{display:flex;margin-top:8px}
+  .dvcopy{flex:1 1 100%;width:100%;min-height:48px;border-radius:12px;background:#EFF6FF;border:1.5px solid #93C5FD;color:#1E40AF;font-size:.875rem;font-weight:800}
   .dvcopy:active{background:#DBEAFE}
   .dvempty{background:#fff;border:1px dashed #CBD5E1;border-radius:14px;padding:30px 16px;text-align:center;color:#64748B;font-size:.8125rem;font-weight:600;line-height:1.6}
   .dvempty b{display:block;color:var(--ink2);font-size:.9375rem;font-weight:800;margin-bottom:4px}
@@ -1290,8 +1290,6 @@
   .thsub{display:block;font-size:.59375rem;font-weight:800;color:#047857;margin-top:1px;letter-spacing:0}
   .mc-geo{margin-top:5px}
   .mc-geo .geoline{font-size:.71875rem}
-  .dvgeo{flex:0 0 auto;min-height:48px;border-radius:12px;background:#fff;border:1.5px solid #A7F3D0;color:#047857;font-size:.8125rem;font-weight:800;padding:0 11px;white-space:nowrap}
-  .dvgeo.on{background:#059669;border-color:#059669;color:#fff}
   .dvgeoState{margin-top:7px;font-size:.71875rem;font-weight:800;color:#047857;line-height:1.4}
   .dvgeoState.off{color:#64748B;font-weight:700}
   .dvgeoState b{font-variant-numeric:tabular-nums}
@@ -3691,6 +3689,8 @@
       if(geo.tripId === t.id) stopGeo(true);
       toast('운행종료 · 퇴근 '+attHm(rec.out)+' 기록했습니다. 한 번 더 누르면 운행시작으로 되살아납니다.');
     } else {
+      /* 운행시작(출근) — 고정배차 운행이 시작됐으니 위치 공유도 저절로 켠다 */
+      if(geo.tripId !== String(t.id)) geoAuto(t.id, 'pickup_go');
       toast('운행시작 · 출근 '+attHm(rec.in)+' 기록했습니다. 관리자 앱에 출근 알림이 갑니다.');
     }
   }
@@ -4686,9 +4686,29 @@
     renderDriver();
     if(!silent) toast('위치 공유를 껐습니다.');
   }
+  /* ── 위치 공유 자동 켜기/끄기 (2026-12-10 지시) ──
+     기사님이 「탑승지 출발」·「탑승중」·「운행중」을 누르면 그 배차 위치 공유가 저절로 켜지고,
+     「운행종료」로 마치면 저절로 꺼진다. 기사님 폰(/driver/)에서만 — 사무실·관리자 화면의
+     상태 입력으로는 켜지 않는다(관리자 폰 위치가 배차 위치로 올라가면 안 된다).
+     폰의 위치 권한을 허용하지 않았으면 pushGeo 가 안내 토스트만 띄우고 조용히 지나간다. */
+  function isDriverView(){
+    return ROLE === 'driver' || document.documentElement.getAttribute('data-view') === 'driver';
+  }
+  function geoAuto(id, st){
+    if(!isDriverView() || !id) return;
+    var k = stKey(st);
+    if(k==='pickup_go' || k==='wait' || k==='run' || k==='done'){
+      if(geo.tripId !== String(id)) startGeo(id, true);
+    } else if(k==='finish' || k==='none'){
+      if(geo.tripId === String(id)) stopGeo(true);
+    }
+  }
   function resumeGeo(){
     if(!geo.tripId) return;
     if(!byId(geo.tripId)){ geo.tripId=''; try{ if(DISK) DISK.removeItem('n3bus:geoid'); }catch(e){} return; }
+    if(stKey(byId(geo.tripId).status)==='finish'){
+      geo.tripId=''; try{ if(DISK) DISK.removeItem('n3bus:geoid'); }catch(e){} return;
+    }
     armGeoTimer();
     pushGeo();
   }
@@ -4696,6 +4716,8 @@
     if(!geo.tripId) return;
     var t = byId(geo.tripId);
     if(!t){ stopGeo(true); return; }
+    /* 사무실에서 마감했거나 다른 길로 운행이 끝났으면 더 보내지 않는다 */
+    if(stKey(t.status)==='finish'){ stopGeo(true); return; }
     if(!geoSupported() || geo.busy) return;
     geo.busy = true;
     navigator.geolocation.getCurrentPosition(function(pos){
@@ -4953,12 +4975,13 @@
       '<div class="dvbign" role="group" aria-label="운행 단계">'+dvbignInner(t)+'</div>'+
       (isFixedTrip(t) ? '<div class="dvbignhint"><b>↻ 고정배차</b> 잘못 눌렀으면 누른 단추를 한 번 더 — 취소됩니다</div>' : '')+
       dvAlertBtns(t)+
-      '<div class="dvacts"><button type="button" class="dvcopy" data-act="atlancopy" data-id="'+esc(t.id)+'">경로 복사 (아틀란에 붙여넣기)</button>'+
-        '<button type="button" class="dvgeo'+(geo.tripId===t.id?' on':'')+'" data-act="geotoggle" data-id="'+esc(t.id)+'" aria-pressed="'+(geo.tripId===t.id?'true':'false')+'">'+(geo.tripId===t.id?'📍 공유 중':'📍 위치')+'</button></div>'+
+      /* 위치 공유는 운행 단계(탑승지 출발·탑승중·운행중)를 누를 때 자동으로 켜진다 —
+         2026-12-10 지시로 수동 「📍 위치」 단추는 없앴다(경로 복사 단추가 가로 폭을 다 쓴다). */
+      '<div class="dvacts"><button type="button" class="dvcopy" data-act="atlancopy" data-id="'+esc(t.id)+'">경로 복사 (아틀란에 붙여넣기)</button></div>'+
       dvNavHTML(t, seq)+
       ((geo.tripId===t.id)
         ? '<div class="dvgeoState">📍 위치 공유 중 · '+(geo.lastAt ? hmOf(new Date(geo.lastAt))+' 갱신' : '위치 받는 중')+'</div>'
-        : (stKey(t.status)==='run' ? '<div class="dvgeoState off">📍 운행 중입니다. 위치를 켜면 사무실·관리자 관제에서 이 배차 위치가 보입니다.</div>' : ''))+
+        : (stKey(t.status)==='run' ? '<div class="dvgeoState off">📍 운행 중 · 위치 공유가 켜지지 않았습니다. 폰의 위치 권한을 허용하면 다음 운행부터 자동으로 켜집니다.</div>' : ''))+
     '</article>';
   }
   function dvSummaryHTML(total, pickup, wait, run, done, finish, alerts){
@@ -8440,6 +8463,7 @@
     /* Code.gs 의 status 액션은 wait/run/done 만 허용하므로 update 로 전체 배차를 저장한다. */
     remoteWrite('update', wireTrip(t));
     if(geo.tripId === id) pushGeo();
+    geoAuto(id, target);          /* 운행 단계를 누르면 위치 공유가 저절로 켜지고, 취소면 꺼진다 */
     toast(msg || (routeText(t)+' · '+stLabel(t.status)+' 상태로 바꿨습니다.'));
   }
 
@@ -8507,6 +8531,7 @@
       applyStatusFields(t, back);
       save(); renderAll();
       remoteWrite('update', wireTrip(t));
+      geoAuto(t.id, back);          /* 운행을 되살렸으면 위치 공유도 다시 켠다 */
       toast((routeText(t)||'배차')+' · '+(back==='none' ? '미선택' : '「'+stLabel(back)+'」')+'으로 되살렸습니다.');
       return;
     }
@@ -9069,11 +9094,6 @@
         save(); renderAll();
         remoteWrite('stop', {id:dvid, stops:wireStops(dvt)});
       }
-      return;
-    }
-    if(act==='geotoggle'){
-      var gtid = el.dataset.id;
-      if(geo.tripId === gtid) stopGeo(false); else startGeo(gtid, false);
       return;
     }
     if(act==='atlancopy'){ copyForAtlan(el.dataset.id); return; }
