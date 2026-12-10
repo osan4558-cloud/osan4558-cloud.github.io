@@ -5547,7 +5547,7 @@
       }
     }
     var wxh = document.getElementById('dvWxHost');
-    if(wxh) wxh.innerHTML = wxChipHTML();
+    if(wxh) wxh.innerHTML = isDriverView() ? wxChipHTML() : '';   /* 사무실·관리자 화면에는 날씨 배지를 넣지 않는다 */
 
     var list = sorted(dayTrips(selectedDate)).filter(tripMine);
     var pickup = 0, wait = 0, run = 0, done = 0, finish = 0, none = 0, alerts = 0;
