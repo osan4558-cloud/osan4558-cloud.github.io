@@ -2671,7 +2671,23 @@
   /* ══════════ 상태 ══════════ */
   var saved = store.read();
   var trips = (saved && saved.trips && saved.trips.length) ? saved.trips : seed();
-  var selectedDate = (saved && /^\d{4}-\d{2}-\d{2}$/.test(String(saved.selectedDate||''))) ? saved.selectedDate : todayISO();
+  /* ── 날짜 기준 ───────────────────────────────────────────────────────
+     앱을 열면 **언제나 오늘**로 시작한다. 마지막에 보던 날짜(saved.selectedDate)는
+     되살리지 않는다 — 어제 켜 둔 탭을 오늘 다시 열었더니 어제 날짜가 그대로 뜨던 문제.
+     다만 화면을 켜 둔 채 자정이 지나거나, 폰에서 탭을 닫지 않고 다음 날 다시 열었을 때는
+     '직전의 오늘'을 보고 있던 경우에만 새 오늘로 따라간다(syncToday).
+     ‹ ›나 달력으로 직접 고른 다른 날짜는 자동 새로고침이 되돌리지 않는다. */
+  var selectedDate = todayISO();
+  var lastKnownToday = todayISO();   /* 이 화면이 마지막으로 확인한 '오늘' */
+  function syncToday(){
+    var t = todayISO();
+    if(t === lastKnownToday) return false;               /* 아직 같은 날 — 아무것도 안 함 */
+    var wasToday = (selectedDate === lastKnownToday);    /* 직전의 '오늘'을 보던 중이었나 */
+    lastKnownToday = t;
+    if(!wasToday) return false;                           /* 직접 고른 다른 날짜는 그대로 둔다 */
+    selectedDate = t; save();
+    return true;
+  }
   var me = null;              /* 기사님 본인 확인 결과: {name:'김성호'} 또는 {bus:'1234'} */
   var gateOpen = false;       /* 본인 변경 중이면 true */
   var editingId = null;
@@ -3356,6 +3372,7 @@
 
   /* ══════════ 상단 시계 ══════════ */
   function tick(){
+    if(syncToday()) renderAll();   /* 자정을 넘겼거나 다음 날 앱을 다시 열었으면 오늘로 따라간다 */
     var d=new Date();
     var c=document.getElementById('clock');
     var cd=document.getElementById('clockDate');
@@ -9885,7 +9902,7 @@
   resumeGeo();
   wakeHold();
   setInterval(function(){ tick(); }, 20000);
-  setInterval(function(){ if(document.visibilityState !== 'hidden') pull(); }, POLL_MS);
+  setInterval(function(){ if(syncToday()) renderAll(); if(document.visibilityState !== 'hidden') pull(); }, POLL_MS);
   wxLoad();
   setInterval(function(){ if(document.visibilityState !== 'hidden') wxLoad(); }, WX_MS);
   /* 폰에서 앱·탭을 다시 열었을 때 — 기다리지 않고 바로 한 번 받아 온다.
@@ -9893,6 +9910,7 @@
      입력값이 날아가거나 커서가 튀지 않는다. */
   function pullNow(){
     if(document.visibilityState === 'hidden') return;
+    if(syncToday()) renderAll();            /* 어제 켜 둔 탭을 오늘 열었으면 오늘 날짜로 */
     pull();
     if(shiftOn()) geoFollow(true);          /* 출근 중이면 앱을 다시 열어도 위치 공유를 이어서 */
     else if(geo.tripId) pushGeo();
