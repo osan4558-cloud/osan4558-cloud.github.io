@@ -1024,18 +1024,19 @@
   .dvgate-cancel{display:block;width:100%;height:44px;margin-top:4px;border:0;background:transparent;color:var(--sub);font-size:.8125rem;font-weight:800}
   .dvgate-cancel[hidden]{display:none !important}
   .dvgate-note{margin:12px 0 0;font-size:.71875rem;font-weight:700;color:var(--faint);line-height:1.5}
-  /* 기사님 폰 — 내 배차 6칸 요약 박스 (전체·탑승지 출발·탑승중 / 운행중·도착·운행종료) */
-  .dvsum{margin-top:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-  .dvbox{background:#fff;border:1px solid var(--line);border-top:3px solid #CBD5E1;border-radius:12px;padding:6px 2px 8px;box-shadow:var(--sh);text-align:center;position:relative;overflow:hidden}
-  .dvbox .bl{font-size:.625rem;font-weight:800;color:var(--sub);letter-spacing:-.04em;white-space:nowrap;line-height:1.25}
-  .dvbox .bv{font-size:1.375rem;font-weight:800;line-height:1.1;margin-top:1px;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
-  .dvbox .bv span{font-size:.625rem;font-weight:800;color:var(--faint);margin-left:1px;letter-spacing:0}
+  /* 기사님 폰 — 내 배차 6칸 요약 박스 (전체·탑승지 출발·탑승중 / 운행중·도착·운행종료)
+     2026-12-11 지시: 현황일 뿐인데 너무 커서 세로 높이를 절반으로 — 라벨·숫자를 한 줄로 붙인 얇은 칸 */
+  .dvsum{margin-top:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  .dvbox{background:#fff;border:1px solid var(--line);border-top:2px solid #CBD5E1;border-radius:9px;padding:3px 4px;box-shadow:0 1px 2px rgba(15,23,42,.05);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:4px;min-height:27px}
+  .dvbox .bl{font-size:.5625rem;font-weight:800;color:var(--sub);letter-spacing:-.04em;white-space:nowrap;line-height:1.1}
+  .dvbox .bv{font-size:1rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+  .dvbox .bv span{font-size:.5rem;font-weight:800;color:var(--faint);margin-left:0;letter-spacing:0}
   .dvbox.total{border-top-color:var(--ink)}
   .dvbox.wait{border-top-color:var(--wait)}
   .dvbox.run{border-top-color:var(--go)} .dvbox.run .bv{color:var(--go)}
   .dvbox.done{border-top-color:var(--ok)} .dvbox.done .bv{color:var(--ok)}
   .dvbox.finish{border-top-color:#0F766E} .dvbox.finish .bv{color:#0F766E}
-  .dvbox .bv.idle{font-size:.9375rem;letter-spacing:-.03em;color:#94A3B8;padding-top:2px}
+  .dvbox .bv.idle{font-size:.8125rem;letter-spacing:-.03em;color:#94A3B8}
   .dvbox.p{border-top-color:#0369A1} .dvbox.p .bv{color:#0369A1}
   .dvsum .dvalertline{grid-column:1 / -1;display:flex;align-items:center;justify-content:center;gap:5px;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:7px 10px;font-size:.75rem;font-weight:800;color:var(--danger);line-height:1.3;text-align:center}
   .dvcard{background:#fff;border:1px solid var(--line);border-left:5px solid #94A3B8;border-radius:16px;box-shadow:var(--sh);padding:13px 14px 14px;margin-bottom:12px}
