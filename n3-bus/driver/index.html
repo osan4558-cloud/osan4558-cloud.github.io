@@ -1057,7 +1057,7 @@
   .dvstage[data-st="rest"][aria-pressed="true"]{background:#0891B2;border-color:#0891B2}
   .dvstage[data-st="via"][aria-pressed="true"]{background:#7C3AED;border-color:#7C3AED}
   .dvstage[data-st="done"][aria-pressed="true"]{background:var(--ok);border-color:var(--ok)}
-  /* 운행종료 — 2026-12-10부터 시동키는 「출근·퇴근」이라, 배차를 마감하는 단추는 카드 맨 아래 한 줄로 되돌렸다 */
+  /* 운행종료 — 2026-12-10부터 시동키는 「출근→근무중→퇴근」이라, 배차를 마감하는 단추는 카드 맨 아래 한 줄로 되돌렸다 */
   .dvstage[data-st="finish"]{grid-column:1 / -1;min-height:48px;background:#F8FAFC;color:#334155}
   .dvstage[data-st="finish"][aria-pressed="true"]{background:#0F766E;border-color:#0F766E;color:#FFFFFF}
   /* 기사님 폰 — 출근·퇴근 상태 칩 */
@@ -1943,7 +1943,7 @@
         <button type="button" data-act="date" data-delta="1" aria-label="다음 날">›</button>
       </div>
       <!-- 🏁 운행종료 메인키 — 날짜 줄 오른쪽. 아이콘은 폰에서 깨지지 않게 SVG 로 그린다 -->
-      <button type="button" class="finishbtn" id="finishBtn" data-act="drvfinish" aria-disabled="true" title="아침에 집에서 출발할 때 누르면 출근, 차고지에 세운 뒤 누르면 퇴근" hidden>
+      <button type="button" class="finishbtn" id="finishBtn" data-act="drvfinish" aria-disabled="true" title="아침에 집에서 출발할 때 누르면 「출근」 — 근무 중에는 초록 「근무중」, 일을 마치고 차고지에 세운 뒤 누르면 「퇴근」으로 바뀝니다" hidden>
         <span class="key" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3.2v8.2"/><path d="M7.1 6.4a7.6 7.6 0 1 0 9.8 0"/></svg></span><span class="kt">출근</span><span class="led" aria-hidden="true"></span>
       </button>
     </div>
@@ -3536,10 +3536,10 @@
   }
 
   /* ══════════ 📋 고정배차 근태 (출근·퇴근 일지) ══════════
-     2026-12-10 지시: 기사 APP 날짜 줄 오른쪽 시동키는 「출근」↔「퇴근」 토글이다.
-       · 아침에 집에서 차고지로 출발할 때 누르면 초록으로 켜지고 출근 시각이 잡힌다(위치 공유도 켜진다).
-       · 일을 모두 마치고 차고지에 세운 뒤 누르면 회색 「출근」으로 돌아오고 퇴근 시각이 잡힌다(위치 공유 꺼짐).
-       · 잘못 눌렀으면 또 누르면 다시 출근으로 되살아난다.
+     2026-12-10 지시: 기사 APP 날짜 줄 오른쪽 시동키 라벨은 「출근」→「근무중」→「퇴근」 세 단계다.
+       · 아침에 집에서 차고지로 출발할 때 회색 「출근」을 누르면 초록 「근무중」으로 켜지고 출근 시각이 잡힌다(위치 공유도 켜진다).
+       · 일을 모두 마치고 차고지에 세운 뒤 초록 「근무중」을 누르면 회색 「퇴근」으로 바뀌고 퇴근 시각이 잡힌다(위치 공유 꺼짐).
+       · 잘못 눌렀으면 회색 「퇴근」을 또 누르면 다시 초록 「근무중」으로 되살아난다.
      기록은 '배차표' 시트에 date='ATTEND' 한 줄로 남긴다(앱스 스크립트 재배포 없이 add/list/delete 그대로).
      배차·주유일보·기사차량·회사정보 행과 섞이지 않게 isAttendRow 로 걸러 낸다. */
   var ATT_KEY = 'n3bus:attend:v1';
@@ -3876,7 +3876,7 @@
     }
   }
   /* 출근 / 퇴근 / 대기 — 고정배차 현황은 세 가지로만 보여 준다(2026-12-08 지시).
-     기사 폰 시동키의 「출근」·「퇴근」·아직 안 누름(대기)과 같은 값이다. */
+     기사 폰 시동키의 「출근」·「근무중」·「퇴근」·아직 안 누름(대기)과 같은 값이다. */
   function fixCrewState(t){
     var a = attFind(t && t.date, t && t.driver, t && t.busNo);
     if(a){
@@ -3982,7 +3982,7 @@
         (canDel ? '<th class="cx"><span class="sr" hidden>선택</span></th>' : '')+
         '<th class="ctime">출발</th><th class="cdrv">차량번호 · 기사님</th><th class="crt">노선 (출발 → 도착 → 회차)</th><th class="cst">상태</th>'+
       '</tr></thead><tbody>'+rows+'</tbody></table>'+
-      '<div class="fxfoot"><b style="color:#15803D">초록 · 출근</b> = 기사님이 시동키 「출근」을 누른 상태 · <b style="color:#334155">회색 · 퇴근</b> = 「퇴근」까지 마친 상태 · <b style="color:#94A3B8">흰색 · 대기</b> = 아직 누르지 않은 상태.<br>사무실 배차 입력에서 「↻ 고정배차 (주5일 · 주말/공휴일 제외)」로 등록한 통근·셔틀 배차만 모았습니다.</div>';
+      '<div class="fxfoot"><b style="color:#15803D">초록 · 출근</b> = 기사님이 시동키 「출근」을 눌러 근무 중(폰에서는 초록 「근무중」) · <b style="color:#334155">회색 · 퇴근</b> = 「퇴근」까지 마친 상태 · <b style="color:#94A3B8">흰색 · 대기</b> = 아직 누르지 않은 상태.<br>사무실 배차 입력에서 「↻ 고정배차 (주5일 · 주말/공휴일 제외)」로 등록한 통근·셔틀 배차만 모았습니다.</div>';
   }
   function openFix(){
     paintFixBtn();
@@ -5043,8 +5043,8 @@
     var k = stKey(t.status);
     var mine = tripStep(t);
     /* 기사 APP 단계 버튼 — 탑승지 출발 → 탑승중 → 운행중 → 도착 → 운행종료
-       (시동키는 2026-12-10부터 「출근·퇴근」 — 배차 마감은 카드 맨 아래 「운행종료」가 맡는다.
-        출근 중에 이 단추를 눌러도 위치 공유는 퇴근 전까지 꺼지지 않는다.)
+       (시동키는 2026-12-10부터 「출근→근무중→퇴근」 세 단계 — 배차 마감은 카드 맨 아래 「운행종료」가 맡는다.
+        근무 중에 이 단추를 눌러도 위치 공유는 「퇴근」 전까지 꺼지지 않는다.)
        · 지금 단계: 진한 색 하나만
        · 이미 지나온 앞 단계: 연한 초록 + ✓ (완료)
        · 아직 안 온 단계: 흰색 */
@@ -5150,23 +5150,29 @@
 
     var fb = document.getElementById('fuelBtn');
     if(fb) fb.hidden = locked;
-    /* 🏁 시동키 — 오늘 「출근」 ↔ 「퇴근」 토글 (2026-12-10 지시)
-       회색 「출근」 → 누르면 초록으로 켜지고 출근 알림·위치 공유
-       초록 「퇴근」 → 누르면 회색으로 꺼지고 위치 공유 정지(알림 없음) */
+    /* 🏁 시동키 — 라벨 3단계 (2026-12-10 지시)
+       회색 「출근」 → 누르면 초록 「근무중」으로 켜지고 출근 알림·위치 공유
+       초록 「근무중」 → 누르면 회색 「퇴근」으로 꺼지고 퇴근 기록·위치 공유 정지(알림 없음)
+       회색 「퇴근」 → 또 누르면 다시 초록 「근무중」(잘못 눌렀을 때 되살리기) */
     var fbn = document.getElementById('finishBtn');
     if(fbn){
       var sOn = !locked && shiftOn();
       var sm = shiftMine();
+      var sOut = !!(sm && sm.rec && sm.rec.out);
       var kt = fbn.querySelector('.kt');
       fbn.hidden = locked;
       fbn.setAttribute('aria-disabled', locked ? 'true' : 'false');
       fbn.setAttribute('data-state', sOn ? 'on' : 'off');
       fbn.setAttribute('aria-pressed', sOn ? 'true' : 'false');
-      if(kt) kt.textContent = sOn ? '퇴근' : '출근';
+      if(kt) kt.textContent = sOn ? '근무중' : (sOut ? '퇴근' : '출근');
+      fbn.setAttribute('aria-label', sOn ? '근무중 — 누르면 퇴근'
+        : (sOut ? '퇴근 — 누르면 다시 근무중' : '출근 — 누르면 근무중'));
       fbn.title = sOn
-        ? ('출근 중입니다'+(sm && sm.rec && sm.rec.in ? ' ('+attHm(sm.rec.in)+' 출근)' : '')+
-           ' — 위치 공유가 켜져 있습니다. 일을 마치고 차고지에 세운 뒤 누르면 퇴근으로 기록하고 위치 공유를 끕니다')
-        : '아침에 집에서 차고지로 출발할 때 누르면 출근으로 기록하고 위치 공유를 켭니다 (관리자 앱에 출근 알림)';
+        ? ('근무중입니다'+(sm && sm.rec && sm.rec.in ? ' ('+attHm(sm.rec.in)+' 출근)' : '')+
+           ' — 위치 공유가 켜져 있습니다. 일을 마치고 차고지에 세운 뒤 「근무중」을 누르면 「퇴근」으로 기록하고 위치 공유를 끕니다')
+        : (sOut
+            ? '퇴근'+(sm && sm.rec && sm.rec.out ? ' '+attHm(sm.rec.out) : '')+' 기록했습니다. 실수로 눌렀으면 다시 누르면 「근무중」으로 되살아납니다'
+            : '아침에 집에서 차고지로 출발할 때 누르면 「출근」으로 기록하고 위치 공유를 켭니다 (관리자 앱에 출근 알림)');
     }
 
     if(locked){
@@ -8604,9 +8610,9 @@
   }
 
   /* ══════════ 🏁 시동키 — 날짜 줄 오른쪽 '버스 시동키' ══════════
-     · 회색 「출근」 → 누르면 초록으로 켜지고 출근 시각·출근 알림·위치 공유
-     · 초록 「퇴근」 → 누르면 회색으로 꺼지고 퇴근 시각(알림 없음)·위치 공유 정지
-     · 잘못 눌렀으면 또 누르면 다시 출근으로 되살아난다.
+     · 회색 「출근」 → 누르면 초록 「근무중」으로 켜지고 출근 시각·출근 알림·위치 공유
+     · 초록 「근무중」 → 누르면 회색 「퇴근」으로 꺼지고 퇴근 시각(알림 없음)·위치 공유 정지
+     · 잘못 눌렀으면 회색 「퇴근」을 또 누르면 다시 초록 「근무중」으로 되살아난다.
      배차를 마감하는 「운행종료」는 카드 맨 아래 단추가 맡는다. */
   function driverFinishNow(){ shiftToggle(); }
   /* ══════════ 이상 신고 처리 ══════════ */
