@@ -6414,7 +6414,7 @@
         '<a class="dvemgb sms" href="'+esc(smsHref('119', body))+'" aria-label="119로 위치 문자 신고"><i>💬</i><b>119 문자</b>위치·차량 자동</a>'+
       '</div>'+
       '<div class="dvemgnav">'+
-        '<div class="dvemgnavl">'+ICO.nav+'<b>'+esc(n.nm)+'</b>으로 가까운 곳 찾기</div>'+
+        '<div class="dvemgnavl">'+ICO.nav+'<b>'+esc(n.nm)+'</b>'+esc(roJosa(n.nm).slice(n.nm.length))+' 가까운 곳 찾기</div>'+
         '<div class="dvemgnavrow">'+qs.map(function(o){
           return '<button type="button" data-act="emgnav" data-id="'+esc(t.id)+'" data-q="'+esc(o.q)+'" '+
             'aria-label="'+esc(o.q+' — '+roJosa(n.nm)+' 열기')+'" title="'+esc(o.q+' — '+roJosa(n.nm)+' 열기')+'">'+
