@@ -9513,7 +9513,8 @@
     });
     if(dest) stops.push({kind:'end', name:dest, done:false, addr:destAddr});
     if(ret) stops.push({kind:'return', name:ret, done:prevRetDone, at:prevAtOf('return', ret)});
-    if(retTime) stops.push({kind:'ret', time:retTime});   /* 회차지 복귀 시각 — 시트 열 늘리지 않고 stops_json 으로 */
+    /* 회차지 복귀 시각은 stops 배열에 섞지 않는다 — stops 는 출발·경유·도착·회차지 뿐이어야
+       진행률(progOf)이 어궴나지 않고, 시트로는 wireStops 가 kind:'ret' 한 줄로 따로 실어 보낸다. */
     return {
       date: get('date'), time: normTime(get('time')), status: stSel ? stKey(stSel.value) : '',
       route: (origin && dest) ? (origin+' → '+dest+(ret?' → '+ret:'')) : '', origin: origin, dest: dest, ret: ret,
