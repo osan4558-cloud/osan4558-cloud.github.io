@@ -1053,7 +1053,8 @@
   .dvbox .bv{font-size:1.0625rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
   .dvbox .bv span{font-size:.5625rem;font-weight:800;color:var(--faint);margin-left:0;letter-spacing:0}
   .dvbox.total{border-top-color:var(--ink)}
-  .dvbox.wait{border-top-color:var(--wait)}
+  .dvbox.wait{border-top-color:#D97706}   /* 2026-12-11: 운행 단계 단추와 같은 앰버로 통일 */
+  .dvbox.wait .bv{color:#B45309}
   .dvbox.run{border-top-color:var(--go)} .dvbox.run .bv{color:var(--go)}
   .dvbox.done{border-top-color:var(--ok)} .dvbox.done .bv{color:var(--ok)}
   .dvbox.finish{border-top-color:#0F766E} .dvbox.finish .bv{color:#0F766E}
@@ -1087,15 +1088,26 @@
   .dvstop[aria-pressed="true"] i{background:var(--ok);color:#fff}
   .dvstop[aria-pressed="true"] span{color:#047857;text-decoration:line-through}
   .dvstop[aria-pressed="true"] em{color:#fff;background:var(--ok);border-color:var(--ok)}
-  .dvbign{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:6px}
-  .dvstage{min-height:54px;border-radius:12px;font-size:.9375rem;font-weight:800;letter-spacing:-.02em;background:#fff;border:1.5px solid #CBD5E1;color:#475569}
+  .dvbign{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+  /* 2026-12-11 지시: 운행 단계 네 단추를 아담하게(높이 54→46px·글씨 15→14px) 줄이고
+     위 현황 6칸 색 띠와 같은 4색으로 구분한다
+       탑승지 출발 = 파랑 · 탑승중 = 앰버 · 운행중 = 빨강 · 도착 = 초록
+     (은은한 바탕·테두리·글씨 → 누른 단계는 진한 같은 색, 지나온 단계는 한 단계 진한 은은한 톤 + ✓) */
+  .dvstage{min-height:46px;border-radius:11px;font-size:.875rem;font-weight:800;letter-spacing:-.02em;background:#fff;border:1.5px solid #CBD5E1;color:#475569}
   .dvstage:active{filter:brightness(.97)}
   .dvstage[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
-  .dvstage[data-st="pickup_go"][aria-pressed="true"]{background:#0369A1;border-color:#0369A1}
-  .dvstage[data-st="run"][aria-pressed="true"]{background:var(--go);border-color:var(--go)}
+  /* 은은한 기본색 */
+  .dvstage[data-st="pickup_go"]{background:#EFF6FF;border-color:#BFDBFE;color:#1D4ED8}
+  .dvstage[data-st="wait"]{background:#FFFBEB;border-color:#FDE68A;color:#B45309}
+  .dvstage[data-st="run"]{background:#FEF2F2;border-color:#FECACA;color:#B91C1C}
+  .dvstage[data-st="done"]{background:#ECFDF5;border-color:#A7F3D0;color:#047857}
+  /* 진한 활성색 */
+  .dvstage[data-st="pickup_go"][aria-pressed="true"]{background:#0369A1;border-color:#0369A1;color:#fff}
+  .dvstage[data-st="wait"][aria-pressed="true"]{background:#D97706;border-color:#D97706;color:#fff}
+  .dvstage[data-st="run"][aria-pressed="true"]{background:var(--go);border-color:var(--go);color:#fff}
   .dvstage[data-st="rest"][aria-pressed="true"]{background:#0891B2;border-color:#0891B2}
   .dvstage[data-st="via"][aria-pressed="true"]{background:#7C3AED;border-color:#7C3AED}
-  .dvstage[data-st="done"][aria-pressed="true"]{background:var(--ok);border-color:var(--ok)}
+  .dvstage[data-st="done"][aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
   /* 운행종료 — 2026-12-10부터 시동키는 「출근→근무중→퇴근」이라, 배차를 마감하는 단추는 카드 맨 아래 한 줄로 되돌렸다 */
   .dvstage[data-st="finish"]{grid-column:1 / -1;min-height:48px;background:#F8FAFC;color:#334155}
   .dvstage[data-st="finish"][aria-pressed="true"]{background:#0F766E;border-color:#0F766E;color:#FFFFFF}
@@ -1104,7 +1116,10 @@
   .dvshift.on{background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C}
   .dvshift.off{background:#F1F5F9;border:1px solid #E2E8F0;color:#64748B}
   /* 이미 지나온 단계 — 지금 단계가 아니라 '완료'로 남는다 */
-  .dvstage[data-pass="1"]{background:#ECFDF5;border-color:#A7F3D0;color:#047857}
+  .dvstage[data-pass="1"]{background:#DBEAFE;border-color:#93C5FD;color:#1D4ED8}
+  .dvstage[data-st="wait"][data-pass="1"]{background:#FEF3C7;border-color:#FBBF24;color:#B45309}
+  .dvstage[data-st="run"][data-pass="1"]{background:#FEE2E2;border-color:#F87171;color:#B91C1C}
+  .dvstage[data-st="done"][data-pass="1"]{background:#D1FAE5;border-color:#34D399;color:#047857}
   .dvstage[data-pass="1"]:active{filter:brightness(.97)}
   /* ↻ 고정배차 카드의 꺼진 단추 — 연한 회색 */
   .dvstage[data-lock="1"]{background:#F1F5F9 !important;border-color:#E2E8F0 !important;color:#B6C2D2 !important;opacity:.42;pointer-events:none;box-shadow:none;text-decoration:none}
@@ -1939,7 +1954,7 @@
   .timesview>span{display:block;font-size:.75rem;font-weight:800;color:#475569;margin-bottom:2px}
   .timesview>span em{font-style:normal;font-weight:700;color:#94A3B8;font-size:.6875rem}
   .timesview .stimes{margin-top:4px}
-  .dvstage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15;padding:5px 6px}
+  .dvstage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.1;padding:3px 6px}
   .dvstage .dvt{font-style:normal;font-size:.75rem;font-weight:900;letter-spacing:.01em;
     font-variant-numeric:tabular-nums;opacity:.92}
   .dvstage[aria-pressed="true"] .dvt,.dvstage[data-pass="1"] .dvt{opacity:1}
