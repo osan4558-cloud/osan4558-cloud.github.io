@@ -1141,10 +1141,10 @@
      기사님이 상단 「내비 선택」 칸에서 고른 내비 하나로 배차 카드의 내비 단추가 바로 열린다.
      · 고른 값은 이 폰(localStorage)에 남아 새로고침·다음 날에도 그대로 (처음은 아틀란)
      · 경로 복사 단추는 없앴다 — 아틀란을 고르면 내비 단추를 누를 때 그 자리에서 복사·안내 */
-  .dvbox.navpick{font:inherit;color:inherit;text-align:left;width:100%;appearance:none;-webkit-appearance:none;cursor:pointer}
+  .dvbox.navpick{font:inherit;color:inherit;text-align:center;justify-content:center;width:100%;appearance:none;-webkit-appearance:none;cursor:pointer}
   .dvbox.navpick:active{transform:translateY(1px)}
-  .dvbox.navpick .bv{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
-  .dvbox.navpick .bv .ico{width:.8em;height:.8em;opacity:.7}
+  .dvbox.navpick .bl{display:inline-flex;align-items:center;gap:5px;font-weight:800}
+  .dvbox.navpick .bl .ico{width:.85em;height:.85em;opacity:.75}
   .navgo{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:50px;border-radius:13px;border:1.5px solid #93C5FD;background:#EFF6FF;color:#1E40AF;font-size:.9375rem;font-weight:800;letter-spacing:-.02em}
   .navgo:active{background:#DBEAFE}
   .navgo .ico{width:17px;height:17px}
@@ -2078,10 +2078,9 @@
      칸 전체가 단추 — 누르면 아래에서 내비 선택 시트가 올라온다.
      칸의 색은 고른 내비의 브랜드 색: 아틀란=딥블루 · 티맵=스카이블루 ·
      카카오내비=옐로우(검정 글씨) · 네이버지도=그린(흰 글씨) */
-  html[data-view="driver"] .dvbox.navpick{border-top-color:#2563EB}
-  html[data-view="driver"] .dvbox.navpick .bl{color:currentColor;opacity:.85}
-  html[data-view="driver"] .dvbox.navpick .bv{font-size:1.0625rem;color:currentColor;letter-spacing:-.045em;min-width:0;overflow:hidden}
-  html[data-view="driver"] .dvbox.navpick .bv .ico{width:1em;height:1em;opacity:.75}
+  html[data-view="driver"] .dvbox.navpick{border-top-color:#2563EB;justify-content:center}
+  html[data-view="driver"] .dvbox.navpick .bl{font-size:1.0625rem;line-height:1;color:currentColor;opacity:1;letter-spacing:-.03em;white-space:nowrap}
+  html[data-view="driver"] .dvbox.navpick .bl .ico{width:.85em;height:.85em}
   html[data-view="driver"] .dvbox.navpick:active{transform:translateY(1px);filter:brightness(.96)}
   html[data-view="driver"] .dvbox.navpick[data-nav="atlan"]{background:linear-gradient(135deg,#3B82F6 0%,#1D4ED8 100%);border-color:#1D4ED8;color:#fff;box-shadow:0 10px 20px -16px rgba(29,78,216,.95)}
   html[data-view="driver"] .dvbox.navpick[data-nav="tmap"]{background:linear-gradient(135deg,#38BDF8 0%,#0284C7 100%);border-color:#0284C7;color:#fff;box-shadow:0 10px 20px -16px rgba(2,132,199,.95)}
@@ -3241,11 +3240,13 @@
      · 카카오내비 = https://map.kakao.com/link/search/
      · 네이버지도 = https://map.naver.com/v5/search/
      고른 값은 이 폰(localStorage)에 남아 새로고침·다음 날에도 유지된다. 처음 기본값은 아틀란. */
+  /* 순서 — 2026-12-11 지시: 국내에서 가장 많이 쓰는 순번대로 (티맵 → 카카오내비 → 네이버지도 → 아틀란).
+     처음 기본값은 그대로 아틀란(버스는 아틀란이 최상이라는 지시). */
   var NAVS = [
-    {k:'atlan', nm:'아틀란',    how:'경로를 복사 → 아틀란 검색창에 붙여넣기'},
     {k:'tmap',  nm:'티맵',      how:'티맵 앱 검색으로 바로 열기'},
     {k:'kakao', nm:'카카오내비', how:'카카오내비 검색으로 바로 열기'},
-    {k:'naver', nm:'네이버지도', how:'네이버지도 검색으로 바로 열기'}
+    {k:'naver', nm:'네이버지도', how:'네이버지도 검색으로 바로 열기'},
+    {k:'atlan', nm:'아틀란',    how:'경로를 복사 → 아틀란 검색창에 붙여넣기'}
   ];
   var NAV_KEY = 'n3bus:nav';
   var navPick = 'atlan';
@@ -5871,7 +5872,7 @@
     var hd = document.getElementById('navSheetHead');
     var host = document.getElementById('navSheetList');
     if(hd){
-      hd.innerHTML = ICO.nav+'<b id="navSheetTitle">내비 선택</b>'+
+      hd.innerHTML = ICO.nav+'<b id="navSheetTitle">네비게이션 선택</b>'+
         '<span>배차 카드의 내비 단추가 고른 내비로 바로 열립니다. 이 폰에 기억해 둡니다.</span>';
     }
     if(!host) return;
@@ -6121,8 +6122,9 @@
     var n = navCur();
     var html = '<div class="dvbox total" title="오늘 내 배차 전체">'+
         '<span class="bl">내 배차</span><span class="bv">'+total+'<span>건</span></span></div>'+
-      '<button type="button" class="dvbox navpick" data-nav="'+n.k+'" data-act="navopen" aria-haspopup="dialog" aria-controls="navSheet" title="주로 쓰는 내비를 골라 두세요 — 배차 카드의 내비 단추가 그 내비로 바로 열립니다">'+
-        '<span class="bl">내비 선택</span><span class="bv">'+esc(n.nm)+ICO.chev+'</span></button>';
+      '<button type="button" class="dvbox navpick" data-nav="'+n.k+'" data-act="navopen" aria-haspopup="dialog" aria-controls="navSheet"'+
+        ' title="'+esc('네비선택 — 지금 '+n.nm+'. 누르면 다른 내비로 바꿉니다')+'" aria-label="'+esc('네비선택 — 지금 '+n.nm)+'">'+
+        '<span class="bl">네비선택'+ICO.chev+'</span></button>';
     if(alerts>0){
       html += '<div class="dvalertline">'+ICO.warn+' 사고·고장 <b>'+alerts+'건</b> · 사무실·관리자 관제에 표시됨</div>';
     }
