@@ -2276,24 +2276,25 @@
     border:1px solid var(--ai-line);border-radius:14px;
     box-shadow:0 10px 24px -20px rgba(15,23,42,.75), inset 0 1px 0 #fff;
   }
-  /* 「내 배차 N건」 — 2026-12-11 저녁 지시: 흰 바탕 → 선명한 딥 네이비 바탕, 칸 전체가 단추.
+  /* 「내 배차 N건」 — 2026-12-11 20:48 지시: 짙은 남색 바탕 → 연한 계통(아이스 블루). 칸 전체가 단추.
      누르면 사무실에서 입력한 그 날 배차 상세가 전부 올라온다(아래 시트).
-     위 인디고 날짜 바·아래 파란 「네비선택」과 겹치지 않게 깊은 남색 + 시안 글로우만 얹었다. */
+     흰 바탕처럼 밋밋하지 않게 연하늘 그라데이션 + 선명한 파란 테두리, 글씨는 짙은 남색·숫자는 파랑.
+     위 인디고 날짜 바·오른쪽 파란 「네비선택」과 부딪히지 않는 산뜻한 톤으로 맞췄다. */
   html[data-view="driver"] .dvbox.total{
-    border-top:3px solid #38BDF8;border-color:rgba(148,197,255,.22);
+    border-top:3px solid #60A5FA;border-color:rgba(37,99,235,.22);
     background:
-      radial-gradient(120% 150% at 8% -30%, rgba(56,189,248,.26) 0%, rgba(56,189,248,0) 58%),
-      linear-gradient(135deg,#1E293B 0%,#0F172A 100%);
-    color:#FFFFFF;
-    box-shadow:0 12px 26px -18px rgba(2,6,23,.95), inset 0 1px 0 rgba(255,255,255,.16);
+      radial-gradient(120% 150% at 8% -30%, rgba(56,189,248,.16) 0%, rgba(56,189,248,0) 60%),
+      linear-gradient(180deg,#EFF6FF 0%,#DBEAFE 100%);
+    color:#1E3A8A;
+    box-shadow:0 10px 22px -20px rgba(37,99,235,.55), inset 0 1px 0 #FFFFFF;
     font:inherit;width:100%;appearance:none;-webkit-appearance:none;cursor:pointer;text-align:left;
   }
-  html[data-view="driver"] .dvbox.total .bl{color:#CBD8EE;letter-spacing:-.03em}
-  html[data-view="driver"] .dvbox.total .bv{color:#FFFFFF;letter-spacing:-.05em;text-shadow:0 1px 2px rgba(2,6,23,.55)}
-  html[data-view="driver"] .dvbox.total .bv span{color:#93C5FD}
-  html[data-view="driver"] .dvbox.total .dvcdot{font-style:normal;flex:0 0 auto;font-size:1.125rem;font-weight:800;line-height:1;color:#7DD3FC;transform:translateY(-1px)}
-  html[data-view="driver"] .dvbox.total:active{transform:translateY(1px);filter:brightness(1.14)}
-  html[data-view="driver"] .dvbox.total:focus-visible{outline:2px solid #38BDF8;outline-offset:2px}
+  html[data-view="driver"] .dvbox.total .bl{color:#1E3A8A;letter-spacing:-.03em}
+  html[data-view="driver"] .dvbox.total .bv{color:#1D4ED8;letter-spacing:-.05em;text-shadow:none}
+  html[data-view="driver"] .dvbox.total .bv span{color:#3B82F6}
+  html[data-view="driver"] .dvbox.total .dvcdot{font-style:normal;flex:0 0 auto;font-size:1.125rem;font-weight:800;line-height:1;color:#2563EB;transform:translateY(-1px)}
+  html[data-view="driver"] .dvbox.total:active{transform:translateY(1px);filter:brightness(.97)}
+  html[data-view="driver"] .dvbox.total:focus-visible{outline:2px solid #60A5FA;outline-offset:2px}
   /* 카드 안 「회차지 복귀 ○○:○○까지」 한 줄 */
   html[data-view="driver"] .dvret{
     display:flex;align-items:center;gap:6px;margin:5px 0 0;
