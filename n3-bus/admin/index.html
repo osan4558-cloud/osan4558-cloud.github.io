@@ -5849,6 +5849,14 @@
   /* 순번대로 다음 목적지 — 아직 도착하지 않은 첫 지점.
      출발지 → 경유지 1-1, 1-2 → 도착지 → 회차지 순서로 찾아, 기사님이 한 곳을
      '도착'으로 누르면 다음 지점으로 저절로 넘어간다. */
+  /* 받침에 따라 「으로 / 로」 — 아틀란으로, 카카오내비로, 티맵으로 */
+  function roJosa(w){
+    w = String(w||'');
+    if(!w) return '';
+    var c = w.charCodeAt(w.length-1);
+    if(c>=0xAC00 && c<=0xD7A3) return w + (((c-0xAC00)%28) ? '으로' : '로');
+    return w + '로';
+  }
   /* ── 내비 선택 관련 함수 ── */
   function navFind(k){ for(var i=0;i<NAVS.length;i++){ if(NAVS[i].k===k) return NAVS[i]; } return null; }
   function navCur(){ return navFind(navPick) || NAVS[0]; }
@@ -5892,7 +5900,7 @@
     navSheetOpen = false;
     syncNavSheet();
     renderDriver();
-    toast('내비를 '+n.nm+'으로 바꿨습니다. 배차 카드의 내비 단추가 '+n.nm+'으로 열립니다.');
+    toast('내비를 '+roJosa(n.nm)+' 바꿨습니다. 배차 카드의 내비 단추가 '+roJosa(n.nm)+' 열립니다.');
   }
   /* 고른 내비로 목적지 하나를 넘긴다 */
   function navLaunch(q, label){
@@ -5980,10 +5988,10 @@
     var lbl = esc(st.label);
     var go = (n.k==='atlan')
       ? (ICO.copy+' <b>아틀란에 경로 복사</b>')
-      : (ICO.nav+' <b>'+esc(n.nm)+'로 열기</b>');
+      : (ICO.nav+' <b>'+esc(roJosa(n.nm))+' 열기</b>');
     var aria = (n.k==='atlan')
       ? (st.label+' 경로를 복사해 아틀란에 붙여넣기')
-      : (st.label+' — '+n.nm+'로 열기');
+      : (st.label+' — '+roJosa(n.nm)+' 열기');
     return '<div class="dvnav" data-nav="'+n.k+'"><div class="dvnavhead">'+ICO.nav+' <b>다음 목적지</b><span>'+esc(n.nm)+'</span></div>'+
       '<div class="dvnavdest">'+lbl+'</div>'+
       '<button type="button" class="navgo" data-nav="'+n.k+'" data-act="navgo" data-id="'+esc(t.id)+'" aria-label="'+esc(aria)+'">'+go+'</button>'+
@@ -6062,8 +6070,8 @@
         if(!pq) return '';
         var lb = (tag+' '+(pname||paddr)).trim();
         var tt = (nv.k==='atlan')
-          ? (lb+' — '+nv.nm+'으로 복사')
-          : (lb+' — '+nv.nm+'으로 열기');
+          ? (lb+' — '+roJosa(nv.nm)+' 복사')
+          : (lb+' — '+roJosa(nv.nm)+' 열기');
         return '<button type="button" class="dvmini" data-act="navpt" data-id="'+esc(t.id)+'" data-idx="'+o.i+'" aria-label="'+esc(tt)+'" title="'+esc(tt)+'">'+ICO.nav+'</button>';
       }
       if(p.kind==='via' || p.kind==='return'){
