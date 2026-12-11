@@ -1238,8 +1238,9 @@
   .dvsiret b{color:#4C1D95;font-weight:900;font-variant-numeric:tabular-nums}
   .dvsempty{border:1px dashed #CBD5E1;border-radius:14px;background:#F8FAFC;padding:26px 16px;text-align:center;color:#64748B;font-size:.8125rem;font-weight:600;line-height:1.6}
   .dvsempty b{display:block;color:#334155;font-size:.9375rem;font-weight:800;margin-bottom:4px}
-  .dvsclose{min-height:52px;background:#0F172A;color:#fff;box-shadow:0 10px 22px -16px rgba(2,6,23,.9)}
-  .dvsclose:active{background:#1E293B}
+  /* 닫기 — 2026-12-11 지시 「닫기버튼 너무 흙색이야 회색으로 바꿔죠」: 짙은 남색 대신 깔끔한 회색 */
+  .dvsclose{min-height:52px;background:linear-gradient(180deg,#F1F5F9 0%,#E2E8F0 100%);color:#334155;border:1px solid #CBD5E1;box-shadow:0 8px 18px -16px rgba(15,23,42,.55)}
+  .dvsclose:active{background:#CBD5E1;color:#1E293B}
 
   /* ─────────── 역할 전용 화면 (다른 역할 전환 탭 숨김) ─────────── */
   html[data-role="office"] .switch,
