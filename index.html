@@ -665,9 +665,12 @@
     .wrap,.header-inner{padding:0 20px}
     .sec{padding:76px 0}
     .stats-grid{grid-template-columns:1fr}
-    .stat{display:flex;align-items:baseline;justify-content:space-between;gap:16px;text-align:left;padding:16px 4px}
-    .stat-num.tm{justify-content:flex-end;min-height:0;align-items:center;font-size:1.15rem}
-    .stat-num.tm img{height:1.2em}
+    .stat{display:flex;align-items:baseline;justify-content:space-between;gap:16px;text-align:left;padding:16px 4px;flex-wrap:wrap}
+    .stat-num{flex:0 0 auto}
+    .stat-label{min-width:0;flex:1 1 auto}
+    .stat-num.tm{justify-content:flex-end;min-height:0;align-items:center;font-size:1rem;min-width:0}
+    .stat-label .lf{display:none}
+    .stat-num.tm img{height:1.15em}
     .stat + .stat{border-top:1px solid var(--line-d)}
     .stat + .stat::before{display:none}
     .stat-num{font-size:1.45rem}
@@ -1081,7 +1084,7 @@
       <div class="stats-grid">
         <div class="stat"><div class="stat-num bn3">N(Number)3</div><div class="stat-label">물류 Loss 공식 · N0 + N1 + N2</div></div>
         <div class="stat"><div class="stat-num long">제10-2614372호</div><div class="stat-label">유통·물류 플랫폼 특허 등록</div></div>
-        <div class="stat"><div class="stat-num tm"><img src="assets/n3-tm-mark.jpg" alt="N3 상표 마크" width="34" height="23" loading="lazy">제40-2026-0263428호</div><div class="stat-label">N(Number)3 상표출원</div></div>
+        <div class="stat"><div class="stat-num tm"><img src="assets/n3-tm-mark.jpg" alt="N3 상표 마크" width="34" height="23" loading="lazy">제40-2026-0263428호</div><div class="stat-label"><span class="lf">N(Number)3 </span>상표출원</div></div>
         <div class="stat"><div class="stat-num">6종</div><div class="stat-label">전자책 저서</div></div>
       </div>
     </div>
