@@ -2028,7 +2028,9 @@
 
   /* ④ 배차 카드 — 위에서 아래로 같은 리듬(9~11px)으로 흐르게 */
   html[data-view="driver"] .dvcard{padding:15px 15px 16px;border-radius:18px;margin-bottom:14px}
-  html[data-view="driver"] .dvtop{gap:10px}
+  html[data-view="driver"] .dvtop{gap:10px;flex-wrap:wrap;row-gap:6px}
+  html[data-view="driver"] .dvtimebox{flex:0 0 auto}
+  html[data-view="driver"] .dvtopright{flex-wrap:wrap;justify-content:flex-end;row-gap:5px}
   html[data-view="driver"] .dvtimeLbl{padding:2px 8px;font-size:.71875rem}
   html[data-view="driver"] .dvtime{font-size:1.5625rem;line-height:1.15}
   html[data-view="driver"] .dvroute{margin:9px 0 4px;line-height:1.32}
@@ -5564,7 +5566,6 @@
         '<span class="dvtopright">'+(isFixedTrip(t)?'<span class="dvfixed">↻ 고정배차</span>':'')+'<span class="dvseq">'+(seq>0?seq+'차 운행':'')+'</span>'+
           dvPill(t.status)+'</span></div>'+
       '<h3 class="dvroute">'+esc(routeText(t)||'경로 미정')+'</h3>'+
-      '<div class="dvmeta">'+esc(t.busNo||'차량 미정')+(t.busType?' · '+esc(t.busType):'')+' · 지점 '+pg.done+'/'+pg.total+'</div>'+
       /* 2026-12-11 지시: 운행 단계 네 단추(탑승지 출발·탑승중·운행중·운행종료)를 배차 현황(시간·노선)
          바로 아래로 올렸다 — 예전에는 인솔자 전화·출발/도착 지점 아래라 화면을 내려 눌러야 했다. */
       '<div class="dvbign" role="group" aria-label="운행 단계">'+dvbignInner(t)+'</div>'+
