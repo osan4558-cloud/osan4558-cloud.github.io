@@ -2178,19 +2178,20 @@
   html[data-view="driver"] .bname{letter-spacing:-.03em;color:#fff}
   html[data-view="driver"] .bview{color:#CBD8EE}
   html[data-view="driver"] .clock b{color:#EAF2FF;letter-spacing:.0em;font-variant-numeric:tabular-nums}
-  /* ④ 날짜 줄 — 2026-12-11 지시: 흰 바탕이라 눈에 잘 안 들어온다 → 딥 블루 바탕에 흰 글씨로
-    (12월 11일 (금) · 오늘 · ‹ › 가 한눈에 보이게. 달력 아이콘은 밝은 하늘색) */
+  /* ④ 날짜 줄 — 2026-12-11 지시: 흰 바탕이라 눈에 잘 안 들어온다 → AI 느낌의 인디고·바이올렛 바탕에 흰 글씨
+    (아래 「네비선택」 단추의 파란색과 겹치지 않게 보라 쪽으로 기울인 그라데이션.
+     12월 11일 (금) · 오늘 · ‹ › 가 한눈에 보이게. 달력 아이콘은 밝은 라벤더) */
   html[data-view="driver"] .dvnv{
-    background:linear-gradient(135deg,#1E40AF 0%,#1D4ED8 48%,#2563EB 100%);
-    border:1px solid rgba(255,255,255,.24);border-radius:14px;padding:2px;
-    box-shadow:0 12px 26px -18px rgba(29,78,216,1), inset 0 1px 0 rgba(255,255,255,.28);
+    background:linear-gradient(135deg,#312E81 0%,#4F46E5 52%,#7C3AED 100%);
+    border:1px solid rgba(255,255,255,.26);border-radius:14px;padding:2px;
+    box-shadow:0 12px 26px -18px rgba(79,70,229,1), inset 0 1px 0 rgba(255,255,255,.3);
   }
   html[data-view="driver"] .dvnv button[data-delta]{color:#FFFFFF;font-weight:800}
   html[data-view="driver"] .dvnv button[data-delta]:active{background:rgba(255,255,255,.2)}
-  html[data-view="driver"] .dvnv .dvtxt b{font-size:.9375rem;letter-spacing:-.03em;color:#FFFFFF;text-shadow:0 1px 0 rgba(2,6,23,.22)}
-  html[data-view="driver"] .dvnv .dvtxt span{color:#BFDBFE;font-weight:800;letter-spacing:-.01em}
+  html[data-view="driver"] .dvnv .dvtxt b{font-size:.9375rem;letter-spacing:-.03em;color:#FFFFFF;text-shadow:0 1px 2px rgba(30,27,75,.35)}
+  html[data-view="driver"] .dvnv .dvtxt span{color:#DDD6FE;font-weight:800;letter-spacing:-.01em}
   html[data-view="driver"] .dvnv .dvtxt.dbtn:active{background:rgba(255,255,255,.18)}
-  html[data-view="driver"] .dvnv .dcal{right:7px;top:6px;color:#BFDBFE;opacity:.95;display:inline-flex}
+  html[data-view="driver"] .dvnv .dcal{right:7px;top:6px;color:#DDD6FE;opacity:.95;display:inline-flex}
   html[data-view="driver"] .dvnv .dcal svg{width:15px;height:15px;display:block}
   /* ⑤ 주유일보 — 날짜 바가 진해진 만큼 단추는 흰 바탕·파란 글씨로 또렷하게 */
   html[data-view="driver"] .dvbar .fuelbtn{
