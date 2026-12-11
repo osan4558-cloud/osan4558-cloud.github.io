@@ -3,5 +3,13 @@
 <title>N3 버스 기사앱 390px 확인용</title>
 <style>html,body{margin:0;background:#dfe6ef}iframe{display:block;width:390px;height:900px;border:0}</style>
 </head><body>
-<iframe id="f" src="/n3-bus/driver/?driver=%EC%9D%B4%EC%9E%AC%EB%AA%85&v=shotmemo1"></iframe>
+<iframe id="f" src="/n3-bus/driver/?driver=%EC%9D%B4%EC%9E%AC%EB%AA%85&v=shotmemo2"></iframe>
+<script>
+var f = document.getElementById('f');
+f.addEventListener('load', function(){
+  setTimeout(function(){
+    try{ var w = f.contentWindow; var y = (location.hash==='#det') ? 0 : 300; w.scrollTo(0, y); }catch(e){}
+  }, 1200);
+});
+</script>
 </body></html>
