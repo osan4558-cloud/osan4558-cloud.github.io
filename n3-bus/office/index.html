@@ -1045,9 +1045,10 @@
   .dvgate-cancel{display:block;width:100%;height:44px;margin-top:4px;border:0;background:transparent;color:var(--sub);font-size:.8125rem;font-weight:800}
   .dvgate-cancel[hidden]{display:none !important}
   .dvgate-note{margin:12px 0 0;font-size:.71875rem;font-weight:700;color:var(--faint);line-height:1.5}
-  /* 기사님 폰 — 내 배차 6칸 요약 박스 (전체·탑승지 출발·탑승중 / 운행중·도착·운행종료)
-     2026-12-11 지시: 현황일 뿐인데 너무 커서 세로 높이를 절반으로 — 라벨·숫자를 한 줄로 붙인 얇은 칸 */
-  .dvsum{margin-top:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  /* 기사님 폰 — 내 배차 현황 2칸 요약 박스 (내 배차 · 운행종료)
+     2026-12-11 10:03 지시: 여섯 칸(전체·탑승지 출발·탑승중·운행중·도착·운행종료) 중
+     「내 배차」와 「운행종료」 두 칸만 남기고 나머지 네 칸은 지운다 — 2열 한 줄로 넓게 */
+  .dvsum{margin-top:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   .dvbox{background:#fff;border:1px solid var(--line);border-top:2px solid #CBD5E1;border-radius:9px;padding:3px 4px;box-shadow:0 1px 2px rgba(15,23,42,.05);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:4px;min-height:29px}
   .dvbox .bl{font-size:.625rem;font-weight:800;color:var(--sub);letter-spacing:-.04em;white-space:nowrap;line-height:1.15}
   .dvbox .bv{font-size:1.0625rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
@@ -2016,12 +2017,14 @@
     html[data-view="driver"] .dvbar .fuelbtn{padding:0 10px}
   }
 
-  /* ③ 현황 6칸 — 칸 안쪽 여백과 라벨·숫자 사이를 띄워 「탑승지 출발」 긴 라벨도 답답하지 않게 */
-  html[data-view="driver"] .dvsum{gap:6px;margin-top:8px}
-  html[data-view="driver"] .dvbox{min-height:30px;padding:4px 7px;gap:6px;border-radius:10px}
-  html[data-view="driver"] .dvbox .bl{font-size:.6875rem;letter-spacing:-.045em;line-height:1.2}
-  html[data-view="driver"] .dvbox .bv{font-size:1.0625rem}
-  html[data-view="driver"] .dvbox .bv span{font-size:.625rem;margin-left:1px}
+  /* ③ 현황 2칸 — 2026-12-11 10:03 지시: 「내 배차」·「운행종료」만 남기고 2열 한 줄로.
+     칸이 두 배로 넓어진 만큼 라벨 14px·숫자 22px로 한 단계 키워 시원하게 (세로는 6칸 두 줄보다 얇다).
+     라벨은 왼쪽·숫자는 오른쪽 — 넓은 칸을 비우지 않고 한 줄로 읽힌다. */
+  html[data-view="driver"] .dvsum{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px}
+  html[data-view="driver"] .dvbox{min-height:50px;padding:8px 13px;gap:8px;justify-content:space-between;border-radius:12px;border-top-width:3px}
+  html[data-view="driver"] .dvbox .bl{font-size:.875rem;letter-spacing:-.035em;line-height:1.2}
+  html[data-view="driver"] .dvbox .bv{font-size:1.375rem}
+  html[data-view="driver"] .dvbox .bv span{font-size:.75rem;margin-left:2px}
 
   /* ④ 배차 카드 — 위에서 아래로 같은 리듬(9~11px)으로 흐르게 */
   html[data-view="driver"] .dvcard{padding:15px 15px 16px;border-radius:18px;margin-bottom:14px}
@@ -5573,14 +5576,14 @@
         : (shiftOn() ? '' : (stKey(t.status)==='run' ? '<div class="dvgeoState off">📍 운행 중 · 위치 공유가 켜지지 않았습니다. 「출근」을 누르면 자동으로 켜집니다.</div>' : '')))+
     '</article>';
   }
-  function dvSummaryHTML(total, pickup, wait, run, done, finish, alerts){
-    /* 누적 집계 — 지나온 단계도 함께 센다. 운행종료한 배차는 앞 네 단계에도 1씩 들어간다. */
-    var html = [['total','내 배차',total],['p','탑승지 출발',pickup],['wait','탑승중',wait],['run','운행중',run],['done','도착',done],['finish','운행종료',finish]]
+  /* 2026-12-11 10:03 지시: 기사님 폰 현황은 「내 배차」·「운행종료」 두 칸만.
+     · 내 배차 = 그 날 내 배차 전체 건수
+     · 운행종료 = 도착 또는 운행종료로 끝난 건수 — 없으면 「0건」으로 또렷하게 */
+  function dvSummaryHTML(total, completed, alerts){
+    var html = [['total','내 배차',total,'오늘 내 배차 전체'],['finish','운행종료',completed,'오늘 도착·운행종료로 마감한 운행 건수']]
       .map(function(b){
-        /* 운행종료 카드는 0건일 때 숫자 대신 '대기' — 0건이라는 글자가 눈에 걸리지 않게 */
-        var zero = (b[0]==='finish' && !Number(b[2]));
-        return '<div class="dvbox '+b[0]+'" title="'+(b[0]==='total'?'오늘 내 배차 전체':(b[0]==='finish'?'오늘 마감한 운행 건수':'누적 — 지나온 단계도 함께 셀니다'))+'"><div class="bl">'+b[1]+'</div>'+
-          (zero ? '<div class="bv idle">—</div>' : '<div class="bv">'+b[2]+'<span>건</span></div>')+'</div>';
+        return '<div class="dvbox '+b[0]+'" title="'+b[3]+'"><div class="bl">'+b[1]+'</div>'+
+          '<div class="bv">'+b[2]+'<span>건</span></div></div>';
       }).join('');
     if(alerts>0){
       html += '<div class="dvalertline">🚨 사고·고장 <b>'+alerts+'건</b> · 사무실·관리자 관제에 표시됨</div>';
@@ -5655,22 +5658,16 @@
     if(wxh) wxh.innerHTML = isDriverView() ? wxChipHTML() : '';   /* 사무실·관리자 화면에는 날씨 배지를 넣지 않는다 */
 
     var list = sorted(dayTrips(selectedDate)).filter(tripMine);
-    var pickup = 0, wait = 0, run = 0, done = 0, finish = 0, none = 0, alerts = 0;
+    /* 운행종료 = 도착(4단계) 또는 운행종료(5단계)까지 온 배차 — 지나온 단계도 포함 */
+    var completed = 0, alerts = 0;
     list.forEach(function(t){
-      var k = stKey(t.status);
-      if(k==='none') none++;
-      var sp = tripStep(t);
-      if(sp>=1) pickup++;
-      if(sp>=2) wait++;
-      if(sp>=3) run++;
-      if(sp>=4) done++;
-      if(sp>=5) finish++;
+      if(tripStep(t)>=4) completed++;
       if(alertInfo(t)) alerts++;
     });
     if(sum){
-      sum.innerHTML = dvSummaryHTML(list.length, pickup, wait, run, done, finish, alerts);
+      sum.innerHTML = dvSummaryHTML(list.length, completed, alerts);
       sum.setAttribute('aria-label',
-        '내 배차 '+list.length+'건 · 탑승지 출발 '+pickup+' · 탑승중 '+wait+' · 운행중 '+run+' · 도착 '+done+' · 운행종료 '+finish+' (누적)'+(alerts?' · 사고·고장 '+alerts+'건':''));
+        '내 배차 '+list.length+'건 · 운행종료 '+completed+'건'+(alerts?' · 사고·고장 '+alerts+'건':''));
     }
     host.innerHTML = list.length
       ? list.map(function(t,i){ return driverCard(t, i+1); }).join('')
