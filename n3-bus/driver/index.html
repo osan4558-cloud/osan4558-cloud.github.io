@@ -1442,10 +1442,21 @@
   .dvstop.ret{border-left:4px solid #7C3AED}
   .dvstop .rtag{flex:0 0 auto;font-size:.625rem;font-weight:800;color:#6D28D9;background:#F5F3FF;border:1px solid #DDD6FE;border-radius:999px;padding:2px 6px;line-height:1.2;letter-spacing:-.02em}
   .dvstop[aria-pressed="true"] .rtag{color:#fff;background:var(--ok);border-color:var(--ok)}
-  .dvmemo2{margin-top:8px;background:var(--brand-soft);border:1px solid #BFDBFE;border-radius:10px;padding:7px 10px;font-size:.8125rem;font-weight:700;color:#1E3A8A;line-height:1.45}
+  .dvmemo2{margin-top:8px;background:var(--brand-soft);border:1px solid #BFDBFE;border-radius:10px;padding:7px 10px;font-size:.8125rem;font-weight:700;color:#1E3A8A;line-height:1.45;white-space:pre-line;word-break:break-word}
   .dvmemo2 b{display:block;font-size:.625rem;font-weight:800;color:#1E40AF;margin-bottom:2px;letter-spacing:0}
-  .mcmemo{margin-top:6px;background:var(--brand-soft);border:1px solid #BFDBFE;border-radius:9px;padding:6px 9px;font-size:.75rem;font-weight:700;color:#1E3A8A;line-height:1.4}
+  /* 2026-12-11 지시: 비고가 비어 있을 때도 「없음」을 연한 회색으로 — 칸이 있다는 것만 조용히 알린다 */
+  .dvmemo2.none{background:#F8FAFC;border-color:#E2E8F0;color:#94A3B8}
+  .dvmemo2.none b{color:#94A3B8}
+  .dvmemo2 .nov,.dvsrmemo .nov{font-weight:700;color:#94A3B8}
+  /* 📋 내 배차 상세 시트의 배차비고 — 사무실이 적은 줄바꿈 그대로, 눈에 띄는 강조 상자 */
+  .dvsrmemo{margin-top:9px;background:#FFFBEB;border:1px solid #FDE68A;border-left:4px solid #F59E0B;border-radius:10px;padding:8px 11px;font-size:.875rem;font-weight:700;color:#78350F;line-height:1.5;white-space:pre-line;word-break:break-word}
+  .dvsrmemo b{display:block;font-size:.625rem;font-weight:800;color:#B45309;margin-bottom:3px;letter-spacing:.02em}
+  .dvsrmemo.none{background:#F8FAFC;border-color:#E2E8F0;border-left-color:#CBD5E1;color:#94A3B8}
+  .dvsrmemo.none b{color:#94A3B8}
+  .mcmemo{margin-top:6px;background:var(--brand-soft);border:1px solid #BFDBFE;border-radius:9px;padding:6px 9px;font-size:.75rem;font-weight:700;color:#1E3A8A;line-height:1.4;white-space:pre-line;word-break:break-word}
   .mcmemo b{font-size:.625rem;color:#1E40AF;margin-right:5px}
+  /* 사무실 배차입력의 배차비고 — 세 줄 높이로 넉넉히, 아래로 늘려 쓸 수 있게(resize) */
+  .f.memof textarea{min-height:86px;line-height:1.5;white-space:pre-wrap}
 
   /* ─────────── 기사님 위치(공유·관제) ─────────── */
   .geoline{margin-top:4px;display:inline-flex;align-items:center;gap:3px;font-size:.65625rem;font-weight:800;color:#047857;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:6px;padding:2px 6px;line-height:1.3;white-space:nowrap;letter-spacing:-.01em;text-decoration:none}
@@ -2147,6 +2158,8 @@
     border:1px solid rgba(37,99,235,.14);border-radius:12px;color:#1E3A8A;
   }
   html[data-view="driver"] .dvmemo2 b{color:#4338CA;letter-spacing:.02em}
+  /* 비고가 없을 때(기사님 폰) — 강조를 빼고 연한 회색 한 줄로 */
+  html[data-view="driver"] .dvmemo2.none{background:#F8FAFC;border-color:rgba(15,23,42,.06);color:#94A3B8}
   /* ⑩ 출발·경유·도착 지점 · 주소 */
   html[data-view="driver"] .dvpoint{
     border:1px solid rgba(15,23,42,.07);border-left-width:4px;border-radius:14px;
@@ -2680,6 +2693,11 @@
   /* ══════════ 실시간 연동 (구글 시트 공용 장부 · 앱스 스크립트 웹 앱) ══════════ */
   var API_URL = 'https://script.google.com/macros/s/AKfycbyVVs4AfKa3LYHDa8iKUjbfahRlsAuzTL0NnUObq36vFwfdRI4RN8CAXNQOkNeHFBQg_Q/exec';
   var POLL_MS = 10000;   /* 평소 10초마다 — 폰을 다시 열면(복귀·focus) 기다리지 않고 바로 한 번 */
+  /* ── 배차비고(비고) 글자 수 ─────────────────────────────────────────────
+     2026-12-11 지시: 「비고난에 배차담당자가 특이사항 두서없이 적게 해 주고, 그것을 기사가 볼 수 있게」.
+     한 줄 100자로는 특이사항을 두서없이 적기 어려워 500자·여러 줄로 넓혔다.
+     저장(구글 시트 memo 열)·읽기(normTrip)·입력 폼·글자 수 표시가 모두 이 값을 함께 쓴다. */
+  var MEMO_MAX = 500;
   var sync = { ok:false, at:null, err:'', busy:false, busyAt:0, pending:0, seq:0, fails:0, lastWriteAt:0 };
 
   /* ══════════ 날짜·숫자 도우미 ══════════ */
@@ -3256,7 +3274,7 @@
     t = t || {};
     var dec = decodeStops(t.stops);
     var memo = String(t.memo||'');
-    if(memo.length>100) memo = memo.slice(0,100);
+    if(memo.length>MEMO_MAX) memo = memo.slice(0,MEMO_MAX);
     var st = stKey(t.status);
     var al = dec.alert;
     if(!al && isAlertStatus(st)) al = {type:st, at:''};
@@ -3384,7 +3402,7 @@
   function wireTrip(t){
     return {id:t.id, date:t.date, time:t.time, route:routeText(t), busNo:t.busNo, busType:t.busType,
             driver:t.driver, status:t.status, startedAt:t.startedAt||'', arrivedAt:t.arrivedAt||'',
-            pay:Number(t.pay)||0, memo:String(t.memo||'').slice(0,100), stops:wireStops(t)};
+            pay:Number(t.pay)||0, memo:String(t.memo||'').slice(0,MEMO_MAX), stops:wireStops(t)};
   }
   function originOf(t){
     var pts = (t&&t.stops)||[];
@@ -5791,7 +5809,6 @@
         : '';
       rows += '<div class="dvsrow"><b>인솔자</b><span>'+(lead?esc(lead):'')+call+((!lead && !tel)?'—':'')+'</span></div>';
     }
-    rows += row('배차비고', String(t.memo||'').trim());
     var a = alertInfo(t);
     return '<article class="dvsitem s-'+stKey(t.status)+'">'+
       '<div class="dvsihead">'+
@@ -5803,6 +5820,7 @@
         '</span>'+
       '</div>'+
       '<div class="dvsrows">'+rows+'</div>'+
+      dvDetMemoHTML(t)+
       dvDetPtsHTML(t, seq)+
       (t.retTime ? '<div class="dvsiret">'+ICO.clock+'<span>회차지 복귀 <b>'+esc(t.retTime)+'</b>까지</span></div>' : '')+
     '</article>';
@@ -5813,7 +5831,7 @@
     if(!host) return;
     var arr = (list instanceof Array) ? list : dvDetList();
     if(head){
-      head.innerHTML = '<span class="dvsico" aria-hidden="true">📋</span><b id="dvDetTitle">배차 상세 내역</b>'+
+      head.innerHTML = '<span class="dvsico" aria-hidden="true">📋</span><b id="dvDetTitle">배차상세내용</b>'+
         '<span>'+esc(fmtDate(selectedDate))+' · '+esc(meLabel())+' · 내 배차 '+arr.length+'건 · 사무실에서 입력한 내용 그대로</span>';
     }
     var html = arr.length
@@ -6004,6 +6022,23 @@
           (arm ? armTx : (ICO.warn+' '+lbl+(on?' 신고됨 ('+(a.hm||'--:--')+')':'')))+'</button>';
       }).join('')+'</div>';
   }
+  /* ── 배차비고(비고) — 사무실이 두서없이 적은 특이사항을 기사님이 그대로 본다 ──
+     2026-12-11 지시: 「비고난에 배차담당자가 특이사항 두서없이 적게 해 주고 그것을 기사가 볼 수 있게」.
+     · 줄바꿈은 적은 그대로 살린다(white-space:pre-line).
+     · 비어 있어도 「없음」(연한 회색)으로 칸을 늘 보여 준다 — 기사님이 비고 칸이 있음을 바로 안다. */
+  function memoText(t){
+    return String((t && t.memo) || '').replace(/\r\n?/g, '\n').trim();
+  }
+  function dvMemoHTML(t){
+    var m = memoText(t);
+    return '<div class="dvmemo2'+(m ? '' : ' none')+'"><b>배차비고</b>'+
+      (m ? esc(m) : '<span class="nov">없음</span>')+'</div>';
+  }
+  function dvDetMemoHTML(t){
+    var m = memoText(t);
+    return '<div class="dvsrmemo'+(m ? '' : ' none')+'"><b>배차비고</b>'+
+      (m ? esc(m) : '<span class="nov">없음</span>')+'</div>';
+  }
   function driverCard(t, seq){
     var pts = orderedPoints(t);
     var pg = progOf(t);
@@ -6052,7 +6087,7 @@
          위치는 상단 「출근」을 켜 두면 오늘 배차로 저절로 흘러간다(geoFollow). */
       (t.customer ? '<div class="custline" style="margin-top:6px"><span class="custname"><em>손님</em>'+esc(t.customer)+'</span></div>' : '')+
       (t.customerPhone || t.customer ? '<div class="dvcallwrap">'+callHTML(t,true,true)+'</div>' : '')+
-      (t.memo ? '<div class="dvmemo2"><b>배차비고</b>'+esc(t.memo)+'</div>' : '')+
+      dvMemoHTML(t)+
       dvAlertBanner(t)+
       '<div class="dvroute2">'+pointsHTML+'</div>'+
       dvAlertBtns(t)+
@@ -6072,7 +6107,7 @@
     var n = navCur();
     /* 「내 배차 N건」 — 2026-12-11 저녁 지시: 칸 전체가 단추. 누르면 사무실 입력 그대로의 상세 시트 */
     var html = '<button type="button" class="dvbox total" data-act="dvdetopen" aria-haspopup="dialog" aria-controls="dvDetSheet"'+
-        ' title="'+esc('내 배차 '+total+'건 — 누르면 사무실에서 입력한 배차 상세 내역이 전부 열립니다')+'" aria-label="'+esc('내 배차 '+total+'건 상세 내역 열기')+'">'+
+        ' title="'+esc('내 배차 '+total+'건 — 누르면 사무실에서 입력한 배차상세내용이 전부 열립니다')+'" aria-label="'+esc('내 배차 '+total+'건 배차상세내용 열기')+'">'+
         '<span class="bl">내 배차</span><span class="bv">'+total+'<span>건</span></span>'+
         '<i class="dvcdot" aria-hidden="true">›</i></button>'+
       '<button type="button" class="dvbox navpick" data-nav="'+n.k+'" data-act="navopen" aria-haspopup="dialog" aria-controls="navSheet"'+
@@ -9079,8 +9114,8 @@
     var span = form.querySelector('.cnt100');
     if(!span) return;
     var n = String(el.value||'').length;
-    span.textContent = n+'/100';
-    span.classList.toggle('max', n>=100);
+    span.textContent = n+'/'+MEMO_MAX;
+    span.classList.toggle('max', n>=MEMO_MAX);
   }
   function fleetDatalistHTML(prefix){
     var opts = fleetSorted().map(function(r){
@@ -9143,7 +9178,9 @@
         '<label class="f"><span>인솔자 (이름·직함) <em>선택 · 예: 김민수 선생님</em></span><input type="text" name="leader" value="'+esc(t.leader||'')+'" placeholder="예: 김민수 선생님" autocomplete="off"></label>'+
         '<label class="f"><span>인솔자 연락처 <em>선택 · 예: 010-1234-5678</em></span><input type="tel" name="leaderTel" data-tel="1" value="'+esc(telFmt(t.customerPhone||''))+'" placeholder="010-1234-5678" inputmode="tel" autocomplete="off"></label>'+
       '</div>'+
-      '<label class="f"><span>배차비고 <em>100자까지</em><em class="cnt100'+(mlen>=100?' max':'')+'">'+mlen+'/100</em></span><textarea name="memo" maxlength="100" rows="2" placeholder="사무실·고객 요구사항을 자유롭게">'+esc(t.memo||'')+'</textarea></label>'+
+      /* 2026-12-11 지시: 배차담당자가 특이사항을 두서없이·길게·줄바꿔 가며 적는 칸.
+         한 줄 input 이 아니라 넉넉한 textarea(3줄)로 두고, 아래로 늘려 쓸 수 있게 한다(resize). */
+      '<label class="f memof"><span>배차비고 <em>특이사항·주의사항 · '+MEMO_MAX+'자까지 · 줄바꿈 그대로</em><em class="cnt100'+(mlen>=MEMO_MAX?' max':'')+'">'+mlen+'/'+MEMO_MAX+'</em></span><textarea name="memo" class="memo" maxlength="'+MEMO_MAX+'" rows="3" placeholder="배차 특이사항·주의사항·전달 내용을 자유롭게 입력하세요">'+esc(t.memo||'')+'</textarea></label>'+
       '<div class="factions">'+
         '<button type="submit" class="btn primary">'+(isEdit?'수정 저장':'배차 등록')+'</button>'+
         (isEdit?'<button type="button" class="btn" data-act="formreset">취소</button>':'')+
@@ -9236,7 +9273,7 @@
       customer: get('customer').trim(), customerPhone: get('leaderTel').trim(),
       mgrTel: get('mgrTel').trim(),
       leader: get('leader').trim().slice(0,30),
-      pay: payRound(numOf(get('pay'))), memo: String(get('memo')).trim().slice(0,100), stops: stops
+      pay: payRound(numOf(get('pay'))), memo: String(get('memo')).trim().slice(0,MEMO_MAX), stops: stops
     };
   }
 
@@ -9796,7 +9833,7 @@
     var mlab = (+String(ym).slice(5,7)) + '월';
     var done = 0, fixed = 0, sum = 0, canceled = 0;
     var head = ['번호','상담일','진행상태','단체 이름','인솔자 연락처','운행일','출발시각','출발지','출발주소','경유지',
-                '도착지','도착주소','회차지','인원(명)','차종','금액(원)','포함조건(도로비·주차·식비)','배차비고·상담메모(100자)',
+                '도착지','도착주소','회차지','인원(명)','차종','금액(원)','포함조건(도로비·주차·식비)','배차비고·상담메모',
                 '기사님','차량번호','앱 운행상태','탑승지출발시각','탑승중시각','운행중시각','도착시각'];
     var body = list.map(function(t,i){
       var pay = Number(t.pay)||0;
