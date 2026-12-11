@@ -1092,7 +1092,7 @@
   .dvbign{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
   /* 2026-12-11 지시: 운행 단계 네 단추를 아담하게(높이 54→46px·글씨 15→14px) 줄이고
      위 현황 6칸 색 띠와 같은 4색으로 구분한다
-       탑승지 출발 = 파랑 · 탑승중 = 앰버 · 운행중 = 빨강 · 도착 = 초록
+       탑승지 출발 = 파랑 · 탑승중 = 앰버 · 운행중 = 빨강 · 운행종료(내부 done) = 초록
      (은은한 바탕·테두리·글씨 → 누른 단계는 진한 같은 색, 지나온 단계는 한 단계 진한 은은한 톤 + ✓) */
   .dvstage{min-height:46px;border-radius:11px;font-size:.875rem;font-weight:800;letter-spacing:-.02em;background:#fff;border:1.5px solid #CBD5E1;color:#475569}
   .dvstage:active{filter:brightness(.97)}
@@ -2975,6 +2975,13 @@
      기사님이 기사 APP에서 단계를 누르기 전까지는 어떤 상태로도 세지 않고,
      관제 현황에는 상태 배지를 비워 둔다. */
   var ST_LABEL = {pickup_go:'탑승지 출발', wait:'탑승중', run:'운행중', done:'도착', finish:'운행종료', accident:'사고', breakdown:'고장'};
+  /* 2026-12-11 지시: 기사님 폰(/driver/)에서는 마지막 「도착」 단계를 「운행종료」로 부른다.
+     저장되는 상태 값(done)은 그대로여서 구글 시트·사무실·관리자 화면은 예전과 같다. */
+  var DV_ST_LABEL = {pickup_go:'탑승지 출발', wait:'탑승중', run:'운행중', done:'운행종료', finish:'운행종료', accident:'사고', breakdown:'고장'};
+  function stLabelView(st){
+    var k = stKey(st);
+    return (isDriverView() ? DV_ST_LABEL : ST_LABEL)[k] || ST_LABEL[k] || '';
+  }
   function stKey(st){
     /* 휴게소·경유지 상태는 없앴다. 예전 장부의 rest/via 는 길 위에 있는 것으로 본다. */
     if(st==='rest' || st==='via') return 'run';
@@ -4149,7 +4156,7 @@
   function openTripCount(){
     return sorted(dayTrips(todayISO())).filter(tripMine).filter(function(t){
       var k = stKey(t.status);
-      return k!=='none' && k!=='finish' && !isAlertStatus(k);
+      return k!=='none' && !isEndStatus(k) && !isAlertStatus(k);
     }).length;
   }
   function shiftToggle(){
@@ -5470,7 +5477,7 @@
     /* 기사님이 누르기 전(미선택)에는 "탑승중"을 띄우지 않고 연한 — 만 둔다 */
     if(k==='none') return '<span class="pill n" title="아직 상태를 누르지 않았습니다">—</span>';
     var cls = {pickup_go:'p',wait:'w',run:'r',rest:'rs',via:'v',done:'d',finish:'f',accident:'a',breakdown:'b'}[k] || 'w';
-    return '<span class="pill solid '+cls+'">'+stLabel(k)+'</span>';
+    return '<span class="pill solid '+cls+'">'+stLabelView(k)+'</span>';
   }
   function dvAlertBanner(t){
     var a = alertInfo(t);
@@ -5494,28 +5501,29 @@
   function dvbignInner(t){
     var k = stKey(t.status);
     var mine = tripStep(t);
-    /* 기사 APP 단계 버튼 — 탑승지 출발 → 탑승중 → 운행중 → 도착 (네 개)
-       2026-12-11 지시: 「도착은 두고 운행종료 버튼만 지워」 — 카드 맨 아래 가로로 길던
-       「운행종료」 단추를 없앴다. 도착 단추의 위치·이름·기능은 그대로다.
+    /* 기사 APP 단계 버튼 — 탑승지 출발 → 탑승중 → 운행중 → 운행종료 (네 개)
+       2026-12-11 10:1x 지시: 마지막 「도착」 단추의 이름을 「운행종료」로 바꿨다.
+       저장되는 상태 값(done)과 초록색·✓ 표시는 그대로 — 시트·사무실·관리자 화면은 예전과 같다.
        (시동키는 2026-12-10부터 「출근→근무중→퇴근」 세 단계.
         근무 중에 이 단추를 눌러도 위치 공유는 「퇴근」 전까지 꺼지지 않는다.)
        · 지금 단계: 진한 색 하나만
        · 이미 지나온 앞 단계: 연한 초록 + ✓ (완료)
        · 아직 안 온 단계: 흰색 */
-    var defs = [['pickup_go','탑승지 출발'],['wait','탑승중'],['run','운행중'],['done','도착']];
-    /* ↻ 고정배차는 「탑승지 출발」 한 단추만 — 탑승중·운행중·도착은 연한 회색으로 끈다. */
+    var defs = [['pickup_go','탑승지 출발'],['wait','탑승중'],['run','운행중'],['done',DV_ST_LABEL.done]];
+    /* ↻ 고정배차는 「탑승지 출발」과 「운행종료」 두 단추만 — 탑승중·운행중은 연한 회색으로 끈다.
+       (아침에 가로로 길던 「운행종료」 단추를 지운 뒤로는 이 마지막 단추가 고정배차의 마감 단추다.) */
     var fixed = isFixedTrip(t);
-    var offSteps = {wait:1, run:1, done:1};
+    var offSteps = {wait:1, run:1};
     return defs.map(function(p){
       var on = (k===p[0]);
       var pass = !on && mine > (ST_STEP[p[0]]||0);
       var prev = ST_PREV[p[0]] || 'none';
       var off = fixed && !!offSteps[p[0]];
       var hm = timeAt(t, p[0]);          /* 그 단계를 누른 시각 — 단추 아래 ✓ 07:10 */
-      var tip = off ? ('고정배차는 「탑승지 출발」만 쓸 수 있습니다')
+      var tip = off ? ('고정배차는 「탑승지 출발」과 「'+DV_ST_LABEL.done+'」만 쓸 수 있습니다')
         : (on
           ? (prev==='none' ? p[1]+' 단계입니다 — 다시 누르면 취소(미선택)로 돌아갑니다'
-                           : p[1]+' 단계입니다 — 다시 누르면 「'+ST_LABEL[prev]+'」 단계로 돌아갑니다')
+                           : p[1]+' 단계입니다 — 다시 누르면 「'+DV_ST_LABEL[prev]+'」 단계로 돌아갑니다')
           : (pass ? '✓ '+p[1]+' 완료 — 누르면 이 단계로 되돌립니다' : p[1]+' 단계로 진행합니다'));
       return '<button type="button" class="dvstage" data-act="dvstatus" data-id="'+esc(t.id)+'" data-st="'+p[0]+'" aria-pressed="'+(on?'true':'false')+'"'+
         (pass?' data-pass="1"':'')+(off?' data-lock="1" disabled aria-disabled="true"':'')+' title="'+esc(tip)+'">'+
@@ -5557,7 +5565,7 @@
           dvPill(t.status)+'</span></div>'+
       '<h3 class="dvroute">'+esc(routeText(t)||'경로 미정')+'</h3>'+
       '<div class="dvmeta">'+esc(t.busNo||'차량 미정')+(t.busType?' · '+esc(t.busType):'')+' · 지점 '+pg.done+'/'+pg.total+'</div>'+
-      /* 2026-12-11 지시: 운행 단계 네 단추(탑승지 출발·탑승중·운행중·도착)를 배차 현황(시간·노선)
+      /* 2026-12-11 지시: 운행 단계 네 단추(탑승지 출발·탑승중·운행중·운행종료)를 배차 현황(시간·노선)
          바로 아래로 올렸다 — 예전에는 인솔자 전화·출발/도착 지점 아래라 화면을 내려 눌러야 했다. */
       '<div class="dvbign" role="group" aria-label="운행 단계">'+dvbignInner(t)+'</div>'+
       (isFixedTrip(t) ? '<div class="dvbignhint"><b>↻ 고정배차</b> 잘못 눌렀으면 누른 단추를 한 번 더 — 취소됩니다</div>' : '')+
@@ -5580,7 +5588,7 @@
      · 내 배차 = 그 날 내 배차 전체 건수
      · 운행종료 = 도착 또는 운행종료로 끝난 건수 — 없으면 「0건」으로 또렷하게 */
   function dvSummaryHTML(total, completed, alerts){
-    var html = [['total','내 배차',total,'오늘 내 배차 전체'],['finish','운행종료',completed,'오늘 도착·운행종료로 마감한 운행 건수']]
+    var html = [['total','내 배차',total,'오늘 내 배차 전체'],['finish','운행종료',completed,'오늘 「운행종료」를 누른(도착 포함) 배차 수']]
       .map(function(b){
         return '<div class="dvbox '+b[0]+'" title="'+b[3]+'"><div class="bl">'+b[1]+'</div>'+
           '<div class="bv">'+b[2]+'<span>건</span></div></div>';
@@ -8998,8 +9006,8 @@
           if(tm[kk]) delete tm[kk];
         }
         if(isFixedTrip(t)){
-          /* ↻ 고정배차는 「탑승지 출발(출근)」과 「운행종료(퇴근)」만 누를 수 있다.
-             안 쓰는 탑승중·운행중·도착 칸을 퇴근 시각으로 채우면 오해를 부른다 — 누른 것만 남긴다. */
+          /* ↻ 고정배차는 「탑승지 출발(출근)」과 마지막 「운행종료(퇴근)」 단추만 누를 수 있다.
+             안 쓰는 탑승중·운행중 칸을 퇴근 시각으로 채우면 오해를 부른다 — 누른 것만 남긴다. */
           kk = ST_TIME_KEYS[toStep-1];
           if(!tm[kk]) tm[kk] = now;
         } else {
@@ -9041,14 +9049,14 @@
        (잘못 눌렀을 때 앞 단계 하나가 아니라 여러 단계도 바로 되돌릴 수 있다.) */
     if(!isAlertStatus(cur)){
       if(next!=='none' && cur===next){
-        /* ↻ 고정배차의 「운행종료」를 잘못 눌렀으면 「탑승지 출발」로 되살린다(안 쓰는 도착 단계로 보내지 않는다) */
-        target = (cur==='finish' && isFixedTrip(t)) ? 'pickup_go' : (ST_PREV[cur] || 'none');
+        /* ↻ 고정배차의 「운행종료」를 잘못 눌렀으면 「탑승지 출발」로 되살린다(안 쓰는 탑승중·운행중 단계로 보내지 않는다) */
+        target = ((cur==='finish' || cur==='done') && isFixedTrip(t)) ? 'pickup_go' : (ST_PREV[cur] || 'none');
         msg = (target==='none')
-          ? routeText(t)+' · 「'+ST_LABEL[cur]+'」을 취소했습니다. (기사님이 누르기 전 상태)'
-          : routeText(t)+' · 「'+ST_LABEL[cur]+'」을 취소해 「'+ST_LABEL[target]+'」 단계로 돌아갔습니다.';
+          ? routeText(t)+' · 「'+stLabelView(cur)+'」을 취소했습니다. (기사님이 누르기 전 상태)'
+          : routeText(t)+' · 「'+stLabelView(cur)+'」을 취소해 「'+stLabelView(target)+'」 단계로 돌아갔습니다.';
       } else if(next!=='none' && stepOf(next) < tripStep(t)){
         target = next;
-        msg = routeText(t)+' · 「'+ST_LABEL[next]+'」 단계로 되돌렸습니다. (뒤 단계는 다시 눌러 주세요)';
+        msg = routeText(t)+' · 「'+stLabelView(next)+'」 단계로 되돌렸습니다. (뒤 단계는 다시 눌러 주세요)';
       }
     }
     applyStatusFields(t, target);
@@ -9058,7 +9066,7 @@
     remoteWrite('update', wireTrip(t));
     if(geo.tripId === id) pushGeo();
     geoAuto(id, target);          /* 운행 단계를 누르면 위치 공유가 켜지고, 출근 중에는 마감해도 유지된다 */
-    toast(msg || (routeText(t)+' · '+stLabel(t.status)+' 상태로 바꿨습니다.'));
+    toast(msg || (routeText(t)+' · '+stLabelView(t.status)+' 상태로 바꿨습니다.'));
   }
 
   /* ══════════ 🏁 시동키 — 날짜 줄 오른쪽 '버스 시동키' ══════════
