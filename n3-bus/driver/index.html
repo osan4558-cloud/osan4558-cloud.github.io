@@ -1958,14 +1958,15 @@
   html[data-view="driver"] .dvnv .dvtxt.dbtn:active{background:rgba(255,255,255,.18)}
   html[data-view="driver"] .dvnv .dcal{right:7px;top:6px;color:#DDD6FE;opacity:.95;display:inline-flex}
   html[data-view="driver"] .dvnv .dcal svg{width:15px;height:15px;display:block}
-  /* ⑤ 주유일보 — 날짜 바가 진해진 만큼 단추는 흰 바탕·파란 글씨로 또렷하게 */
+  /* ⑤ 주유일보 — 2026-12-11 지시: 고속도로 주유소 표지판 색(진한 초록) 바탕에 흰 글씨·흰 주유기 */
   html[data-view="driver"] .dvbar .fuelbtn{
-    background:linear-gradient(180deg,#FFFFFF 0%,#EFF5FF 100%);
-    border:1px solid #BFDBFE;color:#1D4ED8;border-radius:12px;
-    box-shadow:0 8px 18px -14px rgba(29,78,216,.9), inset 0 1px 0 #fff;
+    background:linear-gradient(180deg,#007A52 0%,#005C3D 100%);
+    border:1px solid rgba(255,255,255,.30);color:#FFFFFF;border-radius:12px;
+    box-shadow:0 8px 18px -14px rgba(0,92,61,.95), inset 0 1px 0 rgba(255,255,255,.28);
     letter-spacing:-.02em;
   }
-  html[data-view="driver"] .dvbar .fuelbtn:active{transform:translateY(1px);background:#DCE9FD}
+  html[data-view="driver"] .dvbar .fuelbtn svg{stroke:#FFFFFF}
+  html[data-view="driver"] .dvbar .fuelbtn:active{transform:translateY(1px);filter:brightness(.95)}
   html[data-view="driver"] .fuelbtn svg{width:17px;height:17px}
   /* ⑥ 현황 2칸 — 대시보드 카드(위쪽 색 띠 + 그라데이션 바탕) */
   html[data-view="driver"] .dvbox{
