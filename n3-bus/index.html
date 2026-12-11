@@ -2328,12 +2328,12 @@
     box-shadow:0 12px 24px -14px rgba(37,99,235,1), inset 0 1px 0 rgba(255,255,255,.35);
     letter-spacing:-.02em;
   }
-  /* ⑭ 라인 아이콘 공통 — 글자색을 그대로 쓰는 단색 스트로크 */
-  html[data-view="driver"] .ico{
+  /* ⑭ 라인 아이콘 공통 — 글자색을 그대로 쓰는 단색 스트로크 (사무실·관리자에는 .ico 를 쓰는 곳이 없어 화면은 그대로) */
+  .ico{
     width:1em;height:1em;display:inline-block;vertical-align:-.15em;flex:0 0 auto;
     stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;
   }
-  html[data-view="driver"] .ico-fill{fill:currentColor;stroke:none}
+  .ico-fill{fill:currentColor;stroke:none}
   html[data-view="driver"] #wxDrv .ico{width:14px;height:14px;vertical-align:-.18em}
   html[data-view="driver"] .fuelbar h2 .ico{width:21px;height:21px;stroke-width:2}
   html[data-view="driver"] .fsech .ico,html[data-view="driver"] .fctitle .ico{width:1.05em;height:1.05em;color:#2563EB}
