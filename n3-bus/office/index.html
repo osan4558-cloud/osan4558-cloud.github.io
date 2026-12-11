@@ -1189,6 +1189,9 @@
   .nvitem.on[data-nav="kakao"] .nvok{color:#8A6D00}
   .nvshclose{width:100%;min-height:48px;border:0;border-radius:13px;background:var(--soft);color:var(--ink2);font-size:.9375rem;font-weight:800;letter-spacing:-.02em}
   .nvshclose:active{background:#E2E8F0}
+  /* 확인 — 고른 내비를 이때 실제로 저장·연동한다 */
+  .nvshok{width:100%;min-height:54px;border:0;border-radius:14px;background:linear-gradient(135deg,#3B82F6 0%,#2563EB 52%,#4F46E5 100%);color:#fff;font-size:1.0625rem;font-weight:800;letter-spacing:-.02em;box-shadow:0 12px 24px -16px rgba(37,99,235,1), inset 0 1px 0 rgba(255,255,255,.3)}
+  .nvshok:active{transform:translateY(1px);filter:brightness(.96)}
 
   /* ─────────── 역할 전용 화면 (다른 역할 전환 탭 숨김) ─────────── */
   html[data-role="office"] .switch,
@@ -2773,7 +2776,7 @@
   <div class="nvshpanel" role="dialog" aria-modal="true" aria-labelledby="navSheetTitle">
     <div class="nvshhead" id="navSheetHead"></div>
     <div class="nvlist" id="navSheetList"></div>
-    <button type="button" class="nvshclose" data-act="navclose">닫기</button>
+    <button type="button" class="nvshok" data-act="navok">확인</button>
   </div>
 </div>
 
@@ -3257,6 +3260,7 @@
   ];
   var NAV_KEY = 'n3bus:nav';
   var navPick = 'atlan';
+  var navDraft = 'atlan';   /* 시트에서 임시로 고른 내비 — 「확인」을 눌러야 navPick 이 된다 */
   var navSheetOpen = false;
   (function(){
     try{
@@ -5889,11 +5893,12 @@
     var host = document.getElementById('navSheetList');
     if(hd){
       hd.innerHTML = ICO.nav+'<b id="navSheetTitle">네비게이션 선택</b>'+
-        '<span>배차 카드의 내비 단추가 고른 내비로 바로 열립니다. 이 폰에 기억해 둡니다.</span>';
+        '<span>쓰는 내비를 고르고 「확인」을 누르면 배차의 내비 단추가 그 내비로 열립니다. 이 폰에 기억해 둡니다.</span>';
     }
     if(!host) return;
+    /* 여기서는 임시 선택(navDraft)만 바꾼다 — 「확인」을 눌러야 실제로 저장·연동된다. */
     host.innerHTML = NAVS.map(function(n){
-      var on = (n.k===navPick);
+      var on = (n.k===navDraft);
       return '<button type="button" class="nvitem'+(on?' on':'')+'" data-act="navset" data-nav="'+n.k+'" aria-pressed="'+(on?'true':'false')+'">'+
         '<span class="nvc" aria-hidden="true">'+ICO.nav+'</span>'+
         '<span class="nvt"><b>'+esc(n.nm)+'</b><em>'+esc(n.how)+'</em></span>'+
@@ -5902,23 +5907,34 @@
     }).join('');
   }
   function openNavSheet(){
+    navDraft = navPick;          /* 열 때는 지금 쓰는 내비가 선택된 채로 */
     navSheetOpen = true;
     renderNavSheet();
     syncNavSheet();
   }
   function closeNavSheet(){
+    /* 배경을 누르거나 취소 — 고른 것 없이 그대로 닫는다(저장 안 함) */
+    navDraft = navPick;
     navSheetOpen = false;
     syncNavSheet();
   }
+  /* 항목을 눌러도 창은 그대로 — 임시 선택만 바뀐다 */
   function navChoose(k){
     var n = navFind(k);
     if(!n) return;
+    navDraft = n.k;
+    renderNavSheet();
+  }
+  /* 「확인」 — 이때만 저장하고 상단 칸·배차 카드에 연동한 뒤 닫는다 */
+  function navApply(){
+    var n = navFind(navDraft) || navCur();
+    var changed = (n.k !== navPick);
     navPick = n.k;
     try{ if(DISK) DISK.setItem(NAV_KEY, n.k); }catch(e){}
     navSheetOpen = false;
     syncNavSheet();
     renderDriver();
-    toast('내비를 '+roJosa(n.nm)+' 바꿨습니다. 배차 카드의 내비 단추가 '+roJosa(n.nm)+' 열립니다.');
+    if(changed) toast('내비를 '+roJosa(n.nm)+' 바꿨습니다. 배차 카드의 내비 단추가 '+roJosa(n.nm)+' 열립니다.');
   }
   /* 고른 내비로 목적지 하나를 넘긴다 */
   function navLaunch(q, label){
@@ -10153,6 +10169,7 @@
     /* 🧭 내비 선택 — 상단 칸을 누르면 시트, 고르면 저장하고 카드를 다시 그린다 */
     if(act==='navopen'){ openNavSheet(); return; }
     if(act==='navclose'){ closeNavSheet(); return; }
+    if(act==='navok'){ navApply(); return; }
     if(act==='navset'){ navChoose(el.dataset.nav); return; }
     if(act==='navgo'){ navGoCard(el.dataset.id); return; }
     if(act==='navpt'){ navGoPoint(el.dataset.id, Number(el.dataset.idx)); return; }
