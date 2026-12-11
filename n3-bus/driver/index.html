@@ -1134,11 +1134,55 @@
   .dvbignhint{margin:7px 2px 0;font-size:.6875rem;font-weight:700;color:#64748B;line-height:1.4;display:flex;align-items:center;gap:5px}
   .dvbignhint b{color:#1D4ED8;font-weight:900}
   .dvfixed{display:inline-flex;align-items:center;gap:4px;font-size:.6875rem;font-weight:800;color:#1D4ED8;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:999px;padding:2px 8px;white-space:nowrap}
-  .dvacts{display:flex;margin-top:8px}
-  .dvcopy{flex:1 1 100%;width:100%;min-height:48px;border-radius:12px;background:#EFF6FF;border:1.5px solid #93C5FD;color:#1E40AF;font-size:.875rem;font-weight:800}
-  .dvcopy:active{background:#DBEAFE}
   .dvempty{background:#fff;border:1px dashed #CBD5E1;border-radius:14px;padding:30px 16px;text-align:center;color:#64748B;font-size:.8125rem;font-weight:600;line-height:1.6}
   .dvempty b{display:block;color:var(--ink2);font-size:.9375rem;font-weight:800;margin-bottom:4px}
+
+  /* ─────────── 🧭 내비 선택 (2026-12-11 지시) ───────────
+     기사님이 상단 「내비 선택」 칸에서 고른 내비 하나로 배차 카드의 내비 단추가 바로 열린다.
+     · 고른 값은 이 폰(localStorage)에 남아 새로고침·다음 날에도 그대로 (처음은 아틀란)
+     · 경로 복사 단추는 없앴다 — 아틀란을 고르면 내비 단추를 누를 때 그 자리에서 복사·안내 */
+  .dvbox.navpick{font:inherit;color:inherit;text-align:left;width:100%;appearance:none;-webkit-appearance:none;cursor:pointer}
+  .dvbox.navpick:active{transform:translateY(1px)}
+  .dvbox.navpick .bv{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+  .dvbox.navpick .bv .ico{width:.8em;height:.8em;opacity:.7}
+  .navgo{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:50px;border-radius:13px;border:1.5px solid #93C5FD;background:#EFF6FF;color:#1E40AF;font-size:.9375rem;font-weight:800;letter-spacing:-.02em}
+  .navgo:active{background:#DBEAFE}
+  .navgo .ico{width:17px;height:17px}
+  .navgo b{font-weight:800}
+  /* 내비 선택 시트 — 아래에서 올라오는 한 장 */
+  .nvsh{position:fixed;inset:0;z-index:96;display:none;align-items:flex-end;justify-content:center}
+  .nvsh.open{display:flex}
+  .nvshbk{position:absolute;inset:0;background:rgba(15,23,42,.55)}
+  .nvshpanel{position:relative;display:flex;flex-direction:column;gap:10px;width:min(520px,100%);max-height:88vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;padding:16px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -18px 50px -22px rgba(15,23,42,.7)}
+  .nvshhead{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
+  .nvshhead b{font-size:1.125rem;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+  .nvshhead span{flex:1 1 100%;font-size:.78125rem;font-weight:700;color:var(--sub);line-height:1.4}
+  .nvshhead .ico{width:19px;height:19px;fill:currentColor;stroke:none;color:#2563EB}
+  .nvlist{display:flex;flex-direction:column;gap:8px}
+  .nvitem{display:flex;align-items:center;gap:11px;width:100%;min-height:60px;padding:0 13px;border:1.5px solid #E2E8F0;border-radius:15px;background:#F8FAFC;font:inherit;text-align:left}
+  .nvitem:active{filter:brightness(.97)}
+  .nvitem .nvc{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;background:#E2E8F0;color:#475569}
+  .nvitem .nvc .ico{width:19px;height:19px;fill:currentColor;stroke:none}
+  .nvitem .nvt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .nvitem .nvt b{font-size:1rem;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+  .nvitem .nvt em{font-style:normal;font-size:.75rem;font-weight:700;color:var(--sub);line-height:1.35}
+  .nvitem .nvok{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;font-size:.6875rem;font-weight:800;color:#1D4ED8}
+  .nvitem .nvok .ico{width:14px;height:14px}
+  .nvitem.on{border-color:#2563EB;background:#EFF6FF;box-shadow:inset 0 0 0 1px rgba(37,99,235,.18)}
+  .nvitem.on .nvc{background:#2563EB;color:#fff}
+  /* 내비별 브랜드 색 — 아이콘 건 • 고른 항목의 탭기 (2026-12-11 지사) */
+  .nvitem[data-nav="atlan"] .nvc{background:#1D4ED8;color:#fff}
+  .nvitem[data-nav="tmap"] .nvc{background:#0284C7;color:#fff}
+  .nvitem[data-nav="kakao"] .nvc{background:#FEE500;color:#191919}
+  .nvitem[data-nav="naver"] .nvc{background:#03C75A;color:#fff}
+  .nvitem.on[data-nav="atlan"]{border-color:#1D4ED8;background:#EFF6FF;box-shadow:inset 0 0 0 1px rgba(29,78,216,.2)}
+  .nvitem.on[data-nav="tmap"]{border-color:#0284C7;background:#F0F9FF;box-shadow:inset 0 0 0 1px rgba(2,132,199,.2)}
+  .nvitem.on[data-nav="kakao"]{border-color:#E3C800;background:#FFFDE7;box-shadow:inset 0 0 0 1px rgba(227,200,0,.3)}
+  .nvitem.on[data-nav="naver"]{border-color:#03C75A;background:#ECFDF3;box-shadow:inset 0 0 0 1px rgba(3,199,90,.2)}
+  .nvitem.on[data-nav="atlan"] .nvok{color:#1D4ED8}
+  .nvitem.on[data-nav="kakao"] .nvok{color:#8A6D00}
+  .nvshclose{width:100%;min-height:48px;border:0;border-radius:13px;background:var(--soft);color:var(--ink2);font-size:.9375rem;font-weight:800;letter-spacing:-.02em}
+  .nvshclose:active{background:#E2E8F0}
 
   /* ─────────── 역할 전용 화면 (다른 역할 전환 탭 숨김) ─────────── */
   html[data-role="office"] .switch,
@@ -1786,6 +1830,36 @@
   html[data-view="driver"] .dvbox .bl{font-size:.875rem;letter-spacing:-.035em;line-height:1.2}
   html[data-view="driver"] .dvbox .bv{font-size:1.375rem}
   html[data-view="driver"] .dvbox .bv span{font-size:.75rem;margin-left:0;letter-spacing:0}
+  /* ③-b 내비 선택 칸 — 2026-12-11 지시로 「운행종료」 칸을 지우고 그 자리에 넣었다.
+     칸 전체가 단추 — 누르면 아래에서 내비 선택 시트가 올라온다.
+     칸의 색은 고른 내비의 브랜드 색: 아틀란=딥블루 · 티맵=스카이블루 ·
+     카카오내비=옐로우(검정 글씨) · 네이버지도=그린(흰 글씨) */
+  html[data-view="driver"] .dvbox.navpick{border-top-color:#2563EB}
+  html[data-view="driver"] .dvbox.navpick .bl{color:currentColor;opacity:.85}
+  html[data-view="driver"] .dvbox.navpick .bv{font-size:1.0625rem;color:currentColor;letter-spacing:-.045em;min-width:0;overflow:hidden}
+  html[data-view="driver"] .dvbox.navpick .bv .ico{width:1em;height:1em;opacity:.75}
+  html[data-view="driver"] .dvbox.navpick:active{transform:translateY(1px);filter:brightness(.96)}
+  html[data-view="driver"] .dvbox.navpick[data-nav="atlan"]{background:linear-gradient(135deg,#3B82F6 0%,#1D4ED8 100%);border-color:#1D4ED8;color:#fff;box-shadow:0 10px 20px -16px rgba(29,78,216,.95)}
+  html[data-view="driver"] .dvbox.navpick[data-nav="tmap"]{background:linear-gradient(135deg,#38BDF8 0%,#0284C7 100%);border-color:#0284C7;color:#fff;box-shadow:0 10px 20px -16px rgba(2,132,199,.95)}
+  html[data-view="driver"] .dvbox.navpick[data-nav="kakao"]{background:linear-gradient(135deg,#FFEE58 0%,#FEE500 100%);border-color:#E3C800;color:#191919;box-shadow:0 10px 20px -16px rgba(227,200,0,.95)}
+  html[data-view="driver"] .dvbox.navpick[data-nav="naver"]{background:linear-gradient(135deg,#22D97B 0%,#03C75A 100%);border-color:#02B452;color:#fff;box-shadow:0 10px 20px -16px rgba(3,199,90,.95)}
+  /* 선택된 내비 이름은 카드 머리에도 그 색으로 */
+  html[data-view="driver"] .dvnavhead span{margin-left:auto;color:#1D4ED8;font-weight:800}
+  html[data-view="driver"] .dvnav[data-nav="tmap"] .dvnavhead span{color:#0284C7}
+  html[data-view="driver"] .dvnav[data-nav="kakao"] .dvnavhead span{color:#B8860B}
+  html[data-view="driver"] .dvnav[data-nav="naver"] .dvnavhead span{color:#02A24A}
+  /* 카드 안 내비 단추 — 고른 내비의 브랜드 색 */
+  html[data-view="driver"] .navgo{
+    min-height:54px;border-radius:14px;font-size:1rem;border:1px solid rgba(37,99,235,.55);color:#fff;
+    background:linear-gradient(135deg,#3B82F6 0%,#2563EB 55%,#4F46E5 100%);
+    box-shadow:0 12px 24px -16px rgba(37,99,235,1), inset 0 1px 0 rgba(255,255,255,.3);
+  }
+  html[data-view="driver"] .navgo[data-nav="atlan"]{background:linear-gradient(135deg,#3B82F6 0%,#1D4ED8 100%);border-color:#1D4ED8;color:#fff;box-shadow:0 12px 24px -16px rgba(29,78,216,1), inset 0 1px 0 rgba(255,255,255,.3)}
+  html[data-view="driver"] .navgo[data-nav="tmap"]{background:linear-gradient(135deg,#38BDF8 0%,#0284C7 100%);border-color:#0284C7;color:#fff;box-shadow:0 12px 24px -16px rgba(2,132,199,1), inset 0 1px 0 rgba(255,255,255,.3)}
+  html[data-view="driver"] .navgo[data-nav="kakao"]{background:linear-gradient(135deg,#FFEE58 0%,#FEE500 100%);border-color:#E3C800;color:#191919;box-shadow:0 12px 24px -18px rgba(227,200,0,1), inset 0 1px 0 rgba(255,255,255,.55)}
+  html[data-view="driver"] .navgo[data-nav="naver"]{background:linear-gradient(135deg,#22D97B 0%,#03C75A 100%);border-color:#02B452;color:#fff;box-shadow:0 12px 24px -16px rgba(3,199,90,1), inset 0 1px 0 rgba(255,255,255,.35)}
+  html[data-view="driver"] .navgo:active{transform:translateY(1px);filter:brightness(.97)}
+  html[data-view="driver"] .navgo .ico{width:18px;height:18px}
 
   /* ④ 배차 카드 — 위에서 아래로 같은 리듬(9~11px)으로 흐르게 */
   html[data-view="driver"] .dvcard{padding:15px 15px 16px;border-radius:18px;margin-bottom:14px}
@@ -1810,11 +1884,7 @@
   html[data-view="driver"] .dvpoint .dvmini{width:36px;min-width:36px;height:36px;border-radius:11px}
   html[data-view="driver"] .dvalerts{gap:8px;margin-top:10px}
   html[data-view="driver"] .dvalert{min-height:48px;border-radius:12px}
-  html[data-view="driver"] .dvacts{margin-top:10px}
-  html[data-view="driver"] .dvcopy{min-height:50px;border-radius:13px}
   html[data-view="driver"] .dvnav{margin-top:10px;padding:9px 9px 10px;border-radius:13px}
-  html[data-view="driver"] .dvnavgrid{gap:7px}
-  html[data-view="driver"] .navbtn{min-height:44px}
 
   /* ══════════════════════════════════════════════════════════════════
      2026-12-11 10:19 지시 — 「전체적으로 AI 느낌이 들게」 디자인 업그레이드
@@ -2037,15 +2107,7 @@
   html[data-view="driver"] .dvalertbar .ico{width:15px;height:15px;vertical-align:-.2em;margin-right:4px}
   html[data-view="driver"] .dvalertline{background:linear-gradient(180deg,#FFF8F8 0%,#FDE7E7 100%);border-color:rgba(220,38,38,.22);border-radius:12px}
   html[data-view="driver"] .dvalertline .ico{width:15px;height:15px;vertical-align:-.2em;margin-right:2px}
-  /* ⑫ 경로 복사 · 다음 목적지(내비) */
-  html[data-view="driver"] .dvcopy{
-    background:linear-gradient(180deg,#F0F6FF 0%,#DCE8FE 100%);
-    border:1px solid rgba(37,99,235,.22);border-radius:14px;color:#1E40AF;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
-    display:inline-flex;align-items:center;justify-content:center;gap:7px;letter-spacing:-.02em;
-  }
-  html[data-view="driver"] .dvcopy:active{transform:translateY(1px)}
-  html[data-view="driver"] .dvcopy .ico{width:17px;height:17px}
+  /* ⑫ 다음 목적지(내비) — 고른 내비 하나로 바로 여는 단추 */
   html[data-view="driver"] .dvnav{
     background:linear-gradient(180deg,#FFFFFF 0%,#F6FAFF 100%);
     border:1px solid rgba(37,99,235,.14);border-radius:16px;
@@ -2394,7 +2456,7 @@
       </button>
     </div>
     <div class="dvwho" id="dvWho" hidden></div>
-    <div class="dvsum" id="dvSum" hidden role="status" aria-live="polite"></div>
+    <div class="dvsum" id="dvSum" hidden role="group"></div>
   </div>
   <section class="dvgate" id="dvGate" hidden aria-labelledby="dvGateTitle">
     <h2 id="dvGateTitle"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.6" y="10.4" width="14.8" height="10.2" rx="2.8"/><path d="M8.2 10.4V7.9a3.8 3.8 0 0 1 7.6 0v2.5"/></svg> 본인 확인</h2>
@@ -2408,6 +2470,16 @@
   </section>
   <div id="dvList"></div>
 </main>
+
+<!-- ══════════ 🧭 내비 선택 — 상단 현황관 「내비 선택」 칸을 누르면 아래에서 올라온다 ══════════ -->
+<div class="nvsh" id="navSheet" aria-hidden="true">
+  <div class="nvshbk" data-act="navclose"></div>
+  <div class="nvshpanel" role="dialog" aria-modal="true" aria-labelledby="navSheetTitle">
+    <div class="nvshhead" id="navSheetHead"></div>
+    <div class="nvlist" id="navSheetList"></div>
+    <button type="button" class="nvshclose" data-act="navclose">닫기</button>
+  </div>
+</div>
 
 <!-- ══════════ ⛽ 주유일보 (기사님 폰) ══════════ -->
 <div class="fuelwrap" id="fuelWrap" hidden role="dialog" aria-modal="true" aria-labelledby="fuelTitle">
@@ -2861,7 +2933,9 @@
       pin:   s('<path d="M12 21s6.3-5.7 6.3-10.4A6.3 6.3 0 0 0 5.7 10.6C5.7 15.3 12 21 12 21Z"/><circle cx="12" cy="10.6" r="2.3"/>'),
       nav:   '<svg class="ico ico-fill" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.1 20.6 20.7 12 16.4 3.4 20.7Z"/></svg>',
       lock:  s('<rect x="4.6" y="10.4" width="14.8" height="10.2" rx="2.8"/><path d="M8.2 10.4V7.9a3.8 3.8 0 0 1 7.6 0v2.5"/>'),
-      copy:  s('<rect x="9" y="9" width="11.2" height="11.2" rx="2.6"/><path d="M15.6 6.4A2.4 2.4 0 0 0 13.2 4H6.4A2.4 2.4 0 0 0 4 6.4v6.8a2.4 2.4 0 0 0 2.4 2.4"/>')
+      copy:  s('<rect x="9" y="9" width="11.2" height="11.2" rx="2.6"/><path d="M15.6 6.4A2.4 2.4 0 0 0 13.2 4H6.4A2.4 2.4 0 0 0 4 6.4v6.8a2.4 2.4 0 0 0 2.4 2.4"/>'),
+      chev:  s('<path d="M6.4 9.4 12 15 17.6 9.4"/>'),
+      check: s('<path d="M4.8 12.6 9.6 17.4 19.2 6.8"/>')
     };
   })();
   var gateOpen = false;       /* 본인 변경 중이면 true */
@@ -2869,6 +2943,29 @@
   var flashId = null;
   var pcFilter = 'all';
   var mbFilter = 'all';
+  /* ══════════ 🧭 내비 선택 — 2026-12-11 확정 지시 ══════════
+     기사님이 상단 현황판의 「내비 선택」 칸에서 주로 쓰는 내비 하나를 고르면,
+     배차 카드의 내비 단추(다음 목적지)·지점 단추가 모두 그 내비로 바로 열린다.
+     · 아틀란 = 클립보드에 복사 + 안내(아틀란은 URL 실행이 없어 붙여넣기로 넘긴다)
+     · 티맵   = tmap://search 실행(목적지는 복사해 두어 앱이 안 열려도 붙여넣을 수 있게)
+     · 카카오내비 = https://map.kakao.com/link/search/
+     · 네이버지도 = https://map.naver.com/v5/search/
+     고른 값은 이 폰(localStorage)에 남아 새로고침·다음 날에도 유지된다. 처음 기본값은 아틀란. */
+  var NAVS = [
+    {k:'atlan', nm:'아틀란',    how:'경로를 복사 → 아틀란 검색창에 붙여넣기'},
+    {k:'tmap',  nm:'티맵',      how:'티맵 앱 검색으로 바로 열기'},
+    {k:'kakao', nm:'카카오내비', how:'카카오내비 검색으로 바로 열기'},
+    {k:'naver', nm:'네이버지도', how:'네이버지도 검색으로 바로 열기'}
+  ];
+  var NAV_KEY = 'n3bus:nav';
+  var navPick = 'atlan';
+  var navSheetOpen = false;
+  (function(){
+    try{
+      var sv = DISK && DISK.getItem(NAV_KEY);
+      if(sv && navFind(sv)) navPick = sv;
+    }catch(e){}
+  })();
   var selIds = {};            /* 🗑️ 선택 삭제 — 체크된 배차 id */
   var openStops = {};
   var alertArm = null;        /* 고장·사고 '한 번 더' 확인 대기 — 화면이 다시 그려져도 유지한다 */
@@ -5463,6 +5560,103 @@
   /* 순번대로 다음 목적지 — 아직 도착하지 않은 첫 지점.
      출발지 → 경유지 1-1, 1-2 → 도착지 → 회차지 순서로 찾아, 기사님이 한 곳을
      '도착'으로 누르면 다음 지점으로 저절로 넘어간다. */
+  /* ── 내비 선택 관련 함수 ── */
+  function navFind(k){ for(var i=0;i<NAVS.length;i++){ if(NAVS[i].k===k) return NAVS[i]; } return null; }
+  function navCur(){ return navFind(navPick) || NAVS[0]; }
+  function syncNavSheet(){
+    var el = document.getElementById('navSheet');
+    if(!el) return;
+    el.classList.toggle('open', !!navSheetOpen);
+    el.setAttribute('aria-hidden', navSheetOpen ? 'false' : 'true');
+  }
+  function renderNavSheet(){
+    var hd = document.getElementById('navSheetHead');
+    var host = document.getElementById('navSheetList');
+    if(hd){
+      hd.innerHTML = ICO.nav+'<b id="navSheetTitle">내비 선택</b>'+
+        '<span>배차 카드의 내비 단추가 고른 내비로 바로 열립니다. 이 폰에 기억해 둡니다.</span>';
+    }
+    if(!host) return;
+    host.innerHTML = NAVS.map(function(n){
+      var on = (n.k===navPick);
+      return '<button type="button" class="nvitem'+(on?' on':'')+'" data-act="navset" data-nav="'+n.k+'" aria-pressed="'+(on?'true':'false')+'">'+
+        '<span class="nvc" aria-hidden="true">'+ICO.nav+'</span>'+
+        '<span class="nvt"><b>'+esc(n.nm)+'</b><em>'+esc(n.how)+'</em></span>'+
+        (on ? '<span class="nvok">'+ICO.check+'선택됨</span>' : '')+
+      '</button>';
+    }).join('');
+  }
+  function openNavSheet(){
+    navSheetOpen = true;
+    renderNavSheet();
+    syncNavSheet();
+  }
+  function closeNavSheet(){
+    navSheetOpen = false;
+    syncNavSheet();
+  }
+  function navChoose(k){
+    var n = navFind(k);
+    if(!n) return;
+    navPick = n.k;
+    try{ if(DISK) DISK.setItem(NAV_KEY, n.k); }catch(e){}
+    navSheetOpen = false;
+    syncNavSheet();
+    renderDriver();
+    toast('내비를 '+n.nm+'으로 바꿨습니다. 배차 카드의 내비 단추가 '+n.nm+'으로 열립니다.');
+  }
+  /* 고른 내비로 목적지 하나를 넘긴다 */
+  function navLaunch(q, label){
+    q = String(q||'').trim();
+    if(!q){ toast('목적지가 없어 내비를 열 수 없습니다. 사무실에 도착지를 넣어 달라고 해 주세요.'); return; }
+    var n = navCur();
+    if(n.k==='atlan'){
+      copyText(q, (label ? '‘'+label+'’ ' : '')+'경로를 복사했습니다. 아틀란 검색창에 붙여넣으세요.');
+      return;
+    }
+    if(n.k==='tmap'){
+      copyText(q, '티맵을 엽니다. 앱이 안 열리면 목적지가 복사되어 있으니 검색창에 붙여넣으세요.');
+      setTimeout(function(){ try{ window.location.href = 'tmap://search?name=' + encodeURIComponent(q); }catch(e){} }, 250);
+      return;
+    }
+    var url = (n.k==='kakao')
+      ? 'https://map.kakao.com/link/search/' + encodeURIComponent(q)
+      : 'https://map.naver.com/v5/search/' + encodeURIComponent(q);
+    /* 새 창으로 열어 앱 화면은 그대로 둡니다(주소창 이동 대신 새 탭 — 지도 앱이 깔려 있으면 앱이 뜨고, 다시 돌아오면 배차 화면이 그대로 있습니다) */
+    var a = document.createElement('a');
+    a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.style.position = 'fixed'; a.style.top = '-1000px';
+    document.body.appendChild(a);
+    var opened = false;
+    try{ a.click(); opened = true; }catch(e){ opened = false; }
+    document.body.removeChild(a);
+    if(!opened){ try{ window.location.href = url; }catch(e){} }
+  }
+  /* 배차 카드의 내비 단추 — 아틀란이면 경로 전체를 복사, 나머지는 다음 목적지를 바로 연다 */
+  function navGoCard(id){
+    var t = byId(id);
+    if(!t) return;
+    if(navCur().k==='atlan'){
+      var tx = routeClipText(t);
+      if(!tx){ toast('경로가 없어 복사할 내용이 없습니다. 사무실에 경로를 넣어 달라고 해 주세요.'); return; }
+      copyText(tx, '경로를 복사했습니다. 아틀란 검색창에 붙여넣으세요.');
+      return;
+    }
+    var st = navTarget(t);
+    if(!st){ toast('남은 목적지가 없습니다. 모든 지점에 도착했습니다.'); return; }
+    navLaunch(st.q);
+  }
+  /* 지점 단추 — 그 지점 하나를 고른 내비로 넘긴다 */
+  function navGoPoint(id, idx){
+    var t = byId(id);
+    if(!t) return;
+    var p = (t.stops && t.stops[idx]) ? t.stops[idx] : null;
+    if(!p) return;
+    var nm = String(p.name||'').trim() || String(p.addr||'').trim();
+    var q = String(p.addr||'').trim() || nm;
+    var tag = (p.kind==='start') ? '출발' : (p.kind==='end') ? '도착' : (p.kind==='return') ? '회차' : '경유';
+    navLaunch(q, (tag+' '+nm).trim());
+  }
   function navStep(t, seq){
     var pts = orderedPoints(t);
     var viaN = 0;
@@ -5487,18 +5681,24 @@
     return null;
   }
   function navTarget(t){ return navStep(t, 0); }
+  /* 다음 목적지 — 2026-12-11 지시로 세 개 나열(네이버·카카오·티맵)을 없애고
+     상단에서 고른 내비 하나로 바로 여는 단추 하나만 둔다.
+     (아틀란을 고르면 같은 단추가 경로를 클립보드에 복사하고 안내만 한다) */
   function dvNavHTML(t, seq){
     var st = navStep(t, seq);
     if(!st) return '';
-    var q = encodeURIComponent(st.q);
+    var n = navCur();
     var lbl = esc(st.label);
-    return '<div class="dvnav"><div class="dvnavhead">'+ICO.nav+' <b>다음 목적지</b></div>'+
+    var go = (n.k==='atlan')
+      ? (ICO.copy+' <b>아틀란에 경로 복사</b>')
+      : (ICO.nav+' <b>'+esc(n.nm)+'로 열기</b>');
+    var aria = (n.k==='atlan')
+      ? (st.label+' 경로를 복사해 아틀란에 붙여넣기')
+      : (st.label+' — '+n.nm+'로 열기');
+    return '<div class="dvnav" data-nav="'+n.k+'"><div class="dvnavhead">'+ICO.nav+' <b>다음 목적지</b><span>'+esc(n.nm)+'</span></div>'+
       '<div class="dvnavdest">'+lbl+'</div>'+
-      '<div class="dvnavgrid">'+
-        '<a class="navbtn nv" href="https://map.naver.com/v5/search/'+q+'" aria-label="네이버지도에서 '+lbl+' 찾기">네이버지도</a>'+
-        '<a class="navbtn kk" href="https://map.kakao.com/link/search/'+q+'" aria-label="카카오맵에서 '+lbl+' 찾기">카카오맵</a>'+
-        '<button type="button" class="navbtn tm" data-act="tmap" data-q="'+esc(st.q)+'" data-id="'+esc(t.id)+'" aria-label="티맵에서 '+lbl+' 찾기">티맵</button>'+
-      '</div></div>';
+      '<button type="button" class="navgo" data-nav="'+n.k+'" data-act="navgo" data-id="'+esc(t.id)+'" aria-label="'+esc(aria)+'">'+go+'</button>'+
+      '</div>';
   }
   function dvPill(st){
     var k = stKey(st);
@@ -5563,6 +5763,7 @@
     var pts = orderedPoints(t);
     var pg = progOf(t);
     var viaN = 0;
+    var nv = navCur();   /* 상단에서 고른 내비 — 지점 단추도 이 내비로 바로 열린다 */
     var pointsHTML = pts.length ? pts.map(function(o){
       var p = o.p;
       var pname = String(p.name||'').trim();
@@ -5570,7 +5771,11 @@
       var pq = (paddr || pname);
       function mini(tag){
         if(!pq) return '';
-        return '<a class="dvmini" href="https://map.naver.com/v5/search/'+encodeURIComponent(pq)+'" target="_blank" rel="noopener" aria-label="'+esc(tag+' '+(pname||paddr))+' 지도를 엽니다" title="'+esc(tag)+' 지도 열기">'+ICO.nav+'</a>';
+        var lb = (tag+' '+(pname||paddr)).trim();
+        var tt = (nv.k==='atlan')
+          ? (lb+' — '+nv.nm+'으로 복사')
+          : (lb+' — '+nv.nm+'으로 열기');
+        return '<button type="button" class="dvmini" data-act="navpt" data-id="'+esc(t.id)+'" data-idx="'+o.i+'" aria-label="'+esc(tt)+'" title="'+esc(tt)+'">'+ICO.nav+'</button>';
       }
       if(p.kind==='via' || p.kind==='return'){
         var isRet = (p.kind==='return');
@@ -5602,24 +5807,24 @@
       dvAlertBanner(t)+
       '<div class="dvroute2">'+pointsHTML+'</div>'+
       dvAlertBtns(t)+
-      /* 위치 공유는 운행 단계(탑승지 출발·탑승중·운행중)를 누를 때 자동으로 켜진다 —
-         2026-12-10 지시로 수동 「📍 위치」 단추는 없앴다(경로 복사 단추가 가로 폭을 다 쓴다). */
-      '<div class="dvacts"><button type="button" class="dvcopy" data-act="atlancopy" data-id="'+esc(t.id)+'">'+ICO.copy+' 경로 복사 (아틀란에 붙여넣기)</button></div>'+
+      /* 위치 공유는 운행 단계(탑승지 출발·탑승중·운행중)를 누를 때 자동으로 켜진다.
+         2026-12-11 지시: 「경로 복사 (아틀란에 붙여넣기)」 단추는 삭제 — 위 「다음 목적지」 내비 단추 하나로 일원화. */
       dvNavHTML(t, seq)+
       ((geo.tripId===t.id)
         ? '<div class="dvgeoState">'+ICO.pin+' 위치 공유 중 · '+(geo.lastAt ? hmOf(new Date(geo.lastAt))+' 갱신' : '위치 받는 중')+'</div>'
         : (shiftOn() ? '' : (stKey(t.status)==='run' ? '<div class="dvgeoState off">'+ICO.pin+' 운행 중 · 위치 공유가 켜지지 않았습니다. 「출근」을 누르면 자동으로 켜집니다.</div>' : '')))+
     '</article>';
   }
-  /* 2026-12-11 10:03 지시: 기사님 폰 현황은 「내 배차」·「운행종료」 두 칸만.
+  /* 2026-12-11 지시: 기사님 폰 현황은 「내 배차」·「내비 선택」 두 칸.
      · 내 배차 = 그 날 내 배차 전체 건수
-     · 운행종료 = 도착 또는 운행종료로 끝난 건수 — 없으면 「0건」으로 또렷하게 */
-  function dvSummaryHTML(total, completed, alerts){
-    var html = [['total','내 배차',total,'오늘 내 배차 전체'],['finish','운행종료',completed,'오늘 「운행종료」를 누른(도착 포함) 배차 수']]
-      .map(function(b){
-        return '<div class="dvbox '+b[0]+'" title="'+b[3]+'"><div class="bl">'+b[1]+'</div>'+
-          '<div class="bv">'+b[2]+'<span>건</span></div></div>';
-      }).join('');
+     · 내비 선택 = 기사님이 주로 쓰는 내비 하나를 고르는 칸(칸 전체가 단추) —
+       고른 이름이 그대로 보이고, 배차 카드의 내비 단추가 그 내비로 바로 열린다 */
+  function dvSummaryHTML(total, alerts){
+    var n = navCur();
+    var html = '<div class="dvbox total" title="오늘 내 배차 전체">'+
+        '<span class="bl">내 배차</span><span class="bv">'+total+'<span>건</span></span></div>'+
+      '<button type="button" class="dvbox navpick" data-nav="'+n.k+'" data-act="navopen" aria-haspopup="dialog" aria-controls="navSheet" title="주로 쓰는 내비를 골라 두세요 — 배차 카드의 내비 단추가 그 내비로 바로 열립니다">'+
+        '<span class="bl">내비 선택</span><span class="bv">'+esc(n.nm)+ICO.chev+'</span></button>';
     if(alerts>0){
       html += '<div class="dvalertline">'+ICO.warn+' 사고·고장 <b>'+alerts+'건</b> · 사무실·관리자 관제에 표시됨</div>';
     }
@@ -5693,16 +5898,13 @@
     if(wxh) wxh.innerHTML = isDriverView() ? wxChipHTML() : '';   /* 사무실·관리자 화면에는 날씨 배지를 넣지 않는다 */
 
     var list = sorted(dayTrips(selectedDate)).filter(tripMine);
-    /* 운행종료 = 도착(4단계) 또는 운행종료(5단계)까지 온 배차 — 지나온 단계도 포함 */
-    var completed = 0, alerts = 0;
-    list.forEach(function(t){
-      if(tripStep(t)>=4) completed++;
-      if(alertInfo(t)) alerts++;
-    });
+    /* 사고·고장 건수 — 현황 두 칸 아래 빨간 줄로 */
+    var alerts = 0;
+    list.forEach(function(t){ if(alertInfo(t)) alerts++; });
     if(sum){
-      sum.innerHTML = dvSummaryHTML(list.length, completed, alerts);
+      sum.innerHTML = dvSummaryHTML(list.length, alerts);
       sum.setAttribute('aria-label',
-        '내 배차 '+list.length+'건 · 운행종료 '+completed+'건'+(alerts?' · 사고·고장 '+alerts+'건':''));
+        '내 배차 '+list.length+'건 · 내비 '+navCur().nm+(alerts?' · 사고·고장 '+alerts+'건':''));
     }
     host.innerHTML = list.length
       ? list.map(function(t,i){ return driverCard(t, i+1); }).join('')
@@ -8567,9 +8769,9 @@
     var url = 'tmap://search?name=' + encodeURIComponent(q);
     setTimeout(function(){ try{ window.location.href = url; }catch(e){} }, 250);
   }
-  function copyForAtlan(id){
-    var t = byId(id);
-    if(!t) return;
+  /* 경로 복사용 글 — 상단 시각·차량·기사 + 출발 → 경유 → 도착 → 회차 순서 */
+  function routeClipText(t){
+    if(!t) return '';
     var head = [];
     if(t.time) head.push(t.time);
     if(t.busNo) head.push(t.busNo);
@@ -8583,22 +8785,12 @@
       return ad ? (nm+' ('+ad+')') : nm;
     }).filter(Boolean);
     if(names.length) lines.push(names.join(' → '));
-    var text = lines.join('\n');
-    function fallback(){
-      var ta = document.createElement('textarea');
-      ta.value = text; ta.setAttribute('readonly','');
-      ta.style.position = 'fixed'; ta.style.top = '-1000px';
-      document.body.appendChild(ta); ta.select();
-      var ok = false;
-      try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
-      document.body.removeChild(ta);
-      toast(ok ? '경로를 복사했습니다. 아틀란 검색창에 붙여넣으세요.' : '복사하지 못했습니다. 경로 이름을 길게 눌러 직접 복사해 주세요.');
-    }
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(function(){
-        toast('경로를 복사했습니다. 아틀란 검색창에 붙여넣으세요.');
-      }, fallback);
-    } else fallback();
+    return lines.join('\n');
+  }
+  function copyForAtlan(id){
+    var t = byId(id);
+    if(!t) return;
+    copyText(routeClipText(t), '경로를 복사했습니다. 아틀란 검색창에 붙여넣으세요.');
   }
 
   /* ══════════ 입력 폼 ══════════ */
@@ -9673,6 +9865,12 @@
     }
     if(act==='atlancopy'){ copyForAtlan(el.dataset.id); return; }
     if(act==='tmap'){ openTmap(el.dataset.id, el.dataset.q); return; }
+    /* 🧭 내비 선택 — 상단 칸을 누르면 시트, 고르면 저장하고 카드를 다시 그린다 */
+    if(act==='navopen'){ openNavSheet(); return; }
+    if(act==='navclose'){ closeNavSheet(); return; }
+    if(act==='navset'){ navChoose(el.dataset.nav); return; }
+    if(act==='navgo'){ navGoCard(el.dataset.id); return; }
+    if(act==='navpt'){ navGoPoint(el.dataset.id, Number(el.dataset.idx)); return; }
     /* 🚨 사고·고장 — KPI 카드를 누르면 차량번호·기사님·위치 상세 */
     if(act==='alertopen'){ alertPanelOpen(el.dataset.type==='breakdown'?'breakdown':'accident'); return; }
     if(act==='alertclose'){ alertPanelClose(); return; }
