@@ -2110,7 +2110,7 @@
   html[data-view="driver"] .dvtop{gap:10px;flex-wrap:wrap;row-gap:6px}
   html[data-view="driver"] .dvtimebox{flex:0 0 auto}
   html[data-view="driver"] .dvtopright{flex-wrap:wrap;justify-content:flex-end;row-gap:5px}
-  html[data-view="driver"] .dvtimeLbl{padding:2px 8px;font-size:.71875rem}
+  html[data-view="driver"] .dvtimeLbl{padding:3px 9px;font-size:.875rem}
   html[data-view="driver"] .dvtime{font-size:1.5625rem;line-height:1.15}
   html[data-view="driver"] .dvroute{margin:9px 0 4px;line-height:1.32}
   html[data-view="driver"] .dvmeta{line-height:1.42}
@@ -2229,11 +2229,12 @@
   html[data-view="driver"] .dvcard.s-finish{border-left-color:#0F766E}
   html[data-view="driver"] .dvcard.s-accident,html[data-view="driver"] .dvcard.s-breakdown{border-left-color:#B91C1C}
   html[data-view="driver"] .dvcard.s-none{border-left-color:#CBD5E1}
-  /* 시각 — 현장출발시간 라벨·큰 숫자 */
+  /* 시각 — 탑승지출발 라벨·큰 숫자 (2026-12-11 지시: 「현장출발시간」→「탑승지출발」, 글씨도 더 크게) */
   html[data-view="driver"] .dvtimeLbl{
     background:linear-gradient(180deg,#EEF2FF 0%,#E0E7FF 100%);
-    border:1px solid rgba(99,102,241,.20);border-radius:7px;color:#3730A3;
-    font-size:.6875rem;letter-spacing:-.01em;box-shadow:inset 0 1px 0 rgba(255,255,255,.85);
+    border:1px solid rgba(99,102,241,.20);border-radius:8px;color:#312E9E;
+    font-size:.875rem;font-weight:800;letter-spacing:-.02em;padding:3px 9px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.85);
   }
   html[data-view="driver"] .dvtime{font-size:1.75rem;font-weight:800;letter-spacing:-.045em;color:var(--ai-ink)}
   html[data-view="driver"] .dvroute{font-size:1.0625rem;letter-spacing:-.035em;color:var(--ai-ink)}
@@ -2407,7 +2408,7 @@
     html[data-view="driver"] .dvnv .dcal{display:none}
     html[data-view="driver"] .dvnv .dvtxt.dbtn{padding-right:0}
     html[data-view="driver"] .dvtime{font-size:1.5rem}
-    html[data-view="driver"] .dvtimeLbl{font-size:.625rem;padding:2px 6px}
+    html[data-view="driver"] .dvtimeLbl{font-size:.78125rem;padding:3px 7px}
     html[data-view="driver"] .logo{min-width:32px;height:23px;font-size:.9375rem;padding:0 5px}
     html[data-view="driver"] .notice{font-size:10.5px;line-height:1.38}
     html[data-view="driver"] .copybar{font-size:11px}
@@ -6089,7 +6090,7 @@
     }).join('') : '<div class="dvmeta">등록된 경로가 없습니다. 사무실에서 출발지·도착지를 넣어 주세요.</div>';
     return '<article class="dvcard s-'+stKey(t.status)+((alertInfo(t))?' alerted':'')+'">'+
       '<div class="dvtop">'+
-        '<span class="dvtimebox"><span class="dvtimeLbl">현장출발시간</span>'+
+        '<span class="dvtimebox"><span class="dvtimeLbl">탑승지출발</span>'+
           '<b class="dvtime num">'+esc(t.time||'--:--')+'</b></span>'+
         '<span class="dvtopright">'+(isFixedTrip(t)?'<span class="dvfixed">↻ 고정배차</span>':'')+'<span class="dvseq">'+(seq>0?seq+'차 운행':'')+'</span>'+
           dvPill(t.status)+'</span></div>'+
