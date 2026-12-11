@@ -2179,26 +2179,28 @@
   html[data-view="driver"] .bname{letter-spacing:-.03em;color:#fff}
   html[data-view="driver"] .bview{color:#CBD8EE}
   html[data-view="driver"] .clock b{color:#EAF2FF;letter-spacing:.0em;font-variant-numeric:tabular-nums}
-  /* ④ 날짜 줄 — 유리 카드 + 은은한 테두리, 달력 아이콘은 라인 SVG */
+  /* ④ 날짜 줄 — 2026-12-11 지시: 흰 바탕이라 눈에 잘 안 들어온다 → 딥 블루 바탕에 흰 글씨로
+    (12월 11일 (금) · 오늘 · ‹ › 가 한눈에 보이게. 달력 아이콘은 밝은 하늘색) */
   html[data-view="driver"] .dvnv{
-    background:linear-gradient(180deg,#FFFFFF 0%,#F5F9FF 100%);
-    border:1px solid var(--ai-line);border-radius:14px;
-    box-shadow:0 10px 24px -18px rgba(15,23,42,.55), inset 0 1px 0 #fff;
+    background:linear-gradient(135deg,#1E40AF 0%,#1D4ED8 48%,#2563EB 100%);
+    border:1px solid rgba(255,255,255,.24);border-radius:14px;padding:2px;
+    box-shadow:0 12px 26px -18px rgba(29,78,216,1), inset 0 1px 0 rgba(255,255,255,.28);
   }
-  html[data-view="driver"] .dvnv button[data-delta]{color:#1E3A8A;font-weight:800}
-  html[data-view="driver"] .dvnv button[data-delta]:active{background:#E3EDFB}
-  html[data-view="driver"] .dvnv .dvtxt b{font-size:.875rem;letter-spacing:-.03em;color:var(--ai-ink)}
-  html[data-view="driver"] .dvnv .dvtxt span{color:var(--ai-blue);font-weight:800;letter-spacing:-.01em}
-  html[data-view="driver"] .dvnv .dcal{right:7px;top:6px;color:#2563EB;opacity:.9;display:inline-flex}
+  html[data-view="driver"] .dvnv button[data-delta]{color:#FFFFFF;font-weight:800}
+  html[data-view="driver"] .dvnv button[data-delta]:active{background:rgba(255,255,255,.2)}
+  html[data-view="driver"] .dvnv .dvtxt b{font-size:.9375rem;letter-spacing:-.03em;color:#FFFFFF;text-shadow:0 1px 0 rgba(2,6,23,.22)}
+  html[data-view="driver"] .dvnv .dvtxt span{color:#BFDBFE;font-weight:800;letter-spacing:-.01em}
+  html[data-view="driver"] .dvnv .dvtxt.dbtn:active{background:rgba(255,255,255,.18)}
+  html[data-view="driver"] .dvnv .dcal{right:7px;top:6px;color:#BFDBFE;opacity:.95;display:inline-flex}
   html[data-view="driver"] .dvnv .dcal svg{width:15px;height:15px;display:block}
-  /* ⑤ 주유일보 — 파랑-인디고 그라데이션 + 은은한 그림자 */
+  /* ⑤ 주유일보 — 날짜 바가 진해진 만큼 단추는 흰 바탕·파란 글씨로 또렷하게 */
   html[data-view="driver"] .dvbar .fuelbtn{
-    background:linear-gradient(135deg,#3B82F6 0%,#2563EB 48%,#4F46E5 100%);
-    border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:12px;
-    box-shadow:0 9px 20px -12px rgba(37,99,235,1), inset 0 1px 0 rgba(255,255,255,.38);
+    background:linear-gradient(180deg,#FFFFFF 0%,#EFF5FF 100%);
+    border:1px solid #BFDBFE;color:#1D4ED8;border-radius:12px;
+    box-shadow:0 8px 18px -14px rgba(29,78,216,.9), inset 0 1px 0 #fff;
     letter-spacing:-.02em;
   }
-  html[data-view="driver"] .dvbar .fuelbtn:active{transform:translateY(1px);box-shadow:0 3px 10px -7px rgba(37,99,235,1), inset 0 2px 6px rgba(2,6,23,.28)}
+  html[data-view="driver"] .dvbar .fuelbtn:active{transform:translateY(1px);background:#DCE9FD}
   html[data-view="driver"] .fuelbtn svg{width:17px;height:17px}
   /* ⑥ 현황 2칸 — 대시보드 카드(위쪽 색 띠 + 그라데이션 바탕) */
   html[data-view="driver"] .dvbox{
