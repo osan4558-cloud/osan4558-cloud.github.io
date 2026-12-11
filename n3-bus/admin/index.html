@@ -8,6 +8,11 @@
 <meta name="description" content="N3 버스 관리자 스마트폰 전용 — 현장 배차 확인·상태 변경">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231D4ED8'/%3E%3Ctext x='32' y='45' font-family='Arial,Helvetica,sans-serif' font-size='30' font-weight='bold' text-anchor='middle' fill='%23FFFFFF'%3EN3%3C/text%3E%3C/svg%3E">
+<!-- 🔤 기사님 폰(/driver/) 글꼴 — Pretendard. 숫자·한글이 폰마다 같은 모던 산세리프로 보이게.
+     이 CSS 는 "Pretendard Variable" 이라는 이름만 등록하고, 그 이름을 쓰는 곳은 기사님 화면뿐이라
+     사무실·관리자 화면의 글꼴은 예전 그대로다. -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   :root{
     /* 바탕(화이트·연한 슬레이트) */
@@ -2054,6 +2059,297 @@
   html[data-view="driver"] .dvnav{margin-top:10px;padding:9px 9px 10px;border-radius:13px}
   html[data-view="driver"] .dvnavgrid{gap:7px}
   html[data-view="driver"] .navbtn{min-height:44px}
+
+  /* ══════════════════════════════════════════════════════════════════
+     2026-12-11 10:19 지시 — 「전체적으로 AI 느낌이 들게」 디자인 업그레이드
+     · 기능·구성·순서·위치는 방금 확정된 그대로 두고 「겉옷」만 갈아입힌다
+     · html[data-view="driver"] 로만 걸어 사무실(/office/)·관리자(/admin/)는 예전 그대로
+     ══════════════════════════════════════════════════════════════════ */
+  html[data-view="driver"]{
+    --ai-ink:#0B1220; --ai-blue:#2563EB; --ai-sky:#38BDF8; --ai-indigo:#6366F1;
+    --ai-line:rgba(37,99,235,.13);
+    --ai-sh:0 12px 30px -18px rgba(15,23,42,.30), 0 2px 6px -4px rgba(15,23,42,.06);
+    font-variant-numeric:tabular-nums;   /* 숫자 폭 고정 — 07:30 · 3건 · 10:17 이 흔들리지 않게 */
+  }
+  /* ① 글꼴 — Pretendard(모던 산세리프)로 통일, 폰 기본 명조·시스템 글꼴 대신 */
+  html[data-view="driver"] body{
+    font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,-apple-system,sans-serif;
+    color:var(--ai-ink);letter-spacing:-.01em;
+    background:
+      radial-gradient(820px 400px at 50% -8%, #E2EDFB 0%, rgba(226,237,251,0) 62%),
+      linear-gradient(180deg,#F3F7FC 0%,#F1F5FA 260px,#F1F5FA 100%);
+  }
+  /* ② 위쪽 어두운 띠(안내·저작권) — 헤더와 한 덩어리로 이어지게 딥 스페이스 톤 */
+  html[data-view="driver"] .notice{
+    background:#070C16;color:#8CA0BC;border-bottom:1px solid rgba(148,163,184,.10);letter-spacing:-.01em;
+  }
+  html[data-view="driver"] .copybar{
+    background:#070C16;color:#7E90AA;border-bottom:1px solid rgba(56,189,248,.10);letter-spacing:-.01em;
+  }
+  /* ③ 헤더 — 딥 네이비~인디고 그라데이션 + 하단 시안 글로우 라인 */
+  html[data-view="driver"] .top{
+    background:
+      radial-gradient(120% 150% at 10% -30%, rgba(56,189,248,.24) 0%, rgba(56,189,248,0) 56%),
+      linear-gradient(135deg,#090E1A 0%,#111D3B 52%,#0F172A 100%);
+    border-bottom:0;
+    box-shadow:0 14px 30px -22px rgba(2,6,23,.95);
+  }
+  html[data-view="driver"] .top::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:1px;pointer-events:none;
+    background:linear-gradient(90deg,rgba(56,189,248,0) 0%,rgba(56,189,248,.70) 24%,rgba(99,102,241,.60) 64%,rgba(56,189,248,0) 100%);
+    box-shadow:0 0 14px rgba(56,189,248,.45);
+  }
+  html[data-view="driver"] .topInner{position:relative}
+  html[data-view="driver"] .logo{
+    min-width:38px;height:26px;border-radius:9px;padding:0 7px;
+    background:linear-gradient(135deg,#38BDF8 0%,#2563EB 54%,#6366F1 100%);color:#fff;
+    letter-spacing:.01em;
+    box-shadow:0 0 0 1px rgba(56,189,248,.32), 0 7px 16px -7px rgba(37,99,235,.95), inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  html[data-view="driver"] .bname{letter-spacing:-.03em;color:#fff}
+  html[data-view="driver"] .bview{color:#CBD8EE}
+  html[data-view="driver"] .clock b{color:#EAF2FF;letter-spacing:.0em;font-variant-numeric:tabular-nums}
+  /* ④ 날짜 줄 — 유리 카드 + 은은한 테두리, 달력 아이콘은 라인 SVG */
+  html[data-view="driver"] .dvnv{
+    background:linear-gradient(180deg,#FFFFFF 0%,#F5F9FF 100%);
+    border:1px solid var(--ai-line);border-radius:14px;
+    box-shadow:0 10px 24px -18px rgba(15,23,42,.55), inset 0 1px 0 #fff;
+  }
+  html[data-view="driver"] .dvnv button[data-delta]{color:#1E3A8A;font-weight:800}
+  html[data-view="driver"] .dvnv button[data-delta]:active{background:#E3EDFB}
+  html[data-view="driver"] .dvnv .dvtxt b{font-size:.875rem;letter-spacing:-.03em;color:var(--ai-ink)}
+  html[data-view="driver"] .dvnv .dvtxt span{color:var(--ai-blue);font-weight:800;letter-spacing:-.01em}
+  html[data-view="driver"] .dvnv .dcal{right:7px;top:6px;color:#2563EB;opacity:.9;display:inline-flex}
+  html[data-view="driver"] .dvnv .dcal svg{width:15px;height:15px;display:block}
+  /* ⑤ 주유일보 — 파랑-인디고 그라데이션 + 은은한 그림자 */
+  html[data-view="driver"] .dvbar .fuelbtn{
+    background:linear-gradient(135deg,#3B82F6 0%,#2563EB 48%,#4F46E5 100%);
+    border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:12px;
+    box-shadow:0 9px 20px -12px rgba(37,99,235,1), inset 0 1px 0 rgba(255,255,255,.38);
+    letter-spacing:-.02em;
+  }
+  html[data-view="driver"] .dvbar .fuelbtn:active{transform:translateY(1px);box-shadow:0 3px 10px -7px rgba(37,99,235,1), inset 0 2px 6px rgba(2,6,23,.28)}
+  html[data-view="driver"] .fuelbtn svg{width:17px;height:17px}
+  /* ⑥ 현황 2칸 — 대시보드 카드(위쪽 색 띠 + 그라데이션 바탕) */
+  html[data-view="driver"] .dvbox{
+    border:1px solid var(--ai-line);border-radius:14px;
+    box-shadow:0 10px 24px -20px rgba(15,23,42,.75), inset 0 1px 0 #fff;
+  }
+  html[data-view="driver"] .dvbox.total{border-top:3px solid #0B1220;background:linear-gradient(180deg,#EDF3FC 0%,#FFFFFF 64%)}
+  html[data-view="driver"] .dvbox.finish{border-top:3px solid #047857;background:linear-gradient(180deg,#EAFBF2 0%,#FFFFFF 64%)}
+  html[data-view="driver"] .dvbox .bl{color:#3B4A61;letter-spacing:-.025em}
+  html[data-view="driver"] .dvbox .bv{color:var(--ai-ink);letter-spacing:-.045em}
+  html[data-view="driver"] .dvbox.finish .bv{color:#047857}
+  html[data-view="driver"] .dvbox .bv span{color:#8494AB}
+  /* ⑦ 배차 카드 — 글래스 카드(부드러운 그림자 + 반투명 블루 테두리) */
+  html[data-view="driver"] .dvcard{
+    background:linear-gradient(180deg,#FFFFFF 0%,#FCFDFF 100%);
+    border:1px solid var(--ai-line);border-left-width:5px;border-radius:20px;
+    box-shadow:0 16px 38px -24px rgba(15,23,42,.55), 0 3px 8px -6px rgba(15,23,42,.10);
+  }
+  /* 카드 왼쪽 상태 띠 색 — 위에서 테두리를 다시 잡았으므로 상태색을 그대로 다시 지정 */
+  html[data-view="driver"] .dvcard.s-run{border-left-color:#DC2626}
+  html[data-view="driver"] .dvcard.s-wait{border-left-color:#D97706}
+  html[data-view="driver"] .dvcard.s-pickup_go{border-left-color:#2563EB}
+  html[data-view="driver"] .dvcard.s-rest{border-left-color:#0891B2}
+  html[data-view="driver"] .dvcard.s-via{border-left-color:#7C3AED}
+  html[data-view="driver"] .dvcard.s-done{border-left-color:#059669}
+  html[data-view="driver"] .dvcard.s-finish{border-left-color:#0F766E}
+  html[data-view="driver"] .dvcard.s-accident,html[data-view="driver"] .dvcard.s-breakdown{border-left-color:#B91C1C}
+  html[data-view="driver"] .dvcard.s-none{border-left-color:#CBD5E1}
+  /* 시각 — 현장출발시간 라벨·큰 숫자 */
+  html[data-view="driver"] .dvtimeLbl{
+    background:linear-gradient(180deg,#EEF2FF 0%,#E0E7FF 100%);
+    border:1px solid rgba(99,102,241,.20);border-radius:7px;color:#3730A3;
+    font-size:.6875rem;letter-spacing:-.01em;box-shadow:inset 0 1px 0 rgba(255,255,255,.85);
+  }
+  html[data-view="driver"] .dvtime{font-size:1.75rem;font-weight:800;letter-spacing:-.045em;color:var(--ai-ink)}
+  html[data-view="driver"] .dvroute{font-size:1.0625rem;letter-spacing:-.035em;color:var(--ai-ink)}
+  html[data-view="driver"] .dvseq{font-size:.6875rem;font-weight:800;color:#8090A8;letter-spacing:0}
+  html[data-view="driver"] .dvfixed{border-radius:999px;border-color:rgba(99,102,241,.25);background:#EEF2FF;color:#4338CA}
+  /* 상태 알약 — 그라데이션 + 그림자 */
+  html[data-view="driver"] .pill{border-radius:999px;padding:4px 10px;font-weight:800;letter-spacing:-.01em}
+  html[data-view="driver"] .pill::before{width:6px;height:6px}
+  html[data-view="driver"] .pill.solid.r{background:linear-gradient(135deg,#F2635C,#DC2626);box-shadow:0 5px 12px -7px rgba(220,38,38,.95)}
+  html[data-view="driver"] .pill.solid.w{background:linear-gradient(135deg,#F5A524,#C2410C);box-shadow:0 5px 12px -7px rgba(217,119,6,.95)}
+  html[data-view="driver"] .pill.solid.d{background:linear-gradient(135deg,#12B981,#047857);box-shadow:0 5px 12px -7px rgba(5,150,105,.95)}
+  html[data-view="driver"] .pill.solid.f{background:linear-gradient(135deg,#14B8A6,#0F766E)}
+  html[data-view="driver"] .pill.solid.p{background:linear-gradient(135deg,#38BDF8,#0369A1);color:#fff;box-shadow:0 5px 12px -7px rgba(3,105,161,.95)}
+  html[data-view="driver"] .pill.solid.rs{background:linear-gradient(135deg,#22D3EE,#0891B2)}
+  html[data-view="driver"] .pill.solid.v{background:linear-gradient(135deg,#A78BFA,#7C3AED)}
+  html[data-view="driver"] .pill.solid.a,html[data-view="driver"] .pill.solid.b{background:linear-gradient(135deg,#EF4444,#991B1B)}
+  html[data-view="driver"] .pill.n{background:#EDF1F7;color:#5B6B82;border-radius:999px}
+  /* ⑧ 4색 단계 버튼 — 색 구분은 그대로, 그라데이션 틴트 + 둥근 14px + 눌린 느낌 */
+  html[data-view="driver"] .dvstage{
+    min-height:50px;border-radius:14px;border:1px solid transparent;
+    font-size:.90625rem;font-weight:800;letter-spacing:-.03em;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.80), 0 6px 14px -14px rgba(15,23,42,.75);
+  }
+  html[data-view="driver"] .dvstage:active{transform:translateY(1px)}
+  html[data-view="driver"] .dvstage[data-st="pickup_go"]{background:linear-gradient(180deg,#F2F7FF 0%,#DCE9FF 100%);border-color:rgba(37,99,235,.20);color:#1D4ED8}
+  html[data-view="driver"] .dvstage[data-st="wait"]{background:linear-gradient(180deg,#FFFAEE 0%,#FCEFC7 100%);border-color:rgba(217,119,6,.22);color:#A85B08}
+  html[data-view="driver"] .dvstage[data-st="run"]{background:linear-gradient(180deg,#FFF4F4 0%,#FBDFDF 100%);border-color:rgba(220,38,38,.20);color:#B42318}
+  html[data-view="driver"] .dvstage[data-st="done"]{background:linear-gradient(180deg,#F1FCF7 0%,#D8F7E7 100%);border-color:rgba(5,150,105,.20);color:#047857}
+  html[data-view="driver"] .dvstage[data-st="pickup_go"][aria-pressed="true"]{
+    background:linear-gradient(180deg,#3B82F6 0%,#1D4ED8 100%);border-color:rgba(29,78,216,.95);color:#fff;
+    box-shadow:0 10px 22px -13px rgba(37,99,235,1), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  html[data-view="driver"] .dvstage[data-st="wait"][aria-pressed="true"]{
+    background:linear-gradient(180deg,#F59E0B 0%,#C2410C 100%);border-color:rgba(194,65,12,.95);color:#fff;
+    box-shadow:0 10px 22px -13px rgba(217,119,6,1), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  html[data-view="driver"] .dvstage[data-st="run"][aria-pressed="true"]{
+    background:linear-gradient(180deg,#EF4444 0%,#B91C1C 100%);border-color:rgba(185,28,28,.95);color:#fff;
+    box-shadow:0 10px 22px -13px rgba(220,38,38,1), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  html[data-view="driver"] .dvstage[data-st="done"][aria-pressed="true"]{
+    background:linear-gradient(180deg,#10B981 0%,#047857 100%);border-color:rgba(4,120,87,.95);color:#fff;
+    box-shadow:0 10px 22px -13px rgba(5,150,105,1), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  html[data-view="driver"] .dvstage[data-st="rest"][aria-pressed="true"]{background:linear-gradient(180deg,#22D3EE,#0891B2);border-color:#0891B2;color:#fff}
+  html[data-view="driver"] .dvstage[data-st="via"][aria-pressed="true"]{background:linear-gradient(180deg,#A78BFA,#7C3AED);border-color:#7C3AED;color:#fff}
+  /* 지나온 단계 — 한 단계 진한 은은한 톤 */
+  html[data-view="driver"] .dvstage[data-pass="1"]{background:linear-gradient(180deg,#E3EDFF 0%,#CEE0FF 100%);border-color:rgba(37,99,235,.28);color:#1E40AF}
+  html[data-view="driver"] .dvstage[data-st="wait"][data-pass="1"]{background:linear-gradient(180deg,#FEF4DC 0%,#FBE4B0 100%);border-color:rgba(217,119,6,.35);color:#9A4E05}
+  html[data-view="driver"] .dvstage[data-st="run"][data-pass="1"]{background:linear-gradient(180deg,#FDE7E7 0%,#F9CFCF 100%);border-color:rgba(220,38,38,.30);color:#A61B1B}
+  html[data-view="driver"] .dvstage[data-st="done"][data-pass="1"]{background:linear-gradient(180deg,#DDF9EA 0%,#BCF0D6 100%);border-color:rgba(5,150,105,.32);color:#046C4E}
+  html[data-view="driver"] .dvstage .dvt{font-variant-numeric:tabular-nums;letter-spacing:0}
+  /* ⑨ 손님 · 인솔자 전화 · 비고 */
+  html[data-view="driver"] .custname{color:#334155;letter-spacing:-.02em}
+  html[data-view="driver"] .custname em{
+    background:#EEF2FF;border:1px solid rgba(99,102,241,.20);border-radius:6px;
+    padding:1px 7px;color:#4338CA;letter-spacing:0;
+  }
+  html[data-view="driver"] .callbtn.big{
+    background:linear-gradient(180deg,#F1FCF7 0%,#DAF7E6 100%);
+    border:1px solid rgba(5,150,105,.22);color:#047857;border-radius:14px;
+    box-shadow:inset 0 1px 0 #fff, 0 10px 22px -20px rgba(4,120,87,1);
+    font-weight:800;letter-spacing:-.02em;
+  }
+  html[data-view="driver"] .callbtn.big:active{transform:translateY(1px)}
+  html[data-view="driver"] .callbtn .ico{width:17px;height:17px}
+  html[data-view="driver"] .callbtn.none{background:#F3F6FA;border-color:#E6ECF4;color:#7A8CA6;border-radius:14px}
+  html[data-view="driver"] .dvmemo2{
+    background:linear-gradient(180deg,#F5F8FF 0%,#ECF1FE 100%);
+    border:1px solid rgba(37,99,235,.14);border-radius:12px;color:#1E3A8A;
+  }
+  html[data-view="driver"] .dvmemo2 b{color:#4338CA;letter-spacing:.02em}
+  /* ⑩ 출발·경유·도착 지점 · 주소 */
+  html[data-view="driver"] .dvpoint{
+    border:1px solid rgba(15,23,42,.07);border-left-width:4px;border-radius:14px;
+    background:linear-gradient(180deg,#FCFDFF 0%,#F4F8FD 100%);
+    box-shadow:inset 0 1px 0 #fff;
+  }
+  html[data-view="driver"] .dvpoint.start{border-left-color:#475569}
+  html[data-view="driver"] .dvpoint.end{border-left-color:#DC2626}
+  html[data-view="driver"] .dvpoint span{font-weight:800;letter-spacing:-.02em}
+  html[data-view="driver"] .dvpoint i{box-shadow:0 0 0 3px rgba(15,23,42,.05)}
+  html[data-view="driver"] .dvpoint .ico{width:16px;height:16px}
+  html[data-view="driver"] .dvaddr{color:#5A6B84;letter-spacing:-.01em}
+  html[data-view="driver"] .dvaddr b{display:inline-flex;align-items:center;gap:4px;color:#334155}
+  html[data-view="driver"] .dvaddr .ico{width:13px;height:13px;color:#64748B}
+  html[data-view="driver"] .dvstop{
+    border:1px solid rgba(15,23,42,.07);border-left-width:4px;border-radius:14px;
+    background:linear-gradient(180deg,#FCFDFF 0%,#F4F8FD 100%);
+    box-shadow:inset 0 1px 0 #fff;
+  }
+  html[data-view="driver"] .dvstop.ret{border-left-color:#7C3AED}
+  html[data-view="driver"] .dvstop[aria-pressed="true"]{background:linear-gradient(180deg,#F1FCF7 0%,#DCF7E8 100%);border-color:rgba(5,150,105,.25)}
+  html[data-view="driver"] .dvstop[aria-pressed="true"] i{background:linear-gradient(180deg,#12B981,#047857)}
+  html[data-view="driver"] .dvstop em{border-radius:999px;letter-spacing:-.01em}
+  html[data-view="driver"] .dvmini{
+    background:linear-gradient(180deg,#F2F7FF 0%,#DEEAFF 100%);border:1px solid rgba(37,99,235,.22);
+    border-radius:13px;color:#1D4ED8;box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
+  }
+  html[data-view="driver"] .dvmini .ico{width:18px;height:18px}
+  /* ⑪ 고장·사고 신고 */
+  html[data-view="driver"] .dvalert{
+    background:linear-gradient(180deg,#FFF8F8 0%,#FDE7E7 100%);
+    border:1px solid rgba(220,38,38,.25);border-radius:14px;color:#B42318;
+    box-shadow:inset 0 1px 0 #fff;letter-spacing:-.02em;
+  }
+  html[data-view="driver"] .dvalert .ico{width:16px;height:16px;vertical-align:-.2em;margin-right:2px}
+  html[data-view="driver"] .dvalert[aria-pressed="true"],
+  html[data-view="driver"] .dvalert.armed{
+    background:linear-gradient(180deg,#EF4444 0%,#B91C1C 100%);border-color:rgba(153,27,27,.95);color:#fff;
+    box-shadow:0 10px 22px -13px rgba(185,28,28,1), inset 0 1px 0 rgba(255,255,255,.3);
+  }
+  html[data-view="driver"] .dvalertbar{
+    background:linear-gradient(180deg,#FFF8F8 0%,#FDE7E7 100%);
+    border:1px solid rgba(220,38,38,.22);border-radius:12px;color:#991B1B;
+  }
+  html[data-view="driver"] .dvalertbar .ico{width:15px;height:15px;vertical-align:-.2em;margin-right:4px}
+  html[data-view="driver"] .dvalertline{background:linear-gradient(180deg,#FFF8F8 0%,#FDE7E7 100%);border-color:rgba(220,38,38,.22);border-radius:12px}
+  html[data-view="driver"] .dvalertline .ico{width:15px;height:15px;vertical-align:-.2em;margin-right:2px}
+  /* ⑫ 경로 복사 · 다음 목적지(내비) */
+  html[data-view="driver"] .dvcopy{
+    background:linear-gradient(180deg,#F0F6FF 0%,#DCE8FE 100%);
+    border:1px solid rgba(37,99,235,.22);border-radius:14px;color:#1E40AF;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;letter-spacing:-.02em;
+  }
+  html[data-view="driver"] .dvcopy:active{transform:translateY(1px)}
+  html[data-view="driver"] .dvcopy .ico{width:17px;height:17px}
+  html[data-view="driver"] .dvnav{
+    background:linear-gradient(180deg,#FFFFFF 0%,#F6FAFF 100%);
+    border:1px solid rgba(37,99,235,.14);border-radius:16px;
+    box-shadow:0 12px 26px -22px rgba(15,23,42,.75), inset 0 1px 0 #fff;
+  }
+  html[data-view="driver"] .dvnavhead{color:#64748B;letter-spacing:-.01em}
+  html[data-view="driver"] .dvnavhead b{color:#1E293B}
+  html[data-view="driver"] .dvnavhead .ico{width:14px;height:14px;color:#2563EB}
+  html[data-view="driver"] .dvnavdest{font-size:1rem;letter-spacing:-.03em;color:var(--ai-ink)}
+  html[data-view="driver"] .navbtn{
+    border-radius:12px;min-height:46px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.85), 0 5px 12px -12px rgba(15,23,42,.85);
+    letter-spacing:-.03em;
+  }
+  html[data-view="driver"] .navbtn.nv{background:linear-gradient(180deg,#F0FDF5 0%,#DCFCE7 100%);border-color:rgba(5,150,105,.22)}
+  html[data-view="driver"] .navbtn.kk{background:linear-gradient(180deg,#FEFCE8 0%,#FDF3BF 100%);border-color:rgba(202,138,4,.25)}
+  html[data-view="driver"] .navbtn.tm{background:linear-gradient(180deg,#F0F6FF 0%,#DCE8FE 100%);border-color:rgba(37,99,235,.22)}
+  html[data-view="driver"] .navbtn:active{transform:translateY(1px)}
+  /* ⑬ 위치 공유 줄 · 빈 화면 · 본인 확인 */
+  html[data-view="driver"] .dvgeoState{color:#047857;letter-spacing:-.01em}
+  html[data-view="driver"] .dvgeoState .ico{width:13px;height:13px;vertical-align:-.18em;margin-right:3px}
+  html[data-view="driver"] .dvempty{
+    background:linear-gradient(180deg,#FFFFFF 0%,#F7FAFF 100%);
+    border:1px dashed rgba(37,99,235,.28);border-radius:18px;color:#5B6B82;
+  }
+  html[data-view="driver"] .dvgate{
+    background:linear-gradient(180deg,#FFFFFF 0%,#F7FAFF 100%);
+    border:1px solid var(--ai-line);border-radius:20px;
+    box-shadow:0 18px 40px -28px rgba(15,23,42,.75);
+  }
+  html[data-view="driver"] .dvgate h2{display:flex;align-items:center;gap:7px;letter-spacing:-.03em}
+  html[data-view="driver"] .dvgate h2 .ico{width:19px;height:19px;color:#2563EB}
+  html[data-view="driver"] .dvgate input{border-color:rgba(37,99,235,.22);border-radius:14px;background:#F7FAFF}
+  html[data-view="driver"] .dvgate-go{
+    background:linear-gradient(135deg,#3B82F6 0%,#2563EB 52%,#4F46E5 100%);border-radius:14px;
+    box-shadow:0 12px 24px -14px rgba(37,99,235,1), inset 0 1px 0 rgba(255,255,255,.35);
+    letter-spacing:-.02em;
+  }
+  /* ⑭ 라인 아이콘 공통 — 글자색을 그대로 쓰는 단색 스트로크 */
+  html[data-view="driver"] .ico{
+    width:1em;height:1em;display:inline-block;vertical-align:-.15em;flex:0 0 auto;
+    stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;
+  }
+  html[data-view="driver"] .ico-fill{fill:currentColor;stroke:none}
+  html[data-view="driver"] #wxDrv .ico{width:14px;height:14px;vertical-align:-.18em}
+  html[data-view="driver"] .fuelbar h2 .ico{width:21px;height:21px;stroke-width:2}
+  html[data-view="driver"] .fsech .ico,html[data-view="driver"] .fctitle .ico{width:1.05em;height:1.05em;color:#2563EB}
+  html[data-view="driver"] .fdaylb .ico{width:1em;height:1em;color:#2563EB}
+  /* 좁은 폰(320~344px) — 달력 아이콘이 날짜 글자와 겹치지 않게 감추고, 큰 시각 글씨를 한 단계 줄인다 */
+  @media (max-width:344px){
+    html[data-view="driver"] .dvnv .dcal{display:none}
+    html[data-view="driver"] .dvnv .dvtxt.dbtn{padding-right:0}
+    html[data-view="driver"] .dvtime{font-size:1.5rem}
+    html[data-view="driver"] .dvtimeLbl{font-size:.625rem;padding:2px 6px}
+    html[data-view="driver"] .logo{min-width:32px;height:23px;font-size:.9375rem;padding:0 5px}
+    html[data-view="driver"] .notice{font-size:10.5px;line-height:1.38}
+    html[data-view="driver"] .copybar{font-size:11px}
+    html[data-view="driver"] .bview{font-size:.75rem}
+    html[data-view="driver"] .bname{font-size:.875rem}
+  }
 </style>
 </head>
 <body>
@@ -2376,19 +2672,19 @@
     <div class="dvbar" id="dvBar">
       <div class="dvnv">
         <button type="button" data-act="date" data-delta="-1" aria-label="이전 날">‹</button>
-        <button type="button" class="dvtxt dbtn" id="dvDateBtn" data-act="monthopen" aria-haspopup="dialog" aria-controls="monthSheet" title="누르면 이 달 전체 일정과 예약 현황을 한눈에 봅니다"><b id="dvDate">—</b><span id="dvDateSub"></span><i class="dcal" aria-hidden="true">📅</i></button>
+        <button type="button" class="dvtxt dbtn" id="dvDateBtn" data-act="monthopen" aria-haspopup="dialog" aria-controls="monthSheet" title="누르면 이 달 전체 일정과 예약 현황을 한눈에 봅니다"><b id="dvDate">—</b><span id="dvDateSub"></span><i class="dcal" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" focusable="false"><rect x="3.6" y="5.4" width="16.8" height="15" rx="2.6"/><path d="M3.6 10.4h16.8"/><path d="M8.2 3.4v3.4M15.8 3.4v3.4"/></svg></i></button>
         <button type="button" data-act="date" data-delta="1" aria-label="다음 날">›</button>
       </div>
       <!-- ⛽ 주유일보 — 2026-12-11 지시로 상단 헤더에서 날짜 줄 오른쪽으로 옮겼다(기존 2/3 크기) -->
       <button type="button" class="fuelbtn" id="fuelBtn" data-act="fuelopen" aria-haspopup="dialog" aria-controls="fuelWrap" hidden>
-        <span aria-hidden="true">⛽</span> 주유일보
+        <span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" focusable="false"><path d="M5.4 21V5.2a1.8 1.8 0 0 1 1.8-1.8h5a1.8 1.8 0 0 1 1.8 1.8V21"/><path d="M3.6 21h12.4"/><path d="M14 9.4h2.2a2 2 0 0 1 2 2v5.8a1.9 1.9 0 0 0 3.8 0v-6.4l-2.4-2.4"/><path d="M7.2 7.2h5v3.2h-5z"/></svg></span> 주유일보
       </button>
     </div>
     <div class="dvwho" id="dvWho" hidden></div>
     <div class="dvsum" id="dvSum" hidden role="status" aria-live="polite"></div>
   </div>
   <section class="dvgate" id="dvGate" hidden aria-labelledby="dvGateTitle">
-    <h2 id="dvGateTitle">🔒 본인 확인</h2>
+    <h2 id="dvGateTitle"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.6" y="10.4" width="14.8" height="10.2" rx="2.8"/><path d="M8.2 10.4V7.9a3.8 3.8 0 0 1 7.6 0v2.5"/></svg> 본인 확인</h2>
     <p class="dvgate-hint" id="dvGateHint">본인 이름 또는 차량번호 뒤 4자리를 입력해 주세요</p>
     <label for="dvGateInput">기사님 이름 또는 차량번호 뒤 4자리</label>
     <input id="dvGateInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="예: 김성호 또는 1234">
@@ -2404,7 +2700,7 @@
 <div class="fuelwrap" id="fuelWrap" hidden role="dialog" aria-modal="true" aria-labelledby="fuelTitle">
   <div class="fuelbar">
     <div class="fuelbarIn">
-      <h2 id="fuelTitle"><span aria-hidden="true">⛽</span> 주유일보</h2>
+      <h2 id="fuelTitle"><span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.4 21V5.2a1.8 1.8 0 0 1 1.8-1.8h5a1.8 1.8 0 0 1 1.8 1.8V21"/><path d="M3.6 21h12.4"/><path d="M14 9.4h2.2a2 2 0 0 1 2 2v5.8a1.9 1.9 0 0 0 3.8 0v-6.4l-2.4-2.4"/><path d="M7.2 7.2h5v3.2h-5z"/></svg></span> 주유일보</h2>
       <button type="button" class="fuelclose" data-act="fuelclose" aria-label="주유일보 닫고 운행 화면으로 돌아가기">닫기 ✕</button>
     </div>
   </div>
@@ -2412,11 +2708,11 @@
     <div class="fwho" id="fuelWho">—</div>
 
     <section class="fuelcard" aria-label="주유 기록 입력">
-      <div class="fctitle">✍️ 주유 기록 넣기</div>
+      <div class="fctitle" style="display:flex;align-items:center;gap:7px"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.6 19.4h14.8"/><path d="M15.6 4.6H8.2a1.6 1.6 0 0 0-1.6 1.6v13.2h10.6V6.2a1.6 1.6 0 0 0-1.6-1.6Z"/><path d="M10.4 9.4h3.2"/></svg> 주유 기록 넣기</div>
       <div id="fuelHint"></div>
 
       <div class="fday" role="note" aria-label="주유 날짜는 오늘로 자동 기록됩니다">
-        <span class="fdaylb">🔒 주유 날짜</span>
+        <span class="fdaylb" style="display:flex;align-items:center;gap:6px"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.6" y="10.4" width="14.8" height="10.2" rx="2.8"/><path d="M8.2 10.4V7.9a3.8 3.8 0 0 1 7.6 0v2.5"/></svg> 주유 날짜</span>
         <b id="fuelDateText">오늘 · 2026-12-06 (자동 기록)</b>
         <span class="fdayhint">저장하는 순간의 오늘로 자동 기록됩니다 · 기사님이 바꿀 수 없습니다</span>
       </div>
@@ -2439,7 +2735,7 @@
       </div>
 
       <div class="ftotal empty" id="fuelTotal" role="status" aria-live="polite">
-        <span class="tl">💰 총 주유 금액</span>
+        <span class="tl" style="display:inline-flex;align-items:center;gap:6px"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.8" y="6.4" width="18.4" height="11.2" rx="2.4"/><circle cx="12" cy="12" r="2.6"/></svg> 총 주유 금액</span>
         <span class="tv" id="fuelTotalVal">주유량 × L단가로 저절로 계산됩니다</span>
       </div>
 
@@ -2455,17 +2751,17 @@
     </section>
 
     <section class="fuelsec" id="fuelSumSec" hidden aria-label="연비 현황">
-      <h3 class="fsech">📊 연비 현황</h3>
+      <h3 class="fsech"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.4 20V11.2M10.4 20V5.4M16.4 20v-6.2M22 20H2.4"/></svg> 연비 현황</h3>
       <div id="fuelSum"></div>
     </section>
 
     <section class="fuelsec" id="fuelMonthSec" hidden aria-label="월별 주유 증감">
-      <h3 class="fsech">📅 월별 주유 증감 현황</h3>
+      <h3 class="fsech"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.6" y="5.4" width="16.8" height="15" rx="2.6"/><path d="M3.6 10.4h16.8"/><path d="M8.2 3.4v3.4M15.8 3.4v3.4"/></svg> 월별 주유 증감 현황</h3>
       <div id="fuelMonths"></div>
     </section>
 
     <section class="fuelsec" aria-label="주유 기록">
-      <h3 class="fsech">🧾 주유 기록 <span id="fuelCount"></span></h3>
+      <h3 class="fsech"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.4 3.6h9.2l4.6 4.6v12.2H5.4Z"/><path d="M14.2 3.6V8.4h4.8"/><path d="M8.6 13h6.6M8.6 16.6h4.6"/></svg> 주유 기록 <span id="fuelCount"></span></h3>
       <div id="fuelList"></div>
     </section>
   </div>
@@ -2838,6 +3134,23 @@
     return true;
   }
   var me = null;              /* 기사님 본인 확인 결과: {name:'김성호'} 또는 {bus:'1234'} */
+  /* ── AI 스마트 디자인 — OS 이모지(📅·⛽·🚨·☎·🧭·📍·🔒) 대신 쓰는 라인 아이콘 (2026-12-11)
+     이모지는 폰·안드로이드 버전마다 색과 모양이 제각각이라 낡아 보인다.
+     기사님 화면에서는 같은 굵기의 단색 스트로크 SVG 로 그려 최신 앱처럼 보이게 한다.
+     크기·색은 모두 CSS(.ico, currentColor)가 정한다 — 글자를 키우면 아이콘도 같이 커진다. */
+  var ICO = (function(){
+    function s(inner){ return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+inner+'</svg>'; }
+    return {
+      cal:   s('<rect x="3.6" y="5.4" width="16.8" height="15" rx="2.6"/><path d="M3.6 10.4h16.8"/><path d="M8.2 3.4v3.4M15.8 3.4v3.4"/>'),
+      fuel:  s('<path d="M5.4 21V5.2a1.8 1.8 0 0 1 1.8-1.8h5a1.8 1.8 0 0 1 1.8 1.8V21"/><path d="M3.6 21h12.4"/><path d="M14 9.4h2.2a2 2 0 0 1 2 2v5.8a1.9 1.9 0 0 0 3.8 0v-6.4l-2.4-2.4"/><path d="M7.2 7.2h5v3.2h-5z"/>'),
+      warn:  s('<path d="M12 3.8 21 19.6H3Z"/><path d="M12 9.8v4.4"/><path d="M12 17.2h.01"/>'),
+      phone: s('<path d="M6.4 3.6h2.8l1.5 4-2 1.4a12.4 12.4 0 0 0 6.3 6.3l1.4-2 4 1.5v2.8a2.4 2.4 0 0 1-2.7 2.4C11 19.4 4.6 13 4 6.3a2.4 2.4 0 0 1 2.4-2.7Z"/>'),
+      pin:   s('<path d="M12 21s6.3-5.7 6.3-10.4A6.3 6.3 0 0 0 5.7 10.6C5.7 15.3 12 21 12 21Z"/><circle cx="12" cy="10.6" r="2.3"/>'),
+      nav:   '<svg class="ico ico-fill" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.1 20.6 20.7 12 16.4 3.4 20.7Z"/></svg>',
+      lock:  s('<rect x="4.6" y="10.4" width="14.8" height="10.2" rx="2.8"/><path d="M8.2 10.4V7.9a3.8 3.8 0 0 1 7.6 0v2.5"/>'),
+      copy:  s('<rect x="9" y="9" width="11.2" height="11.2" rx="2.6"/><path d="M15.6 6.4A2.4 2.4 0 0 0 13.2 4H6.4A2.4 2.4 0 0 0 4 6.4v6.8a2.4 2.4 0 0 0 2.4 2.4"/>')
+    };
+  })();
   var gateOpen = false;       /* 본인 변경 중이면 true */
   var editingId = null;
   var flashId = null;
@@ -3304,12 +3617,12 @@
     if(d.length===10) return d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6);
     return d;
   }
-  function callHTML(t, big){
+  function callHTML(t, big, svg){
     var href = telHref(t.customerPhone);
     var leader = String((t && t.leader) || '').trim();
     if(!href) return '<span class="callbtn none'+(big?' big':'')+'">연락처 없음</span>';
     return '<a class="callbtn'+(big?' big':'')+'" href="'+href+'" aria-label="인솔자에게 전화 걸기">'+
-      '<span aria-hidden="true">☎</span> 인솔자 '+(leader ? esc(leader)+' · ' : '')+esc(telShow(t.customerPhone))+'</a>';
+      '<span aria-hidden="true">'+(svg ? ICO.phone : '☎')+'</span> 인솔자 '+(leader ? esc(leader)+' · ' : '')+esc(telShow(t.customerPhone))+'</a>';
   }
 
   /* ══════════ 📞 그 배차의 기사님 연락처 — 사고·고장 알림에 함께 보여 준다 ══════════
@@ -5466,7 +5779,7 @@
     if(!st) return '';
     var q = encodeURIComponent(st.q);
     var lbl = esc(st.label);
-    return '<div class="dvnav"><div class="dvnavhead">🧭 <b>다음 목적지</b></div>'+
+    return '<div class="dvnav"><div class="dvnavhead">'+ICO.nav+' <b>다음 목적지</b></div>'+
       '<div class="dvnavdest">'+lbl+'</div>'+
       '<div class="dvnavgrid">'+
         '<a class="navbtn nv" href="https://map.naver.com/v5/search/'+q+'" aria-label="네이버지도에서 '+lbl+' 찾기">네이버지도</a>'+
@@ -5484,7 +5797,7 @@
   function dvAlertBanner(t){
     var a = alertInfo(t);
     if(!a) return '';
-    return '<div class="dvalertbar">🚨 <b>'+a.label+' 신고됨'+(a.hm?' · '+a.hm:'')+'</b> · 사무실·관리자 관제에 표시되었습니다</div>';
+    return '<div class="dvalertbar">'+ICO.warn+' <b>'+a.label+' 신고됨'+(a.hm?' · '+a.hm:'')+'</b> · 사무실·관리자 관제에 표시되었습니다</div>';
   }
   function dvAlertBtns(t){
     var a = alertInfo(t);
@@ -5497,7 +5810,7 @@
         var armTx = arm ? ('한 번 더 누르면 '+(arm.mode==='switch' ? (lbl+'로 변경') : '신고')) : '';
         return '<button type="button" class="dvalert'+(on?' on':'')+(arm?' armed':'')+'" data-act="alert" data-id="'+esc(t.id)+'" data-type="'+tp+'" aria-pressed="'+(on?'true':'false')+'" title="'+
           (on ? esc('다시 누르면 '+lbl+' 신고를 해제(꺼짐)') : esc(lbl+' 신고'))+'">'+
-          (arm ? armTx : ('🚨 '+lbl+(on?' 신고됨 ('+(a.hm||'--:--')+')':'')))+'</button>';
+          (arm ? armTx : (ICO.warn+' '+lbl+(on?' 신고됨 ('+(a.hm||'--:--')+')':'')))+'</button>';
       }).join('')+'</div>';
   }
   function dvbignInner(t){
@@ -5544,7 +5857,7 @@
       var pq = (paddr || pname);
       function mini(tag){
         if(!pq) return '';
-        return '<a class="dvmini" href="https://map.naver.com/v5/search/'+encodeURIComponent(pq)+'" target="_blank" rel="noopener" aria-label="'+esc(tag+' '+(pname||paddr))+' 지도를 엽니다" title="'+esc(tag)+' 지도 열기">🧭</a>';
+        return '<a class="dvmini" href="https://map.naver.com/v5/search/'+encodeURIComponent(pq)+'" target="_blank" rel="noopener" aria-label="'+esc(tag+' '+(pname||paddr))+' 지도를 엽니다" title="'+esc(tag)+' 지도 열기">'+ICO.nav+'</a>';
       }
       if(p.kind==='via' || p.kind==='return'){
         var isRet = (p.kind==='return');
@@ -5556,7 +5869,7 @@
           '<i aria-hidden="true">'+num+'</i>'+(isRet?'<b class="rtag">회차</b>':'')+'<span>'+esc(p.name)+'</span><em>'+(dn?'도착'+(vhm?' '+vhm:''):'대기')+'</em></button>'+mini(isRet?'회차':num)+'</div>';
       }
       var on = pointDone(t,p);
-      var addrHTML = (p.addr && String(p.addr).trim() && p.kind!=='return') ? '<div class="dvaddr"><b>📍 주소</b> '+esc(String(p.addr).trim())+'</div>' : '';
+      var addrHTML = (p.addr && String(p.addr).trim() && p.kind!=='return') ? '<div class="dvaddr"><b>'+ICO.pin+' 주소</b> '+esc(String(p.addr).trim())+'</div>' : '';
       return '<div class="dvpoint '+p.kind+(on?' on':'')+'"><i aria-hidden="true"></i><b>'+(p.kind==='start'?'출발':'도착')+'</b><span>'+esc(p.name)+'</span>'+mini(p.kind==='start'?'출발':'도착')+'</div>'+addrHTML;
     }).join('') : '<div class="dvmeta">등록된 경로가 없습니다. 사무실에서 출발지·도착지를 넣어 주세요.</div>';
     return '<article class="dvcard s-'+stKey(t.status)+((alertInfo(t))?' alerted':'')+'">'+
@@ -5571,18 +5884,18 @@
       '<div class="dvbign" role="group" aria-label="운행 단계">'+dvbignInner(t)+'</div>'+
       (isFixedTrip(t) ? '<div class="dvbignhint"><b>↻ 고정배차</b> 잘못 눌렀으면 누른 단추를 한 번 더 — 취소됩니다</div>' : '')+
       (t.customer ? '<div class="custline" style="margin-top:6px"><span class="custname"><em>손님</em>'+esc(t.customer)+'</span></div>' : '')+
-      (t.customerPhone || t.customer ? '<div class="dvcallwrap">'+callHTML(t,true)+'</div>' : '')+
+      (t.customerPhone || t.customer ? '<div class="dvcallwrap">'+callHTML(t,true,true)+'</div>' : '')+
       (t.memo ? '<div class="dvmemo2"><b>배차비고</b>'+esc(t.memo)+'</div>' : '')+
       dvAlertBanner(t)+
       '<div class="dvroute2">'+pointsHTML+'</div>'+
       dvAlertBtns(t)+
       /* 위치 공유는 운행 단계(탑승지 출발·탑승중·운행중)를 누를 때 자동으로 켜진다 —
          2026-12-10 지시로 수동 「📍 위치」 단추는 없앴다(경로 복사 단추가 가로 폭을 다 쓴다). */
-      '<div class="dvacts"><button type="button" class="dvcopy" data-act="atlancopy" data-id="'+esc(t.id)+'">경로 복사 (아틀란에 붙여넣기)</button></div>'+
+      '<div class="dvacts"><button type="button" class="dvcopy" data-act="atlancopy" data-id="'+esc(t.id)+'">'+ICO.copy+' 경로 복사 (아틀란에 붙여넣기)</button></div>'+
       dvNavHTML(t, seq)+
       ((geo.tripId===t.id)
-        ? '<div class="dvgeoState">📍 위치 공유 중 · '+(geo.lastAt ? hmOf(new Date(geo.lastAt))+' 갱신' : '위치 받는 중')+'</div>'
-        : (shiftOn() ? '' : (stKey(t.status)==='run' ? '<div class="dvgeoState off">📍 운행 중 · 위치 공유가 켜지지 않았습니다. 「출근」을 누르면 자동으로 켜집니다.</div>' : '')))+
+        ? '<div class="dvgeoState">'+ICO.pin+' 위치 공유 중 · '+(geo.lastAt ? hmOf(new Date(geo.lastAt))+' 갱신' : '위치 받는 중')+'</div>'
+        : (shiftOn() ? '' : (stKey(t.status)==='run' ? '<div class="dvgeoState off">'+ICO.pin+' 운행 중 · 위치 공유가 켜지지 않았습니다. 「출근」을 누르면 자동으로 켜집니다.</div>' : '')))+
     '</article>';
   }
   /* 2026-12-11 10:03 지시: 기사님 폰 현황은 「내 배차」·「운행종료」 두 칸만.
@@ -5595,7 +5908,7 @@
           '<div class="bv">'+b[2]+'<span>건</span></div></div>';
       }).join('');
     if(alerts>0){
-      html += '<div class="dvalertline">🚨 사고·고장 <b>'+alerts+'건</b> · 사무실·관리자 관제에 표시됨</div>';
+      html += '<div class="dvalertline">'+ICO.warn+' 사고·고장 <b>'+alerts+'건</b> · 사무실·관리자 관제에 표시됨</div>';
     }
     return html;
   }
@@ -8384,13 +8697,28 @@
     if(WX.wind >= 30 && lv!=='warn'){ lv = 'warn'; i = {icon:i.icon, label:i.label+' · 강풍', lv:'warn'}; }
     return {icon:i.icon, label:i.label, lv:lv};
   }
-  function wxInnerHTML(){
+  /* 날씨 아이콘 — 기사님 헤더 배지는 OS 이모지(☀️ ⛅ ☁️ 🌧️) 대신 라인 SVG 로 (2026-12-11) */
+  function wxIcoSVG(code){
+    var c = Number(code);
+    var s = function(inner){ return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+inner+'</svg>'; };
+    var cloud = '<path d="M7.8 18.4h9.1a3.2 3.2 0 0 0 .2-6.4 4.8 4.8 0 0 0-9.1.6 2.9 2.9 0 0 0-.2 5.8Z"/>';
+    if(c===0) return s('<circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.2M12 19v2.2M2.8 12h2.2M19 12h2.2M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/>');
+    if(c===1||c===2) return s('<circle cx="8.6" cy="8" r="2.6"/><path d="M8.6 2.9v1.3M3.5 8h1.3M4.9 4.3l.9.9M12.3 4.3l-.9.9"/><path d="M9.2 19.6h8.6a3 3 0 0 0 .2-6 4.5 4.5 0 0 0-8.6.5 2.7 2.7 0 0 0-.2 5.5Z"/>');
+    if(c===3) return s(cloud);
+    if(c===45||c===48) return s('<path d="M4.4 8.4h11.4M4.4 12.2h15.2M4.4 16h11.4M8.6 19.8h6.8"/>');
+    if((c>=51&&c<=57)||c===61||c===63||c===65||c===66||c===67||(c>=80&&c<=82)) return s(cloud+'<path d="M8.8 20.2 8.2 22M12.4 20.2 11.8 22M16 20.2 15.4 22"/>');
+    if((c>=71&&c<=77)||c===85||c===86) return s(cloud+'<path d="M8.8 20.4v2M12.4 20.4v2M16 20.4v2M7.9 21.4h1.8M11.5 21.4h1.8M15.1 21.4h1.8"/>');
+    if(c>=95) return s(cloud+'<path d="M13.2 18.6 11.2 21.8h2.6l-1 1.8"/>');
+    return s('<path d="M12 4.6a2.2 2.2 0 0 1 2.2 2.2v6.6a4.2 4.2 0 1 1-4.4 0V6.8A2.2 2.2 0 0 1 12 4.6Z"/><path d="M12 9.4v6.2"/>');
+  }
+  function wxInnerHTML(svg){
+    var ic = function(code){ return svg ? wxIcoSVG(code) : wxCodeInfo(code).icon; };
     if(WX.temp==null){
-      if(WX.busy) return '<i>⛅</i> <span class="wxt">· 날씨 확인 중</span>';
-      return '<i>🌡️</i> <span class="wxt">· 날씨 확인 안 됨</span>';
+      if(WX.busy) return '<i>'+ic(2)+'</i> <span class="wxt">· 날씨 확인 중</span>';
+      return '<i>'+ic(-1)+'</i> <span class="wxt">· 날씨 확인 안 됨</span>';
     }
     var i = wxInfo();
-    return '<i>'+i.icon+'</i> <b>'+WX.temp+'°C</b> <span class="wxt">· '+i.label+'</span>';
+    return '<i>'+ic(WX.code)+'</i> <b>'+WX.temp+'°C</b> <span class="wxt">· '+i.label+'</span>';
   }
   function wxTitle(){
     var t = '실시간 날씨 · '+(WX.src||'오산')+' 기준';
@@ -8400,7 +8728,7 @@
   function wxApply(el){
     if(!el) return;
     var i = wxInfo();
-    el.innerHTML = wxInnerHTML();
+    el.innerHTML = wxInnerHTML(el.id==='wxDrv');   /* 기사님 배지만 라인 SVG 아이콘 */
     el.title = wxTitle();
     if(WX.temp!=null || WX.busy) el.classList.add('on');
     if(WX.temp!=null && i.lv==='warn') el.classList.add('warn'); else el.classList.remove('warn');
@@ -8416,7 +8744,7 @@
     if(WX.temp!=null || WX.busy) cls += ' on';
     if(WX.temp!=null && i.lv==='warn') cls += ' warn';
     if(WX.temp!=null && i.lv==='cool') cls += ' cool';
-    return '<button type="button" class="'+cls+'" id="wxDrv" data-act="wxrefresh" aria-label="실시간 날씨 · 누르면 내 위치로 새로고침" title="'+esc(wxTitle())+'">'+wxInnerHTML()+'</button>';
+    return '<button type="button" class="'+cls+'" id="wxDrv" data-act="wxrefresh" aria-label="실시간 날씨 · 누르면 내 위치로 새로고침" title="'+esc(wxTitle())+'">'+wxInnerHTML(true)+'</button>';
   }
   function wxSave(){
     try{ if(DISK) DISK.setItem(WX_KEY, JSON.stringify({lat:WX.lat, lon:WX.lon, src:WX.src, temp:WX.temp, code:WX.code, precip:WX.precip, wind:WX.wind, at:(WX.at?WX.at.toISOString():'')})); }catch(e){}
