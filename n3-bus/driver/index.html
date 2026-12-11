@@ -1193,6 +1193,54 @@
   .nvshok{width:100%;min-height:54px;border:0;border-radius:14px;background:linear-gradient(135deg,#3B82F6 0%,#2563EB 52%,#4F46E5 100%);color:#fff;font-size:1.0625rem;font-weight:800;letter-spacing:-.02em;box-shadow:0 12px 24px -16px rgba(37,99,235,1), inset 0 1px 0 rgba(255,255,255,.3)}
   .nvshok:active{transform:translateY(1px);filter:brightness(.96)}
 
+  /* ══════════ 📋 내 배차 상세 시트 (2026-12-11 지시) ══════════
+     「내 배차 N건」 칸을 누르면 네비게이션 선택 시트와 같은 모양으로 올라온다.
+     · 머리(제목·설명)와 아래 「닫기」는 목록 밖에 고정 — 목록만 따로 굴러간다
+       (배차가 여러 건이어도 닫기 단추가 화면 밖으로 밀려나지 않는다) */
+  #dvDetSheet .nvshpanel{overflow:hidden;gap:11px}
+  .dvsico{font-size:1.125rem;line-height:1;flex:0 0 auto}
+  .dvslist{display:flex;flex-direction:column;gap:10px;min-height:0;flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:1px 1px 3px}
+  .dvsitem{border:1px solid #E2E8F0;border-left:5px solid #94A3B8;border-radius:14px;background:#fff;padding:11px 12px 12px;box-shadow:0 8px 20px -18px rgba(15,23,42,.85)}
+  .dvsitem.s-run{border-left-color:#DC2626}
+  .dvsitem.s-wait{border-left-color:#D97706}
+  .dvsitem.s-pickup_go{border-left-color:#2563EB}
+  .dvsitem.s-rest{border-left-color:#0891B2}
+  .dvsitem.s-via{border-left-color:#7C3AED}
+  .dvsitem.s-done{border-left-color:#059669}
+  .dvsitem.s-finish{border-left-color:#0F766E}
+  .dvsitem.s-accident,.dvsitem.s-breakdown{border-left-color:#B91C1C}
+  .dvsihead{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;padding-bottom:9px;border-bottom:1px dashed #E2E8F0}
+  .dvsitime{display:inline-flex;align-items:baseline;gap:6px;flex:0 0 auto}
+  .dvsitime em{font-style:normal;font-size:.6875rem;font-weight:800;color:#312E9E;background:#EEF2FF;border:1px solid rgba(99,102,241,.20);border-radius:7px;padding:2px 7px;line-height:1.4}
+  .dvsitime b{font-size:1.25rem;font-weight:800;letter-spacing:-.04em;color:#0B1220;font-variant-numeric:tabular-nums}
+  .dvsibadges{margin-left:auto;display:inline-flex;align-items:center;flex-wrap:wrap;gap:5px;justify-content:flex-end}
+  .dvsib{display:inline-flex;align-items:center;font-size:.6875rem;font-weight:800;letter-spacing:-.02em;color:#475569;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:999px;padding:3px 8px;white-space:nowrap}
+  .dvsib.fix{color:#4338CA;background:#EEF2FF;border-color:rgba(99,102,241,.25)}
+  .dvsib.ac{color:#B91C1C;background:#FEF2F2;border-color:#FECACA}
+  .dvsrows{display:flex;flex-direction:column;gap:5px;margin-top:9px}
+  .dvsrow{display:flex;align-items:flex-start;gap:8px;font-size:.84375rem;line-height:1.45;font-weight:700;color:#0B1220}
+  .dvsrow > b{flex:0 0 56px;min-width:56px;font-size:.75rem;font-weight:800;color:#64748B;letter-spacing:-.02em;padding-top:1px}
+  .dvsrow > span{flex:1 1 auto;min-width:0;word-break:break-word}
+  .dvsrow .dvsicall{display:inline-flex;align-items:center;gap:4px;margin-left:4px;padding:4px 9px;border-radius:9px;background:#EFF6FF;border:1px solid #BFDBFE;color:#1D4ED8;font-size:.8125rem;font-weight:800;text-decoration:none;font-variant-numeric:tabular-nums}
+  .dvsrow .dvsicall .ico{width:14px;height:14px;flex:0 0 auto}
+  .dvspts{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+  .dvspt{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:7px 10px}
+  .dvspt > i{flex:0 0 auto;font-style:normal;min-width:38px;text-align:center;font-size:.6875rem;font-weight:800;border-radius:6px;padding:2px 5px;line-height:1.5;background:#E2E8F0;color:#334155}
+  .dvspt.start > i{background:#DBEAFE;color:#1D4ED8}
+  .dvspt.end > i{background:#FEE2E2;color:#B91C1C}
+  .dvspt.return > i{background:#EDE9FE;color:#6D28D9}
+  .dvspt > b{flex:1 1 auto;min-width:0;font-size:.875rem;font-weight:800;color:#0B1220;letter-spacing:-.02em;word-break:break-word}
+  .dvspt > em{flex:1 1 100%;display:flex;align-items:flex-start;gap:4px;font-style:normal;font-size:.75rem;font-weight:700;color:#64748B;line-height:1.4;word-break:break-word}
+  .dvspt > em .ico{width:12px;height:12px;flex:0 0 auto;margin-top:2px;color:#94A3B8}
+  .dvspt.none > b{color:#64748B;font-weight:700}
+  .dvsiret{display:flex;align-items:center;gap:6px;margin-top:10px;padding:7px 10px;border-radius:10px;background:linear-gradient(180deg,#F5F3FF 0%,#EDE9FE 100%);border:1px solid rgba(124,58,237,.22);font-size:.84375rem;font-weight:800;color:#5B21B6;letter-spacing:-.02em}
+  .dvsiret .ico{width:15px;height:15px;flex:0 0 auto;color:#7C3AED}
+  .dvsiret b{color:#4C1D95;font-weight:900;font-variant-numeric:tabular-nums}
+  .dvsempty{border:1px dashed #CBD5E1;border-radius:14px;background:#F8FAFC;padding:26px 16px;text-align:center;color:#64748B;font-size:.8125rem;font-weight:600;line-height:1.6}
+  .dvsempty b{display:block;color:#334155;font-size:.9375rem;font-weight:800;margin-bottom:4px}
+  .dvsclose{min-height:52px;background:#0F172A;color:#fff;box-shadow:0 10px 22px -16px rgba(2,6,23,.9)}
+  .dvsclose:active{background:#1E293B}
+
   /* ─────────── 역할 전용 화면 (다른 역할 전환 탭 숨김) ─────────── */
   html[data-role="office"] .switch,
   html[data-role="admin"] .switch,
@@ -1973,7 +2021,33 @@
     border:1px solid var(--ai-line);border-radius:14px;
     box-shadow:0 10px 24px -20px rgba(15,23,42,.75), inset 0 1px 0 #fff;
   }
-  html[data-view="driver"] .dvbox.total{border-top:3px solid #0B1220;background:linear-gradient(180deg,#EDF3FC 0%,#FFFFFF 64%)}
+  /* 「내 배차 N건」 — 2026-12-11 저녁 지시: 흰 바탕 → 선명한 딥 네이비 바탕, 칸 전체가 단추.
+     누르면 사무실에서 입력한 그 날 배차 상세가 전부 올라온다(아래 시트).
+     위 인디고 날짜 바·아래 파란 「네비선택」과 겹치지 않게 깊은 남색 + 시안 글로우만 얹었다. */
+  html[data-view="driver"] .dvbox.total{
+    border-top:3px solid #38BDF8;border-color:rgba(148,197,255,.22);
+    background:
+      radial-gradient(120% 150% at 8% -30%, rgba(56,189,248,.26) 0%, rgba(56,189,248,0) 58%),
+      linear-gradient(135deg,#1E293B 0%,#0F172A 100%);
+    color:#FFFFFF;
+    box-shadow:0 12px 26px -18px rgba(2,6,23,.95), inset 0 1px 0 rgba(255,255,255,.16);
+    font:inherit;width:100%;appearance:none;-webkit-appearance:none;cursor:pointer;text-align:left;
+  }
+  html[data-view="driver"] .dvbox.total .bl{color:#CBD8EE;letter-spacing:-.03em}
+  html[data-view="driver"] .dvbox.total .bv{color:#FFFFFF;letter-spacing:-.05em;text-shadow:0 1px 2px rgba(2,6,23,.55)}
+  html[data-view="driver"] .dvbox.total .bv span{color:#93C5FD}
+  html[data-view="driver"] .dvbox.total .dvcdot{font-style:normal;flex:0 0 auto;font-size:1.125rem;font-weight:800;line-height:1;color:#7DD3FC;transform:translateY(-1px)}
+  html[data-view="driver"] .dvbox.total:active{transform:translateY(1px);filter:brightness(1.14)}
+  html[data-view="driver"] .dvbox.total:focus-visible{outline:2px solid #38BDF8;outline-offset:2px}
+  /* 카드 안 「회차지 복귀 ○○:○○까지」 한 줄 */
+  html[data-view="driver"] .dvret{
+    display:flex;align-items:center;gap:6px;margin:5px 0 0;
+    font-size:.8125rem;font-weight:800;color:#5B21B6;letter-spacing:-.02em;
+    background:linear-gradient(180deg,#F5F3FF 0%,#EDE9FE 100%);border:1px solid rgba(124,58,237,.22);
+    border-radius:9px;padding:5px 9px;
+  }
+  html[data-view="driver"] .dvret .ico{width:14px;height:14px;flex:0 0 auto;color:#7C3AED}
+  html[data-view="driver"] .dvret b{color:#4C1D95;font-weight:900;font-variant-numeric:tabular-nums}
   html[data-view="driver"] .dvbox.finish{border-top:3px solid #047857;background:linear-gradient(180deg,#EAFBF2 0%,#FFFFFF 64%)}
   html[data-view="driver"] .dvbox .bl{color:#3B4A61;letter-spacing:-.025em}
   html[data-view="driver"] .dvbox .bv{color:var(--ai-ink);letter-spacing:-.045em}
@@ -2494,6 +2568,16 @@
   </div>
 </div>
 
+<!-- ══════════ 📋 내 배차 상세 — 상단 「내 배차 N건」 칸을 누르면 사무실에서 입력한 배차가 전부 올라온다 ══════════ -->
+<div class="nvsh dvdet" id="dvDetSheet" aria-hidden="true">
+  <div class="nvshbk" data-act="dvdetclose"></div>
+  <div class="nvshpanel" role="dialog" aria-modal="true" aria-labelledby="dvDetTitle">
+    <div class="nvshhead" id="dvDetHead"></div>
+    <div class="dvslist" id="dvDetList"></div>
+    <button type="button" class="nvshclose dvsclose" data-act="dvdetclose">닫기</button>
+  </div>
+</div>
+
 <!-- ══════════ ⛽ 주유일보 (기사님 폰) ══════════ -->
 <div class="fuelwrap" id="fuelWrap" hidden role="dialog" aria-modal="true" aria-labelledby="fuelTitle">
   <div class="fuelbar">
@@ -2897,6 +2981,7 @@
        driver:'박정근', customer:'○○초등학교 6학년', customerPhone:'010-7742-1190',
        pay:480000, memo:'단체 38명 · 정문 주차장에서 인솔자 만남', status:'run',
        stops:pts('오산역 광장',['세교동 주민센터 앞','기흥휴게소'],'에버랜드 정문 주차장',0).concat([{kind:'return', name:'오산역 광장', done:false}]),
+       retTime:'18:00',   /* 회차지 복귀 시각 — 사무실이 넣는 「몇 시까지 회차지로」 (시연 자료) */
        startedAt:at('16:30',-2), arrivedAt:null},
       {id:'b4', date:d, time:'18:10', busNo:'1234', busType:'45인승 우등',
        driver:'김성호', customer:'삼성전자 수원 통근', customerPhone:'010-2451-7788',
@@ -2948,6 +3033,7 @@
       lock:  s('<rect x="4.6" y="10.4" width="14.8" height="10.2" rx="2.8"/><path d="M8.2 10.4V7.9a3.8 3.8 0 0 1 7.6 0v2.5"/>'),
       copy:  s('<rect x="9" y="9" width="11.2" height="11.2" rx="2.6"/><path d="M15.6 6.4A2.4 2.4 0 0 0 13.2 4H6.4A2.4 2.4 0 0 0 4 6.4v6.8a2.4 2.4 0 0 0 2.4 2.4"/>'),
       chev:  s('<path d="M6.4 9.4 12 15 17.6 9.4"/>'),
+      clock: s('<circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3.2 1.9"/>'),
       check: s('<path d="M4.8 12.6 9.6 17.4 19.2 6.8"/>')
     };
   })();
@@ -3181,6 +3267,7 @@
       leader:String(t.leader||dec.leader||''),
       mgrTel:String(t.mgrTel||dec.mgr||''),
       pay:Number(t.pay)||0, memo:memo,
+      retTime:String(t.retTime||dec.ret||''),   /* 회차지 복귀 시각 — 예: 21:00 (없으면 빈 값) */
       status:st,
       fixed:!!dec.fixed || /^b\d+-\d+$/.test(String(t.id||'')),
       finishBack:dec.finBack || '',
@@ -3199,10 +3286,13 @@
         {kind:'return',name:'회차지',done:false}]   ← 왕복일 때만, 편도면 생략 */
   function decodeStops(raw){
     var arr = (raw instanceof Array) ? raw : [];
-    var cust = '', tel = '', mgr = '', leader = '', pts = [], geo = null, al = null, fx = false, fb = '', tm = null;
+    var cust = '', tel = '', mgr = '', leader = '', pts = [], geo = null, al = null, fx = false, fb = '', tm = null, rt = '';
     arr.forEach(function(x){
       if(!x) return;
       if(x.fixed) fx = true;
+      /* 회차지 복귀 시각 — 사무실이 넣은 「몇 시까지 회차지로 돌아온다」 (2026-12-11 지시)
+         시트 열을 늘리지 않고 stops_json 안 한 줄(kind:'ret')로만 오간다. */
+      if(x.kind==='ret'){ if(!rt && x.time) rt = normTime(x.time) || String(x.time); return; }
       /* 운행종료 직전 상태 — 메인키를 다시 눌러 되살릴 때 쓴다 */
       if(x.kind==='fin'){ if(x.back && (x.back==='none' || ST_LABEL[x.back])) fb = String(x.back); return; }
       if(x.kind==='info' || x.kind==='passenger'){
@@ -3251,7 +3341,7 @@
         for(var ei=pts.length-1;ei>=0;ei--){ if(pts[ei].kind!=='return'){ pts[ei].kind='end'; break; } }
       }
     }
-    return {points:pts, cust:cust, tel:tel, mgr:mgr, leader:leader, geo:geo, alert:al, fixed:fx, finBack:fb, times:tm};
+    return {points:pts, cust:cust, tel:tel, mgr:mgr, leader:leader, geo:geo, alert:al, fixed:fx, finBack:fb, times:tm, ret:rt};
   }
   function wireStops(t){
     var arr = [];
@@ -3277,6 +3367,8 @@
       if(v) tmAny = true;
     });
     if(tmAny) arr.push(tmOut);
+    /* 회차지 복귀 시각 — 있는 배차만 한 줄 */
+    if(String(t.retTime||'').trim()) arr.push({kind:'ret', time:String(t.retTime).trim()});
     if(t.alert && t.alert.type){
       var al = {kind:'alert', type:(t.alert.type==='accident'?'accident':'breakdown'), at:String(t.alert.at||'')};
       if(t.alert.back) al.back = String(t.alert.back);
@@ -5650,24 +5742,164 @@
     renderDriver();
     if(changed) toast('내비를 '+roJosa(n.nm)+' 바꿨습니다. 배차 카드의 내비 단추가 '+roJosa(n.nm)+' 열립니다.');
   }
+  /* ══════════ 📋 내 배차 상세 — 「내 배차 N건」 칸을 누르면 사무실이 입력한 그 날 배차가 전부 올라온다 ══════════
+     2026-12-11 지시: "내배차 1건 색상도 바꿔 그리고 누루면 사무실에서 입력한거 모두나오게 하고 아래 닫기버튼".
+     · 기사님 화면 원칙 — 매출·단가·금액은 절대 넣지 않는다.
+     · 사무실(/office/)이 넣은 숭서 그대로: 시간·구분(일반/고정)·차수·차량·노선·
+       출발/경유/도착/회차지와 상세 주소·손님·인원·인솔자 이름·연락처(전화 걸기)·
+       회차지 복귀 시각·배차비고. */
+  var dvDetOpen = false, dvDetHTML = '';
+  function dvDetList(){
+    return sorted(dayTrips(selectedDate)).filter(tripMine);
+  }
+  function dvDetPtsHTML(t, seq){
+    var pts = orderedPoints(t);
+    if(!pts.length) return '<div class="dvspts"><div class="dvspt none"><b>등록된 경로가 없습니다. 사무실에서 출발지·도착지를 넣어 주세요.</b></div></div>';
+    var viaN = 0;
+    return '<div class="dvspts">'+pts.map(function(o){
+      var p = o.p;
+      var nm = String(p.name||'').trim(), ad = String(p.addr||'').trim();
+      if(!nm && !ad) return '';
+      var tag = '경유';
+      if(p.kind==='start') tag = '출발';
+      else if(p.kind==='end') tag = '도착';
+      else if(p.kind==='return') tag = '회차';
+      else { viaN++; tag = '경유 '+viaN; }
+      if(p.kind==='via' && seq>0) tag = '경유 '+seq+'-'+viaN;
+      return '<div class="dvspt '+(p.kind||'via')+'"><i>'+esc(tag)+'</i><b>'+esc(nm||ad)+'</b>'+
+        (ad ? '<em>'+ICO.pin+esc(ad)+'</em>' : '')+'</div>';
+    }).join('')+'</div>';
+  }
+  function dvDetCardHTML(t, seq){
+    var fixed = isFixedTrip(t);
+    var veh = [String(t.busNo||'').trim(), String(t.busType||'').trim()].filter(Boolean).join(' · ');
+    var lead = String(t.leader||'').trim();
+    var tel  = telShow(t.customerPhone);
+    var rows = '';
+    function row(k, v, raw){
+      if(!v) return '';
+      return '<div class="dvsrow"><b>'+k+'</b><span>'+(raw ? v : esc(v))+'</span></div>';
+    }
+    rows += row('구분', (fixed ? '↻ 고정배차' : '일반배차')+' · '+seq+'차');
+    rows += row('차량', veh || '차량 미정');
+    rows += row('노선', routeText(t) || '경로 미정');
+    rows += row('손님', String(t.customer||'').trim());
+    if(String(t.pax||'').trim()) rows += row('인원', String(t.pax).trim()+'명');
+    if(lead || tel){
+      var call = tel
+        ? ' <a class="dvsicall" href="'+telHref(t.customerPhone)+'" aria-label="인솔자에게 전화 걸기">'+ICO.phone+esc(tel)+'</a>'
+        : '';
+      rows += '<div class="dvsrow"><b>인솔자</b><span>'+(lead?esc(lead):'')+call+((!lead && !tel)?'—':'')+'</span></div>';
+    }
+    rows += row('배차비고', String(t.memo||'').trim());
+    var a = alertInfo(t);
+    return '<article class="dvsitem s-'+stKey(t.status)+'">'+
+      '<div class="dvsihead">'+
+        '<span class="dvsitime"><em>탑승지출발</em><b>'+esc(t.time||'--:--')+'</b></span>'+
+        '<span class="dvsibadges">'+
+          (fixed?'<span class="dvsib fix">↻ 고정배차</span>':'<span class="dvsib">일반배차</span>')+
+          (a?'<span class="dvsib ac">🚨 '+esc(a.label)+'</span>':'')+
+          dvPill(t.status)+
+        '</span>'+
+      '</div>'+
+      '<div class="dvsrows">'+rows+'</div>'+
+      dvDetPtsHTML(t, seq)+
+      (t.retTime ? '<div class="dvsiret">'+ICO.clock+'<span>회차지 복귀 <b>'+esc(t.retTime)+'</b>까지</span></div>' : '')+
+    '</article>';
+  }
+  function renderDvDet(list){
+    var head = document.getElementById('dvDetHead');
+    var host = document.getElementById('dvDetList');
+    if(!host) return;
+    var arr = (list instanceof Array) ? list : dvDetList();
+    if(head){
+      head.innerHTML = '<span class="dvsico" aria-hidden="true">📋</span><b id="dvDetTitle">배차 상세 내역</b>'+
+        '<span>'+esc(fmtDate(selectedDate))+' · '+esc(meLabel())+' · 내 배차 '+arr.length+'건 · 사무실에서 입력한 내용 그대로</span>';
+    }
+    var html = arr.length
+      ? arr.map(function(t,i){ return dvDetCardHTML(t, i+1); }).join('')
+      : '<div class="dvsempty"><b>'+(selectedDate===todayISO() ? '오늘 등록된 배차가 없습니다' : esc(fmtDate(selectedDate))+'에 등록된 배차가 없습니다')+'</b>사무실에서 배차를 등록하면 여기에 바로 나옵니다.</div>';
+    if(html === dvDetHTML) return;
+    dvDetHTML = html;
+    var keep = host.scrollTop;
+    host.innerHTML = html;
+    host.scrollTop = keep;
+  }
+  function syncDvDet(){
+    var el = document.getElementById('dvDetSheet');
+    if(!el) return;
+    el.classList.toggle('open', !!dvDetOpen);
+    el.setAttribute('aria-hidden', dvDetOpen ? 'false' : 'true');
+  }
+  function openDvDet(){
+    dvDetOpen = true;
+    dvDetHTML = '';
+    renderDvDet();
+    syncDvDet();
+  }
+  function closeDvDet(){
+    dvDetOpen = false;
+    syncDvDet();
+  }
+
   /* 고른 내비로 목적지 하나를 넘긴다 */
+  /* ══════════ 🧭 고른 내비로 목적지 넘기기 — 2026-12-11 저녁 지시로 전면 수정 ══════════
+     사용자 지적: "우측버튼 누르면 왜 자동으로 네비게이션이 안 되지 · 복사로만 나와".
+     이유 — ① 아틀란은 복사만 하고 앱을 아예 안 열었고,
+              ② 티맵은 setTimeout(250ms) 안에서 열어 크롬이 '사용자 제스처'가 끝났다고 보고 막았으며,
+              ③ 카카오·네이버는 웹 지도 주소만 열어 폰에서는 웹페이지가 떴다.
+     고침 — 누른 그 순간(클릭 처리 안에서) 안드로이드 intent:// 를 동기로 열어 앱을 띄운다.
+            앱이 없으면 browser_fallback_url 로 웹 지도가 열려 오류 화면이 나오지 않는다.
+            복사는 그대로 함께 해 둔다(아틀란은 앱에 검색어를 넘길 길이 없어 복사+앱 열기). */
+  function navIsAndroid(){ return /Android/i.test(navigator.userAgent||''); }
+  function navIsIOS(){ return /(iPhone|iPad|iPod)/i.test(navigator.userAgent||''); }
+  function navLoad(url){
+    try{ window.location.href = url; }catch(e){}
+  }
+  /* Android 크롬 — intent://<데이터>#Intent;scheme=…;package=…;S.browser_fallback_url=<웹지도>;end */
+  function navIntent(data, scheme, pkg, webUrl){
+    var u = 'intent://' + data + '#Intent;';
+    if(scheme) u += 'scheme=' + scheme + ';';
+    if(pkg) u += 'package=' + pkg + ';';
+    if(webUrl) u += 'S.browser_fallback_url=' + encodeURIComponent(webUrl) + ';';
+    u += 'end';
+    navLoad(u);
+  }
+  /* 아틀란 — 검색어를 넘길 규격이 없어 목적지를 복사해 두고 앱만 바로 연다(붙여넣기) */
+  function navOpenAtlan(){
+    if(!navIsAndroid()) return;
+    navIntent('', '', 'kr.mappers.AtlanSmart', location.href.split('#')[0]);
+  }
   function navLaunch(q, label){
     q = String(q||'').trim();
     if(!q){ toast('목적지가 없어 내비를 열 수 없습니다. 사무실에 도착지를 넣어 달라고 해 주세요.'); return; }
     var n = navCur();
+    var android = navIsAndroid(), ios = navIsIOS();
+    var webKakao = 'https://map.kakao.com/link/search/' + encodeURIComponent(q);
+    var webNaver = 'https://map.naver.com/p/search/' + encodeURIComponent(q);
     if(n.k==='atlan'){
-      copyText(q, (label ? '‘'+label+'’ ' : '')+'경로를 복사했습니다. 아틀란 검색창에 붙여넣으세요.');
+      copyText(q, (label ? '‘'+label+'’ ' : '')+'경로를 복사했습니다. 아틀란을 여니 검색창에 붙여넣으세요.');
+      navOpenAtlan();
       return;
     }
     if(n.k==='tmap'){
       copyText(q, '티맵을 엽니다. 앱이 안 열리면 목적지가 복사되어 있으니 검색창에 붙여넣으세요.');
-      setTimeout(function(){ try{ window.location.href = 'tmap://search?name=' + encodeURIComponent(q); }catch(e){} }, 250);
+      if(android){ navIntent('search?name='+encodeURIComponent(q), 'tmap', 'com.skt.tmap.ku', webKakao); return; }
+      navLoad('tmap://search?name=' + encodeURIComponent(q));
       return;
     }
-    var url = (n.k==='kakao')
-      ? 'https://map.kakao.com/link/search/' + encodeURIComponent(q)
-      : 'https://map.naver.com/v5/search/' + encodeURIComponent(q);
-    /* 새 창으로 열어 앱 화면은 그대로 둡니다(주소창 이동 대신 새 탭 — 지도 앱이 깔려 있으면 앱이 뜨고, 다시 돌아오면 배차 화면이 그대로 있습니다) */
+    if(n.k==='kakao'){
+      if(android){ navIntent('search?q='+encodeURIComponent(q), 'kakaomap', 'net.daum.android.map', webKakao); return; }
+      if(ios){ navLoad('kakaomap://search?q=' + encodeURIComponent(q)); return; }
+      return navLaunchWeb(webKakao);
+    }
+    if(android){ navIntent('search?query='+encodeURIComponent(q), 'nmap', 'com.nhn.android.nmap', webNaver); return; }
+    if(ios){ navLoad('nmap://search?query=' + encodeURIComponent(q) + '&appname=n3bus'); return; }
+    navLaunchWeb(webNaver);
+  }
+  /* PC·맥 — 앱이 없으니 새 창으로 웹 지도(앱 화면은 그대로 둠) */
+  function navLaunchWeb(url){
+    if(!url) return;
     var a = document.createElement('a');
     a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
     a.style.position = 'fixed'; a.style.top = '-1000px';
@@ -5675,16 +5907,17 @@
     var opened = false;
     try{ a.click(); opened = true; }catch(e){ opened = false; }
     document.body.removeChild(a);
-    if(!opened){ try{ window.location.href = url; }catch(e){} }
+    if(!opened) navLoad(url);
   }
-  /* 배차 카드의 내비 단추 — 아틀란이면 경로 전체를 복사, 나머지는 다음 목적지를 바로 연다 */
+  /* 배차 카드의 내비 단추 — 아틀란은 경로 전체를 복사하고 앱을 열고, 나머지는 다음 목적지를 바로 연다 */
   function navGoCard(id){
     var t = byId(id);
     if(!t) return;
     if(navCur().k==='atlan'){
       var tx = routeClipText(t);
       if(!tx){ toast('경로가 없어 복사할 내용이 없습니다. 사무실에 경로를 넣어 달라고 해 주세요.'); return; }
-      copyText(tx, '경로를 복사했습니다. 아틀란 검색창에 붙여넣으세요.');
+      copyText(tx, '경로를 복사했습니다. 아틀란을 여니 검색창에 붙여넣으세요.');
+      navOpenAtlan();
       return;
     }
     var st = navTarget(t);
@@ -5809,6 +6042,8 @@
         '<span class="dvtopright">'+(isFixedTrip(t)?'<span class="dvfixed">↻ 고정배차</span>':'')+'<span class="dvseq">'+(seq>0?seq+'차 운행':'')+'</span>'+
           dvPill(t.status)+'</span></div>'+
       '<h3 class="dvroute">'+esc(routeText(t)||'경로 미정')+'</h3>'+
+      /* 2026-12-11 지시: 사무실이 넣은 「몇 시까지 회차지 복귀」도 카드에 그대로 */
+      (t.retTime ? '<div class="dvret">'+ICO.clock+'<span>회차지 복귀 <b>'+esc(t.retTime)+'</b>까지</span></div>' : '')+
       /* 2026-12-11 지시: 운행 단계 네 단추(탑승지 출발·탑승중·운행중·운행종료)를 배차 현황(시간·노선)
          바로 아래로 올렸다 — 예전에는 인솔자 전화·출발/도착 지점 아래라 화면을 내려 눌러야 했다. */
       /* 2026-12-11 저녁 지시: 기사님이 누르던 4단계 단추(탑승지 출발·탑승중·운행중·운행종료)는 기사 앱에서 없앴다.
@@ -5835,8 +6070,11 @@
        고른 이름이 그대로 보이고, 배차 카드의 내비 단추가 그 내비로 바로 열린다 */
   function dvSummaryHTML(total, alerts){
     var n = navCur();
-    var html = '<div class="dvbox total" title="오늘 내 배차 전체">'+
-        '<span class="bl">내 배차</span><span class="bv">'+total+'<span>건</span></span></div>'+
+    /* 「내 배차 N건」 — 2026-12-11 저녁 지시: 칸 전체가 단추. 누르면 사무실 입력 그대로의 상세 시트 */
+    var html = '<button type="button" class="dvbox total" data-act="dvdetopen" aria-haspopup="dialog" aria-controls="dvDetSheet"'+
+        ' title="'+esc('내 배차 '+total+'건 — 누르면 사무실에서 입력한 배차 상세 내역이 전부 열립니다')+'" aria-label="'+esc('내 배차 '+total+'건 상세 내역 열기')+'">'+
+        '<span class="bl">내 배차</span><span class="bv">'+total+'<span>건</span></span>'+
+        '<i class="dvcdot" aria-hidden="true">›</i></button>'+
       '<button type="button" class="dvbox navpick" data-nav="'+n.k+'" data-act="navopen" aria-haspopup="dialog" aria-controls="navSheet"'+
         ' title="'+esc('네비선택 — 지금 '+n.nm+'. 누르면 다른 내비로 바꿉니다')+'" aria-label="'+esc('네비선택 — 지금 '+n.nm)+'">'+
         '<span class="bl">네비선택'+ICO.chev+'</span></button>';
@@ -5925,6 +6163,8 @@
       ? list.map(function(t,i){ return driverCard(t, i+1); }).join('')
       : '<div class="dvempty"><b>'+esc(fmtDate(selectedDate))+'에 '+esc(meLabel())+' 배차가 없습니다</b>'+
         '사무실에서 배차를 등록하면 여기에 바로 나타납니다.</div>';
+    /* 상세 시트가 열려 있으면 내용도 같이 새로 — 바뀐 게 없으면 스크롤을 그대로 둔다 */
+    if(dvDetOpen) renderDvDet(list);
   }
   /* ══════════ 📅 월간 일정·예약 현황 ══════════
      날짜 바 가운데(12월 7일 (월))를 누르면 그 달 전체를 7열 달력으로 본다.
@@ -8781,8 +9021,13 @@
   }
   function copyForTmap(q){
     copyText(q, '티맵을 엽니다. 앱이 안 열리면 목적지가 복사되어 있으니 검색창에 붙여넣으세요.');
-    var url = 'tmap://search?name=' + encodeURIComponent(q);
-    setTimeout(function(){ try{ window.location.href = url; }catch(e){} }, 250);
+    /* 2026-12-11 지시: setTimeout 없이 누른 순간에 바로 — 크롬이 제스처 만료로 막지 않는다 */
+    if(navIsAndroid()){
+      navIntent('search?name='+encodeURIComponent(q), 'tmap', 'com.skt.tmap.ku',
+        'https://map.kakao.com/link/search/' + encodeURIComponent(q));
+      return;
+    }
+    navLoad('tmap://search?name=' + encodeURIComponent(q));
   }
   /* 경로 복사용 글 — 상단 시각·차량·기사 + 출발 → 경유 → 도착 → 회차 순서 */
   function routeClipText(t){
@@ -8875,6 +9120,9 @@
           '<div class="rpt"><span class="tag e">도착지</span><input type="text" class="rt-name" name="dest" value="'+esc(dest)+'" placeholder="예: 에버랜드 정문 주차장" autocomplete="off"></div>'+
           '<div class="rpt addr"><span class="tag a">도착주소</span><input type="text" class="rt-name" name="destAddr" value="'+esc(destAddr)+'" placeholder="도착지 주소 (선택) 예: 경기 용인시 처인구 포곡읍 에버랜드로 199" autocomplete="off"></div>'+
           '<div class="rpt"><span class="tag r">회차지</span><input type="text" class="rt-name'+(sameOn?' auto':'')+'" name="ret" value="'+esc(ret)+'" placeholder="회차지 (편도면 비워 두세요)" autocomplete="off"'+(sameOn?' readonly':'')+'><label class="samechk" title="출발지와 같은 곳으로 채우고 계속 따라갑니다"><input type="checkbox" class="retsame"'+(sameOn?' checked':'')+'><span class="box" aria-hidden="true">✓</span><span class="txt">출발지와 같음</span></label></div>'+
+          /* 회차지 복귀 시각 — 2026-12-11 지시: 「몇시까지 회차지복귀」. 선택 입력.
+             기사님 폰 배차 카드·「내 배차」 상세에 「회차지 복귀: ○○:○○까지」로 나간다. */
+          '<div class="rpt"><span class="tag r">복귀</span><input type="text" class="rt-name" name="retTime" value="'+esc(t.retTime||'')+'" placeholder="회차지 복귀 시각 (선택) 예: 21:00" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="회차지 복귀 시각"></div>'+
         '</div>'+
       '</div>'+
       '<div class="fgrid three">'+
@@ -8948,6 +9196,9 @@
     var ret = String(get('ret')||'').trim();
     var originAddr = String(get('originAddr')||'').trim();
     var destAddr = String(get('destAddr')||'').trim();
+    /* 회차지 복귀 시각 — 잘못 칠 적은 retRaw 로 남겨 submit 에서 걸러 낸다 */
+    var retRaw = String(get('retTime')||'').trim();
+    var retTime = retRaw ? normTime(retRaw) : '';
     var sameEl = f.querySelector('.retsame');
     if(sameEl && sameEl.checked) ret = origin;
     var prevRetDone = false;
@@ -8975,9 +9226,11 @@
     });
     if(dest) stops.push({kind:'end', name:dest, done:false, addr:destAddr});
     if(ret) stops.push({kind:'return', name:ret, done:prevRetDone, at:prevAtOf('return', ret)});
+    if(retTime) stops.push({kind:'ret', time:retTime});   /* 회차지 복귀 시각 — 시트 열 늘리지 않고 stops_json 으로 */
     return {
       date: get('date'), time: normTime(get('time')), status: stSel ? stKey(stSel.value) : '',
       route: (origin && dest) ? (origin+' → '+dest+(ret?' → '+ret:'')) : '', origin: origin, dest: dest, ret: ret,
+      retTime: retTime, retRaw: retRaw,
       busNo: get('busNo').trim(), busType: get('busType').trim(), driver: get('driver').trim(),
       customer: get('customer').trim(), customerPhone: get('leaderTel').trim(),
       mgrTel: get('mgrTel').trim(),
@@ -9082,6 +9335,13 @@
       if(first && first.focus) first.focus();
       return;
     }
+    /* 회차지 복귀 시각 — 칮았는데 모양이 틀리면 고정배차도 등록하지 않는다 */
+    if(data.retRaw && !data.retTime){
+      var rtEl2 = form.querySelector('[name="retTime"]');
+      if(rtEl2){ rtEl2.classList.add('bad'); try{ rtEl2.focus(); }catch(e){} }
+      toast('회차지 복귀 시각을 24시간으로 넣어 주세요. 예: 21:00');
+      return;
+    }
     var endEl = form.querySelector('[name="fixEnd"]');
     var maxEnd = fixMaxEnd(data.date);
     if(endEl && String(endEl.value||'') > maxEnd){   /* 최장 3개월 — 넘으면 자동 제한 */
@@ -9125,7 +9385,7 @@
       if(fixDupExists(dt, data)){ skipped++; paint(made.length+'/'+plan.days.length+'건 저장 중… '+(skipped?'(이미 있음 '+skipped+')':'')); step(); return; }
     var t = {id:'b'+Date.now()+'-'+idx, date:dt, time:data.time, route:data.route, busNo:data.busNo, busType:data.busType,
         driver:data.driver, customer:data.customer, customerPhone:data.customerPhone, leader:data.leader, mgrTel:data.mgrTel,
-        pay:data.pay, memo:data.memo, stops:data.stops, status:'none', startedAt:null, arrivedAt:null,
+        pay:data.pay, memo:data.memo, stops:data.stops, retTime:data.retTime, status:'none', startedAt:null, arrivedAt:null,
         fixed:true};   /* ↻ 고정배차 — 기사 APP 단추는 탑승지 출발·운행종료 둘만 */
       trips.push(t);
       paint((made.length+1)+'/'+plan.days.length+'건 저장 중… '+fixDayLabel(dt));
@@ -9172,6 +9432,13 @@
       if(first && first.focus) first.focus();
       return;
     }
+    /* 회차지 복귀 시각 — 비워도 되지만, 칮았으면 24시간 모양이어야 한다 */
+    if(data.retRaw && !data.retTime){
+      var rtEl = f.querySelector('[name="retTime"]');
+      if(rtEl){ rtEl.classList.add('bad'); try{ rtEl.focus(); }catch(e){} }
+      toast('회차지 복귀 시각을 24시간으로 넣어 주세요. 예: 21:00');
+      return;
+    }
     var editId = f.dataset.edit;
     var newId;
     if(editId){
@@ -9181,6 +9448,7 @@
       t.driver=data.driver; t.customer=data.customer; t.customerPhone=data.customerPhone;
       t.leader=data.leader;
       t.mgrTel=data.mgrTel;
+      t.retTime=data.retTime;
       t.pay=data.pay; t.memo=data.memo; t.stops=data.stops;
       /* 폼에 상태 칸이 없으므로(data.status === '') 기존 상태는 건드리지 않는다. */
       if(data.status && data.status!==t.status) applyStatusFields(t, data.status);
@@ -9190,7 +9458,7 @@
       newId = 'b'+Date.now();
       trips.push({id:newId, date:data.date, time:data.time, route:data.route, busNo:data.busNo, busType:data.busType,
         driver:data.driver, customer:data.customer, customerPhone:data.customerPhone, leader:data.leader, mgrTel:data.mgrTel,
-        pay:data.pay, memo:data.memo, stops:data.stops,
+        pay:data.pay, memo:data.memo, stops:data.stops, retTime:data.retTime,
         /* 새 배차는 미선택('none') — 기사님이 기사 APP에서 단계를 누르기 전까지
            관제 현황 어디에도 "탑승중" 같은 상태를 띄우지 않는다. */
         status:'none', startedAt:null, arrivedAt:null});
@@ -9885,6 +10153,9 @@
     if(act==='navclose'){ closeNavSheet(); return; }
     if(act==='navok'){ navApply(); return; }
     if(act==='navset'){ navChoose(el.dataset.nav); return; }
+    /* 📋 내 배차 상세 — 「내 배차 N건」 칸 · 아래 닫기 */
+    if(act==='dvdetopen'){ openDvDet(); return; }
+    if(act==='dvdetclose'){ closeDvDet(); return; }
     if(act==='navgo'){ navGoCard(el.dataset.id); return; }
     if(act==='navpt'){ navGoPoint(el.dataset.id, Number(el.dataset.idx)); return; }
     /* 🚨 사고·고장 — KPI 카드를 누르면 차량번호·기사님·위치 상세 */
@@ -10279,6 +10550,7 @@
       else if(monthOpen) closeMonth(false);
       else if(fuelOpen) closeFuel(false);
       else if(fleetOpen) closeFleet(false);
+      else if(dvDetOpen) closeDvDet();
       else closeSheet();
     }
   });
