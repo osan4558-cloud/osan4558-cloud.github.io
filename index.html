@@ -241,7 +241,7 @@
   .stat-num{font-size:clamp(1.7rem,3.2vw,2.35rem);font-weight:900;letter-spacing:-.04em;
     background:linear-gradient(120deg,#9A3412,#EA580C);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.15}
   .stat-num.bn3,.stat-num.long{display:flex;align-items:flex-end;justify-content:center;font-size:clamp(1.05rem,2vw,1.4rem);letter-spacing:-.02em;white-space:nowrap;min-height:calc(clamp(1.7rem,3.2vw,2.35rem) * 1.15)}
-  .stat-num.tm{display:flex;align-items:flex-end;justify-content:center;gap:6px;font-size:clamp(.95rem,1.5vw,1.15rem);letter-spacing:-.02em;white-space:nowrap;min-height:calc(clamp(1.7rem,3.2vw,2.35rem) * 1.15)}
+  .stat-num.tm{display:flex;align-items:flex-end;justify-content:center;gap:6px;font-size:clamp(.78rem,1.3vw,1.15rem);letter-spacing:-.045em;white-space:nowrap;min-height:calc(clamp(1.7rem,3.2vw,2.35rem) * 1.15)}
   .stat-num.tm img{height:1.35em;width:auto;border-radius:4px;border:1px solid #EADBCB;background:#fff}
   .stat-label{margin-top:6px;font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.01em}
 
@@ -452,14 +452,15 @@
     border:1px solid var(--line-l);border-radius:var(--radius);transition:border-color .25s,box-shadow .25s,transform .25s}
   .ip-card:hover{border-color:rgba(234,88,12,.32);box-shadow:0 18px 38px rgba(120,80,50,.12);transform:translateY(-2px)}
   .ip-frame{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:10px;padding:14px 14px 10px;border-radius:14px;background:#FFFDFA;border:1px solid #EFDCC8;
+    gap:10px;padding:14px 14px 12px;border-radius:14px;background:#FFFDFA;border:1px solid #EFDCC8;
     box-shadow:inset 0 0 0 6px #fff,0 10px 22px rgba(120,80,50,.10)}
   .ip-frame .shot{display:flex;align-items:center;justify-content:center;height:clamp(220px,26vw,320px);width:100%}
   .ip-frame .shot img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;
     border:1px solid #F0E2D3;border-radius:4px;background:#fff;box-shadow:0 6px 16px rgba(120,80,50,.10)}
   .ip-frame .shot.mark img{border:1px solid #EEE1D3;box-shadow:0 6px 16px rgba(120,80,50,.08)}
-  .ip-plate{font-size:11.5px;font-weight:700;letter-spacing:.01em;color:#6B6B6B;text-align:center;line-height:1.5}
-  .ip-view{position:absolute;right:22px;top:22px;display:inline-flex;align-items:center;gap:5px;
+  .ip-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;flex-wrap:wrap}
+  .ip-plate{font-size:11.5px;font-weight:700;letter-spacing:.01em;color:#6B6B6B;text-align:left;line-height:1.5}
+  .ip-view{display:inline-flex;align-items:center;gap:5px;flex:none;
     padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.92);border:1px solid rgba(234,88,12,.26);
     font-size:10.5px;font-weight:800;color:var(--gold);letter-spacing:.02em}
   .ip-view svg{width:11px;height:11px}
@@ -620,6 +621,15 @@
   .reveal.in{opacity:1;transform:none}
 
   /* ---------- responsive ---------- */
+  @media (max-width:1000px){
+    .stat-num.tm{gap:4px;font-size:.75rem}
+    .stat-num.tm img{height:1.02em}
+  }
+  @media (max-width:1100px){
+    .stat-num.tm{letter-spacing:-.03em;gap:5px}
+    .stat-num.tm img{height:1.12em}
+    .stat-num.long{font-size:1.05rem}
+  }
   @media (max-width:1040px){
     .hero-grid{grid-template-columns:1fr;gap:8px}
     .hero-visual{min-height:0;margin-top:26px;order:2;display:flex;flex-direction:column;align-items:center;gap:14px}
@@ -663,6 +673,9 @@
     .stat-num{font-size:1.45rem}
     .stat-num.bn3,.stat-num.long{min-height:0;align-items:baseline;font-size:1.3rem}
     .ip-frame .shot{height:clamp(220px,58vw,300px)}
+    .ip-plate{font-size:10.5px}
+    .ip-view{font-size:9.5px;padding:4px 7px;gap:4px}
+    .ip-view svg{width:10px;height:10px}
     .stat-label{margin-top:0;text-align:right}
     .pain-grid{grid-template-columns:1fr}
     .flow{grid-template-columns:1fr;gap:16px}
@@ -1309,8 +1322,7 @@
         <article class="ip-card reveal">
           <a class="ip-frame" href="assets/patent-certificate.jpg" target="_blank" rel="noopener" aria-label="특허증 제10-2614372호 원본 크게 보기 (새 창)">
             <span class="shot"><img src="assets/patent-certificate.jpg" alt="특허증 제10-2614372호 — 전자상거래 플랫폼의 N3 연동 시스템 및 방법 (특허권자 이재명)" width="763" height="1080" loading="lazy"></span>
-            <span class="ip-plate">특허증 제10-2614372호 · 2023. 12. 12. 등록</span>
-            <span class="ip-view" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-8 8"/><path d="M10 5H5a1 1 0 00-1 1v13a1 1 0 001 1h13a1 1 0 001-1v-5"/></svg>크게 보기</span>
+            <span class="ip-foot"><span class="ip-plate">특허증 제10-2614372호 · 2023. 12. 12. 등록</span><span class="ip-view" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-8 8"/><path d="M10 5H5a1 1 0 00-1 1v13a1 1 0 001 1h13a1 1 0 001-1v-5"/></svg>크게 보기</span></span>
           </a>
           <div class="ip-body">
             <span class="ip-tag">특허 등록</span>
@@ -1322,8 +1334,7 @@
         <article class="ip-card reveal">
           <a class="ip-frame" href="assets/trademark-sample.jpg" target="_blank" rel="noopener" aria-label="N3 상표출원 견본 크게 보기 (새 창)">
             <span class="shot mark"><img src="assets/trademark-sample.jpg" alt="N3 상표출원 제40-2026-0263428호 견본 — N(Number)3 문자상표" width="1200" height="1200" loading="lazy"></span>
-            <span class="ip-plate">N3 상표출원 제40-2026-0263428호 견본</span>
-            <span class="ip-view" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-8 8"/><path d="M10 5H5a1 1 0 00-1 1v13a1 1 0 001 1h13a1 1 0 001-1v-5"/></svg>크게 보기</span>
+            <span class="ip-foot"><span class="ip-plate">N3 상표출원 제40-2026-0263428호 견본</span><span class="ip-view" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-8 8"/><path d="M10 5H5a1 1 0 00-1 1v13a1 1 0 001 1h13a1 1 0 001-1v-5"/></svg>크게 보기</span></span>
           </a>
           <div class="ip-body">
             <span class="ip-tag tm">상표 출원</span>
