@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>이재명 · AI 활용 유통·물류 logic 개발자</title>
-<meta name="description" content="특허기술과 현장 실전 노하우, 이재명. 쇼핑몰·스마트스토어 물류비 15분 무료 Loss 진단, AI 업무 세팅, 실무 미니 자동화, 공공·기업 유통·물류 자문. N(Number)3 플랫폼 특허 제10-2614372호·상표출원 제40-2026-0263428호.">
+<meta name="description" content="특허기술과 현장 실전 노하우, 이재명. 쇼핑몰·스마트스토어 물류비 15분 무료 Loss 진단, AI 업무 세팅, 실무 미니 자동화, 공공·기업 유통·물류 자문. N(Number)3 플랫폼 특허 제10-2614372호·상표출원 제40-2026-0263428호. 전자책 『스마트팜 물류 3.0』(ISBN 9791144454811) 예스24·교보문고 판매 중.">
 <meta name="author" content="이재명">
 <meta property="og:type" content="profile">
 <meta property="og:title" content="이재명 · AI 활용 유통·물류 logic 개발자">
-<meta property="og:description" content="특허기술과 현장 실전 노하우. 물류·유통 Loss 진단 및 AI 업무 세팅, 실무 미니 자동화, 유통·물류 자문.">
+<meta property="og:description" content="특허기술과 현장 실전 노하우. 물류·유통 Loss 진단 및 AI 업무 세팅, 실무 미니 자동화, 유통·물류 자문. N(Number)3 원리 도식과 실제 운행 중인 배차·관제 웹앱, 전자책 판매 소식.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <link rel="canonical" href="https://www.n3solution.co.kr/">
 <link rel="alternate" type="text/markdown" href="https://www.n3solution.co.kr/llms.txt" title="llms.txt — AI 검색용 사이트 요약">
@@ -718,6 +718,87 @@
     *,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important}
     .reveal{opacity:1;transform:none}
   }
+
+  /* ---------- N(Number)3 principle ---------- */
+  .n3-card{margin-top:4px;padding:34px 34px 30px;border:1px solid var(--line-l);border-radius:var(--radius);background:#fff;box-shadow:0 20px 44px rgba(120,80,50,.08)}
+  .n3-svg{display:block;width:100%;height:auto}
+  .n3-svg text{font-family:"Pretendard","Noto Sans KR",-apple-system,sans-serif}
+  .n3-tall{display:none}
+  .n3-note{margin-top:18px;font-size:12px;line-height:1.75;color:#6B6B6B}
+  .n3-formula{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;margin-top:22px}
+  .n3-fc{padding:24px 24px 22px;border:1px solid var(--line-l);border-radius:16px;background:linear-gradient(160deg,#FFFBF7,#fff)}
+  .n3-fc h3{font-size:16px;font-weight:800;letter-spacing:-.02em;color:var(--ink-strong)}
+  .n3-fc p{margin-top:10px;font-size:13.5px;line-height:1.8;color:#444444}
+  .n3-eq{margin-top:14px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:26px;font-weight:800;letter-spacing:-.02em;
+    background:linear-gradient(120deg,#9A3412,#EA580C);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .n3-eq span{font-size:12.5px;font-weight:700;color:#7A7A7A;background:none;-webkit-text-fill-color:#7A7A7A}
+  .n3-ex{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--paper-2);border:1px solid var(--line-l);
+    font-size:12.5px;line-height:1.7;color:#444444}
+  .n3-ex b{color:var(--ink-strong)}
+  .n3-path{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+  .n3-p{padding:20px 20px 18px;border:1px solid var(--line-l);border-radius:14px;background:#fff}
+  .n3-p .no{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;font-weight:700;letter-spacing:.14em;color:var(--gold)}
+  .n3-p b{display:block;margin-top:8px;font-size:14.5px;font-weight:800;color:var(--ink-strong);letter-spacing:-.02em;line-height:1.45}
+  .n3-p span{display:block;margin-top:6px;font-size:12.5px;line-height:1.7;color:#555555}
+  .n3-cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:24px}
+  .n3-cta .note{font-size:12px;font-weight:700;color:var(--muted)}
+
+  /* ---------- strength strip ---------- */
+  .strength{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}
+  .strength article{padding:22px 22px 20px;border:1px solid var(--line-l);border-radius:16px;background:#fff}
+  .strength .s-k{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;font-weight:900;letter-spacing:.07em;color:var(--gold);text-transform:uppercase}
+  .strength h4{margin-top:9px;font-size:14.5px;font-weight:800;line-height:1.45;color:var(--ink-strong);letter-spacing:-.02em}
+  .strength p{margin-top:8px;font-size:12.5px;line-height:1.75;color:#4A4A4A}
+
+  /* ---------- books: on sale ---------- */
+  .book.is-live{border-color:rgba(234,88,12,.42);background:linear-gradient(135deg,#FFF8F2,#fff);box-shadow:0 12px 26px rgba(120,80,50,.10)}
+  .book-badge{display:inline-flex;align-items:center;gap:5px;margin-bottom:6px;padding:3px 9px;border-radius:999px;
+    font-size:10.5px;font-weight:900;letter-spacing:.01em;line-height:1.45;color:#7C2D12;background:#FFE8D6;border:1px solid rgba(194,65,12,.26)}
+  .book-badge.pending{color:#5F5F5F;background:#F7F3EF;border-color:#E6DDD4}
+  .book-meta .book-badge{display:inline-flex;align-items:center;gap:5px;margin:0 0 6px;padding:3px 9px;border-radius:999px;
+    font-size:10.5px;font-weight:900;letter-spacing:.01em;line-height:1.45;color:#7C2D12;background:#FFE8D6;border:1px solid rgba(194,65,12,.26)}
+  .book-meta .book-badge.pending{color:#5F5F5F;background:#F7F3EF;border-color:#E6DDD4}
+  .book-buy{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .book-buy a{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:8px;font-size:11.5px;font-weight:800;
+    color:var(--ink-strong);background:#fff;border:1px solid rgba(234,88,12,.32)}
+  .book-buy a:hover{background:#FFF1E4;border-color:var(--gold);color:var(--gold)}
+  .book-buy a svg{width:11px;height:11px}
+
+  /* ---------- app features ---------- */
+  .app-feat{flex:1 1 100%;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .app-feat div{padding:13px 15px;border:1px solid var(--line-l);border-radius:12px;background:var(--paper-2)}
+  .app-feat b{display:block;font-size:12.5px;font-weight:800;color:var(--ink-strong);letter-spacing:-.01em}
+  .app-feat span{display:block;margin-top:4px;font-size:11.5px;line-height:1.6;color:#555555}
+
+  /* ---------- FAQ ---------- */
+  .faq{display:grid;gap:10px;max-width:920px}
+  .faq details{border:1px solid var(--line-l);border-radius:14px;background:#fff;overflow:hidden;transition:border-color .25s,box-shadow .25s}
+  .faq details[open]{border-color:rgba(234,88,12,.34);box-shadow:0 14px 30px rgba(120,80,50,.08)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;align-items:flex-start;gap:12px;padding:17px 20px;
+    font-size:14.5px;font-weight:800;color:var(--ink-strong);letter-spacing:-.015em;line-height:1.55}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary .q{flex:none;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;font-weight:800;color:var(--gold);margin-top:2px}
+  .faq summary .ic{margin-left:auto;flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;
+    background:var(--paper-2);color:var(--gold);font-size:14px;font-weight:900;line-height:1;transition:transform .2s}
+  .faq details[open] summary .ic{transform:rotate(45deg)}
+  .faq .a{padding:0 20px 20px 44px;font-size:13.5px;line-height:1.85;color:#444444}
+  .faq .a a{color:var(--gold);font-weight:800;text-decoration:underline;text-underline-offset:2px}
+
+  @media (max-width:900px){
+    .n3-card{padding:22px 16px 20px}
+    .n3-wide{display:none}
+    .n3-tall{display:block}
+    .n3-formula{grid-template-columns:1fr}
+    .n3-path{grid-template-columns:1fr}
+    .strength{grid-template-columns:1fr}
+    .app-feat{grid-template-columns:1fr 1fr}
+    .faq .a{padding-left:20px}
+  }
+  @media (max-width:560px){
+    .app-feat{grid-template-columns:1fr}
+    .n3-eq{font-size:22px}
+  }
 </style>
 <script type="application/ld+json">
 {
@@ -758,11 +839,14 @@
         "3PL 영업과 전환",
         "인홈딜리버리(가구·생활물류 배송)",
         "물류·유통 Loss(손실) 진단",
+        "물류 Loss 산출식(N3 = P × C%)",
         "AI 업무 자동화",
         "AI 에이전트 로직 설계",
         "농산물·스마트팜 물류",
         "빅데이터 분석",
-        "ESG 경영"
+        "ESG 경영",
+        "MOT(진실의 순간) 접점 설계",
+        "온라인 셀러·운수 현장 실무"
       ],
       "hasCredential": [
         {
@@ -808,8 +892,7 @@
       "name": "이재명 — 물류·유통 Loss 진단 · AI 업무 자동화 컨설팅",
       "url": "https://www.n3solution.co.kr/",
       "image": "https://www.n3solution.co.kr/og-image.jpg",
-      "description": "현장 데이터와 업무 흐름에서 손실이 새는 지점을 찾고, 그 자리에 AI가 붙는 업무 세팅을 만든다. 유통·물류 Loss 진단, 중소업체·소상공인 실무 미니 자동화, 공공·기업 유통·물류 자문을 제공한다.",
-      "provider": {
+      "description": "현장 데이터와 업무 흐름에서 손실이 새는 지점을 찾고, 그 자리에 AI가 붙는 업무 세팅을 만든다. 특허 제10-2614372호로 등록한 N(Number)3 로직(N0 기본 배송 + N1 묶음·경로 최적화 + N2 플랫폼 적립금, N3 = P × C%)으로 유통·물류 Loss 진단, 중소업체·소상공인 실무 미니 자동화, 공공·기업 유통·물류 자문을 제공한다.",      "provider": {
         "@id": "https://www.n3solution.co.kr/#person"
       },
       "areaServed": {
@@ -926,8 +1009,33 @@
       "bookFormat": "https://schema.org/EBook",
       "inLanguage": "ko",
       "isbn": "9791144454811",
+      "numberOfPages": 62,
       "datePublished": "2026-12-19",
-      "description": "산지에서 식탁까지, 신선함을 지키는 냉장·냉동 물류의 설계와 운영. 스마트팜·CCM 물류 혁신 사례를 담은 전자책."
+      "description": "산지에서 식탁까지, 신선함을 지키는 냉장·냉동 물류의 설계와 운영. 스마트팜·CCM 물류 혁신 사례를 담은 전자책. 2026년 12월 9일부터 예스24·교보문고에서 판매 중이다.",
+      "offers": [
+        {
+          "@type": "Offer",
+          "url": "https://www.yes24.com/product/goods/203929590",
+          "price": "8000",
+          "priceCurrency": "KRW",
+          "availability": "https://schema.org/InStock",
+          "seller": {
+            "@type": "Organization",
+            "name": "예스24"
+          }
+        },
+        {
+          "@type": "Offer",
+          "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013940790",
+          "price": "8000",
+          "priceCurrency": "KRW",
+          "availability": "https://schema.org/InStock",
+          "seller": {
+            "@type": "Organization",
+            "name": "교보문고"
+          }
+        }
+      ]
     },
     {
       "@type": "Book",
@@ -990,6 +1098,55 @@
       },
       "inLanguage": "ko",
       "description": "유통·물류 플랫폼 N(Number)3의 문자상표. 2026년 12월 2일 특허청에 상표출원 제40-2026-0263428호(제35류·제39류)로 출원했으며, 아직 등록 전인 출원 단계다."
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://www.n3solution.co.kr/#faq",
+      "name": "이재명 — 물류·유통 Loss 진단 자주 묻는 질문",
+      "url": "https://www.n3solution.co.kr/#faq",
+      "inLanguage": "ko",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "15분 진단으로 어디까지 알 수 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "지금 쓰는 발주서·배차표·정산서 중 한 장이면 충분하다. 그 자료에서 새는 구간의 첫 단서와 줄일 수 있는 금액의 범위를 짚어 준다. 범위가 넓다면 표준 진단으로 넘어가 화상 90분, 진단 리포트 A4 5~7쪽, 수정 1회까지 7일 안에 제공한다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "비용은 어떻게 정해지나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "15분 1차 진단은 무료다. 범위가 정해지면 크몽에 등록된 패키지(표준 330,000원 · 델럭스 880,000원 · 프리미엄 1,760,000원) 중에서 고를 수 있고, 기업·기관 자문과 특강은 예산 기준으로 협의한다. 먼저 줄일 수 있는 돈을 진단표로 보여 준 뒤에 정한다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "버스·운수 회사에도 쓸 수 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "배차·관제 웹앱 N(Number)3 버스를 실제 운행에 쓴다. 사무실 PC·관리자 폰·기사님 폰 세 화면으로 나뉘고, 기사님은 출근·근무중·퇴근 세 단계만 누르면 되며 출근과 동시에 위치가 자동으로 공유된다. 고정배차 출근일지와 운행일보는 엑셀로 나온다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "쇼핑몰·스마트스토어 셀러는 어디서 시작하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "택배비·반품·재고·정산 중에서 가장 답답한 한 곳부터 본다. 판매가와 물류비만 있으면 N3 = P × C%로 매 건마다 새는 돈을 계산하고, 손대면 바로 줄어드는 순서대로 세 가지를 정해 준다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "책은 어디서 살 수 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "『스마트팜 물류 3.0』(ISBN 9791144454811, 정가 8,000원)이 예스24(https://www.yes24.com/product/goods/203929590)와 교보문고(https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013940790)에서 판매 중이다. 나머지 5종은 ISBN·출간을 진행하고 있다."
+          }
+        }
+      ]
     }
   ]
 }
@@ -1031,7 +1188,7 @@
         <span class="eyebrow"><span class="dot"></span>이재명 · AI 활용 유통·물류 logic 개발자</span>
         <h1 id="hero-title">쇼핑몰 물류비,<br><em>어디서 새는지</em> 찾아 드립니다</h1>
         <div class="hero-rule" aria-hidden="true"></div>
-        <p class="hero-tagline">특허받은 <strong>N(Number)3</strong> 로직(<strong>N0</strong> 배송비 · <strong>N1</strong> 고객 포인트 · <strong>N2</strong> 셀러 적립금)으로, 새는 지점과 금액을 숫자로 짚어 드립니다.</p>
+        <p class="hero-tagline">특허받은 <strong>N(Number)3</strong> 로직(<strong>N0</strong> 기본 배송 · <strong>N1</strong> 묶음·경로 최적화 · <strong>N2</strong> 플랫폼 적립금)으로, 새는 지점과 금액을 숫자로 짚어 드립니다.</p>
         <p class="hero-lead">
           물류센터의 새벽과 배송 현장의 손버릇을 몸으로 익힌 사람이, 특허 제10-2614372호로 등록한 Loss 산출 방식으로
           지금 쓰는 자료(발주서·배차표·정산서)만 짚어 새는 구간을 1차 진단합니다.
@@ -1085,7 +1242,7 @@
         <div class="stat"><div class="stat-num bn3">N(Number)3</div><div class="stat-label">물류 Loss 공식 · N0 + N1 + N2</div></div>
         <div class="stat"><div class="stat-num long">제10-2614372호</div><div class="stat-label">유통·물류 플랫폼 특허 등록</div></div>
         <div class="stat"><div class="stat-num tm"><img src="assets/n3-tm-mark.jpg" alt="N3 상표 마크" width="34" height="23" loading="lazy">제40-2026-0263428호</div><div class="stat-label"><span class="lf">N(Number)3 </span>상표출원</div></div>
-        <div class="stat"><div class="stat-num">6종</div><div class="stat-label">전자책 저서</div></div>
+        <div class="stat"><div class="stat-num">6종</div><div class="stat-label">전자책 저서 · 1종 판매 중</div></div>
       </div>
     </div>
   </section>
@@ -1143,7 +1300,7 @@
           <span class="pain-no">02</span>
           <h3>“반품·오배송 CS가 매달 줄지 않는다”</h3>
           <p>반품 원인과 재작업·왕복 배송비를 세어, 줄일 수 있는 순서부터 정합니다.</p>
-          <span class="pain-map">고객 포인트 <b>N1</b> · 품질 점수 <b>I&amp;P</b></span>
+          <span class="pain-map">묶음·경로 <b>N1</b> · 품질 점수 <b>I&amp;P</b></span>
         </article>
         <article class="pain-card reveal">
           <span class="pain-no">03</span>
@@ -1155,7 +1312,7 @@
           <span class="pain-no">04</span>
           <h3>“정산서 숫자가 매달 안 맞아 수익이 헷갈린다”</h3>
           <p>매입·배송·반품·정산을 한 줄씩 맞춰, 남는 돈이 어디서 사라지는지 확인합니다.</p>
-          <span class="pain-map">셀러 적립금 <b>N2</b> · <b>N(Number)3 = P × C%</b></span>
+          <span class="pain-map">플랫폼 적립금 <b>N2</b> · <b>N(Number)3 = P × C%</b></span>
         </article>
       </div>
       <div class="flow reveal" aria-label="진행 방식">
@@ -1167,6 +1324,125 @@
       </div>
       <div class="flow-cta reveal">
         <a class="btn btn-primary" href="#contact">무료 Loss 진단 신청 (15분)</a>
+        <span class="note">상담 15분 · 비용 없음 · 새는 구간 1차 진단</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- N3 PRINCIPLE -->
+  <section class="sec sec-paper" id="n3" aria-labelledby="n3-title">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="sec-tag">N(Number)3 Logic</span>
+        <h2 class="sec-title" id="n3-title">물류비는 세 칸으로 나누면<br>새는 곳이 보입니다</h2>
+        <p class="sec-desc">특허 제10-2614372호로 등록한 계산 방식입니다. 어려운 말 없이 배송(N0) · 묶음과 경로(N1) · 적립금(N2) 세 칸으로 나눠 더하면, Loss(손실)가 어디서 얼마나 나가는지 숫자로 드러납니다.</p>
+      </div>
+
+      <div class="n3-card reveal">
+        <svg class="n3-svg n3-wide" viewBox="0 0 1080 300" role="img" aria-labelledby="n3mapTitle n3mapDesc">
+          <title id="n3mapTitle">N(Number)3 물류비 진단 원리</title>
+          <desc id="n3mapDesc">N0 기본 배송, N1 묶음·경로 최적화, N2 플랫폼 적립금을 더하면 N3가 되고, N3는 판매가에 물류에서 새는 비율을 곱해 계산합니다.</desc>
+
+          <rect x="8" y="34" width="312" height="152" rx="16" fill="#FFF8F2" stroke="#F3DFCE" stroke-width="1.5"/>
+          <circle cx="34" cy="68" r="15" fill="#FFE8D6" stroke="#F0C9A8"/>
+          <text x="34" y="73" font-size="14" font-weight="800" fill="#C2410C" text-anchor="middle">0</text>
+          <text x="58" y="74" font-size="17" font-weight="800" fill="#222222">기본 배송</text>
+          <text x="30" y="106" font-size="12.5" fill="#555555">택배·배송에 나가는 돈.</text>
+          <text x="30" y="128" font-size="12.5" fill="#555555">어디서 더 나가는지 본다.</text>
+          <text x="30" y="162" font-size="11.5" font-weight="700" fill="#C2410C">배송비 · 부피 · 반품 왕복</text>
+
+          <text x="352" y="119" font-size="24" font-weight="800" fill="#C2410C" text-anchor="middle">+</text>
+
+          <rect x="384" y="34" width="312" height="152" rx="16" fill="#FFF8F2" stroke="#F3DFCE" stroke-width="1.5"/>
+          <circle cx="410" cy="68" r="15" fill="#FFE8D6" stroke="#F0C9A8"/>
+          <text x="410" y="73" font-size="14" font-weight="800" fill="#C2410C" text-anchor="middle">1</text>
+          <text x="434" y="74" font-size="17" font-weight="800" fill="#222222">묶음·경로 최적화</text>
+          <text x="406" y="106" font-size="12.5" fill="#555555">같은 길·같은 날 한 번에 묶어</text>
+          <text x="406" y="128" font-size="12.5" fill="#555555">왕복·재배송을 줄인다.</text>
+          <text x="406" y="162" font-size="11.5" font-weight="700" fill="#C2410C">묶음 배송 · 경로 · 재배송</text>
+
+          <text x="728" y="119" font-size="24" font-weight="800" fill="#C2410C" text-anchor="middle">+</text>
+
+          <rect x="760" y="34" width="312" height="152" rx="16" fill="#FFF8F2" stroke="#F3DFCE" stroke-width="1.5"/>
+          <circle cx="786" cy="68" r="15" fill="#FFE8D6" stroke="#F0C9A8"/>
+          <text x="786" y="73" font-size="14" font-weight="800" fill="#C2410C" text-anchor="middle">2</text>
+          <text x="810" y="74" font-size="17" font-weight="800" fill="#222222">플랫폼 적립금</text>
+          <text x="782" y="106" font-size="12.5" fill="#555555">줄인 돈을 셀러 적립금으로</text>
+          <text x="782" y="128" font-size="12.5" fill="#555555">다시 남는 돈으로 돌려준다.</text>
+          <text x="782" y="162" font-size="11.5" font-weight="700" fill="#C2410C">셀러 적립금 · 스토어 크레딧</text>
+
+          <rect x="8" y="206" width="1064" height="80" rx="16" fill="#FFF3E6" stroke="#F3DFCE" stroke-width="1.5"/>
+          <text x="32" y="240" font-size="19" font-weight="800" fill="#C2410C">N3 = N0 + N1 + N2</text>
+          <text x="32" y="264" font-size="11.5" fill="#7A6A5E">기본 배송 + 묶음·경로 최적화 + 플랫폼 적립금</text>
+          <text x="1048" y="240" font-size="24" font-weight="800" fill="#222222" text-anchor="end">N3 = P × C%</text>
+          <text x="1048" y="264" font-size="11.5" fill="#7A6A5E" text-anchor="end">P 판매가 · C% 물류에서 새는 비율</text>
+        </svg>
+
+        <svg class="n3-svg n3-tall" viewBox="0 0 300 560" role="img" aria-labelledby="n3mapTitleM n3mapDescM">
+          <title id="n3mapTitleM">N(Number)3 물류비 진단 원리</title>
+          <desc id="n3mapDescM">N0 기본 배송, N1 묶음·경로 최적화, N2 플랫폼 적립금을 더하면 N3가 되고, N3는 판매가에 물류에서 새는 비율을 곱해 계산합니다.</desc>
+
+          <rect x="6" y="4" width="288" height="110" rx="14" fill="#FFF8F2" stroke="#F3DFCE" stroke-width="1.5"/>
+          <circle cx="30" cy="34" r="13" fill="#FFE8D6" stroke="#F0C9A8"/>
+          <text x="30" y="39" font-size="12" font-weight="800" fill="#C2410C" text-anchor="middle">0</text>
+          <text x="52" y="39" font-size="14" font-weight="800" fill="#222222">기본 배송</text>
+          <text x="24" y="68" font-size="10.8" fill="#555555">택배·배송에 나가는 돈.</text>
+          <text x="24" y="86" font-size="10.8" fill="#555555">어디서 더 나가는지 먼저 본다.</text>
+          <text x="24" y="104" font-size="10" font-weight="700" fill="#C2410C">배송비 · 부피 · 반품 왕복</text>
+
+          <text x="150" y="134" font-size="20" font-weight="800" fill="#C2410C" text-anchor="middle">+</text>
+
+          <rect x="6" y="140" width="288" height="110" rx="14" fill="#FFF8F2" stroke="#F3DFCE" stroke-width="1.5"/>
+          <circle cx="30" cy="170" r="13" fill="#FFE8D6" stroke="#F0C9A8"/>
+          <text x="30" y="175" font-size="12" font-weight="800" fill="#C2410C" text-anchor="middle">1</text>
+          <text x="52" y="175" font-size="14" font-weight="800" fill="#222222">묶음·경로 최적화</text>
+          <text x="24" y="204" font-size="10.8" fill="#555555">같은 길·같은 날 한 번에 묶어</text>
+          <text x="24" y="222" font-size="10.8" fill="#555555">왕복·재배송을 줄인다.</text>
+          <text x="24" y="240" font-size="10" font-weight="700" fill="#C2410C">묶음 배송 · 경로 · 재배송</text>
+
+          <text x="150" y="270" font-size="20" font-weight="800" fill="#C2410C" text-anchor="middle">+</text>
+
+          <rect x="6" y="276" width="288" height="110" rx="14" fill="#FFF8F2" stroke="#F3DFCE" stroke-width="1.5"/>
+          <circle cx="30" cy="306" r="13" fill="#FFE8D6" stroke="#F0C9A8"/>
+          <text x="30" y="311" font-size="12" font-weight="800" fill="#C2410C" text-anchor="middle">2</text>
+          <text x="52" y="311" font-size="14" font-weight="800" fill="#222222">플랫폼 적립금</text>
+          <text x="24" y="340" font-size="10.8" fill="#555555">줄인 돈을 셀러 적립금으로</text>
+          <text x="24" y="358" font-size="10.8" fill="#555555">다시 남는 돈으로 돌려준다.</text>
+          <text x="24" y="376" font-size="10" font-weight="700" fill="#C2410C">셀러 적립금 · 스토어 크레딧</text>
+
+          <rect x="6" y="402" width="288" height="150" rx="14" fill="#FFF3E6" stroke="#F3DFCE" stroke-width="1.5"/>
+          <text x="24" y="434" font-size="18" font-weight="800" fill="#C2410C">N3 = N0 + N1 + N2</text>
+          <text x="24" y="456" font-size="10.5" fill="#7A6A5E">기본 배송 + 묶음·경로 + 적립금</text>
+          <line x1="24" y1="474" x2="276" y2="474" stroke="#F0DCCB" stroke-width="1"/>
+          <text x="24" y="506" font-size="20" font-weight="800" fill="#222222">N3 = P × C%</text>
+          <text x="24" y="528" font-size="10.5" fill="#7A6A5E">P 판매가 · C% 물류에서 새는 비율</text>
+        </svg>
+
+        <p class="n3-note">N0·N1·N2는 특허 명세서에 적힌 이름 그대로입니다 — N0 배송비, N1 고객 포인트, N2 셀러 적립금. 이 페이지에서는 이해하기 쉽게 N1을 ‘묶음·경로 최적화’, N2를 ‘플랫폼 적립금’으로 풀어 씁니다.</p>
+
+        <div class="n3-formula">
+          <div class="n3-fc">
+            <h3>왜 세 칸으로 나누나요?</h3>
+            <p>택배비·반품비·재고·정산을 한 덩어리로 보면 “물류비가 많이 나온다”까지만 보입니다. 세 칸으로 나눠 놓으면 같은 30,000원 판매에서도 어느 칸에서 돈이 빠져나가는지, 손대면 바로 줄어드는 칸이 어디인지가 눈에 보입니다.</p>
+            <p>결국 세 칸은 <b>내가 낼 돈(N0) · 줄일 돈(N1) · 돌려받을 돈(N2)</b>입니다. 어느 칸이 큰지 알면 손댈 순서가 정해집니다.</p>
+          </div>
+          <div class="n3-fc">
+            <h3>매 건 새는 돈 계산식</h3>
+            <div class="n3-eq">N3 = P × C% <span>P 판매가 · C% 물류에서 새는 비율</span></div>
+            <p>판매가에 물류 때문에 새는 비율을 곱하면 한 건마다 새는 돈이 나옵니다. 그 숫자를 진단표에 그대로 적습니다.</p>
+            <div class="n3-ex">예: 판매가 <b>30,000원</b>, 새는 비율 <b>5.5%</b> → 한 건에 <b>1,650원</b>이 새고 있는 돈</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="n3-path reveal">
+        <div class="n3-p"><span class="no">STEP 01</span><b>무료 15분 Loss 진단</b><span>지금 쓰는 발주서·배차표·정산서 중 한 장이면 충분합니다. 새는 구간의 첫 단서와 줄일 수 있는 금액을 그 자리에서 짚습니다.</span></div>
+        <div class="n3-p"><span class="no">STEP 02</span><b>현장 맞춤 설계</b><span>업종과 현장 용어 그대로, 회사가 이미 가진 숫자로 진단표를 만듭니다. 큰 시스템을 팔지 않고 오늘부터 손댈 순서까지 정합니다.</span></div>
+        <div class="n3-p"><span class="no">STEP 03</span><b>크몽에서 범위·가격 확인</b><span>바로 신청하려면 크몽에 등록된 진단 패키지(표준 330,000원부터)에서 범위와 절차를 확인하시면 됩니다.</span></div>
+      </div>
+      <div class="n3-cta reveal">
+        <a class="btn btn-primary" href="#contact">무료 Loss 진단 신청 (15분)</a>
+        <a class="btn btn-line" href="https://kmong.com/gig/885836" target="_blank" rel="noopener">크몽에서 패키지 보기</a>
         <span class="note">상담 15분 · 비용 없음 · 새는 구간 1차 진단</span>
       </div>
     </div>
@@ -1271,14 +1547,14 @@
           <span class="kmong-badge">크몽</span>
           <div>
             <h3>크몽에서 바로 신청하실 수 있습니다</h3>
-            <p>상담 전에 범위와 가격을 먼저 확인하고 싶다면, 크몽에 등록된 서비스에서 패키지 구성과 제공 절차를 보실 수 있습니다.</p>
+            <p>15분 무료 진단으로 새는 구간을 먼저 확인하시고, 범위가 정해지면 크몽에 등록된 패키지에서 고르시면 됩니다. 금액은 진단표로 줄일 수 있는 돈을 먼저 보여 드린 뒤에 정합니다.</p>
           </div>
         </div>
         <div class="kmong-grid">
           <a class="kmong-card" href="https://kmong.com/gig/885836" target="_blank" rel="noopener">
             <span class="kmong-kicker">Consulting · Loss 진단</span>
             <strong>셀러 물류비 재고 손실(Loss) 진단 컨설팅</strong>
-            <span class="kmong-price">표준 330,000원부터 · 진단 리포트 7일</span>
+            <span class="kmong-price">표준 330,000원 · 화상 진단 90분 + 진단 리포트 A4 5~7쪽 + 수정 1회 · 7일</span>
             <span class="kmong-go">크몽에서 보기
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
             </span>
@@ -1290,17 +1566,28 @@
         <div class="app-head">
           <span class="app-badge">APP</span>
           <div class="app-body">
-            <span class="app-kicker">실제 운영 예시 · 직접 눌러 체험하기</span>
-            <h3>N(Number)3 버스 — 실시간 배차·관제 웹앱</h3>
-            <p>이론이나 말만 하는 컨설팅이 아니라, 사무실 PC 입력 → 공용 장부 실시간 저장 → 현장 기사님 폰 3단계 운행·내비 연동까지 실제로 이렇게 만들어 운영합니다.</p>
-            <div class="app-tags"><span>사무실 PC 관제</span><span>공용 장부 실시간 저장</span><span>기사님 폰 3단계 운행</span><span>내비 연동</span></div>
+            <span class="app-kicker">실제 운행 중 · 직접 눌러 체험하기</span>
+            <h3>N(Number)3 버스 — 전세버스 배차·관제 웹앱</h3>
+            <p>이론으로 끝내는 컨설팅이 아니라 지금 실제 운행에서 쓰는 앱입니다. 사무실 PC에서 배차를 넣으면 관리자 폰·기사님 폰에 바로 뜨고, 기사님은 버스 시동키 모양 버튼 하나로 출근·근무중·퇴근만 누르면 됩니다. 출근과 동시에 위치가 자동으로 공유되고, 사고·고장 때는 112·119·사무실로 원터치 연결됩니다.</p>
+            <div class="app-tags"><span>사무실·관리자·기사님 3역할</span><span>출근·근무중·퇴근 3단계</span><span>자동 위치 공유</span><span>내비 4종 연동</span><span>운행일보 엑셀</span></div>
           </div>
         </div>
+        <div class="app-feat">
+          <div><b>사무실 PC · 관리자 폰 · 기사님 폰</b><span>입력은 사무실 한 곳에서, 확인은 각자 폰에서. 화면을 3역할로 나눠 서로 섞이지 않습니다.</span></div>
+          <div><b>출근 · 근무중 · 퇴근 3단계</b><span>버스 시동키 모양 버튼 하나. 출근을 누르면 자동 GPS 위치 공유가 켜집니다.</span></div>
+          <div><b>내비 4종 선택</b><span>티맵 · 카카오내비 · 네이버지도 · 아틀란. 경로를 복사해 쓰는 내비에 바로 붙여넣습니다.</span></div>
+          <div><b>112 · 119 · 사무실 원터치</b><span>사고·고장 신고 한 번에 긴급 연결. 관리자 화면에 차량 위치와 연락처가 함께 뜹니다.</span></div>
+          <div><b>고정배차 출근일지</b><span>출근·퇴근 근태와 버스운송관리공단 제출용 A4 운행일보를 엑셀로 뽑습니다.</span></div>
+          <div><b>단계별 시각 · 급여·매출</b><span>출발·운행·도착 시각이 자동 기록되고, 기사별 급여(4대보험·3.3%)와 매출을 한 장에서 봅니다.</span></div>
+        </div>
         <div class="app-actions">
-          <a class="btn btn-primary" href="https://www.n3solution.co.kr/n3-bus/" target="_blank" rel="noopener">사무실 PC·관리자 화면 열기
+          <a class="btn btn-primary" href="https://www.n3solution.co.kr/n3-bus/office/" target="_blank" rel="noopener">사무실 PC 화면
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
           </a>
-          <a class="btn btn-ghost" href="https://www.n3solution.co.kr/n3-bus/#driver" target="_blank" rel="noopener">기사님 폰 화면 열기
+          <a class="btn btn-ghost" href="https://www.n3solution.co.kr/n3-bus/admin/" target="_blank" rel="noopener">관리자 폰 화면
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="https://www.n3solution.co.kr/n3-bus/driver/" target="_blank" rel="noopener">기사님 폰 화면
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
           </a>
         </div>
@@ -1314,7 +1601,7 @@
       <div class="sec-head reveal">
         <span class="sec-tag">Credentials</span>
         <h2 class="sec-title" id="cred-title">자격 및 저서</h2>
-        <p class="sec-desc">현장 경험을 문서와 자격으로 검증해 왔습니다. 물류·데이터·ESG·스마트팜을 하나의 흐름으로 연결하고, 그 기록을 전자책 6종으로 남겼습니다.</p>
+        <p class="sec-desc">현장 경험을 문서와 자격으로 검증해 왔습니다. 물류·데이터·ESG·스마트팜을 하나의 흐름으로 연결하고, 그 기록을 전자책 6종으로 남겼습니다. 6종 중 『스마트팜 물류 3.0』이 예스24·교보문고에서 판매 중입니다.</p>
       </div>
 
       <div class="ip-head reveal">
@@ -1346,6 +1633,24 @@
             <div class="ip-meta">출원 2026. 12. 02. · 특허청 · 출원인 이재명</div>
             <span class="ip-note">지금은 상표출원 단계 — 등록 심사가 진행 중입니다</span>
           </div>
+        </article>
+      </div>
+
+      <div class="strength reveal">
+        <article>
+          <span class="s-k">Field 01</span>
+          <h4>대기업 유통·물류 로직 설계</h4>
+          <p>LG전자 용인RDC 업무총괄과 3PL 영업 상무이사로 입고·보관·출고·배송·정산의 흐름을 직접 설계했습니다. 그래서 고객사 숫자를 처음 봐도 어느 칸이 비어 있는지 먼저 보입니다.</p>
+        </article>
+        <article>
+          <span class="s-k">Field 02</span>
+          <h4>MOT(진실의 순간) 접점 설계</h4>
+          <p>LG전자 CS 강사 시절부터 다듬어 온 MOT 관점으로, 첫 문의부터 반품·클레임 응대까지 고객이 만나는 접점을 순서대로 정리합니다. CS는 비용이 아니라 매출이라는 기준입니다.</p>
+        </article>
+        <article>
+          <span class="s-k">Field 03</span>
+          <h4>온라인 셀러·운수 현장 실전</h4>
+          <p>스마트스토어·쇼피파이 셀러의 택배비·반품·정산, 버스 회사의 배차·출퇴근까지 실제로 쓰는 자료로 진단합니다. 이론이 아니라 오늘 아침에 쓰는 서류에서 시작합니다.</p>
         </article>
       </div>
 
@@ -1391,58 +1696,71 @@
             <span class="tag">전자책 6종</span>
           </div>
           <div class="books">
+            <div class="book is-live">
+              <div class="book-cover"><img src="files/books/smartfarm.webp" alt="『스마트팜 물류 3.0』 표지" width="440" height="660" loading="lazy"></div>
+              <div class="book-meta">
+                <span class="book-badge">예스24 · 교보문고 판매 중</span>
+                <strong>『스마트팜 물류 3.0』</strong>
+                <span>산지에서 식탁까지, 신선함을 지키는 냉장·냉동 물류 설계</span>
+                <span class="book-info">ISBN 9791144454811 · 62쪽 · 예스24·교보문고 정가 8,000원</span>
+                <div class="book-buy">
+                  <a href="https://www.yes24.com/product/goods/203929590" target="_blank" rel="noopener">예스24에서 보기
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-8 8"/></svg>
+                  </a>
+                  <a href="https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013940790" target="_blank" rel="noopener">교보문고에서 보기
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-8 8"/></svg>
+                  </a>
+                </div>
+              </div>
+            </div>
             <div class="book">
               <div class="book-cover"><img src="files/books/platn3.webp" alt="『플랫폼에 새는 물류비를 찾는 N(Number)3』 표지" width="440" height="660" loading="lazy"></div>
               <div class="book-meta">
+                <span class="book-badge pending">ISBN·출간 진행 중</span>
                 <strong>『플랫폼에 새는 물류비를 찾는 N(Number)3』</strong>
                 <span>쇼피파이·네이버 스마트스토어 셀러를 위한 물류 Loss 진단서</span>
-                <span class="book-info">28쪽 · 출간예정 2026-12-18</span>
+                <span class="book-info">28쪽</span>
               </div>
             </div>
             <div class="book">
               <div class="book-cover"><img src="files/books/mul30.webp" alt="『물류 3.0 개정판』 표지" width="440" height="660" loading="lazy"></div>
               <div class="book-meta">
+                <span class="book-badge pending">ISBN·출간 진행 중</span>
                 <strong>『물류 3.0 개정판』</strong>
                 <span>수주·보관·배송·정산의 흐름으로 다시 쓴 유통·물류 구조</span>
-                <span class="book-info">70쪽 · 출간예정 2026-12-19</span>
-              </div>
-            </div>
-            <div class="book">
-              <div class="book-cover"><img src="files/books/smartfarm.webp" alt="『스마트팜 물류 3.0』 표지" width="440" height="660" loading="lazy"></div>
-              <div class="book-meta">
-                <strong>『스마트팜 물류 3.0』</strong>
-                <span>산지에서 식탁까지, 신선함을 지키는 냉장·냉동 물류 설계</span>
-                <span class="book-info">ISBN 9791144454811 · 출간예정 2026-12-19</span>
+                <span class="book-info">70쪽</span>
               </div>
             </div>
             <div class="book">
               <div class="book-cover"><img src="files/books/keyword.webp" alt="『상품이 아니라 키워드를 팔아라』 표지" width="440" height="660" loading="lazy"></div>
               <div class="book-meta">
+                <span class="book-badge pending">ISBN·출간 진행 중</span>
                 <strong>『상품이 아니라 키워드를 팔아라』</strong>
                 <span>N(Number)3 솔루션 온라인 셀러 기본서 — 검색·노출·전환·재구매의 실전 흐름</span>
-                <span class="book-info">46쪽 · 출간예정 2026-12-20</span>
+                <span class="book-info">46쪽</span>
               </div>
             </div>
             <div class="book">
               <div class="book-cover"><img src="files/books/ai.webp" alt="『AI란 무엇인가?』 표지" width="440" height="660" loading="lazy"></div>
               <div class="book-meta">
+                <span class="book-badge pending">ISBN·출간 진행 중</span>
                 <strong>『AI란 무엇인가?』</strong>
                 <span>데이터·기록·AI·보상의 흐름으로 읽는 AI·Web 3.0 입문서</span>
-                <span class="book-info">55쪽 · 출간예정 2026-12-20</span>
+                <span class="book-info">55쪽</span>
               </div>
             </div>
             <div class="book">
               <div class="book-cover"><img src="files/books/agi.webp" alt="『이것이 AGI(범용인공지능)이다』 표지" width="440" height="660" loading="lazy"></div>
               <div class="book-meta">
+                <span class="book-badge pending">ISBN·출간 진행 중</span>
                 <strong>『이것이 AGI(범용인공지능)이다』</strong>
                 <span>블록체인 1.0에서 초지능(SI)까지, AGI를 처음 읽는 입문서</span>
-                <span class="book-info">77쪽 · 출간예정 2026-12-20</span>
+                <span class="book-info">77쪽</span>
               </div>
             </div>
           </div>
           <p style="margin-top:18px;font-size:12.5px;line-height:1.7;color:#64748B">
-            6종 모두 유페이퍼(uPaper)에 등록해 ISBN 발급과 제휴사 유통을 준비하고 있습니다. 출간일에 맞춰 순차로 열립니다.
-            필요하신 편이 있으면 문의로 알려 주세요.
+            『스마트팜 물류 3.0』은 2026년 12월 9일부터 예스24·교보문고에서 판매 중입니다. 나머지 5종은 유페이퍼(uPaper)에 등록해 ISBN·출간을 진행하고 있습니다.
           </p>
         </div>
       </div>
@@ -1637,6 +1955,39 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
         </span>
       </a>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="sec" id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="sec-tag">FAQ</span>
+        <h2 class="sec-title" id="faq-title">먼저 물어보시는 것들</h2>
+        <p class="sec-desc">진단 소요, 비용 구조, 운수·셀러 현장 적용까지 — 상담 전에 가장 많이 물어보시는 다섯 가지만 정리했습니다.</p>
+      </div>
+      <div class="faq reveal">
+        <details open>
+          <summary><span class="q">Q1</span>15분 진단으로 어디까지 알 수 있나요?<span class="ic" aria-hidden="true">+</span></summary>
+          <div class="a">지금 쓰는 발주서·배차표·정산서 중 한 장이면 충분합니다. 그 자료에서 새는 구간의 첫 단서와 줄일 수 있는 금액의 범위를 그 자리에서 짚어 드립니다. 범위가 넓다면 표준 진단으로 넘어가 화상 90분, 진단 리포트 A4 5~7쪽, 수정 1회까지 7일 안에 드립니다.</div>
+        </details>
+        <details>
+          <summary><span class="q">Q2</span>비용은 어떻게 정해지나요?<span class="ic" aria-hidden="true">+</span></summary>
+          <div class="a">15분 1차 진단은 무료입니다. 범위가 정해지면 크몽에 등록된 패키지(표준 330,000원 · 델럭스 880,000원 · 프리미엄 1,760,000원) 중에서 고르시면 되고, 기업·기관 자문과 특강은 예산 기준으로 협의합니다. 먼저 줄일 수 있는 돈을 진단표로 보여 드린 뒤에 정합니다.</div>
+        </details>
+        <details>
+          <summary><span class="q">Q3</span>버스·운수 회사에도 쓸 수 있나요?<span class="ic" aria-hidden="true">+</span></summary>
+          <div class="a">네. 배차·관제 웹앱 N(Number)3 버스를 실제 운행에 쓰고 있습니다. 사무실 PC·관리자 폰·기사님 폰 세 화면으로 나뉘고, 기사님은 출근·근무중·퇴근 세 단계만 누르면 되며 출근과 동시에 위치가 자동으로 공유됩니다. 고정배차 출근일지와 운행일보는 엑셀로 나옵니다.</div>
+        </details>
+        <details>
+          <summary><span class="q">Q4</span>쇼핑몰·스마트스토어 셀러는 어디서 시작하나요?<span class="ic" aria-hidden="true">+</span></summary>
+          <div class="a">택배비·반품·재고·정산 중에서 가장 답답한 한 곳부터 봅니다. 판매가와 물류비만 있으면 N3 = P × C%로 매 건마다 새는 돈을 계산해 드리고, 손대면 바로 줄어드는 순서대로 세 가지를 정해 드립니다.</div>
+        </details>
+        <details>
+          <summary><span class="q">Q5</span>책은 어디서 살 수 있나요?<span class="ic" aria-hidden="true">+</span></summary>
+          <div class="a">『스마트팜 물류 3.0』(ISBN 9791144454811, 정가 8,000원)이 예스24·교보문고에서 판매 중입니다 — <a href="https://www.yes24.com/product/goods/203929590" target="_blank" rel="noopener">예스24</a> · <a href="https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013940790" target="_blank" rel="noopener">교보문고</a>. 나머지 5종은 ISBN·출간을 진행하고 있습니다.</div>
+        </details>
+      </div>
     </div>
   </section>
 
