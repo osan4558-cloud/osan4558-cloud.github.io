@@ -2816,6 +2816,78 @@
     html[data-view="driver"] .bview{font-size:.75rem}
     html[data-view="driver"] .bname{font-size:.875rem}
   }
+
+  /* ══════════ ⏰ 출발시간 카운트다운·알림 (기사님 폰) — 2026-12-12 지시 ══════════
+     「고정배차는 출발시간이 핵심인데 출발시간을 기사가 의식하게 하는방법 없을까?」
+     ① 카드마다 남은 시간 배지 · ② 출발 30분·10분 전 상단 알림 띠 · ③ 가장 임박한 배차 맨 위 강조 */
+  /* ① 남은 시간 배지 — 60분 초과 슬레이트 · 60~11분 파랑 · 10~1분 주황 · 지남 빨강 */
+  .dpcntrow{display:flex;align-items:center;gap:6px;margin:9px 0 0}
+  .dpcnt{
+    display:inline-flex;align-items:center;gap:5px;max-width:100%;
+    font-size:.8125rem;font-weight:900;letter-spacing:-.02em;line-height:1.3;
+    border-radius:999px;padding:5px 11px;border:1px solid transparent;
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .dpcnt .dpi{font-size:.9375rem;line-height:1;flex:0 0 auto}
+  .dpcnt.c60{background:#F1F5F9;border-color:#CBD5E1;color:#475569}
+  .dpcnt.c30{background:#EFF6FF;border-color:#BFDBFE;color:#1D4ED8}
+  .dpcnt.c10{background:linear-gradient(180deg,#FFF7ED 0%,#FFEDD5 100%);border-color:#FDBA74;color:#C2410C;box-shadow:0 0 0 3px rgba(249,115,22,.12)}
+  .dpcnt.clate{background:linear-gradient(180deg,#FEF2F2 0%,#FEE2E2 100%);border-color:#FCA5A5;color:#B91C1C;box-shadow:0 0 0 3px rgba(220,38,38,.12)}
+  /* ② 아직 안 끝난 배차 중 가장 임박한 배차 — 주황 테두리 + 「다음 출발」 라벨 */
+  html[data-view="driver"] .dvcard.next{
+    border-color:#F97316;
+    box-shadow:0 0 0 3px rgba(249,115,22,.16), 0 16px 38px -24px rgba(15,23,42,.55), 0 3px 8px -6px rgba(15,23,42,.10);
+  }
+  .dvnext{
+    display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+    background:linear-gradient(180deg,#FB923C 0%,#EA580C 100%);color:#FFFFFF;
+    font-size:.625rem;font-weight:900;letter-spacing:.02em;line-height:1.2;
+    border-radius:999px;padding:3px 8px;
+    box-shadow:0 4px 10px -6px rgba(234,88,12,.9), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  /* ③ 화면 위쪽에서 내려오는 출발 알림 띠 — 10분 구간은 주황, 30분 구간은 파랑 */
+  .depband{
+    position:fixed;left:50%;top:0;transform:translate(-50%,-115%);z-index:160;
+    width:min(520px,100%);transition:transform .32s cubic-bezier(.2,.85,.3,1);
+  }
+  .depband.on{transform:translate(-50%,0)}
+  .depband .dpbcard{
+    display:flex;align-items:flex-start;gap:9px;padding:11px 11px 11px 14px;
+    border-radius:0 0 16px 16px;color:#FFFFFF;
+    background:linear-gradient(135deg,#9A3412 0%,#EA580C 55%,#C2410C 100%);
+    border-bottom:2px solid #FDBA74;box-shadow:0 18px 36px -14px rgba(120,53,15,.72);
+  }
+  .depband.w30 .dpbcard{
+    background:linear-gradient(135deg,#1E3A8A 0%,#1D4ED8 55%,#1E40AF 100%);
+    border-bottom-color:#93C5FD;box-shadow:0 18px 36px -14px rgba(30,58,138,.72);
+  }
+  .depband .dpbrows{flex:1 1 auto;min-width:0}
+  .depband .dpbrow{display:flex;align-items:flex-start;gap:8px}
+  .depband .dpbrow+.dpbrow{margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.25)}
+  .depband .dpbi{font-size:1.1875rem;line-height:1.15;flex:0 0 auto}
+  .depband .dpbtx{flex:1 1 auto;min-width:0;font-size:.875rem;font-weight:900;line-height:1.32;letter-spacing:-.01em;word-break:keep-all}
+  .depband .dpbsub{display:block;margin-top:2px;font-size:.65625rem;font-weight:700;color:#FFE4C7;letter-spacing:-.01em}
+  .depband .dpbhint{margin-top:7px;font-size:.65625rem;font-weight:700;color:#FFE4C7;letter-spacing:-.01em}
+  .depband.w30 .dpbhint{color:#DBEAFE}
+  .depband.w30 .dpbsub{color:#DBEAFE}
+  .depband .dpbx{
+    flex:0 0 auto;align-self:flex-start;border:0;border-radius:10px;background:#FFFFFF;color:#9A3412;
+    font:inherit;font-size:.75rem;font-weight:900;padding:9px 12px;cursor:pointer;white-space:nowrap;
+  }
+  .depband.w30 .dpbx{color:#1E3A8A}
+  /* ④ 「🔔 출발 알림 켜기」 — 알림 권한이 아직 없을 때만 보인다 */
+  .depbellrow{margin-top:9px}
+  .depbellrow[hidden]{display:none !important}
+  .depbell{
+    appearance:none;-webkit-appearance:none;width:100%;min-height:42px;border-radius:13px;
+    border:1px solid #FCD34D;background:linear-gradient(180deg,#FFFBEB 0%,#FEF3C7 100%);color:#92400E;
+    font:inherit;font-size:.875rem;font-weight:900;letter-spacing:-.02em;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+  }
+  .depbell:active{transform:translateY(1px)}
+  .depbell:focus-visible{outline:2px solid #F59E0B;outline-offset:2px}
+  html[data-view="pc"] .depband,html[data-view="mobile"] .depband,
+  html[data-view="pc"] .depbellrow,html[data-view="mobile"] .depbellrow{display:none !important}
 </style>
 </head>
 <body>
@@ -2877,6 +2949,9 @@
 
 <!-- 🌅 고정배차 출근 알림 — 기사님이 「탑승지 출발」을 누르면 관리자 앱에 기사님 이름으로 내려온다 -->
 <div class="departbar" id="departBar" aria-hidden="true" aria-live="assertive"></div>
+
+<!-- ⏰ 출발 알림 띠 — 기사님 폰(/driver/). 출발 30분·10분 전에 화면 위에서 내려와 한 번 알린다 -->
+<div class="depband" id="depBand" aria-hidden="true" aria-live="assertive"></div>
 
 <!-- ══════════ 사무실 PC 관제판 ══════════ -->
 <main class="pcmain">
@@ -3199,6 +3274,10 @@
     </div>
     <div class="dvwho" id="dvWho" hidden></div>
     <div class="dvsum" id="dvSum" hidden role="group"></div>
+    <!-- ⏰ 출발 알림 켜기 — 폰 상단 알림 권한이 아직 없을 때만 renderDriver 가 보여 준다 -->
+    <div class="depbellrow" id="depBellRow" hidden>
+      <button type="button" class="depbell" id="depBell" data-act="depnotify">🔔 출발 알림 켜기</button>
+    </div>
   </div>
   <section class="dvgate" id="dvGate" hidden aria-labelledby="dvGateTitle">
     <h2 id="dvGateTitle"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.6" y="10.4" width="14.8" height="10.2" rx="2.8"/><path d="M8.2 10.4V7.9a3.8 3.8 0 0 1 7.6 0v2.5"/></svg> 본인 확인</h2>
@@ -4456,6 +4535,8 @@
     var md=document.getElementById('mbDate'), ms=document.getElementById('mbDateSub');
     if(md){ md.textContent = fmtDate(selectedDate); }
     if(ms){ ms.textContent = relDay(selectedDate); }
+    /* ⏰ 출발 카운트다운 배지 — 화면이 켜져 있는 동안 20초마다 남은 시간을 다시 계산 */
+    if(document.visibilityState !== 'hidden') depTicker();
   }
 
   /* ══════════ 요약 카드 ══════════ */
@@ -5821,7 +5902,8 @@
     sirenStart(kind);
   }
   document.addEventListener('pointerdown', function(){
-    if(ROLE === 'driver') return;
+    /* 기사님 폰 — 출발 알림 소리·진동을 위해 첫 터치에 소리 잠금을 풀어 둔다 */
+    if(ROLE === 'driver'){ depAudioUnlock(); return; }
     siren.armed = true;
     sirenSync();
     departArm();
@@ -7223,11 +7305,15 @@
     return '<div class="dvsrmemo'+(m ? '' : ' none')+'"><b>배차비고</b>'+
       (m ? esc(m) : '<span class="nov">없음</span>')+'</div>';
   }
-  function driverCard(t, seq){
+  function driverCard(t, seq, nextId){
     var pts = orderedPoints(t);
     var pg = progOf(t);
     var viaN = 0;
     var nv = navCur();   /* 상단에서 고른 내비 — 지점 단추도 이 내비로 바로 열린다 */
+    /* ⏰ 다음 출발 강조 — 맨 위에 놓인, 아직 안 끝난 가장 임박한 배차 하나에만 */
+    var isNext = !!(nextId && String(t.id) === String(nextId));
+    var nextTag = isNext ? '<span class="dvnext">'+(tripStep(t)===0 ? '다음 출발' : '운행 중')+'</span>' : '';
+    var cntHTML = depBadge(t);
     var pointsHTML = pts.length ? pts.map(function(o){
       var p = o.p;
       var pname = String(p.name||'').trim();
@@ -7254,12 +7340,13 @@
       var addrHTML = (p.addr && String(p.addr).trim() && p.kind!=='return') ? '<div class="dvaddr"><b>'+ICO.pin+' 주소</b> '+esc(String(p.addr).trim())+'</div>' : '';
       return '<div class="dvpoint '+p.kind+(on?' on':'')+'"><i aria-hidden="true"></i><b>'+(p.kind==='start'?'출발':'도착')+'</b><span>'+esc(p.name)+'</span>'+mini(p.kind==='start'?'출발':'도착')+'</div>'+addrHTML;
     }).join('') : '<div class="dvmeta">등록된 경로가 없습니다. 사무실에서 출발지·도착지를 넣어 주세요.</div>';
-    return '<article class="dvcard s-'+stKey(t.status)+((alertInfo(t))?' alerted':'')+'">'+
+    return '<article class="dvcard s-'+stKey(t.status)+((alertInfo(t))?' alerted':'')+(isNext?' next':'')+'">'+
       '<div class="dvtop">'+
         '<span class="dvtimebox"><span class="dvtimeLbl">탑승지출발</span>'+
           '<b class="dvtime num">'+esc(t.time||'--:--')+'</b></span>'+
-        '<span class="dvtopright">'+(isFixedTrip(t)?'<span class="dvfixed">↻ 고정배차</span>':'')+'<span class="dvseq">'+(seq>0?seq+'차 운행':'')+'</span>'+
+        '<span class="dvtopright">'+nextTag+(isFixedTrip(t)?'<span class="dvfixed">↻ 고정배차</span>':'')+'<span class="dvseq">'+(seq>0?seq+'차 운행':'')+'</span>'+
           dvPill(t.status)+'</span></div>'+
+      cntHTML+
       '<h3 class="dvroute">'+esc(routeText(t)||'경로 미정')+'</h3>'+
       /* 2026-12-11 지시: 사무실이 넣은 「몇 시까지 회차지 복귀」도 카드에 그대로 */
       (t.retTime ? '<div class="dvret">'+ICO.clock+'<span>회차지 복귀 <b>'+esc(t.retTime)+'</b>까지</span></div>' : '')+
@@ -7316,6 +7403,219 @@
     var w = Number((window && window.innerWidth) || 0);
     return (w >= 430) ? fmtDate(selectedDate) : dvDateShort(selectedDate);
   }
+  /* ══════════ ⏰ 출발시간 카운트다운 · 출발 알림 (기사님 폰 전용) ══════════
+     2026-12-12 지시: 「고정배차는 출발시간이 핵심인데 출발시간을 기사가 의식하게 하는방법 없을까?」
+     ① 카드마다 남은 시간 배지(20초마다 다시 계산 — 1분이 지나면 바로 바뀐다)
+     ② 출발 30분·10분 전 상단 알림 띠 + 진동·소리 + 폰 상단(PWA) 알림 — 배차마다 구간별 한 번만
+     ③ 아직 안 끝난 배차 중 출발이 가장 임박한 배차를 맨 위에 두고 「다음 출발」로 강조
+     · 오늘(selectedDate === todayISO) 내 배차 중 아직 출발하지 않은(tripStep 0) 배차에만 카운트다운을 단다.
+     · 화면이 꺼져 있을 때 울리는 백그라운드 푸시는 월요일 플레이스토어 네이티브 앱에서 붙인다. */
+  var dep = {armed:false, hideT:null, swReg:null, swTried:false, askBusy:false};
+  function depOn(){ return isDriverView() && !!me; }
+  function depToday(){ return selectedDate === todayISO(); }
+  /* 그 배차의 출발 시각(그날 00:00 기준 ms). 시각이 비었거나 잘못됐으면 null */
+  function depAt(t){
+    var m = /^(\d{1,2}):(\d{2})$/.exec(String((t && t.time) || '').trim());
+    if(!m) return null;
+    var d = dateObj((t && t.date) || selectedDate);
+    d.setHours(+m[1], +m[2], 0, 0);
+    var ms = d.getTime();
+    return isFinite(ms) ? ms : null;
+  }
+  function depLeftMs(t){ var at = depAt(t); return at == null ? null : (at - Date.now()); }
+  /* 남은 시간 → 배지 모양(색·그림·글씨)
+     60분 초과: 출발 N시간 M분 전(슬레이트) · 11~60분: 출발 N분 전(파랑)
+     1~10분: ⏰ 출발 N분 전(주황) · 0분 이하: ⚠️ 출발 N분 지남(빨강) */
+  function depBadgeInfo(left){
+    var min = Math.ceil(left / 60000);          /* 7분 30초 남았으면 「8분 전」 */
+    if(left <= 0){
+      var over = Math.max(1, Math.floor(-left / 60000));
+      return {cls:'clate', ico:'⚠️', tx:'출발 '+over+'분 지남'};
+    }
+    if(min <= 10) return {cls:'c10', ico:'⏰', tx:'출발 '+min+'분 전'};
+    if(min <= 60) return {cls:'c30', ico:'', tx:'출발 '+min+'분 전'};
+    var h = Math.floor(min / 60), mm = min % 60;
+    return {cls:'c60', ico:'', tx:'출발 '+h+'시간'+(mm ? ' '+mm+'분' : '')+' 전'};
+  }
+  function depBadgeInner(info){
+    return (info.ico ? '<span class="dpi" aria-hidden="true">'+info.ico+'</span>' : '')+
+      '<span class="dpt">'+esc(info.tx)+'</span>';
+  }
+  /* 카드 위 배지 — 이미 출발했거나(tripStep>0) 끝난 배차, 오늘이 아닌 날에는 만들지 않는다 */
+  function depBadge(t){
+    if(!depOn() || !depToday()) return '';
+    if(tripStep(t) !== 0) return '';
+    var left = depLeftMs(t);
+    if(left == null) return '';
+    var info = depBadgeInfo(left);
+    return '<div class="dpcntrow"><span class="dpcnt '+info.cls+'" id="dpcnt-'+esc(t.id)+'" data-dept="'+depAt(t)+'">'+
+      depBadgeInner(info)+'</span></div>';
+  }
+  /* 20초마다(그리고 10초 새로고침마다) 배지 글씨·색만 다시 바꾼다 — 카드를 통째로 다시 그리지 않아 화면이 튀지 않는다 */
+  function depTicker(){
+    if(!depOn()) return;
+    var nodes = document.querySelectorAll('#dvList .dpcnt');
+    for(var i=0;i<nodes.length;i++){
+      var n = nodes[i], at = Number(n.getAttribute('data-dept'));
+      if(!isFinite(at) || !at) continue;
+      var info = depBadgeInfo(at - Date.now());
+      if(n.className !== 'dpcnt '+info.cls) n.className = 'dpcnt '+info.cls;
+      n.innerHTML = depBadgeInner(info);
+    }
+  }
+  /* ③ 정렬 — 오늘은 끝난 배차를 아래로 내리고, 아직 안 끝난 배차(출발이 임박한 순)를 위에 */
+  function depOrder(list){
+    var live = [], done = [];
+    list.forEach(function(t){ (stIsEnd(t) ? done : live).push(t); });
+    return live.concat(done);     /* 들어온 목록이 이미 시각 순이라 그 순서 그대로 */
+  }
+  function depLabel(t){ return routeText(t) || (String(t.busNo||'').trim() ? '차량 '+String(t.busNo).trim() : '배차'); }
+  /* 이 폰에 남기는 알림 기록 — 같은 날 같은 배차·같은 구간은 한 번만 울린다 */
+  function depKey(t, seg){ return 'n3bus:dep:'+todayISO()+':'+String(t && t.id)+':'+seg; }
+  function depSeen(t, seg){ try{ return !!(DISK && DISK.getItem(depKey(t, seg))); }catch(e){ return false; } }
+  function depMark(key){
+    try{ if(DISK) DISK.setItem(key, '1'); }catch(e){}
+  }
+  /* 지난 날 기록은 지운다 — 폰 저장 공간을 계속 붙들지 않게 */
+  function depSweep(){
+    try{
+      if(!DISK) return;
+      var pre = 'n3bus:dep:', keep = pre + todayISO() + ':', kill = [];
+      for(var i=0;i<DISK.length;i++){
+        var k = DISK.key(i);
+        if(k && k.indexOf(pre) === 0 && k.indexOf(keep) !== 0) kill.push(k);
+      }
+      for(var j=0;j<kill.length;j++){ try{ DISK.removeItem(kill[j]); }catch(e){} }
+    }catch(e){}
+  }
+  /* ② 알림 검사 — 앱이 켜져 있는 동안 20초마다.
+     · 30분 구간: 출발까지 30~20분 남은 때(그 구간을 지나쳤으면 울리지 않는다)
+     · 10분 구간: 출발까지 10분 이하 ~ 10분 지난 때 */
+  function depCheck(){
+    if(!depOn() || !depToday()) return;
+    var hits = [];
+    sorted(dayTrips(todayISO())).filter(tripMine).forEach(function(t){
+      if(tripStep(t) !== 0) return;
+      var left = depLeftMs(t);
+      if(left == null) return;
+      var mins = left / 60000;
+      if(mins > 30 || mins <= -10) return;
+      var seg = (mins > 20) ? 30 : 10;
+      if(depSeen(t, seg)) return;
+      depMark(depKey(t, seg));
+      hits.push({t:t, seg:seg, mins:Math.max(1, Math.round(mins)), late:(mins <= 0),
+                 over:Math.max(1, Math.floor(-mins))});
+    });
+    if(!hits.length) return;
+    depSweep();
+    depBandShow(hits);
+    depAlarm(hits);
+  }
+  function depBandShow(hits){
+    var box = document.getElementById('depBand');
+    if(!box) return;
+    var hard = false;
+    var rows = hits.slice(0,3).map(function(h){
+      if(h.seg === 10 && !h.late) hard = true;
+      return '<div class="dpbrow"><span class="dpbi" aria-hidden="true">'+(h.late?'⚠️':(h.seg===10?'⏰':'🔔'))+'</span>'+
+        '<div class="dpbtx"><b>'+esc(h.t.time||'--:--')+' '+esc(depLabel(h.t))+'</b> '+
+        (h.late ? '출발 '+h.over+'분 지났습니다' : '출발 '+h.mins+'분 전입니다')+
+        '<span class="dpbsub">'+(h.late ? '지금 출발하세요'
+          : (h.seg===10 ? '곧 출발입니다 — 차량·손님 확인' : '출발 준비하실 시간입니다'))+'</span></div></div>';
+    }).join('');
+    box.className = 'depband' + (hard ? '' : ' w30');
+    box.innerHTML = '<div class="dpbcard"><div class="dpbrows">'+rows+
+      (hits.length > 3 ? '<div class="dpbhint">외 '+(hits.length-3)+'건 더 있습니다 — 카드의 남은 시간을 보세요</div>' : '')+
+      (dep.armed ? '' : '<div class="dpbhint">🔊 소리는 화면을 한 번 누르면 켜집니다</div>')+
+      '</div><button type="button" class="dpbx" data-act="depbandclose" aria-label="출발 알림 닫기">닫기</button></div>';
+    box.classList.add('on');
+    box.setAttribute('aria-hidden', 'false');
+    if(dep.hideT) clearTimeout(dep.hideT);
+    dep.hideT = setTimeout(depBandHide, 90000);   /* 90초 뒤 저절로 내려간다 */
+  }
+  function depBandHide(){
+    if(dep.hideT){ clearTimeout(dep.hideT); dep.hideT = null; }
+    var box = document.getElementById('depBand');
+    if(!box) return;
+    box.classList.remove('on');
+    box.setAttribute('aria-hidden', 'true');
+  }
+  /* 진동 + 맑은 3음 종소리 — 브라우저가 소리를 막으면(첫 터치 전) 조용히 지나간다 */
+  function depAlarm(hits){
+    try{ if(navigator.vibrate) navigator.vibrate([220,90,220,90,340]); }catch(e){}
+    /* 폰 상단 알림 — 권한·Service Worker 가 없으면 조용히 지나간다 */
+    for(var i=0;i<hits.length;i++) depNotify(hits[i]);
+    if(!dep.armed) return;                 /* 첫 터치 전에는 브라우저가 소리를 막는다 */
+    departChime('in');
+    setTimeout(function(){ departChime('in'); }, 900);
+  }
+  function depAudioUnlock(){
+    if(dep.armed) return;
+    var ctx = sirenCtx();
+    if(!ctx) return;
+    try{ if(ctx.state === 'suspended') ctx.resume(); }catch(e){}
+    dep.armed = true;
+  }
+  /* PWA(폰 상단 알림바) — 알림 권한이 있고 Service Worker 가 준비됐을 때만 */
+  function depIcon(){
+    var mf = document.querySelector('link[rel="manifest"]');
+    if(mf){
+      try{ return new URL('icons/icon-192.png', new URL(mf.getAttribute('href'), location.href)).href; }catch(e){}
+    }
+    return '/n3-bus/icons/icon-192.png';
+  }
+  function depNotify(h){
+    try{
+      if(!('Notification' in window) || Notification.permission !== 'granted') return;
+      if(!('serviceWorker' in navigator)) return;
+      var t = h.t;
+      var opt = {
+        body:(t.time||'--:--')+' '+depLabel(t)+(h.late ? ' 출발 시간이 '+h.over+'분 지났습니다.' : ' 출발 '+h.mins+'분 전입니다.'),
+        tag:'n3dep-'+String(t.id)+'-'+h.seg, renotify:true,
+        icon:depIcon(), badge:depIcon(), vibrate:[220,90,220],
+        data:{url:location.href}
+      };
+      var send = function(reg){ try{ reg.showNotification('N3 버스 · '+(h.late?'출발 시간 지남':('출발 '+h.mins+'분 전')), opt); }catch(e){} };
+      if(dep.swReg) send(dep.swReg);
+      else if(navigator.serviceWorker.ready) navigator.serviceWorker.ready.then(send).catch(function(){});
+    }catch(e){}
+  }
+  /* 알림 전용 Service Worker — 캐시를 가로채지 않아 앱·HTML 새 배포가 막히지 않는다 */
+  function depSWRegister(){
+    if(dep.swTried) return;
+    dep.swTried = true;
+    if(!('serviceWorker' in navigator)) return;
+    var p = location.protocol;
+    if(p !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+    /* 앱 폴더 기준 주소 — /n3-bus/driver/ 이면 /n3-bus/sw.js, 루트 /n3-bus/ 이면 /n3-bus/sw.js */
+    var base = location.pathname.replace(/[^\/]*$/, '');
+    if(/\/(driver|admin|office)\/$/.test(base)) base = base.replace(/[^\/]+\/$/, '');
+    if(!base) base = '/n3-bus/';
+    try{
+      navigator.serviceWorker.register(base + 'sw.js', {scope:base})
+        .then(function(reg){ dep.swReg = reg; }).catch(function(){});
+    }catch(e){}
+  }
+  function depAskPermission(){
+    if(!('Notification' in window)){
+      toast('이 브라우저는 폰 상단 알림을 지원하지 않습니다. 화면 알림 띠·소리·진동으로 알려 드립니다.');
+      return;
+    }
+    if(dep.askBusy) return;
+    dep.askBusy = true;
+    depSWRegister();
+    var done = function(p){
+      if(!dep.askBusy) return;
+      dep.askBusy = false;
+      renderDriver();
+      if(p === 'granted'){ toast('출발 30분·10분 전에 폰 상단 알림으로 알려 드립니다.'); depCheck(); }
+      else if(p === 'denied'){ toast('알림을 끄셨습니다 — 화면 알림 띠·소리·진동으로 알려 드립니다.'); }
+    };
+    try{
+      var r = Notification.requestPermission(function(p){ done(p); });
+      if(r && typeof r.then === 'function'){ r.then(done).catch(function(){}); }
+    }catch(e){ dep.askBusy = false; toast('알림 권한을 요청하지 못했습니다.'); }
+  }
   function renderDriver(){
     var bar  = document.getElementById('dvBar');
     var who  = document.getElementById('dvWho');
@@ -7335,6 +7635,12 @@
     /* 💰 내 급여 — 날짜 줄에서 「주유일보」 왼쪽. 기사님 화면에서만 보인다(사무실·관리자에는 없음) */
     var mpb = document.getElementById('myPayBtn');
     if(mpb) mpb.hidden = (locked || !isDriverView());
+    /* 🔔 출발 알림 켜기 — 폰 상단 알림 권한이 아직 없을 때(default)만 기사님 화면에 보인다 */
+    var bellRow = document.getElementById('depBellRow');
+    if(bellRow){
+      var nperm = ('Notification' in window) ? Notification.permission : 'unsupported';
+      bellRow.hidden = !(isDriverView() && !locked && nperm === 'default');
+    }
     /* 🏁 시동키 — 라벨 3단계 (2026-12-10 지시)
        회색 「출근」 → 누르면 붉은 「근무중」으로 켜지고 출근 알림·위치 공유
        붉은 「근무중」 → 누르면 회색 「퇴근」으로 꺼지고 퇴근 기록·위치 공유 정지(알림 없음)
@@ -7387,6 +7693,14 @@
     if(wxh) wxh.innerHTML = isDriverView() ? wxChipHTML() : '';   /* 사무실·관리자 화면에는 날씨 배지를 넣지 않는다 */
 
     var list = sorted(dayTrips(selectedDate)).filter(tripMine);
+    /* ⏰ 오늘은 끝난 배차를 아래로 내리고, 아직 안 끝난 배차 중 출발이 가장 임박한 배차를 맨 위에 둔다 */
+    var nextId = '';
+    if(depOn() && depToday()){
+      list = depOrder(list);
+      for(var ni=0; ni<list.length; ni++){
+        if(!stIsEnd(list[ni])){ nextId = String(list[ni].id); break; }
+      }
+    }
     /* 사고·고장 건수 — 현황 두 칸 아래 빨간 줄로 */
     var alerts = 0;
     list.forEach(function(t){ if(alertInfo(t)) alerts++; });
@@ -7396,13 +7710,15 @@
         '내 배차 '+list.length+'건 · 내비 '+navCur().nm+(alerts?' · 사고·고장 '+alerts+'건':''));
     }
     host.innerHTML = list.length
-      ? list.map(function(t,i){ return driverCard(t, i+1); }).join('')
+      ? list.map(function(t,i){ return driverCard(t, i+1, nextId); }).join('')
       : '<div class="dvempty"><b>'+esc(fmtDate(selectedDate))+'에 '+esc(meLabel())+' 배차가 없습니다</b>'+
         '사무실에서 배차를 등록하면 여기에 바로 나타납니다.</div>';
     /* 상세 시트가 열려 있으면 내용도 같이 새로 — 바뀐 게 없으면 스크롤을 그대로 둔다 */
     if(dvDetOpen) renderDvDet(list);
     /* 💰 내 급여 시트가 열려 있으면 금액·근태도 같이 새로(10초마다 받아 오는 기록 반영) */
     if(myPay.open) renderMyPay();
+    /* ⏰ 출발 30분·10분 전 알림 — 화면을 다시 그릴 때마다 한 번 확인(같은 구간은 두 번 울리지 않는다) */
+    depCheck();
   }
   /* ══════════ 📅 월간 일정·예약 현황 ══════════
      날짜 바 가운데(12월 7일 (월))를 누르면 그 달 전체를 7열 달력으로 본다.
@@ -12222,6 +12538,8 @@
       return;
     }
     if(act==='dvconfirm'){ confirmMe(); return; }
+    if(act==='depnotify'){ depAskPermission(); return; }
+    if(act==='depbandclose'){ depBandHide(); return; }
     if(act==='dvgatecancel'){ cancelGate(); return; }
     if(act==='dvstatus'){ setStatus(el.dataset.id, el.dataset.st); return; }
     if(act==='drvfinish'){ driverFinishNow(); return; }
@@ -12712,6 +13030,7 @@
   pull();
   resumeGeo();
   wakeHold();
+  depSWRegister();   /* ⏰ 출발 알림 — 폰 상단 알림을 위한 알림 전용 Service Worker(캐시는 가로지 않는다) */
   setInterval(function(){ tick(); }, 20000);
   setInterval(function(){ if(syncToday()) renderAll(); if(document.visibilityState !== 'hidden') pull(); }, POLL_MS);
   wxLoad();
