@@ -1280,6 +1280,114 @@
   .f .cnt100{float:right;font-style:normal;font-size:.6875rem;font-weight:800;color:#64748B;font-variant-numeric:tabular-nums;letter-spacing:0}
   .f .cnt100.max{color:var(--go)}
 
+  /* ══════════ 💰 내 급여 — 기사 앱 전용 · 본인 급여명세서 ══════════
+     2026-12-12 지시: "아! 기사 앱에 급여 넣는거야 · 내 급여 버튼 누르면 확인하게 · 본인 급여명세서만 보는거지".
+     사무실의 📊 매출현황·기사별 급여 / 🧾 세무·노무와 달리 여기서는 로그인한 기사님 본인 몫만 계산해 보여 준다.
+     다른 기사님 이름·급여·통장, 회사 전체 매출·순이익은 DOM에도 만들지 않는다.
+     _build.py 의 STRIP_FOR_DRIVER 목록에 MYPY… 마커를 넣지 않았으므로 기사 앱(/driver/)에도 그대로 남는다. */
+  /* 「내 급여」 칸은 2026-12-12 지시로 날짜 줄(.dvbar)로 옮겼다 — 스타일은 위 ② 날짜 줄 묶음에 있다.
+     내 급여 시트 — 「내 배차」 상세 시트와 같은 바텀시트 결, 머리·아래 단추는 고정이고 가운데만 굴러간다 */
+  #myPaySheet .nvshpanel{overflow:hidden;gap:8px;max-height:93vh}
+  .mphead{display:flex;flex-direction:column;gap:2px}
+  .mphead .mpt{display:flex;align-items:center;gap:6px;font-size:1rem;font-weight:900;letter-spacing:-.03em;color:#0B1220}
+  .mphead .mps{font-size:.6875rem;font-weight:800;color:#64748B;line-height:1.35}
+  .mpnav{display:flex;align-items:center;justify-content:center;gap:6px}
+  .mpnav .mpstepM{flex:0 0 auto;width:40px;height:36px;border-radius:11px;border:1px solid #CBD5E1;background:#fff;color:#1E3A8A;font-size:1.25rem;font-weight:900;line-height:1}
+  .mpnav .mpstepM[disabled]{opacity:.3;color:#94A3B8;background:#F8FAFC}
+  .mpnav b{flex:0 0 auto;min-width:126px;text-align:center;font-size:1.0625rem;font-weight:900;letter-spacing:-.03em;color:#0B1220;font-variant-numeric:tabular-nums}
+  .mpnav .mpnow{flex:0 0 auto;height:32px;padding:0 9px;border-radius:9px;border:1px solid #BFDBFE;background:#EFF6FF;color:#1D4ED8;font-size:.75rem;font-weight:900}
+  .mpbody{display:flex;flex-direction:column;gap:8px;min-height:0;flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:1px 1px 3px}
+  /* 칸이 모자랄 때 표 카드가 찌그러져 줄이 잘리지 않게 — 넘치면 그냥 스크롤한다 */
+  .mpbody > *{flex:0 0 auto}
+  .mpwho{border:1px solid #E2E8F0;border-radius:14px;background:#fff;padding:8px 11px;display:flex;flex-direction:column;gap:3px;box-shadow:0 8px 20px -20px rgba(15,23,42,.9)}
+  .mprow{display:flex;align-items:flex-start;gap:8px;font-size:.78125rem;line-height:1.35}
+  .mprow b{flex:0 0 66px;min-width:66px;font-size:.6875rem;font-weight:900;color:#64748B;letter-spacing:-.02em;padding-top:1px}
+  .mprow span{flex:1 1 auto;min-width:0;font-weight:800;color:#0B1220;word-break:break-word}
+  /* 기사·회사 정보 — 폰 화면을 아끼려 두 칸으로 놓는다(항목은 그대로 6개) */
+  .mpgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px}
+  .mpgrid > div{min-width:0}
+  .mpgrid b{display:block;font-size:.625rem;font-weight:900;color:#64748B;letter-spacing:-.01em;line-height:1.3}
+  .mpgrid span{display:block;font-size:.78125rem;font-weight:800;color:#0B1220;line-height:1.35;word-break:break-word}
+  .mpnet{border-radius:16px;padding:11px 14px;color:#fff;
+    background:radial-gradient(120% 160% at 100% -30%,rgba(250,204,21,.22) 0%,rgba(250,204,21,0) 58%),linear-gradient(135deg,#312E81 0%,#1E1B4B 60%,#0F172A 100%);
+    box-shadow:0 16px 30px -22px rgba(30,27,75,.95)}
+  .mpnet i{display:block;font-style:normal;font-size:.71875rem;font-weight:900;color:#C7D2FE;letter-spacing:-.01em}
+  .mpnet b{display:block;margin-top:1px;font-size:1.8125rem;font-weight:900;letter-spacing:-.045em;font-variant-numeric:tabular-nums;line-height:1.1;color:#fff}
+  .mpnet b small{font-size:.875rem;font-weight:800;color:#E0E7FF;margin-left:4px;letter-spacing:0}
+  .mpnet em{display:block;margin-top:4px;font-style:normal;font-size:.6875rem;font-weight:700;color:#C7D2FE;line-height:1.4}
+  .mpwait{border:1px dashed #C7D2FE;border-radius:16px;background:linear-gradient(180deg,#EEF2FF 0%,#F8FAFF 100%);padding:12px 14px}
+  .mpwait b{display:block;font-size:.9375rem;font-weight:900;color:#312E81;letter-spacing:-.02em}
+  .mpwait span{display:block;margin-top:3px;font-size:.75rem;font-weight:700;color:#475569;line-height:1.45}
+  .mptbl{border:1px solid #E2E8F0;border-radius:13px;overflow:hidden;background:#fff}
+  .mptbl h4{margin:0;padding:6px 11px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:.71875rem;font-weight:900;color:#1E3A8A;background:#F1F5F9;border-bottom:1px solid #E2E8F0;letter-spacing:-.02em}
+  .mptbl h4 em{font-style:normal;font-size:.75rem;color:#475569;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mptbl table{width:100%;border-collapse:collapse}
+  .mptbl td{padding:5px 11px;font-size:.78125rem;font-weight:700;color:#0B1220;border-top:1px solid #F1F5F9;vertical-align:middle}
+  .mptbl tr:first-child td{border-top:0}
+  .mptbl td.amt{text-align:right;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mptbl td.how{font-size:.65625rem;font-weight:700;color:#64748B;text-align:right;white-space:nowrap}
+  .mptbl tr.sum td{background:#F8FAFC;font-weight:900;color:#0F172A;border-top:1px solid #CBD5E1}
+  .mptbl tr.trunc td{color:#64748B;font-weight:800;font-size:.6875rem}
+  .mpatt{display:flex;gap:6px}
+  .mpatt div{flex:1 1 0;min-width:0;border:1px solid #E2E8F0;border-radius:12px;background:#F8FAFC;padding:7px 5px;text-align:center}
+  .mpatt i{display:block;font-style:normal;font-size:.65625rem;font-weight:800;color:#64748B}
+  .mpatt b{display:block;margin-top:1px;font-size:.875rem;font-weight:900;color:#1E293B;font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:nowrap}
+  .mpsmall{font-size:.65625rem;font-weight:700;color:#94A3B8;line-height:1.45;padding:0 2px}
+  .mpacts{display:flex;flex-direction:column;gap:7px;position:relative}
+  /* 목록이 더 있다는 표시 — 스크롤 경계선이 줄 중간에서 끊겨 보이지 않게 위쪽에 얇은 그늘 */
+  .mpacts::before{content:'';position:absolute;left:0;right:0;top:-11px;height:11px;pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.96))}
+  .mpacts .mpprint{min-height:52px;border:0;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:7px;
+    background:linear-gradient(135deg,#4338CA 0%,#312E81 60%,#1E1B4B 100%);color:#fff;font-size:1rem;font-weight:900;letter-spacing:-.02em;
+    box-shadow:0 12px 24px -16px rgba(49,46,129,1),inset 0 1px 0 rgba(255,255,255,.22)}
+  .mpacts .mpprint:active{transform:translateY(1px);filter:brightness(.97)}
+
+  /* 🖨️ 내 급여명세서 A4 — 화면은 회색 바탕에 흰 종이 한 장, 인쇄하면 흰 바탕·검은 글씨만 */
+  .mppwrap{position:fixed;inset:0;z-index:420;background:#E2E8F0;display:none;flex-direction:column}
+  .mppwrap.open{display:flex}
+  .mppbar{display:flex;align-items:center;gap:9px;padding:10px 13px;background:#0F172A;color:#E2E8F0;flex-wrap:wrap}
+  .mppbar b{font-size:.9375rem;font-weight:900;letter-spacing:-.02em}
+  .mppbar .mppi{font-size:.6875rem;font-weight:700;color:#94A3B8}
+  .mppbar .mppgo{margin-left:auto;height:40px;padding:0 15px;border-radius:10px;border:1px solid #15803D;background:#16A34A;color:#fff;font-size:.875rem;font-weight:900}
+  .mppbar .mppx{height:40px;padding:0 13px;border-radius:10px;border:1px solid #475569;background:#1E293B;color:#E2E8F0;font-size:.8125rem;font-weight:800}
+  .mppscroll{flex:1 1 auto;overflow:auto;padding:14px 8px 40px}
+  .mpppage{width:210mm;min-height:297mm;margin:0 auto;background:#fff;color:#000;padding:14mm 12mm;
+    box-shadow:0 10px 30px rgba(15,23,42,.25);font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+  .mpppage h1{margin:0;text-align:center;font-size:19pt;font-weight:900;letter-spacing:.18em}
+  .mpppage .mppsub{text-align:center;font-size:8.5pt;font-weight:700;color:#222;margin:4px 0 8px;padding-bottom:5px;border-bottom:2px solid #000}
+  .mpppage table.mppmeta{width:100%;border-collapse:collapse;margin-bottom:7px;table-layout:fixed}
+  .mpppage table.mppmeta th,.mpppage table.mppmeta td{border:1px solid #444;padding:3.5px 6px;font-size:8.6pt;text-align:left;word-break:break-word}
+  .mpppage table.mppmeta th{background:#F1F5F9;width:19mm;font-weight:800;white-space:nowrap}
+  .mpppage table.mppmeta td{font-weight:700}
+  .mpppage .mppsum{margin:6px 0 5px;font-size:8.6pt;font-weight:800}
+  .mpppage .mppcols{display:flex;gap:5mm;align-items:flex-start;margin-top:6px}
+  .mpppage table.mpptbl{width:100%;border-collapse:collapse;table-layout:fixed;flex:1 1 0;min-width:0}
+  .mpppage table.mpptbl th,.mpppage table.mpptbl td{border:1px solid #444;padding:3px 4px;font-size:7.8pt;line-height:1.3;text-align:center;vertical-align:middle;word-break:keep-all}
+  .mpppage table.mpptbl th{background:#F1F5F9;font-weight:900;font-size:7.6pt}
+  .mpppage table.mpptbl td.l{text-align:left}
+  .mpppage table.mpptbl td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mpppage table.mpptbl tr.sum td{background:#F1F5F9;font-weight:900}
+  .mpppage .mppnet{display:flex;align-items:baseline;justify-content:space-between;gap:6mm;margin:7mm 0 3mm;padding:4mm 5mm;border:2px solid #000}
+  .mpppage .mppnet span{font-size:11pt;font-weight:900;letter-spacing:.04em}
+  .mpppage .mppnet b{font-size:16pt;font-weight:900;font-variant-numeric:tabular-nums}
+  .mpppage .mppnote{margin-top:3mm;font-size:7.6pt;color:#333;line-height:1.55}
+  .mpppage .mppsign{display:flex;justify-content:flex-end;gap:18px;margin-top:10mm;font-size:9pt;font-weight:800}
+  .mpppage .mppsign div{border:1px solid #444;width:52mm;height:17mm;display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px;font-size:8pt;color:#555}
+  @media(max-width:760px){
+    .mpppage{width:auto;min-height:0;padding:8mm 5mm}
+    .mpppage .mppcols{flex-direction:column;gap:3mm}
+  }
+  @media print{
+    @page{size:A4 portrait;margin:12mm 10mm}
+    html.mpprint body > *:not(#myPayPrint){display:none !important}
+    html.mpprint #myPayPrint{position:static !important;display:block !important;background:#fff !important;inset:auto !important}
+    html.mpprint .mppbar{display:none !important}
+    html.mpprint .mppscroll{overflow:visible !important;padding:0 !important}
+    html.mpprint .mpppage{width:auto !important;min-height:0 !important;margin:0 !important;padding:0 !important;box-shadow:none !important}
+    html.mpprint .mpppage table{page-break-inside:avoid}
+    html.mpprint .mpppage thead{display:table-header-group}
+  }
+
   /* ─────────── 회차지(복귀지) ─────────── */
   .rpt .tag.r{background:#F5F3FF;color:#6D28D9}
   .rpt .tag.a{background:#E2E8F0;color:#334155;font-weight:800}
@@ -2288,27 +2396,42 @@
   html[data-view="driver"] #wxDrv.cool{background:#1D4ED8;border-color:#1E40AF}
   html[data-view="driver"] #wxDrv.warn{background:#DC2626;border-color:#B91C1C}
 
-  /* ② 날짜 줄 — 날짜 고르개가 남는 너비를 다 쓰고, 오른쪽 「주유일보」와 높이를 맞춘다(40px) */
+  /* ② 날짜 줄 — 2026-12-12 지시: "날자를 반으로 줄이고 주유일보 버튼 왼쪽에 같은 크기로 해".
+     날짜 고르개는 남는 너비만 쓰고(절반 수준), 그 오른쪽에 「💰 내 급여」·「⛽ 주유일보」를
+     높이 40px·같은 여백·글씨·모서리로 나란히 놓는다(내 급여가 주유일보 바로 왼쪽). */
   html[data-view="driver"] .dvhead{padding:0 0 9px}
-  html[data-view="driver"] .dvbar{display:flex;align-items:center;gap:9px}
+  html[data-view="driver"] .dvbar{display:flex;align-items:center;gap:7px}
   html[data-view="driver"] .dvnv{
-    flex:1 1 auto;min-width:0;height:40px;padding:0 3px;border-radius:13px;
-    display:grid;grid-template-columns:34px minmax(0,1fr) 34px;align-items:center;
+    flex:1 1 0;min-width:0;height:40px;padding:0 2px;border-radius:13px;
+    display:grid;grid-template-columns:30px minmax(0,1fr) 30px;align-items:center;
   }
-  html[data-view="driver"] .dvnv button[data-delta]{width:34px;height:34px;border-radius:9px;font-size:1.3125rem;font-weight:700;color:#334155;line-height:1}
+  html[data-view="driver"] .dvnv button[data-delta]{width:30px;height:32px;border-radius:9px;font-size:1.25rem;font-weight:700;color:#334155;line-height:1}
   html[data-view="driver"] .dvnv .dvtxt{min-width:0;padding:0;text-align:center}
   html[data-view="driver"] .dvnv .dvtxt.dbtn{
     position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    height:34px;padding:0 18px 0 0;border-radius:10px;
+    height:34px;padding:0 2px;border-radius:10px;
   }
-  html[data-view="driver"] .dvnv .dvtxt b{font-size:.84375rem;line-height:1.25;letter-spacing:-.02em}
-  html[data-view="driver"] .dvnv .dvtxt span{margin-top:2px;font-size:.6875rem;line-height:1.2}
-  html[data-view="driver"] .dvnv .dcal{right:5px;top:4px;transform:none;font-size:.75rem;line-height:1;opacity:.75}
-  html[data-view="driver"] .dvbar .fuelbtn{flex:0 0 auto;height:40px;padding:0 13px;border-radius:11px;gap:5px;font-size:.875rem}
-  html[data-view="driver"] .dvbar .fuelbtn > span{font-size:1.0625rem}
+  html[data-view="driver"] .dvnv .dvtxt b{font-size:.8125rem;line-height:1.25;letter-spacing:-.03em;white-space:nowrap;overflow:hidden}
+  html[data-view="driver"] .dvnv .dvtxt span{margin-top:1px;font-size:.65625rem;line-height:1.2;white-space:nowrap}
+  /* 날짜 칸 오른쪽 달력 아이콘 — 폰 폭(430px 미만)에서는 숨긴다(아래 @media) */
+  /* 날짜 줄 오른측 — 「내 급여」와「주유일보」는 같은 크기(높이 40 · 같은 여백·글씨·모서리) */
+  html[data-view="driver"] .dvbar .mypaybtn,
+  html[data-view="driver"] .dvbar .fuelbtn{
+    flex:0 0 auto;height:40px;padding:0 11px;border-radius:11px;gap:4px;
+    font-size:.8125rem;font-weight:900;letter-spacing:-.02em;white-space:nowrap;
+  }
+  html[data-view="driver"] .dvbar .mypaybtn > span,
+  html[data-view="driver"] .dvbar .fuelbtn > span{font-size:1.0625rem;line-height:1}
+  html[data-view="driver"] .dvbar .mypaybtn{
+    display:inline-flex;align-items:center;justify-content:center;
+    border:1px solid #1E1B4B;border-top:2px solid #C8A24A;
+    background:linear-gradient(180deg,#3B3373 0%,#312E81 48%,#1E1B4B 100%);
+    color:#FFF8E1;box-shadow:0 2px 0 #14123A;
+  }
+  html[data-view="driver"] .dvbar .mypaybtn:active{transform:translateY(2px);box-shadow:0 1px 0 #14123A}
+  html[data-view="driver"] .dvbar .mypaybtn:focus-visible{outline:2px solid #D4AF37;outline-offset:2px}
   @media (max-width:344px){
-    html[data-view="driver"] .dvnv .dcal{display:none}
-    html[data-view="driver"] .dvnv .dvtxt.dbtn{padding-right:0}
+    html[data-view="driver"] .dvbar .mypaybtn{padding:0 9px}
     html[data-view="driver"] .dvbar .fuelbtn{padding:0 10px}
   }
 
@@ -2439,6 +2562,8 @@
   html[data-view="driver"] .dvnv .dvtxt.dbtn:active{background:rgba(255,255,255,.18)}
   html[data-view="driver"] .dvnv .dcal{right:7px;top:6px;color:#DDD6FE;opacity:.95;display:inline-flex}
   html[data-view="driver"] .dvnv .dcal svg{width:15px;height:15px;display:block}
+  /* 날짜 칸을 절반으로 줄인 폰 폭(430px 미만)에서는 달력 아이콘을 뺀다 — 날짜 글씨(「12.12(토)」)와 겹친다 */
+  @media (max-width:429px){ html[data-view="driver"] .dvnv .dcal{display:none} }
   /* ⑤ 주유일보 — 2026-12-11 지시: 고속도로 주유소 표지판 색(진한 초록) 바탕에 흰 글씨·흰 주유기 */
   html[data-view="driver"] .dvbar .fuelbtn{
     background:linear-gradient(180deg,#007A52 0%,#005C3D 100%);
@@ -3063,6 +3188,10 @@
         <button type="button" class="dvtxt dbtn" id="dvDateBtn" data-act="monthopen" aria-haspopup="dialog" aria-controls="monthSheet" title="누르면 이 달 전체 일정과 예약 현황을 한눈에 봅니다"><b id="dvDate">—</b><span id="dvDateSub"></span><i class="dcal" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" focusable="false"><rect x="3.6" y="5.4" width="16.8" height="15" rx="2.6"/><path d="M3.6 10.4h16.8"/><path d="M8.2 3.4v3.4M15.8 3.4v3.4"/></svg></i></button>
         <button type="button" data-act="date" data-delta="1" aria-label="다음 날">›</button>
       </div>
+      <!-- 💰 내 급여 — 2026-12-12 지시: 날짜 칸을 반으로 줄이고 「주유일보」 바로 왼쪽에 같은 크기로 -->
+      <button type="button" class="mypaybtn" id="myPayBtn" data-act="mypayopen" aria-haspopup="dialog" aria-controls="myPaySheet" title="내 급여 — 이번 달 내 급여명세서 확인" aria-label="내 급여 명세서 확인" hidden>
+        <span aria-hidden="true">💰</span> 내 급여
+      </button>
       <!-- ⛽ 주유일보 — 2026-12-11 지시로 상단 헤더에서 날짜 줄 오른쪽으로 옮겼다(기존 2/3 크기) -->
       <button type="button" class="fuelbtn" id="fuelBtn" data-act="fuelopen" aria-haspopup="dialog" aria-controls="fuelWrap" hidden>
         <span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" focusable="false"><path d="M5.4 21V5.2a1.8 1.8 0 0 1 1.8-1.8h5a1.8 1.8 0 0 1 1.8 1.8V21"/><path d="M3.6 21h12.4"/><path d="M14 9.4h2.2a2 2 0 0 1 2 2v5.8a1.9 1.9 0 0 0 3.8 0v-6.4l-2.4-2.4"/><path d="M7.2 7.2h5v3.2h-5z"/></svg></span> 주유일보
@@ -3102,6 +3231,31 @@
     <div class="dvslist" id="dvDetList"></div>
     <button type="button" class="nvshclose dvsclose" data-act="dvdetclose">닫기</button>
   </div>
+</div>
+
+<!-- ══════════ 💰 내 급여 — 기사 앱 전용. 「내 급여」 칸을 누르면 본인 급여명세서만 올라온다
+     (다른 기사님 이름·급여·통장, 회사 전체 매출·순이익은 이 시트에 아예 만들지 않는다) ══════════ -->
+<div class="nvsh mpsh" id="myPaySheet" aria-hidden="true">
+  <div class="nvshbk" data-act="mypayclose"></div>
+  <div class="nvshpanel" role="dialog" aria-modal="true" aria-labelledby="myPayTitle">
+    <div id="myPayTop"></div>
+    <div class="mpbody" id="myPayBody"></div>
+    <div class="mpacts">
+      <button type="button" class="mpprint" data-act="mypayprint"><span aria-hidden="true">🖨️</span> 명세서 인쇄 / PDF 저장</button>
+      <button type="button" class="nvshclose" data-act="mypayclose">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 🖨️ 내 급여명세서 인쇄 미리보기 — A4 한 장. 「인쇄하기」를 누르면 브라우저 인쇄 창이 뜨고 PDF 저장으로 보관할 수 있다 -->
+<div class="mppwrap" id="myPayPrint" aria-hidden="true">
+  <div class="mppbar">
+    <b><span aria-hidden="true">🖨️</span> 내 급여명세서 인쇄 미리보기</b>
+    <span class="mppi" id="myPayPrintInfo">A4 세로 · 흰 바탕·검은 글씨</span>
+    <button type="button" class="mppgo" data-act="mypayprintgo">🖨️ 인쇄하기</button>
+    <button type="button" class="mppx" data-act="mypayprintclose">닫기 ✕</button>
+  </div>
+  <div class="mppscroll"><div class="mpppage" id="myPayPrintPage"></div></div>
 </div>
 
 <!-- ══════════ ⛽ 주유일보 (기사님 폰) ══════════ -->
@@ -4197,8 +4351,10 @@
             var cr = corpFromRow(raw);                 /* 🏢 우리 회사 정보 */
             if(cr) corpRow = cr;
           } else if(isPayrollRow(raw)){
-            /* 💰 기사별 급여 기준 — 기사님 폰에는 읽지도 않는다 */
-            if(ROLE !== 'driver'){ var pr = payFromRow(raw); if(pr) prs[pr.key] = pr; }
+            /* 💰 기사별 급여 기준 — 기사님 폰은 「내 급여」에 쓰는 본인 기록 한 줄만 읽는다.
+               다른 기사님 급여 기준은 폰 메모리에도 올리지 않는다(내 명세서에 섞일 수 없게). */
+            var pr = payFromRow(raw);
+            if(pr && (ROLE !== 'driver' || payRowMine(pr))) prs[pr.key] = pr;
           } else if(isFinanceRow(raw)){
             /* 🧾 월 고정비 — 기사님 폰에는 읽지도 않는다 */
             if(ROLE !== 'driver'){ var frw = finFromRow(raw); if(frw) finRec = frw; }
@@ -4211,7 +4367,8 @@
         fuelAll = fals;
         fleetRemote = vhs;
         corpRemote = corpRow;
-        if(ROLE !== 'driver'){ payRemote = prs; payFixedRemote = finRec ? finRec.fixed : null; payFixedRevRemote = finRec ? finRec.fixedRev : null; }
+        if(ROLE !== 'driver'){ payFixedRemote = finRec ? finRec.fixed : null; payFixedRevRemote = finRec ? finRec.fixedRev : null; }
+        payRemote = prs;      /* 사무실·관리자=전체 / 기사님=본인 급여 기준 한 줄(내 급여명세서용) */
         if(me) fuelMerge();
         fleetMerge();
         corpMerge();
@@ -4219,7 +4376,7 @@
         attMerge();
         attResend();       /* 시트에 못 올린 출근·퇴근 기록이 있으면 다시 올린다 */
         if(corpPushPayload && (Date.now() - corpPushAt) > 60000) corpSync(corpPushPayload, true);   /* 못 올린 회사 정보 재전송 */
-        if(ROLE !== 'driver') payMerge();
+        payMerge();       /* 기사님 폰도 본인 급여 기준 한 줄은 맞춰 둔다 — 「내 급여」 시트가 쓴다 */
         save();
         departCheck(departPrev, tri);      /* 🌅 고정배차가 새로 「탑승지 출발」을 눌렀으면 알림 */
         /* 출근 중인데 배차가 새로 생겼거나 바뀌었으면 그 배차로 위치를 이어 보낸다 */
@@ -6210,6 +6367,8 @@
     gateMsg('');
     if(inp) inp.blur();
     renderDriver();
+    /* 본인 확인 직후 한 번 받아 온다 — 「내 급여」에 내 급여 기준·출근 기록이 바로 나오게 */
+    try{ pull(); }catch(e){}
     var n = trips.filter(tripMine).length;
     toast(n ? meLabel()+' 배차만 보입니다.'
             : meLabel()+' 배차가 아직 없습니다. 사무실에 등록한 이름·차량번호와 같은지 확인해 주세요.');
@@ -6381,6 +6540,390 @@
     dvDetOpen = false;
     syncDvDet();
   }
+
+  /* ══════════ 💰 내 급여 — 기사님 본인 급여명세서 (2026-12-12 지시) ══════════
+     "아! 기사 앱에 급여 넣는거야" · "내 급여 버튼 누르면 확인하게" · "본인 급여명세서만 보는거지"
+     규칙 — 이 블록은 로그인한 기사님(me) 한 사람 몫만 계산하고 그린다.
+       · 이재명 기사님이 아닌 다른 기사님의 이름·급여·통장번호는 시트·인쇄물 어디에도 만들지 않는다.
+       · 회사 전체 매출·운임 합계·순이익 같은 사무실 전용 숫자는 이 화면에 등장하지 않는다.
+       · 사무실 🧾 세무·노무/📊 매출현황 코드(STRIP 대상)는 쓰지 않고, 여기서 필요한 값만 다시 계산한다.
+     금액은 사무실에서 넣은 본인 급여 기준(기본급·추가수당·지급액·공제)과 이 기기에 쌓인
+     배차·출근 기록에서만 나온다 — 아직 안 넣었으면 "사무실에서 산정 중"으로 정직하게 안내한다. */
+  var myPay = { open:false, month:'' };
+  function myPayCur(){ return monthKeyOf(todayISO()); }
+  function myPayMonth(){
+    if(!/^\d{4}-\d{2}$/.test(String(myPay.month))) myPay.month = myPayCur();
+    if(String(myPay.month) > myPayCur()) myPay.month = myPayCur();
+    return myPay.month;
+  }
+  /* 이 급여 기준(pay) 행이 나(로그인한 기사님)의 것인지 — 이름 우선, 없으면 차량번호 뒤 4자리 */
+  function payRowMine(r){
+    if(!r || !me) return false;
+    if(me.name && normName(r.name) === me.name) return true;
+    if(me.name && r.bus && me.bus && busTail(r.bus) === me.bus) return true;
+    if(me.bus && r.bus && busTail(r.bus) === me.bus) return true;
+    return false;
+  }
+  /* 이 달 내 몫의 급여 묶음 — payGroupsOf 가 만든 기사별 묶음 중 내 것만 고른다 */
+  function myPayGroupsMine(m){
+    var out = [];
+    payGroupsOf(m, false).forEach(function(g){
+      if(!g) return;
+      var hit = false;
+      if(me && me.name && normName(g.name) === me.name) hit = true;
+      if(!hit && me && me.bus){
+        (g.buses || []).forEach(function(b){ if(busTail(b) === me.bus) hit = true; });
+      }
+      if(hit) out.push(g);
+    });
+    return out;
+  }
+  /* 한 배차의 운행시간 — 단계별 시각의 처음~마지막 차이, 기록이 없으면 시작·도착 시각 */
+  function myPayTripMins(t){
+    var tm = timesOf(t), first = null, last = null;
+    ST_TIME_KEYS.forEach(function(k){
+      var iso = tm[k];
+      if(!iso) return;
+      var d = new Date(iso);
+      if(isNaN(d.getTime())) return;
+      var ms = d.getTime();
+      if(first == null || ms < first) first = ms;
+      if(last == null || ms > last) last = ms;
+    });
+    if(first == null){
+      var s = t && t.startedAt ? new Date(t.startedAt) : null;
+      var e = t && t.arrivedAt ? new Date(t.arrivedAt) : null;
+      if(s && e && !isNaN(s.getTime()) && !isNaN(e.getTime()) && e.getTime() > s.getTime())
+        return Math.round((e.getTime() - s.getTime()) / 60000);
+      return 0;
+    }
+    if(last == null || last <= first) return 0;
+    return Math.max(0, Math.round((last - first) / 60000));
+  }
+  function myPayHM(mins){
+    var v = Math.max(0, Math.round(Number(mins) || 0));
+    return Math.floor(v / 60) + '시간 ' + pad2(v % 60) + '분';
+  }
+  /* 정직원 근로소득세 — 사무실 PC 「세무·신고」에 넣은 값(이 기기에만 있는 값).
+     기사님 폰에는 그 값이 없으므로(0) 명세서에는 "사무실 산정"으로 적는다 — 숫자를 지어내지 않는다. */
+  function myPayIncomeTax(key){
+    try{
+      if(!key || typeof taxIncome === 'undefined' || !taxIncome) return 0;
+      return Math.max(0, payRound(taxIncome[key] || 0));
+    }catch(e){ return 0; }
+  }
+  /* 이 달 본인 급여 한 벌 — 여기서 나오는 값은 전부 내 것만 더한 값이다 */
+  function myPayCalc(m){
+    m = m || myPayMonth();
+    var o = { month:m, groups:[], name:'', buses:[], type:'', spare:false, mode:'rate', rate:PAY_RATE,
+      base:0, addon:0, gross:0, cut:0, incTax:0, incLocal:0, cutAll:0, netAll:0,
+      bank:'', paidDate:'', payDay:'', attDays:0, attMin:0, tripN:0, doneN:0, driveMin:0, workDays:0,
+      hasAmount:false, incKnown:false, ourKey:'' };
+    var i, days = {};
+    o.groups = myPayGroupsMine(m);
+    o.groups.forEach(function(g){
+      if(!g) return;
+      if(!o.name && g.name) o.name = String(g.name);
+      (g.buses || []).forEach(function(b){
+        var x = String(b || '').trim();
+        if(!x) return;
+        for(var j=0;j<o.buses.length;j++){ if(busTail(o.buses[j]) === busTail(x)) return; }
+        o.buses.push(x);
+      });
+      var rec = g.rec || {};
+      o.base  += Math.max(0, payRound(rec.base));
+      o.addon += Math.max(0, payRound(g.addon));
+      o.gross += Math.max(0, payRound(g.gross));
+      o.cut   += Math.max(0, payRound(g.cut));
+      o.spare = o.spare || !!rec.spare;
+      if(rec.mode) o.mode = rec.mode;
+      if(rec.rate != null && rec.rate !== '') o.rate = payRateNum(rec.rate);
+      if(!o.bank && g.bank) o.bank = String(g.bank);
+      if(!o.paidDate && rec.paidDate) o.paidDate = payDateNorm(rec.paidDate);
+      if(!o.ourKey) o.ourKey = String(g.key || '');
+    });
+    /* 내 배차 — 이 달, 본인 것만 */
+    trips.forEach(function(t){
+      if(!t || String(t.date || '').slice(0,7) !== m || !tripMine(t)) return;
+      o.tripN++;
+      if(stIsEnd(t)) o.doneN++;
+      var mm = myPayTripMins(t);
+      if(mm > 0) o.driveMin += mm;
+      if(mm > 0 || t.startedAt) days[String(t.date)] = 1;
+    });
+    /* 출근·퇴근 일지 — 이 달, 본인 것만 */
+    (att || []).forEach(function(a){
+      if(!a || !a.in || String(a.d || '').slice(0,7) !== m) return;
+      var mine = false;
+      if(me && me.name && normName(a.driver) === me.name) mine = true;
+      if(!mine && me && me.bus && busTail(a.bus) === me.bus) mine = true;
+      if(!mine) return;
+      o.attDays++;
+      days[String(a.d)] = 1;
+      var x = new Date(a.in).getTime(), y = a.out ? new Date(a.out).getTime() : 0;
+      if(y && !isNaN(x) && !isNaN(y) && y > x) o.attMin += Math.round((y - x) / 60000);
+    });
+    o.workDays = Object.keys(days).length;
+    o.payDay = (o.spare && payDateNorm(o.paidDate)) ? payDateNorm(o.paidDate) : (payPayDay(m) || payLastDay(m));
+    o.hasAmount = (o.gross > 0 || o.base > 0 || o.addon > 0);
+    o.incTax = o.spare ? 0 : myPayIncomeTax(o.ourKey);
+    o.incLocal = o.incTax ? Math.round(o.incTax * 0.1) : 0;
+    o.incKnown = o.incTax > 0;
+    o.cutAll = o.cut + o.incTax + o.incLocal;
+    o.netAll = o.gross - o.cutAll;
+    if(!o.buses.length && me && me.bus) o.buses = [me.bus];
+    for(i=0;i<o.buses.length && !o.type;i++){
+      var fr = fleetLookup(o.buses[i]);
+      if(fr && fr.type) o.type = fr.type;
+    }
+    return o;
+  }
+  /* 공제 항목 — 스페아: 소득세 3% + 지방소득세 0.3% / 정직원: 4대보험 9.404%(기본급 기준) */
+  function myPayParts(o){
+    var parts = [];
+    if(!o.groups.length) return parts;
+    if(o.spare){
+      var s1 = Math.round(o.gross * 3 / 100);
+      parts.push({nm:'소득세 (사업소득 3%)', amt:s1, how:'총 지급액 × 3%'});
+      parts.push({nm:'지방소득세 (0.3%)', amt:Math.max(0, o.cut - s1), how:'총 지급액 × 0.3%'});
+      return parts;
+    }
+    if(o.mode === 'amount'){
+      parts.push({nm:'4대보험 공제 (직접 입력)', amt:o.cut, how:'사무실에서 정한 금액'});
+      return parts;
+    }
+    var rate = (o.rate == null) ? PAY_RATE : o.rate;
+    if(Math.abs(rate - PAY_RATE) < 0.0005){
+      var a1 = Math.round(o.base * 4.5 / 100), a2 = Math.round(o.base * 3.545 / 100), a3 = Math.round(o.base * 0.459 / 100);
+      parts.push({nm:'국민연금 (4.5%)', amt:a1, how:'기본급 × 4.5%'});
+      parts.push({nm:'건강보험 (3.545%)', amt:a2, how:'기본급 × 3.545%'});
+      parts.push({nm:'장기요양보험 (0.459%)', amt:a3, how:'기본급 × 0.459%'});
+      parts.push({nm:'고용보험 (0.9%)', amt:Math.max(0, o.cut - a1 - a2 - a3), how:'기본급 × 0.9%'});
+      return parts;
+    }
+    parts.push({nm:'4대보험 공제 (' + rate + '%)', amt:o.cut, how:'기본급 × ' + rate + '%'});
+    return parts;
+  }
+  function myPayCompany(){ return (corp && corp.name) ? String(corp.name) : '새림투어'; }
+  function myPayWho(o){ return (me && me.name) ? me.name : (o.name || ''); }
+  function mpCell(k, v){
+    if(!v) return '';
+    return '<div><b>' + esc(k) + '</b><span>' + esc(v) + '</span></div>';
+  }
+  function myPayTopHTML(o){
+    var nm = myPayWho(o);
+    var who = nm ? (nm + ' 기사님') : (o.buses.length ? ('차량 ' + o.buses[0] + ' 기사님') : '기사님');
+    var nextOff = String(o.month) >= myPayCur();
+    return '<div class="mphead">' +
+        '<span class="mpt" id="myPayTitle"><span aria-hidden="true">💰</span> ' + esc(who) + ' 급여명세서</span>' +
+        '<span class="mps">' + esc(myPayCompany()) + ' · 내 급여명세서만 보입니다</span>' +
+      '</div>' +
+      '<div class="mpnav">' +
+        '<button type="button" class="mpstepM" data-act="mypayprev" aria-label="이전 달 급여명세서">‹</button>' +
+        '<b>' + esc(monthLabel(o.month)) + '</b>' +
+        '<button type="button" class="mpstepM" data-act="mypaynext" aria-label="다음 달 급여명세서"' +
+          (nextOff ? ' disabled aria-disabled="true"' : '') + '>›</button>' +
+        '<button type="button" class="mpnow" data-act="mypaynow">이번 달</button>' +
+      '</div>';
+  }
+  function myPayTablesHTML(o){
+    var payRows;
+    if(o.spare){
+      payRows = '<tr><td>스페아 지급액</td><td class="amt">' + money(o.addon) + '</td><td class="how">사무실 입력</td></tr>';
+    } else {
+      payRows = '<tr><td>기본급</td><td class="amt">' + money(o.base) + '</td><td class="how">월 기본급</td></tr>' +
+                '<tr><td>추가수당</td><td class="amt">' + money(o.addon) + '</td><td class="how">사무실 입력</td></tr>';
+    }
+    var cutRows = myPayParts(o).map(function(p){
+      return '<tr><td>' + esc(p.nm) + '</td><td class="amt">' + (p.amt ? ('-' + money(p.amt)) : money(0)) +
+        '</td><td class="how">' + esc(p.how) + '</td></tr>';
+    }).join('');
+    if(o.incKnown){
+      cutRows += '<tr><td>근로소득세</td><td class="amt">-' + money(o.incTax) + '</td><td class="how">간이세액표</td></tr>' +
+                 '<tr><td>지방소득세</td><td class="amt">-' + money(o.incLocal) + '</td><td class="how">근로소득세 × 10%</td></tr>';
+    } else if(!o.spare){
+      cutRows += '<tr class="trunc"><td>근로소득세·지방소득세</td><td class="amt">사무실 산정</td><td class="how">간이세액표</td></tr>';
+    }
+    return '<div class="mptbl"><h4><span>지급 항목</span><em>' + money(o.gross) + '원</em></h4><table><tbody>' + payRows +
+        '<tr class="sum"><td>지급 합계</td><td class="amt">' + money(o.gross) + '</td><td class="how"></td></tr>' +
+      '</tbody></table></div>' +
+      '<div class="mptbl"><h4><span>공제 항목</span><em>' + money(o.cutAll) + '원</em></h4><table><tbody>' + cutRows +
+        '<tr class="sum"><td>공제 합계</td><td class="amt">' + money(o.cutAll) + '</td><td class="how"></td></tr>' +
+      '</tbody></table></div>';
+  }
+  function myPayBodyHTML(o){
+    var nm = myPayWho(o), cname = myPayCompany();
+    var veh = o.buses.length ? o.buses.join(' · ') : '미등록';
+    var kind = o.spare ? '스페아 기사 (사업소득 3.3%)' : '정직원 (4대보험)';
+    var bank = o.bank || '미등록 — 사무실 기사등록에 넣으면 여기에 나옵니다';
+    var payDay = o.payDay ? (o.payDay + (o.spare && payDateNorm(o.paidDate) ? ' (지정 지급일)' : ' (매월 15일)')) : '—';
+    var who =
+      '<div class="mpwho"><div class="mpgrid">' +
+        mpCell('회사', cname) +
+        mpCell('성명', nm ? (nm + ' 기사님') : '—') +
+        mpCell('차량번호', o.type ? (veh + ' · ' + o.type) : veh) +
+        mpCell('구분', kind) +
+        mpCell('지급예정일', payDay) +
+        mpCell('급여통장', bank) +
+      '</div></div>';
+    var hl;
+    if(!o.hasAmount){
+      hl = '<div class="mpwait"><b>사무실에서 이 달 급여를 산정 중입니다</b>' +
+        '<span>' + esc(monthLabel(o.month)) + ' 기록 — 출근 ' + o.attDays + '일 · 배차 완료 ' + o.doneN + '건' +
+          (o.tripN ? (' · 등록 배차 ' + o.tripN + '건') : '') + ' · 운행 ' + esc(myPayHM(o.driveMin)) + '</span>' +
+        '<span>사무실에서 기본급·지급액을 넣으면 실수령액과 공제 내역이 여기에 바로 나타납니다.</span></div>';
+    } else {
+      hl = '<div class="mpnet"><i>실수령액</i><b>' + money(o.netAll) + '<small>원</small></b>' +
+        '<em>지급총액 ' + money(o.gross) + '원 − 공제총액 ' + money(o.cutAll) + '원</em></div>';
+    }
+    var html = who + hl;
+    if(o.hasAmount) html += myPayTablesHTML(o);
+    if(!o.groups.length && !o.tripN && !o.attDays){
+      return '<div class="mpempty"><b>' + esc(monthLabel(o.month)) + '에 내 배차·출근 기록이 없습니다</b>' +
+        '사무실에 기사 등록(차량번호·이름)과 배차를 넣으면 여기에 급여명세서가 나옵니다.</div>' + who;
+    }
+    html += '<div class="mpatt">' +
+        '<div><i>출근</i><b>' + o.attDays + '일</b></div>' +
+        '<div><i>배차 완료</i><b>' + o.doneN + '건</b></div>' +
+        '<div><i>총 운행</i><b>' + esc(myPayHM(o.driveMin)) + '</b></div>' +
+      '</div>';
+    html += '<div class="mpsmall">산출 근거 — ' + esc(monthLabel(o.month)) + ' 출근·퇴근 시각과 배차 단계별 시각으로 계산했습니다.' +
+      (o.spare ? '' : (o.incKnown ? '' : ' 근로소득세·지방소득세는 사무실에서 산정합니다.')) +
+      ' 다른 기사님 급여와 회사 전체 매출은 이 화면에 나오지 않습니다.</div>';
+    return html;
+  }
+  function renderMyPay(){
+    var top = document.getElementById('myPayTop'), body = document.getElementById('myPayBody');
+    if(!top || !body) return;
+    var o = myPayCalc(myPayMonth());
+    var h1 = myPayTopHTML(o), h2 = myPayBodyHTML(o);
+    if(top.__h !== h1){ top.innerHTML = h1; top.__h = h1; }
+    if(body.__h !== h2){
+      var keep = body.scrollTop;
+      body.innerHTML = h2;
+      body.__h = h2;
+      body.scrollTop = keep;
+    }
+  }
+  function syncMyPay(){
+    var el = document.getElementById('myPaySheet');
+    if(!el) return;
+    el.classList.toggle('open', !!myPay.open);
+    el.setAttribute('aria-hidden', myPay.open ? 'false' : 'true');
+  }
+  function openMyPay(){
+    if(!me) return;
+    myPay.month = myPayCur();
+    myPay.open = true;
+    renderMyPay();
+    syncMyPay();
+  }
+  function closeMyPay(){
+    if(!myPay.open) return;
+    myPay.open = false;
+    syncMyPay();
+  }
+  function myPayStep(n){
+    var m = monthAdd(myPayMonth(), n);
+    if(String(m) > myPayCur()) return;
+    myPay.month = m;
+    renderMyPay();
+  }
+  /* ── A4 급여명세서 (인쇄·PDF) ── */
+  function myPaySlipHTML(o){
+    var c = corp || {};
+    var cname = myPayCompany(), nm = myPayWho(o);
+    var veh = o.buses.length ? o.buses.join(' · ') : '—';
+    if(o.type) veh += ' · ' + o.type;
+    var first = o.month + '-01', last = payLastDay(o.month) || (o.month + '-28');
+    var kind = o.spare ? '스페아 기사 (3.3%)' : '정직원 (4대보험)';
+    var payRows, cutRows;
+    if(o.spare){
+      payRows = '<tr><td class="l">스페아 지급액</td><td class="n">' + money(o.addon) + '</td><td class="l">사무실에서 입력한 지급액</td></tr>';
+    } else {
+      payRows = '<tr><td class="l">기본급</td><td class="n">' + money(o.base) + '</td><td class="l">월 기본급</td></tr>' +
+                '<tr><td class="l">추가수당</td><td class="n">' + money(o.addon) + '</td><td class="l">사무실에서 입력한 수당</td></tr>';
+    }
+    cutRows = myPayParts(o).map(function(p){
+      return '<tr><td class="l">' + esc(p.nm) + '</td><td class="n">' + money(p.amt) + '</td><td class="l">' + esc(p.how) + '</td></tr>';
+    }).join('');
+    if(o.incKnown){
+      cutRows += '<tr><td class="l">근로소득세</td><td class="n">' + money(o.incTax) + '</td><td class="l">국세청 간이세액표</td></tr>' +
+                 '<tr><td class="l">지방소득세</td><td class="n">' + money(o.incLocal) + '</td><td class="l">근로소득세의 10%</td></tr>';
+    } else if(!o.spare){
+      cutRows += '<tr><td class="l">근로소득세·지방소득세</td><td class="n">사무실 산정</td><td class="l">국세청 간이세액표</td></tr>';
+    }
+    var now = o.hasAmount
+      ? '<div class="mppnet"><span>실수령액</span><b>' + money(o.netAll) + ' 원</b></div>'
+      : '<div class="mppnet"><span>실수령액</span><b>사무실에서 산정 중</b></div>';
+    var cols = o.hasAmount
+      ? '<div class="mppcols">' +
+          '<table class="mpptbl"><thead><tr><th>지급 항목</th><th style="width:22mm">금액 (원)</th><th>산출 근거</th></tr></thead><tbody>' +
+            payRows +
+            '<tr class="sum"><td class="l">지급 합계</td><td class="n">' + money(o.gross) + '</td><td class="l"></td></tr>' +
+          '</tbody></table>' +
+          '<table class="mpptbl"><thead><tr><th>공제 항목</th><th style="width:22mm">금액 (원)</th><th>산출 근거</th></tr></thead><tbody>' +
+            cutRows +
+            '<tr class="sum"><td class="l">공제 합계</td><td class="n">' + money(o.cutAll) + '</td><td class="l"></td></tr>' +
+          '</tbody></table>' +
+        '</div>'
+      : '<div class="mppsum" style="margin-top:8px">※ 이 달 급여 기준(기본급·지급액)을 사무실에서 아직 넣지 않았습니다. 아래 근태·운행 기록만 확정된 값입니다.</div>';
+    var note = o.spare
+      ? '스페아 기사는 4대보험이 없고, 총 지급액에서 사업소득세 3% + 지방소득세 0.3% = 3.3%를 뗍니다.'
+      : '정직원은 기본급의 9.404%(국민연금 4.5 + 건강보험 3.545 + 장기요양 0.459 + 고용보험 0.9)를 근로자 부담으로 뗍니다. 사업주는 별도로 기본급의 9.654%(고용보험 사업주 1.15 포함 · 산재 제외)를 냅니다.';
+    return '<h1>급 여 명 세 서</h1>' +
+      '<p class="mppsub">' + esc(o.month.slice(0,4)) + '년 ' + (+o.month.slice(5,7)) + '월분 &nbsp;·&nbsp; 지급예정일 ' + esc(o.payDay || '—') + ' &nbsp;·&nbsp; N3 버스</p>' +
+      '<table class="mppmeta">' +
+        '<tr><th>사업장명</th><td>' + esc(cname) + '</td><th>사업자번호</th><td>' + esc(c.bizno || '—') + '</td></tr>' +
+        '<tr><th>대표자</th><td>' + esc(c.owner || '—') + '</td><th>연락처</th><td>' + esc(c.tel || '—') + '</td></tr>' +
+        '<tr><th>성명</th><td>' + esc(nm || '—') + '</td><th>차량번호</th><td>' + esc(veh) + '</td></tr>' +
+        '<tr><th>고용구분</th><td>' + esc(kind) + '</td><th>근무기간</th><td>' + esc(first) + ' ~ ' + esc(last) + '</td></tr>' +
+        '<tr><th>급여통장</th><td colspan="3">' + esc(o.bank || '미등록') + '</td></tr>' +
+      '</table>' +
+      '<div class="mppsum">출근 ' + o.attDays + '일 · 배차 ' + o.tripN + '건(완료 ' + o.doneN + ') · 운행시간 ' + esc(myPayHM(o.driveMin)) +
+        ' · 근무시간(출퇴근) ' + esc(myPayHM(o.attMin)) + '</div>' +
+      cols + now +
+      '<div class="mppnote">※ 산출 근거 — ' + esc(note) +
+        (o.incKnown ? ' 근로소득세·지방소득세는 사무실 「세무·신고」에 입력한 값(간이세액표)으로 공제했습니다.'
+                    : (o.spare ? '' : ' 근로소득세·지방소득세는 사무실에서 산정해 반영합니다.')) +
+        ' 이 명세서는 N3 버스 기사 앱에서 본인 기록만으로 만들었습니다.</div>' +
+      '<div class="mppsign"><div>근로자 (서명)</div><div>사업주 (서명·직인)</div></div>';
+  }
+  function myPayPrintIsOpen(){
+    var w = document.getElementById('myPayPrint');
+    return !!(w && w.classList.contains('open'));
+  }
+  function myPayPrintOpenEv(){
+    var o = myPayCalc(myPayMonth());
+    var page = document.getElementById('myPayPrintPage');
+    if(page) page.innerHTML = myPaySlipHTML(o);
+    var w = document.getElementById('myPayPrint');
+    if(!w) return;
+    w.classList.add('open');
+    w.setAttribute('aria-hidden', 'false');
+    var info = document.getElementById('myPayPrintInfo');
+    if(info) info.textContent = 'A4 세로 · ' + (myPayWho(o) || '기사님') + ' · ' + monthLabel(o.month);
+    var sc = w.querySelector('.mppscroll');
+    if(sc) sc.scrollTop = 0;
+  }
+  function myPayPrintGo(){
+    document.documentElement.classList.add('mpprint');
+    try{
+      window.print();
+    }catch(e){
+      toast('브라우저가 인쇄 창을 열지 못했습니다. 폰의 공유·인쇄 메뉴로 저장해 주세요.');
+    }
+  }
+  function myPayPrintClose(){
+    var w = document.getElementById('myPayPrint');
+    if(!w) return;
+    w.classList.remove('open');
+    w.setAttribute('aria-hidden', 'true');
+    document.documentElement.classList.remove('mpprint');
+  }
+  window.addEventListener('afterprint', function(){
+    document.documentElement.classList.remove('mpprint');
+  });
 
   /* 고른 내비로 목적지 하나를 넘긴다 */
   /* ══════════ 🧭 고른 내비로 목적지 넘기기 — 2026-12-11 저녁 지시로 전면 수정 ══════════
@@ -6715,10 +7258,24 @@
       '<button type="button" class="dvbox navpick" data-nav="'+n.k+'" data-act="navopen" aria-haspopup="dialog" aria-controls="navSheet"'+
         ' title="'+esc('네비선택 — 지금 '+n.nm+'. 누르면 다른 내비로 바꿉니다')+'" aria-label="'+esc('네비선택 — 지금 '+n.nm)+'">'+
         '<span class="bl">네비선택'+ICO.chev+'</span></button>';
+    /* 💰 내 급여는 2026-12-12 지시로 날짜 줄(「주유일보」 왼쪽)로 옮겼다 — 현황 줄은 두 칸 그대로. */
     if(alerts>0){
       html += '<div class="dvalertline">'+ICO.warn+' 사고·고장 <b>'+alerts+'건</b> · 사무실·관리자 관제에 표시됨</div>';
     }
     return html;
+  }
+  /* 날짜 줄의 날짜 글씨 — 2026-12-12 지시로 날짜 칸을 절반으로 줄여,
+     폰 폭(430px 미만)에서는 「12.12(토)」처럼 짧게 쓴다. 넓은 화면에서는 예전 그대로 「12월 12일 (토)」 */
+  function dvDateShort(iso){
+    var p = String(iso||'').split('-');
+    if(p.length !== 3) return fmtDate(iso);
+    var d = dateObj(iso);
+    var wd = d ? ['일','월','화','수','목','금','토'][d.getDay()] : '';
+    return (+p[1]) + '.' + (+p[2]) + (wd ? ('(' + wd + ')') : '');
+  }
+  function dvDateLabel(){
+    var w = Number((window && window.innerWidth) || 0);
+    return (w >= 430) ? fmtDate(selectedDate) : dvDateShort(selectedDate);
   }
   function renderDriver(){
     var bar  = document.getElementById('dvBar');
@@ -6736,6 +7293,9 @@
 
     var fb = document.getElementById('fuelBtn');
     if(fb) fb.hidden = locked;
+    /* 💰 내 급여 — 날짜 줄에서 「주유일보」 왼쪽. 기사님 화면에서만 보인다(사무실·관리자에는 없음) */
+    var mpb = document.getElementById('myPayBtn');
+    if(mpb) mpb.hidden = (locked || !isDriverView());
     /* 🏁 시동키 — 라벨 3단계 (2026-12-10 지시)
        회색 「출근」 → 누르면 붉은 「근무중」으로 켜지고 출근 알림·위치 공유
        붉은 「근무중」 → 누르면 회색 「퇴근」으로 꺼지고 퇴근 기록·위치 공유 정지(알림 없음)
@@ -6773,7 +7333,7 @@
     }
 
     var dEl = document.getElementById('dvDate'), dSub = document.getElementById('dvDateSub');
-    if(dEl) dEl.textContent = fmtDate(selectedDate);
+    if(dEl) dEl.textContent = dvDateLabel();   /* 날짜 칸이 좁아져 폰에서는 「12.12(토)」로 짧게 */
     if(dSub) dSub.textContent = relDay(selectedDate);
     /* 2026-12-11 지시: 기사님 이름을 상단 파란 헤더의 「· 기사 APP」 자리로 올리고,
        날짜 줄 아래 칩 줄(이름 · 아직 출근 전 · 날씨)은 없앴다. 날씨 배지는 헤더 2줄로 옮겼고,
@@ -6802,6 +7362,8 @@
         '사무실에서 배차를 등록하면 여기에 바로 나타납니다.</div>';
     /* 상세 시트가 열려 있으면 내용도 같이 새로 — 바뀐 게 없으면 스크롤을 그대로 둔다 */
     if(dvDetOpen) renderDvDet(list);
+    /* 💰 내 급여 시트가 열려 있으면 금액·근태도 같이 새로(10초마다 받아 오는 기록 반영) */
+    if(myPay.open) renderMyPay();
   }
   /* ══════════ 📅 월간 일정·예약 현황 ══════════
      날짜 바 가운데(12월 7일 (월))를 누르면 그 달 전체를 7열 달력으로 본다.
@@ -11649,6 +12211,15 @@
     /* 📋 내 배차 상세 — 「내 배차 N건」 칸 · 아래 닫기 */
     if(act==='dvdetopen'){ openDvDet(); return; }
     if(act==='dvdetclose'){ closeDvDet(); return; }
+    /* 💰 내 급여 — 「내 급여」 칸 · 월 이동 · 명세서 인쇄/PDF */
+    if(act==='mypayopen'){ openMyPay(); return; }
+    if(act==='mypayclose'){ closeMyPay(); return; }
+    if(act==='mypayprev'){ myPayStep(-1); return; }
+    if(act==='mypaynext'){ myPayStep(1); return; }
+    if(act==='mypaynow'){ myPay.month = myPayCur(); renderMyPay(); return; }
+    if(act==='mypayprint'){ myPayPrintOpenEv(); return; }
+    if(act==='mypayprintgo'){ myPayPrintGo(); return; }
+    if(act==='mypayprintclose'){ myPayPrintClose(); return; }
     if(act==='navgo'){ navGoCard(el.dataset.id); return; }
     if(act==='emgnav'){ emgNav(el.dataset.id, el.dataset.q); return; }
     if(act==='emgoffice'){ toast('사무실 전화번호가 아직 없습니다. 사무실 화면 「🏢 회사정보」에 대표전화를 넣으면 이 단추가 바로 전화로 연결됩니다.'); return; }
@@ -12043,6 +12614,9 @@
 
   document.addEventListener('keydown', function(e){
     if(e.key==='Escape'){
+      /* 💰 내 급여 인쇄 미리보기·명세서 시트가 열려 있으면 그것부터 닫는다 */
+      if(myPayPrintIsOpen()){ myPayPrintClose(); return; }
+      if(myPay.open){ closeMyPay(); return; }
       if(document.getElementById('attPrint') && document.getElementById('attPrint').classList.contains('open')) attPrintClose();
       /* ⛔ TAXJS */
       else if(document.getElementById('tlPrint') && document.getElementById('tlPrint').classList.contains('open')) taxPrintClose();
@@ -12075,6 +12649,10 @@
   });
 
   window.addEventListener('resize', autoView);
+  /* 폰을 돌리거나 창 폭이 바뀌면 날짜 글씨(「12.12(토)」↔「12월 12일 (토)」)를 다시 맞춘다 */
+  window.addEventListener('resize', function(){
+    try{ if(isDriverView() && me) renderDriver(); }catch(e){}
+  });
 
   /* ══════════ 시작 ══════════ */
   me = meRead();
