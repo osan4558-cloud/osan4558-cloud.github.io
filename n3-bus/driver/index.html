@@ -3348,14 +3348,14 @@
      배차 카드의 내비 단추(다음 목적지)·지점 단추가 모두 그 내비로 바로 열린다.
      · 아틀란 = 목적지 복사 + 아틀란 앱 열기(넘길 규격이 없어 붙여넣기로 넘긴다)
      · 티맵   = tmap://search 로 앱 열기(목적지는 복사해 두어 앱이 안 열려도 붙여넣을 수 있게)
-     · 카카오내비 = 목적지 복사 + 카카오내비 앱 열기(카카오내비는 목적지 전달 규격이 없다)
+     · 카카오내비 = 주소→좌표(카카오맵 로컬)로 카카오내비 길안내를 바로 시작 (2026-12-12 카카오 키 연결)
      · 네이버지도 = nmap://search?query=&appname= 로 앱 검색 열기
      고른 값은 이 폰(localStorage)에 남아 새로고침·다음 날에도 유지된다. 처음 기본값은 아틀란. */
   /* 순서 — 2026-12-11 지시: 국내에서 가장 많이 쓰는 순번대로 (티맵 → 카카오내비 → 네이버지도 → 아틀란).
      처음 기본값은 그대로 아틀란(버스는 아틀란이 최상이라는 지시). */
   var NAVS = [
     {k:'tmap',  nm:'티맵',      how:'티맵 앱 검색창에 목적지가 뜹니다'},
-    {k:'kakao', nm:'카카오내비', how:'목적지를 복사하고 카카오내비를 엽니다 (붙여넣기)'},
+    {k:'kakao', nm:'카카오내비', how:'카카오내비 길안내 바로 시작'},          /* 2026-12-12 — 복사·붙여넣기 없이 좌표로 바로 */
     {k:'naver', nm:'네이버지도', how:'네이버지도 앱 검색창에 목적지가 뜹니다'},
     {k:'atlan', nm:'아틀란',    how:'경로를 복사하고 아틀란을 엽니다 (붙여넣기)'}
   ];
@@ -6551,9 +6551,8 @@
        ① 티맵: intent:// 에 action·category 가 빠져 크롬이 티맵 앱을 찾지 못했고,
           S.browser_fallback_url 로 넘겨 둔 카카오 웹지도(앱 다운로드 안내 화면)가 대신 떴다.
           → action=VIEW;category=BROWSABLE;package=com.skt.tmap.ku 로 티맵을 직접 열고, 티맵이 없을 때만 티맵 스토어로 간다.
-       ② 카카오내비: 단추 이름은 카카오내비인데 실제로는 카카오맵(net.daum.android.map)을 열었다.
-          카카오내비는 목적지를 넘기는 공개 URL 규격이 없다(카카오모빌리티 답변).
-          → 목적지를 복사해 두고 카카오내비(com.locnall.KimGiSa) 앱을 연다 — 검색창에 붙여넣기.
+       ② 카카오내비: 2026-12-12 카카오 JavaScript 키를 연결했다 — 아래 「카카오 주소→좌표 캐시」가 목적지 좌표를
+          미리 구해 두고, 누른 그 자리에서 Kakao.Navi.start(카카오내비 길안내)를 띄운다(복사·붙여넣기 없음).
        ③ 네이버지도: intent:// 에 action·category·appname 이 빠져 있었다 → nmap://search 규격대로 채운다.
        ④ 아틀란: scheme·action 이 모두 비어 아무것도 열리지 않았다 → 목적지를 복사하고 앱 실행 인텐트(MAIN/LAUNCHER)로 아틀란을 연다.
      원칙 — 누른 그 순간(클릭 처리 안에서) 인텐트를 동기로 열어야 크롬이 '사용자 제스처'로 인정한다.
@@ -6562,6 +6561,8 @@
   function navIsAndroid(){ return /Android/i.test(navigator.userAgent||''); }
   function navIsIOS(){ return /(iPhone|iPad|iPod)/i.test(navigator.userAgent||''); }
   function navLoad(url){
+    /* 시험(Playwright)에서 실제로 열리는 주소를 그대로 볼 수 있는 구멍 — 평소에는 아무 일도 없다 */
+    if(window.__n3navProbe){ try{ if(window.__n3navProbe(String(url)) === true) return; }catch(e){} }
     try{ window.location.href = url; }catch(e){}
   }
   var NAV_ACT_VIEW   = 'android.intent.action.VIEW';
@@ -6571,6 +6572,7 @@
   var NAV_PKG = { tmap:'com.skt.tmap.ku', kakao:'com.locnall.KimGiSa', naver:'com.nhn.android.nmap', atlan:'kr.mappers.AtlanSmart' };
   var NAV_STORE = {
     tmap:  'https://play.google.com/store/apps/details?id=com.skt.tmap.ku',
+    kakao: 'https://play.google.com/store/apps/details?id=com.locnall.KimGiSa',
     naver: 'https://play.google.com/store/apps/details?id=com.nhn.android.nmap'
   };
   /* Android 크롬 — intent://<데이터>#Intent;action=…;category=…;scheme=…;package=…;S.browser_fallback_url=…;end
@@ -6610,12 +6612,239 @@
     navIntent('', '', NAV_PKG.atlan,
       {action:NAV_ACT_MAIN, category:NAV_CAT_LAUNCH, fallback:navSelfUrl()});
   }
-  function navLaunch(q, label){
+  /* ══════════ 🗺️ 카카오 주소→좌표 캐시 — 2026-12-12 「다른 기사들도 카카오내비 바로 열리게」 ══════════
+     카카오 JavaScript 키(앱 `N3 버스`)를 붙여, 카카오내비를 고른 기사님은 주소를 복사·붙여넣기 하지 않고
+     그 주소의 좌표로 길안내를 바로 띄운다.
+     · 미리 구해 둔다 — 배차 목록을 그릴 때 보고 있는 날·오늘 배차의 출발·경유·도착·회차 주소를
+       백그라운드로 카카오맵 로컬(주소 검색 → 없으면 키워드 검색)에 물어 좌표(x경도·y위도)를 받아 둔다.
+       (누른 다음에 물어보면 크롬이 '사용자 제스처'를 이미 놓쳐 앱이 안 열리는 경우가 있다)
+     · 구한 좌표는 이 폰(localStorage)에 남긴다 — 새로고침·다음 날에도 다시 묻지 않는다.
+       주소는 거의 안 바뀌므로 30일 재사용, 못 찾은 주소는 3일 뒤 한 번 더 시도.
+     · 카카오 SDK·키를 못 쓰거나(오프라인·도메인 미등록) 정말 못 찾는 주소일 때만 예전처럼 복사 안내로 물러난다.
+     · 다른 내비(티맵·네이버지도·아틀란) 동작은 그대로 둔다. */
+  var KAKAO_JS_KEY = '0da953c010d60dd5237562702606e417';   /* N3 버스 카카오 앱(1691553) JavaScript 키 — 웹에 넣어도 되는 공개 키 */
+  var GEO_KEY  = 'n3bus:geo:v1';        /* { '<주소>': {x:경도, y:위도, n:장소명, t:받은 시각} } */
+  var GEO_DAYS = 30;                    /* 좌표를 다시 묻기까지 (일) */
+  var GEO_BAD_DAYS = 3;                 /* 못 찾은 주소를 다시 시도하기까지 (일) */
+  var GEO_MAX  = 600;                   /* 이 폰에 남기는 최대 개수 — 넘치면 오래된 것부터 버린다 */
+  var GEO_STEP = 160;                   /* 좌표를 구하는 사이 쉬는 시간(ms) — 카카오 쿼터를 한꺼번에 쓰지 않게 */
+  var geoMem = null, geoQueue = [], geoBusy = false, geoWarmed = '', geoTimer = 0, geoSaveTimer = 0;
+  var GEO_KAKAO = false;                /* 카카오 지도 services(주소·키워드 검색)가 열렸나 */
+  var GEO_BOOT = 0;                     /* 0=아직, 1=불러오는 중, 2=끝 */
+
+  function geoNorm(q){ return String(q==null ? '' : q).replace(/\s+/g,' ').trim(); }
+  function geoStore(){
+    if(geoMem) return geoMem;
+    geoMem = {};
+    try{
+      var raw = DISK && DISK.getItem(GEO_KEY);
+      var o = raw ? JSON.parse(raw) : null;
+      if(o && typeof o === 'object') geoMem = o;
+    }catch(e){ geoMem = {}; }
+    return geoMem;
+  }
+  function geoWrite(){
+    if(!geoMem || !DISK) return;
+    try{
+      var ks = Object.keys(geoMem);
+      if(ks.length > GEO_MAX){
+        ks.sort(function(a,b){ return ((geoMem[a]&&geoMem[a].t)||0) - ((geoMem[b]&&geoMem[b].t)||0); });
+        for(var i=0;i<ks.length-GEO_MAX;i++) delete geoMem[ks[i]];
+      }
+      DISK.setItem(GEO_KEY, JSON.stringify(geoMem));
+    }catch(e){}
+  }
+  function geoWriteSoon(){
+    if(geoSaveTimer) return;
+    geoSaveTimer = setTimeout(function(){ geoSaveTimer = 0; geoWrite(); }, 700);
+  }
+  /* 이 폰에 남은 좌표 — {x,y,n} 이면 쓸 수 있고 {f:1} 이면 못 찾은 주소 */
+  function geoLook(q){
+    var k = geoNorm(q); if(!k) return null;
+    var m = geoStore(), v = m[k];
+    if(!v) return null;
+    var age = Date.now() - (Number(v.t)||0);
+    if(v.x && v.y){ if(age > GEO_DAYS*86400000){ delete m[k]; return null; } return v; }
+    if(age > GEO_BAD_DAYS*86400000){ delete m[k]; return null; }
+    return v;
+  }
+  function geoPut(q, v){
+    var k = geoNorm(q); if(!k) return;
+    var m = geoStore();
+    var o = (v && v.x && v.y) ? {x:Number(v.x), y:Number(v.y), n:String(v.n||'')} : {f:1};
+    o.t = Date.now();
+    m[k] = o;
+    geoWriteSoon();
+  }
+  function geoReady(){ return !!(GEO_KAKAO && window.kakao && kakao.maps && kakao.maps.services); }
+  /* 카카오 SDK 두 벌을 불러온다 — ① JavaScript SDK(카카오내비 Kakao.Navi) ② 카카오맵 services(주소·키워드 검색) */
+  function geoTag(src, cb){
+    var s = document.createElement('script');
+    s.src = src; s.async = true; s.charset = 'utf-8';
+    s.onload = function(){ cb(true); };
+    s.onerror = function(){ cb(false); };
+    (document.head || document.documentElement).appendChild(s);
+  }
+  function geoBoot(){
+    if(GEO_BOOT) return;
+    GEO_BOOT = 1;
+    geoTag('https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js', function(ok){
+      if(!ok){ GEO_BOOT = 2; return; }
+      /* 카카오내비(Kakao.Navi)는 Kakao.init 뒤에 붙는다 — 지도 SDK 가 못 열려도 길안내는 쓸 수 있게 먼저 초기화 */
+      try{ if(window.Kakao && Kakao.init && !(Kakao.isInitialized && Kakao.isInitialized())) Kakao.init(KAKAO_JS_KEY); }catch(e){}
+      geoTag('https://dapi.kakao.com/v2/maps/sdk.js?appkey='+encodeURIComponent(KAKAO_JS_KEY)+'&libraries=services&autoload=false', function(ok2){
+        if(!ok2){ GEO_BOOT = 2; return; }
+        try{
+          if(!(window.kakao && kakao.maps && kakao.maps.load)){ GEO_BOOT = 2; return; }
+          kakao.maps.load(function(){
+            GEO_KAKAO = true;
+            GEO_BOOT = 2;
+            geoWarm(true);        /* 기다리던 목적지 좌표 채우기를 시작 */
+          });
+        }catch(e){ GEO_BOOT = 2; }
+      });
+    });
+  }
+  /* 「세교동 주민센터 앞」처럼 뒤에 붙은 말을 떼고 한 번 더 물어본다 */
+  function geoTidy(q){
+    return geoNorm(q).replace(/\s*(앞|옆|근처|부근|건너편|맞은편|입구|정문|후문|주차장)$/,'').trim();
+  }
+  /* 주소 검색 → 없으면 키워드(장소명) 검색. 다 실패하면 null */
+  function geoAsk(q, cb){
+    q = geoNorm(q);
+    if(!q || !geoReady()){ cb(null); return; }
+    var done = false;
+    function fin(v){ if(done) return; done = true; cb(v); }
+    function byAddr(txt, next){
+      try{
+        new kakao.maps.services.Geocoder().addressSearch(txt, function(res, st){
+          if(st === kakao.maps.services.Status.OK && res && res.length && res[0].x){
+            var ra = res[0].road_address || null;
+            var nm = (ra && ra.building_name) ? ra.building_name : ((ra && ra.address_name) || res[0].address_name || txt);
+            fin({x:Number(res[0].x), y:Number(res[0].y), n:nm});
+            return;
+          }
+          next();
+        });
+      }catch(e){ next(); }
+    }
+    function byPlace(txt, next){
+      try{
+        new kakao.maps.services.Places().keywordSearch(txt, function(res, st){
+          if(st === kakao.maps.services.Status.OK && res && res.length && res[0].x){
+            fin({x:Number(res[0].x), y:Number(res[0].y), n:(res[0].place_name || txt)});
+            return;
+          }
+          next();
+        }, {size:1});
+      }catch(e){ next(); }
+    }
+    var alt = geoTidy(q);
+    var altOk = !!(alt && alt !== q);
+    byAddr(q, function(){
+      byPlace(q, function(){
+        if(altOk) byAddr(alt, function(){ byPlace(alt, function(){ fin(null); }); });
+        else fin(null);
+      });
+    });
+  }
+  /* 배차들에 적힌 목적지 주소를 모은다(출발·경유·도착·회차) */
+  function geoQueriesOf(list){
+    var out = [], seen = {};
+    for(var i=0;i<list.length;i++){
+      var t = list[i]; if(!t) continue;
+      var pts = orderedPoints(t);
+      for(var j=0;j<pts.length;j++){
+        var p = pts[j] && pts[j].p; if(!p) continue;
+        var q = geoNorm(p.addr) || geoNorm(p.name);
+        if(!q) continue;
+        var k = q.toLowerCase();
+        if(seen[k]) continue;
+        seen[k] = 1;
+        out.push(q);
+      }
+    }
+    return out;
+  }
+  /* 지금 화면(보고 있는 날 + 오늘)의 목적지를 미리 좌표로 바꿔 둔다 */
+  function geoWarm(force){
+    if(!geoReady()) return;
+    var qs = geoQueriesOf(dayTrips(selectedDate).concat(dayTrips(todayISO())));
+    var todo = [];
+    for(var i=0;i<qs.length;i++){ if(!geoLook(qs[i])) todo.push(qs[i]); }
+    var sig = todo.join('|');
+    if(!force && sig === geoWarmed) return;      /* 새로 구할 것이 없다 */
+    geoWarmed = sig;
+    if(!todo.length) return;
+    geoQueue = todo;
+    geoPump();
+  }
+  function geoWarmSoon(){
+    if(geoTimer) return;
+    geoTimer = setTimeout(function(){ geoTimer = 0; geoWarm(false); }, 900);
+  }
+  function geoPump(){
+    if(geoBusy) return;
+    var q = geoQueue.shift();
+    if(!q) return;
+    if(geoLook(q)){ geoPump(); return; }
+    geoBusy = true;
+    geoAsk(q, function(v){
+      geoPut(q, v);
+      geoBusy = false;
+      setTimeout(geoPump, GEO_STEP);
+    });
+  }
+  /* 카카오내비 길안내 — 좌표가 있으면 Kakao.Navi.start 로 앱에서 바로 안내가 켜진다 */
+  function navKakaoGo(name, x, y){
+    x = Number(x); y = Number(y);
+    if(!isFinite(x) || !isFinite(y) || (!x && !y)) return false;
+    var nm = geoNorm(name) || '목적지';
+    if(window.Kakao && Kakao.Navi && Kakao.Navi.start){
+      try{ Kakao.Navi.start({name:nm, x:x, y:y, coordType:'wgs84'}); return true; }catch(e){}
+    }
+    /* SDK 를 못 쓰는 자리(오프라인 등)에서는 같은 규격으로 직접 연다 */
+    var query = 'appkey='+encodeURIComponent(KAKAO_JS_KEY)+'&apiver=1.0'+
+      '&param='+encodeURIComponent(JSON.stringify({destination:{name:nm, x:x, y:y}, option:{coord_type:'wgs84'}}));
+    if(navIsAndroid()){
+      navLoad('intent:kakaonavi-sdk://navigate?'+query+'#Intent;scheme=kakaonavi-sdk;package='+NAV_PKG.kakao+
+        ';S.browser_fallback_url='+encodeURIComponent(NAV_STORE.kakao)+';end;');
+      return true;
+    }
+    if(navIsIOS()){ navLoad('https://kakaonavi.kakao.com/launch/index.do?'+query); return true; }
+    return false;
+  }
+  /* 카카오내비 — 주소/장소명으로 바로 길안내. 좌표를 못 구할 때만 예전처럼 복사 안내로 물러난다 */
+  function navKakao(q, label){
+    var nm = geoNorm(label) || geoNorm(q);
+    /* 사무실 PC·맥엔 앱이 없다 — 웹 지도로 연다(좌표를 묻지 않는다) */
+    if(!navIsAndroid() && !navIsIOS()){ navLaunchWeb('https://map.kakao.com/link/search/' + encodeURIComponent(q)); return; }
+    var hit = geoLook(q);
+    if(hit && hit.x && hit.y){ if(navKakaoGo(nm, hit.x, hit.y)) return; }
+    if(hit && hit.f){ navKakaoOld(q, nm); return; }            /* 최근에 못 찾은 주소 — 또 묻지 않고 바로 복사 안내 */
+    if(!geoReady()){ geoBoot(); navKakaoOld(q, nm); return; }   /* 카카오 SDK 가 아직·못 쓰면 예전 방식 */
+    var t0 = Date.now();
+    geoAsk(q, function(v){
+      if(v && v.x && v.y){
+        geoPut(q, v);
+        /* 크롬은 누른 뒤 5초까지만 '사용자 제스처'로 인정한다 — 그 안에 열지 못하면 복사 안내로 */
+        if(Date.now() - t0 < 4500 && navKakaoGo(nm || v.n, v.x, v.y)) return;
+      } else geoPut(q, null);
+      navKakaoOld(q, nm);
+    });
+  }
+  /* 예전 방식 — 목적지를 복사해 두고 카카오내비 앱을 연다(붙여넣기). 특이 주소·응급 키워드용 */
+  function navKakaoOld(q, nm){
+    copyText(q, '카카오내비를 엽니다. 목적지를 복사해 두었으니 앱 검색창에 붙여넣으세요.');
+    if(navIsAndroid()){ navOpenKakaoNavi(); return; }
+    if(navIsIOS()){ navLoad('kakaonavi://'); return; }
+    navLaunchWeb('https://map.kakao.com/link/search/' + encodeURIComponent(q));
+  }
+  function navLaunch(q, label, opt){
     q = String(q||'').trim();
     if(!q){ toast('목적지가 없어 내비를 열 수 없습니다. 사무실에 도착지를 넣어 달라고 해 주세요.'); return; }
     var n = navCur();
     var android = navIsAndroid(), ios = navIsIOS();
-    var webKakao = 'https://map.kakao.com/link/search/' + encodeURIComponent(q);
     var webNaver = 'https://map.naver.com/p/search/' + encodeURIComponent(q);
     if(n.k==='atlan'){
       copyText(q, (label ? '‘'+label+'’ ' : '')+'경로를 복사했습니다. 아틀란을 여니 검색창에 붙여넣으세요.');
@@ -6629,10 +6858,10 @@
       return;
     }
     if(n.k==='kakao'){
-      copyText(q, '카카오내비를 엽니다. 목적지를 복사해 두었으니 앱 검색창에 붙여넣으세요.');
-      if(android){ navOpenKakaoNavi(); return; }
-      if(ios){ navLoad('kakaonavi://'); return; }
-      return navLaunchWeb(webKakao);
+      /* 「가까운 응급실」 같은 말은 주소가 아니다 — 앱에서 지금 위치로 찾는 예전 방식 그대로 */
+      if(opt && opt.emg){ navKakaoOld(q, label || q); return; }
+      navKakao(q, label);
+      return;
     }
     if(android){ navNaver(q); return; }
     if(ios){ navLoad('nmap://search?query=' + encodeURIComponent(q) + '&appname=www.n3solution.co.kr'); return; }
@@ -6663,7 +6892,7 @@
     }
     var st = navTarget(t);
     if(!st){ toast('남은 목적지가 없습니다. 모든 지점에 도착했습니다.'); return; }
-    navLaunch(st.q);
+    navLaunch(st.q, st.name);
   }
   /* 🚨 긴급 연결 카드의 내비 단추 — 고른 내비 그대로 「가까운 응급실·경찰서·정비소」를 찾아 연다.
      아틀란은 검색어를 넘길 규격이 없어 단어를 복사하고 앱을 연다(navLaunch 그대로). */
@@ -6671,7 +6900,7 @@
     var t = byId(id);
     q = String(q||'').trim();
     if(!t || !q) return;
-    navLaunch(q, q);
+    navLaunch(q, q, {emg:true});
   }
   /* 지점 단추 — 그 지점 하나를 고른 내비로 넘긴다 */
   function navGoPoint(id, idx){
@@ -6718,10 +6947,14 @@
     var lbl = esc(st.label);
     var go = (n.k==='atlan')
       ? (ICO.copy+' <b>아틀란에 경로 복사</b>')
-      : (ICO.nav+' <b>'+esc(roJosa(n.nm))+' 열기</b>');
+      : (n.k==='kakao')
+        ? (ICO.nav+' <b>카카오내비 길안내</b>')
+        : (ICO.nav+' <b>'+esc(roJosa(n.nm))+' 열기</b>');
     var aria = (n.k==='atlan')
       ? (st.label+' 경로를 복사해 아틀란에 붙여넣기')
-      : (st.label+' — '+roJosa(n.nm)+' 열기');
+      : (n.k==='kakao')
+        ? (st.label+' — 카카오내비로 바로 길안내')
+        : (st.label+' — '+roJosa(n.nm)+' 열기');
     return '<div class="dvnav" data-nav="'+n.k+'"><div class="dvnavhead">'+ICO.nav+' <b>다음 목적지</b><span>'+esc(n.nm)+'</span></div>'+
       '<div class="dvnavdest">'+lbl+'</div>'+
       '<button type="button" class="navgo" data-nav="'+n.k+'" data-act="navgo" data-id="'+esc(t.id)+'" aria-label="'+esc(aria)+'">'+go+'</button>'+
@@ -11124,7 +11357,7 @@
     var lbl = document.getElementById('viewLabel');
     if(lbl) lbl.textContent = v==='pc' ? '사무실 관제판' : (v==='mobile' ? '관리자 폰 관제' : '기사 APP');
     if(manual) manualView = true;
-    if(v==='driver') renderDriver();
+    if(v==='driver'){ geoBoot(); renderDriver(); }
   }
   function autoView(){
     if(ROLE==='office'){ applyView('pc', false); return; }
@@ -11164,6 +11397,7 @@
     
     sirenSync();
     tick();
+    geoWarmSoon();   /* 🗺️ 화면에 올라온 배차 목적지의 좌표를 미리 구해 둔다(카카오내비 바로 길안내) */
   }
 
   /* ══════════ 이벤트 ══════════ */
@@ -11716,6 +11950,8 @@
   resumeGeo();
   wakeHold();
   depSWRegister();   /* ⏰ 출발 알림 — 폰 상단 알림을 위한 알림 전용 Service Worker(캐시는 가로지 않는다) */
+  /* 🗺️ 카카오 SDK 는 기사님·관리자·통합 화면에서만 불러온다 — 내비를 쓰지 않는 사무실 PC 대역폭을 아까지 않는다 */
+  if(ROLE==='driver' || ROLE==='admin' || ROLE==='auto') geoBoot();
   setInterval(function(){ tick(); }, 20000);
   setInterval(function(){ if(syncToday()) renderAll(); if(document.visibilityState !== 'hidden') pull(); }, POLL_MS);
   wxLoad();
