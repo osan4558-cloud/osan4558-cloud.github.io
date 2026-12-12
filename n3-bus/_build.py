@@ -9,11 +9,21 @@ index.html 한 개를 원본으로 두고, 아래 세 주소용 파일을 만든
 index.html 을 고친 뒤에는 반드시 `python3 n3-bus/_build.py` 를 다시 실행한다.
 (세 파일은 <html data-role>, <title>, <meta description> 만 다르고 나머지는 같다.)
 """
+import json
 import re
 import pathlib
 
 BASE = pathlib.Path(__file__).resolve().parent
 SRC = BASE / "index.html"
+
+# 🎨 앱 아이콘 — AI 그라데이션(딥 네이비·인디고 → 일렉트릭 블루·시안) 아이콘 한 벌을
+#    네 역할이 같이 쓴다. 홈 화면에서는 매니페스트의 name/short_name 이 앱 이름이 된다.
+ICONS = [
+    {"src": "/n3-bus/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/n3-bus/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "/n3-bus/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/n3-bus/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+]
 
 ROLES = {
     "office": (
@@ -45,6 +55,26 @@ STRIP_FOR_DRIVER = [
 # 그대로 둔다 — 2026-12-08 사용자 요청으로 엑셀 자료실의 정산 단추는 빼고 머리 단추만 쓴다.
 
 HEAD_RE = re.compile(r'<html lang="ko" data-view="(pc|mobile|driver)" data-role="(auto|office|admin|driver)">')
+APPLE_TITLE_RE = re.compile(r'<meta name="apple-mobile-web-app-title" content="[^"]*">')
+
+
+def manifest(name: str, desc: str) -> str:
+    return json.dumps(
+        {
+            "name": name,
+            "short_name": name,
+            "description": desc,
+            "lang": "ko",
+            "start_url": "./",
+            "scope": "./",
+            "display": "standalone",
+            "theme_color": "#312E81",
+            "background_color": "#0F172A",
+            "icons": ICONS,
+        },
+        ensure_ascii=False,
+        indent=2,
+    ) + "\n"
 
 
 def main() -> None:
@@ -63,13 +93,23 @@ def main() -> None:
             html,
             count=1,
         )
+        html = APPLE_TITLE_RE.sub(
+            f'<meta name="apple-mobile-web-app-title" content="{title}">', html, count=1
+        )
         if role == "driver":
             for pat, rep in STRIP_FOR_DRIVER:
                 html = re.sub(pat, rep, html, count=1, flags=re.S)
         out = BASE / role
         out.mkdir(exist_ok=True)
         (out / "index.html").write_text(html, encoding="utf-8")
-        print(f"{role}/index.html  {len(html):,} bytes")
+        (out / "manifest.webmanifest").write_text(manifest(title, desc), encoding="utf-8")
+        print(f"{role}/index.html  {len(html):,} bytes  + manifest.webmanifest")
+
+    # 루트(/n3-bus/) 매니페스트 — 사무실·관리자·기사님 어느 화면으로도 들어가는 입구 페이지
+    root_name = "N3 버스"
+    root_desc = "N3 버스 사무실·관리자·기사님 배차 관제 — 구글 시트 공용 장부와 실시간 연동"
+    (BASE / "manifest.webmanifest").write_text(manifest(root_name, root_desc), encoding="utf-8")
+    print("manifest.webmanifest  (루트 · N3 버스)")
 
 
 if __name__ == "__main__":
