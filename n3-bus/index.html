@@ -9682,11 +9682,17 @@
         parts = [{nm:'4대보험 공제('+rate+'%)', rate:rate, amt:cut}];
       }
       var own = spare ? 0 : Math.round((rec.base||0) * TAX_OWN_RATE / 100);
+      /* 정직원 근로소득세 — 「세무·신고」 탭에서 사람이 넣은 값(홈택스 간이세액표). 넣었을 때만 공제에 더한다.
+         스페아 기사는 3.3%(사업소득)가 이미 parts 에 들어 있어 더하지 않는다. */
+      var incTax = spare ? 0 : Math.max(0, payRound(taxIncome[g.key] || 0));
+      var incLocal = spare ? 0 : Math.round(incTax * 0.1);
+      var cutAll = cut + incTax + incLocal;
       var payDay = payPayDay(m) || payLastDay(m);
       var paid = spare ? (payDateNorm(rec.paidDate) || payDay) : payDay;
       return { key:g.key, name:g.name || ('차량 '+(g.buses.join('·')||'미등록')), bus:g.buses.join(' · '),
                spare:spare, base:Math.max(0, rec.base||0), perTrip:Math.max(0, rec.perTrip||0),
-               gross:gross, cut:cut, parts:parts, net:Math.max(0, Number(g.net)||0), own:own,
+               gross:gross, cut:cut, cutAll:cutAll, incTax:incTax, incLocal:incLocal, parts:parts,
+               net:gross - cutAll, appNet:Math.max(0, Number(g.net)||0), own:own,
                payDay:paid, bank:g.bank || '', trips:g.count||0, fare:g.fare||0 };
     });
     rows.sort(function(a,b){ return String(a.name).localeCompare(String(b.name),'ko'); });
@@ -9767,13 +9773,14 @@
       h += '<tr><td colspan="10" class="tlempty">이 달 급여대장이 비어 있습니다.<br>🚌 회사·차량 입력에서 기사를 등록하면 여기에 나옵니다.</td></tr>';
     } else {
       P.forEach(function(r){
-        var cutTxt = r.parts.map(function(p){ return '<span>'+esc(p.nm)+' '+money(p.amt)+'</span>'; }).join('');
+        var cutTxt = r.parts.map(function(p){ return '<span>'+esc(p.nm)+' '+money(p.amt)+'</span>'; }).join('') +
+          (r.incTax ? ('<span>근로소득세 '+money(r.incTax)+'</span><span>지방소득세 '+money(r.incLocal)+'</span>') : '');
         h += '<tr>'+
           '<td class="tlname"><b>'+esc(r.name)+'</b><span>'+esc(r.bus ? ('차량 '+r.bus) : '차량 미등록')+'</span></td>'+
           '<td>'+(r.spare ? '<span class="tlkind spare">스페아</span>' : '<span class="tlkind staff">정직원</span>')+'</td>'+
           '<td class="tlnum">'+(r.spare ? ('지급액 '+money(r.perTrip)) : ('기본급 '+money(r.base)))+(r.spare ? '' : '<span>추가수당 '+money(r.perTrip)+'</span>')+'</td>'+
           '<td class="tlnum strong">'+money(r.gross)+'</td>'+
-          '<td class="tlcut">'+cutTxt+'<span class="tlcutsum">합계 '+money(r.cut)+'</span></td>'+
+          '<td class="tlcut">'+cutTxt+'<span class="tlcutsum">합계 '+money(r.cutAll)+'</span></td>'+
           '<td class="tlnum strong">'+money(r.net)+'</td>'+
           '<td class="tlnum">'+(r.own ? money(r.own) : '—')+'</td>'+
           '<td class="tldate">'+esc(r.payDay || '—')+'</td>'+
@@ -9784,11 +9791,11 @@
     }
     if(P.length){
       var T = {gross:0, cut:0, net:0, own:0};
-      P.forEach(function(r){ T.gross += r.gross; T.cut += r.cut; T.net += r.net; T.own += r.own; });
+      P.forEach(function(r){ T.gross += r.gross; T.cut += r.cutAll; T.net += r.net; T.own += r.own; });
       h += '<tfoot><tr><td colspan="3">합계 — 기사 '+P.length+'명</td><td class="tlnum">'+money(T.gross)+'</td><td class="tlcut">합계 '+money(T.cut)+'</td><td class="tlnum">'+money(T.net)+'</td><td class="tlnum">'+money(T.own)+'</td><td colspan="'+(ROLE === 'admin' ? '2' : '3')+'"></td></tr></tfoot>';
     }
     h += '</table></div>';
-    h += '<div class="tlnote">정직원은 <b>기본급 × 9.404%</b>(국민연금 4.5 + 건강 3.545 + 장기요양 0.459 + 고용 0.9)를 근로자 부담으로 떼고, 사업주는 <b>기본급 × 9.654%</b>(고용보험 사업주 1.15 포함)를 따로 냅니다. 스페아 기사는 <b>총 지급액 × 3.3%</b>(소득세 3% + 지방소득세 0.3%)만 떼고 4대보험은 없습니다. 산재보험은 업종별 요율이라 넣지 않았습니다.</div>';
+    h += '<div class="tlnote">정직원은 <b>기본급 × 9.404%</b>(국민연금 4.5 + 건강 3.545 + 장기요양 0.459 + 고용 0.9)를 근로자 부담으로 떼고, 사업주는 <b>기본급 × 9.654%</b>(고용보험 사업주 1.15 포함)를 따로 냅니다. 스페아 기사는 <b>총 지급액 × 3.3%</b>(소득세 3% + 지방소득세 0.3%)만 떼고 4대보험은 없습니다. 정직원 <b>근로소득세</b>는 「세무·신고」 탭에 넣은 값(간이세액표)이 공제에 더해집니다 — 넣지 않으면 4대보험만 뺍니다. 산재보험은 업종별 요율이라 넣지 않았습니다.</div>';
     return h;
   }
 
@@ -9979,7 +9986,9 @@
       cutRows = r.parts.map(function(p){
         return '<tr><td class="rt">'+esc(p.nm)+'</td><td>'+money(p.amt)+'</td><td class="rt">'+
                (p.rate != null ? ('기본급 '+money(r.base)+' × '+p.rate+'%') : '직접 입력한 공제액')+'</td></tr>';
-      }).join('');
+      }).join('') +
+        (r.incTax ? ('<tr><td class="rt">근로소득세</td><td>'+money(r.incTax)+'</td><td class="rt">「세무·신고」에서 입력한 값(간이세액표)</td></tr>'+
+                     '<tr><td class="rt">지방소득세</td><td>'+money(r.incLocal)+'</td><td class="rt">근로소득세 × 10%</td></tr>') : '');
     }
     return '<div class="aptop">'+
         '<h1>급 여 명 세 서</h1>'+
@@ -10000,14 +10009,16 @@
         '</tbody></table>'+
         '<table class="aptbl"><thead><tr><th>공제 항목</th><th style="width:22mm">금액 (원)</th><th>산출 근거</th></tr></thead><tbody>'+
           cutRows+
-          '<tr class="sum"><td class="rt">공제 합계</td><td>'+money(r.cut)+'</td><td class="rt"></td></tr>'+
+          '<tr class="sum"><td class="rt">공제 합계</td><td>'+money(r.cutAll)+'</td><td class="rt"></td></tr>'+
         '</tbody></table>'+
       '</div>'+
       '<div class="apnet"><span>실수령액</span><b>'+money(r.net)+' 원</b></div>'+
       '<div class="apnote">※ 산출 근거 — '+(r.spare
         ? '스페아 기사는 총 지급액에서 사업소득세 3% + 지방소득세 0.3% = 3.3%를 뗍니다. 4대보험은 가입하지 않습니다.'
         : '정직원은 기본급의 9.404%(국민연금 4.5 + 건강보험 3.545 + 장기요양 0.459 + 고용보험 0.9)를 근로자 부담으로 뗍니다. 사업주는 별도로 기본급의 9.654%(고용보험 사업주 1.15 포함 · 산재 제외)를 냅니다.')+
-        ' 근로소득세는 이 앱이 계산하지 않습니다 — 급여 프로그램·국세청 간이세액표 값으로 따로 공제하고 원천세 신고에 넣으세요. 배차 '+r.trips+'건 · 운임 '+money(r.fare)+'원.</div>'+
+        (r.incTax ? ' 근로소득세·지방소득세는 「세무·신고」 탭에 입력한 값(국세청 간이세액표 기준)으로 공제했습니다.'
+                  : ' 근로소득세는 아직 넣지 않았습니다 — 「세무·신고」 탭에서 간이세액표 값으로 넣으면 이 명세서와 원천세 합계에 함께 반영됩니다.')+
+        ' 배차 '+r.trips+'건 · 운임 '+money(r.fare)+'원.</div>'+
       '<div class="apsign"><div class="sig">근로자 (서명)</div><div class="sig">사업주 (서명·직인)</div></div>';
   }
   function taxSlipOpen(key){
@@ -10052,19 +10063,22 @@
     }
     var s1 = [
       [nm+' · 급여대장 ('+monthLabel(m)+')'],
-      ['지급일 매월 15일(스페아는 지급일자) · 정직원 4대보험 근로자 9.404% / 사업주 9.654%(고용 1.15 포함 · 산재 제외) · 스페아 소득세 3% + 지방소득세 0.3% · '+xlsxNow()+' · N3 버스'],
+      ['지급일 매월 15일(스페아는 지급일자) · 정직원 4대보험 근로자 9.404% / 사업주 9.654%(고용 1.15 포함 · 산재 제외) · 스페아 소득세 3% + 지방소득세 0.3% · 정직원 근로소득세는 「세무·신고」 입력값 · '+xlsxNow()+' · N3 버스'],
       [],
-      ['기사명','차량번호','고용구분','기본급','추가수당 / 지급액','총 지급액','국민연금(4.5%)','건강보험(3.545%)','장기요양(0.459%)','고용보험(0.9%)','소득세(3%)','지방소득세(0.3%)','공제 합계','실수령액','사업주 4대보험(9.654%)','지급일','급여통장','출근일수','배차(완료)']
+      ['기사명','차량번호','고용구분','기본급','추가수당 / 지급액','총 지급액','국민연금(4.5%)','건강보험(3.545%)','장기요양(0.459%)','고용보험(0.9%)','소득세','지방소득세','공제 합계','실수령액','사업주 4대보험(9.654%)','지급일','급여통장','출근일수','배차(완료)']
     ];
     var T = {base:0, add:0, gross:0, cut:0, net:0, own:0};
     var D = {'국민연금':0, '건강보험':0, '장기요양보험':0, '고용보험':0, '소득세':0, '지방소득세':0};
     P.forEach(function(r){
       var l = lmap[r.key] || {};
-      T.base += r.base; T.add += r.perTrip; T.gross += r.gross; T.cut += r.cut; T.net += r.net; T.own += r.own;
+      T.base += r.base; T.add += r.perTrip; T.gross += r.gross; T.cut += r.cutAll; T.net += r.net; T.own += r.own;
       r.parts.forEach(function(pp){ if(Object.prototype.hasOwnProperty.call(D, pp.nm)) D[pp.nm] += (Number(pp.amt)||0); });
+      var pTax = r.spare ? amtOf(r,'소득세') : (r.incTax || '');
+      var pLoc = r.spare ? amtOf(r,'지방소득세') : (r.incLocal || '');
+      if(!r.spare && r.incTax){ D['소득세'] += r.incTax; D['지방소득세'] += r.incLocal; }
       s1.push([r.name, r.bus, (r.spare ? '스페아 (사업소득 3.3%)' : '정직원 (4대보험)'), r.base, r.perTrip, r.gross,
         amtOf(r,'국민연금'), amtOf(r,'건강보험'), amtOf(r,'장기요양보험'), amtOf(r,'고용보험'),
-        amtOf(r,'소득세'), amtOf(r,'지방소득세'), r.cut, r.net, r.own, r.payDay, r.bank, (l.days || 0), (l.tripN || 0)+' ('+(l.doneN || 0)+')']);
+        pTax, pLoc, r.cutAll, r.net, r.own, r.payDay, r.bank, (l.days || 0), (l.tripN || 0)+' ('+(l.doneN || 0)+')']);
     });
     var totalRow = s1.length;
     s1.push(['합계','','',T.base,T.add,T.gross,D['국민연금'],D['건강보험'],D['장기요양보험'],D['고용보험'],D['소득세'],D['지방소득세'],T.cut,T.net,T.own,'','','','']);
@@ -10133,7 +10147,7 @@
       [nm+' · 연간 결산 자료 ('+y+'년)'],
       ['세무사·결산대리 전달용 · '+xlsxNow()+' · 구글 시트 「n3 버스 실시간 배차 장부」 기준 · 급여 기준은 사무실 PC에 저장된 급여대장'],
       [],
-      ['월','배차 건수','완료','매출 (원)','월 고정매출 (원)','주유비 (원)','급여 총지급 (원)','근로자 공제 (원)','실수령 합계 (원)','사업주 4대보험 (원)','손익 (원)']
+      ['월','배차 건수','완료','매출 (원)','월 고정매출 (원)','주유비 (원)','급여 총지급 (원)','근로자 공제·소득세 (원)','실수령 합계 (원)','사업주 4대보험 (원)','손익 (원)']
     ];
     var s2 = [
       [nm+' · 매출집계 ('+y+'년)'],
@@ -10151,7 +10165,7 @@
       [nm+' · 인건비·원천세 ('+y+'년)'],
       ['정직원 = 4대보험 근로자 9.404% + 근로소득세(세무·신고에서 입력한 값) · 스페아 = 사업소득 3% + 지방소득세 0.3% · '+xlsxNow()],
       [],
-      ['월','기사명','구분','총 지급액 (원)','근로자 공제 (원)','소득세 (원)','지방소득세 (원)','실수령액 (원)','사업주 4대보험 (원)']
+      ['월','기사명','구분','총 지급액 (원)','4대보험 공제 (원)','소득세 (원)','지방소득세 (원)','실수령액 (원)','사업주 4대보험 (원)']
     ];
     var s5 = [
       [nm+' · 차량별 손익 ('+y+'년)'],
@@ -10184,10 +10198,10 @@
                  Math.round(c/1.1), c - Math.round(c/1.1), Number(r.odo) || '']);
       });
       (works ? taxPayrollRows(m) : []).forEach(function(r){
-        gross += r.gross; cut += r.cut; net += r.net; own += r.own;
         var sp = 0, lp = 0;
         r.parts.forEach(function(p){ if(p.nm === '소득세') sp = p.amt; if(p.nm === '지방소득세') lp = p.amt; });
         if(!r.spare){ sp = Math.max(0, payRound(taxIncome[r.key] || 0)); lp = Math.round(sp * 0.1); }
+        gross += r.gross; cut += (r.cut + sp + lp); net += r.net; own += r.own;
         s4.push([m, r.name, r.spare ? '스페아' : '정직원', r.gross, r.cut, sp, lp, r.net, r.own]);
         var bs = String(r.bus || '').split(' · ').filter(function(x){ return x; });
         if(bs.length){
