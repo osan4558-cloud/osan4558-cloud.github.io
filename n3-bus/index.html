@@ -7288,7 +7288,7 @@
     if(!isFinite(x) || !isFinite(y) || (!x && !y)) return false;
     var nm = geoNorm(name) || '목적지';
     if(window.Kakao && Kakao.Navi && Kakao.Navi.start){
-      try{ Kakao.Navi.start({name:nm, x:x, y:y, coordType:'wgs84'}); return true; }catch(e){}
+      try{ Kakao.Navi.start({name:nm, x:x, y:y, coordType:'wgs84'}); toast('카카오내비 길안내 — '+nm); return true; }catch(e){}
     }
     /* SDK 를 못 쓰는 자리(오프라인 등)에서는 같은 규격으로 직접 연다 */
     var query = 'appkey='+encodeURIComponent(KAKAO_JS_KEY)+'&apiver=1.0'+
@@ -7296,6 +7296,7 @@
     if(navIsAndroid()){
       navLoad('intent:kakaonavi-sdk://navigate?'+query+'#Intent;scheme=kakaonavi-sdk;package='+NAV_PKG.kakao+
         ';S.browser_fallback_url='+encodeURIComponent(NAV_STORE.kakao)+';end;');
+      toast('카카오내비 길안내 — '+nm);
       return true;
     }
     if(navIsIOS()){ navLoad('https://kakaonavi.kakao.com/launch/index.do?'+query); return true; }
