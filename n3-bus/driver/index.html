@@ -1798,6 +1798,8 @@
 
   
 
+  
+
   /* ─────────── 🔐 사무실 관제판 로그인(/office/ 전용) ─────────── */
   html.n3locked{overflow:hidden}
   html.n3locked body>*:not(#n3gate){display:none !important}
@@ -2584,6 +2586,8 @@
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
+
+
 
 
 
@@ -9006,6 +9010,8 @@
     renderPay();
   }
 
+  
+
   /* ══════════ 실시간 날씨 (Open-Meteo · API 키 없음) ══════════
      기사님 폰에서는 GPS 권한이 이미 허용돼 있으면 현재 위치 기준,
      아니면 바로 오산 기준으로 보여 준다. 15분마다 자동 갱신, 누르면 새로고침. */
@@ -10241,6 +10247,7 @@
     if(alertOpenType) renderAlertPanel();
     if(fixOpen) renderFix();
     if(attOpen) renderAtt();
+    
     sirenSync();
     tick();
   }
@@ -10262,6 +10269,7 @@
     var act = el.dataset.act;
     /* 📊 매출현황·기사별 급여는 한곳에서 처리한다 */
     if(act && act.indexOf('pay') === 0){ if(payAction(act, el)) return; }
+    
 
     if(act==='view'){
       applyView(el.dataset.setview, true);
@@ -10574,6 +10582,7 @@
     }
     /* 📊 매출현황 — 4대보험 공제 방식(% ↔ 원) */
     if(el.dataset && el.dataset.payf === 'mode'){ payModeChange(el); return; }
+    
     /* 📊 매출현황 — 스페아 지급일자(달력) */
     if(el.dataset && el.dataset.payf === 'paidDate'){ payInput(el); return; }
     /* ↻ 고정배차 현황 — 일괄 삭제할 고정배차 체크 */
@@ -10727,6 +10736,7 @@
   document.addEventListener('keydown', function(e){
     if(e.key==='Escape'){
       if(document.getElementById('attPrint') && document.getElementById('attPrint').classList.contains('open')) attPrintClose();
+      
       else if(payOpen) closePay(false);
       else if(attOpen) closeAtt();
       else if(fixOpen) closeFix();
@@ -10739,6 +10749,7 @@
   });
 
   window.addEventListener('popstate', function(){
+    
     if(payOpen){ payHist = false; closePay(true); return; }
     if(fixOpen){ closeFix(); return; }
     if(monthOpen){ monthHist = false; closeMonth(true); return; }
@@ -10756,6 +10767,7 @@
   fleetLoad();
   corpLoad();
   payLoadLocal();
+  
   paintCorp();
   gateBoot();   /* 🔐 /office/ — 이 PC에 남은 로그인 표를 보고 잠금 화면을 먼저 그린다 */
   wxLoadCache();

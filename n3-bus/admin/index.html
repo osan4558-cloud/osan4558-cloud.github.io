@@ -2042,6 +2042,139 @@
 
   /* /PAYCSS */
 
+  /* ⛔ TAXCSS */
+  /* ─────────── 🧾 세무·노무 (사무실·관리자 / 기사님 화면에는 없음) ─────────── */
+  .taxtop{
+    display:none;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 14px;border-radius:11px;
+    background:#1D4ED8;border:1px solid #1E3A8A;color:#fff;font-size:.84375rem;font-weight:800;letter-spacing:-.02em;white-space:nowrap;
+    box-shadow:0 3px 0 #1E3A8A;
+  }
+  .taxtop>span{font-size:1.0625rem;line-height:1}
+  .taxtop:active{transform:translateY(2px);box-shadow:0 1px 0 #1E3A8A}
+  html[data-role="office"] .taxtop,html[data-role="admin"] .taxtop{display:inline-flex}
+  html[data-view="driver"] .taxtop{display:none !important}
+  html[data-view="mobile"] .taxtop{height:36px;padding:0 11px;font-size:.78125rem;margin-left:2px}
+
+  html.taxmode,html.taxmode body{overflow:hidden}
+  .taxwrap{position:fixed;inset:0;z-index:93;display:none;align-items:center;justify-content:center;padding:14px}
+  .taxwrap.open{display:flex}
+  .taxbk{position:absolute;inset:0;background:rgba(15,23,42,.6)}
+  .taxpanel{position:relative;width:min(1120px,100%);height:min(94vh,940px);background:var(--bg);border-radius:18px;
+    box-shadow:0 24px 70px -18px rgba(15,23,42,.6);display:flex;flex-direction:column;overflow:hidden}
+  .taxhead{display:flex;align-items:center;gap:8px;padding:9px 10px 9px 14px;background:#0F172A;border-bottom:2px solid #1D4ED8;flex-wrap:wrap}
+  .taxhead h2{flex:1 1 auto;display:flex;align-items:center;gap:6px;min-width:0;font-size:1.0625rem;font-weight:800;letter-spacing:-.03em;color:#fff}
+  .taxhead h2 span{font-size:1.125rem;line-height:1}
+  .taxlive{font-size:.65625rem;font-weight:800;color:#047857;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .taxlive.bad{color:#B91C1C;background:#FEF2F2;border-color:#FECACA}
+  .taxx{flex:0 0 auto;height:34px;padding:0 11px;border-radius:10px;border:1px solid #1E40AF;background:#1E40AF;color:#fff;font-size:.8125rem;font-weight:800;white-space:nowrap}
+  .taxx:active{background:#1E3A8A}
+  .taxnav{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .taxnavgrp{display:flex;align-items:center;gap:6px;min-width:0}
+  .taxnavgrp.end{justify-content:flex-end;margin-left:auto}
+  .taxarw{width:34px;height:34px;flex:0 0 auto;border-radius:9px;border:1px solid #CBD5E1;background:#fff;font-size:1.125rem;font-weight:800;line-height:1;color:var(--ink2);display:inline-flex;align-items:center;justify-content:center}
+  .taxnav b{font-size:1.0625rem;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;min-width:126px;text-align:center}
+  .taxnow{height:34px;padding:0 10px;border-radius:9px;border:1px solid #CBD5E1;background:#F8FAFC;font-size:.71875rem;font-weight:800;color:var(--ink2);white-space:nowrap}
+  .taxhint{font-size:.6875rem;font-weight:700;color:var(--faint);line-height:1.4}
+  .taxtabs{display:flex;gap:5px;margin:10px 12px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;box-shadow:var(--sh)}
+  .taxtab{flex:1 1 0;height:38px;border-radius:9px;font-size:.84375rem;font-weight:800;letter-spacing:-.02em;color:var(--sub);background:transparent;white-space:nowrap}
+  .taxtab.on{background:#0F172A;color:#fff}
+  .taxbody{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:10px 12px calc(16px + env(safe-area-inset-bottom))}
+  .taxfoot{flex:0 0 auto;padding:7px 12px;border-top:1px solid var(--line);background:#fff}
+  .taxmsg{font-size:.6875rem;font-weight:800;color:var(--brand-deep);line-height:1.4}
+  .taxmsg:empty{display:none}
+  .taxmsg.bad{color:var(--danger)}
+
+  .tlsum{margin-bottom:9px}
+  .tlnote{font-size:.6875rem;font-weight:700;color:var(--sub);line-height:1.55;background:#fff;border:1px solid var(--line);border-radius:11px;padding:8px 10px;margin:0 0 9px}
+  .tlnote b{color:var(--ink);font-weight:800}
+  .tlnote.warn{background:#FFFBEB;border-color:#FCD34D;color:#92400E}
+  .tlnote.warn b{color:#92400E}
+  .tlsec{margin-top:4px}
+  .tlsech{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 8px}
+  .tlsech h3{flex:1 1 220px;font-size:.9375rem;font-weight:900;letter-spacing:-.02em;color:var(--ink)}
+  .tlacts{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .tlbtn{display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 13px;border-radius:10px;border:1px solid #1E3A8A;background:#1D4ED8;color:#fff;font-size:.8125rem;font-weight:800;white-space:nowrap}
+  .tlbtn:active{transform:translateY(1px)}
+  .tlhint{font-size:.65625rem;font-weight:700;color:var(--faint)}
+  .tlseg{display:inline-flex;gap:3px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:3px}
+  .tlseg button{min-width:56px;height:32px;padding:0 10px;border-radius:8px;font-size:.75rem;font-weight:800;color:var(--sub);white-space:nowrap}
+  .tlseg button.on{background:#0F172A;color:#fff}
+  .tlseg.year b{font-size:.9375rem;font-weight:900;min-width:74px;text-align:center;font-variant-numeric:tabular-nums}
+  .tlseg.year button{min-width:34px;padding:0 8px;font-size:1.0625rem;line-height:1}
+  .tlswitch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 9px;font-size:.71875rem;font-weight:800;color:var(--sub)}
+  .tlsub{font-size:.75rem;font-weight:900;color:var(--ink);letter-spacing:-.01em;margin:12px 0 6px}
+  .tlem{color:#B45309}
+
+  .tlscroll{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:var(--sh);overflow-x:auto;margin-bottom:9px}
+  .tltbl{width:100%;border-collapse:collapse;font-size:.8125rem;min-width:660px}
+  .tltbl th{background:#F1F5F9;text-align:left;font-size:.65625rem;font-weight:800;color:#475569;padding:8px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .tltbl td{padding:8px 9px;border-bottom:1px solid var(--line2);vertical-align:top;line-height:1.45}
+  .tltbl tbody tr:last-child td{border-bottom:0}
+  .tltbl .tlnum{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tltbl .tlnum span{display:block;font-size:.625rem;font-weight:700;color:var(--faint)}
+  .tltbl .tlnum.strong{color:#0F172A}
+  .tltbl .tlname b{display:block;font-weight:800;color:var(--ink);white-space:nowrap}
+  .tltbl .tlname span{display:block;font-size:.65625rem;font-weight:700;color:var(--faint);white-space:nowrap}
+  .tltbl .tlwhy{font-size:.6875rem;font-weight:700;color:var(--sub);min-width:180px}
+  .tltbl .tldate{white-space:nowrap;font-size:.71875rem;font-weight:800;color:var(--sub);font-variant-numeric:tabular-nums}
+  .tltbl .tlbank{font-size:.71875rem;font-weight:700;color:var(--sub);min-width:120px}
+  .tltbl td.tlcut span{display:block;font-size:.6875rem;font-weight:700;color:#92400E;white-space:nowrap}
+  .tltbl td.tlcut span.tlcutsum{font-weight:900;color:#B45309;margin-top:2px}
+  .tltbl input{width:112px;height:34px;border:1px solid #FCA5A5;border-radius:8px;background:#FEF2F2;padding:0 8px;font-size:.8125rem;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+  .tltbl tfoot td,.tltbl tr.sum td{background:#F8FAFC;font-weight:900;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+  .tltbl tfoot td.tlcut{background:#F8FAFC}
+  .tltbl tfoot td.tlcut span{color:#92400E}
+  .tlempty{text-align:center;color:var(--faint);font-weight:700;padding:18px 10px !important;line-height:1.6}
+  .tlkind{display:inline-block;font-size:.625rem;font-weight:800;border-radius:6px;padding:2px 6px;white-space:nowrap}
+  .tlkind.staff{background:#EFF6FF;color:#1E3A8A;border:1px solid #BFDBFE}
+  .tlkind.spare{background:#FEFCE8;color:#92400E;border:1px solid #FCD34D}
+  .tlbadge{display:inline-block;font-size:.625rem;font-weight:800;border-radius:999px;padding:3px 8px;white-space:nowrap}
+  .tlbadge.ok{background:#ECFDF5;color:#047857;border:1px solid #A7F3D0}
+  .tlbadge.warn{background:#FFFBEB;color:#92400E;border:1px solid #FCD34D}
+  .tlbadge.bad{background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA}
+  .tlmini{width:34px;height:30px;border-radius:8px;border:1px solid #93C5FD;background:#EFF6FF;color:#1E3A8A;font-size:.875rem;line-height:1;white-space:nowrap}
+  .tlrow{white-space:nowrap}
+  .tlsteps{margin:0 0 9px;padding-left:20px;font-size:.75rem;font-weight:700;color:#334155;line-height:1.75}
+  .tlsteps b{color:var(--ink);font-weight:900}
+  .tlsteps li{margin-bottom:5px}
+
+  /* A4 급여명세서 */
+  .appage .apcols{display:flex;gap:5mm;align-items:flex-start;margin-top:6px}
+  .appage .apcols table{flex:1 1 0;min-width:0}
+  .appage .aptbl tr.sum td{background:#F1F5F9 !important;font-weight:900}
+  .appage .apnet{display:flex;align-items:baseline;justify-content:space-between;gap:6mm;margin:7mm 0 3mm;padding:4mm 5mm;border:2px solid #000;background:#fff}
+  .appage .apnet span{font-size:11pt;font-weight:900;letter-spacing:.04em}
+  .appage .apnet b{font-size:16pt;font-weight:900;font-variant-numeric:tabular-nums}
+  .appage .apnote{margin-top:3mm}
+  .appage table.aptbl th{font-size:7.6pt}
+  .appage table.aptbl td{font-size:7.8pt}
+
+  @media print{
+    html.tlprinting body > *:not(#tlPrint){display:none !important}
+    html.tlprinting .apwrap{position:static !important;display:block !important;background:#fff !important;inset:auto !important}
+    html.tlprinting .apbar{display:none !important}
+    html.tlprinting .apscroll{overflow:visible !important;padding:0 !important}
+    html.tlprinting .appage{width:auto !important;min-height:0 !important;margin:0 !important;padding:0 !important;box-shadow:none !important}
+    html.tlprinting .appage table{page-break-inside:avoid}
+  }
+
+  @media(max-width:760px){
+    .taxwrap{padding:0;align-items:flex-end}
+    .taxpanel{width:100%;max-width:100%;height:94vh;max-height:94vh;border-radius:18px 18px 0 0}
+    .taxhead{padding:8px 9px 8px 11px;gap:6px}
+    .taxhead h2{font-size:.9375rem}
+    .taxx{height:32px;font-size:.75rem;padding:0 9px}
+    .taxnav{padding:7px 9px;gap:5px}
+    .taxnavgrp.end{display:none}
+    .taxnav b{font-size:1rem;min-width:110px}
+    .taxtabs{margin:8px 9px 0}
+    .taxtab{font-size:.78125rem;height:36px}
+    .taxbody{padding:9px 9px calc(14px + env(safe-area-inset-bottom))}
+    .tlsech h3{flex:1 1 100%}
+    .tltbl{min-width:620px}
+  }
+  /* /TAXCss */
+
   /* ─────────── 🔐 사무실 관제판 로그인(/office/ 전용) ─────────── */
   html.n3locked{overflow:hidden}
   html.n3locked body>*:not(#n3gate){display:none !important}
@@ -2586,6 +2719,11 @@
       <span aria-hidden="true">📊</span> 매출현황·기사별 급여
     </button>
     <!-- /HDRPAY -->
+    <!-- ⛔ TAXBTN -->
+    <button type="button" class="taxtop" id="taxBtn" data-act="taxopen" aria-haspopup="dialog" aria-controls="taxModal" title="세무·노무 — 월별 근태·운행시간, 급여대장(4대보험·3.3%), 급여명세서, 부가세·원천세, 결산 엑셀">
+      <span aria-hidden="true">🧾</span> 세무·노무
+    </button>
+    <!-- /TAXBTN -->
     <!-- /PAYBTN -->
     <div class="clock">
       <b id="clock">--:--</b>
@@ -2873,6 +3011,48 @@
   </div>
 </div>
 <!-- /PAYUI -->
+
+<!-- ⛔ TAXUI -->
+<!-- ══════════ 🧾 세무·노무 — 사무실 PC 상단 「세무·노무」 단추로 연다 (기사님 화면에는 아예 없음) ══════════ -->
+<div class="taxwrap" id="taxModal" aria-hidden="true">
+  <div class="taxbk" data-act="taxclose"></div>
+  <div class="taxpanel" role="dialog" aria-modal="true" aria-labelledby="taxTitle">
+    <div class="taxhead">
+      <h2 id="taxTitle"><span aria-hidden="true">🧾</span> 세무·노무</h2>
+      <span class="taxlive" id="taxLive">구글 시트 실시간</span>
+      <button type="button" class="taxx" data-act="taxclose" aria-label="세무·노무 닫기">닫기 ✕</button>
+    </div>
+    <div class="taxnav">
+      <div class="taxnavgrp">
+        <button type="button" class="taxarw" data-act="taxprev" aria-label="이전 달">‹</button>
+        <b id="taxMonthLabel">—</b>
+        <button type="button" class="taxarw" data-act="taxnext" aria-label="다음 달">›</button>
+        <button type="button" class="taxnow" data-act="taxnow">이번 달</button>
+      </div>
+      <div class="taxnavgrp end">
+        <span class="taxhint">배차·출근 기록·주유일보·기사등록 급여에서 자동으로 불러옵니다</span>
+      </div>
+    </div>
+    <div class="taxtabs" id="taxTabs" role="group" aria-label="세무·노무 보기 전환">
+      <button type="button" class="taxtab on" data-act="taxtab" data-tab="labor" aria-pressed="true">👷 노무관리</button>
+      <button type="button" class="taxtab" data-act="taxtab" data-tab="tax" aria-pressed="false">🧾 세무·신고</button>
+    </div>
+    <div class="taxbody" id="taxBody"></div>
+    <div class="taxfoot"><span class="taxmsg" id="taxMsg" role="status" aria-live="polite"></span></div>
+  </div>
+</div>
+
+<!-- 🖨️ 급여명세서 인쇄 미리보기 — A4 한 장. 「인쇄하기」를 누르면 브라우저 인쇄 창이 뜨고, PDF 저장으로 보관할 수 있습니다 -->
+<div class="apwrap" id="tlPrint" aria-hidden="true">
+  <div class="apbar">
+    <b><span aria-hidden="true">🖨️</span> 급여명세서 인쇄 미리보기</b>
+    <span class="apinfo" id="tlPrintInfo">A4 세로 · 흰 바탕·검은 글씨</span>
+    <button type="button" class="apgo" data-act="taxprintgo">🖨️ 인쇄하기</button>
+    <button type="button" class="apclose" data-act="taxprintclose">닫기 ✕</button>
+  </div>
+  <div class="apscroll"><div class="appage" id="tlPrintPage"></div></div>
+</div>
+<!-- /TAXUI -->
 
 <!-- ══════════ 기사님 폰 ══════════ -->
 <main class="dvmain">
@@ -9293,6 +9473,832 @@
     renderPay();
   }
 
+  /* ⛔ TAXJS */
+  /* ══════════ 🧾 세무·노무 (사무실 관제판 · 관리자 조회 전용 / 기사님 화면에는 없음) ══════════
+     2026-12-12 지시: "세무,노무 다 하자" — 새 회계장부를 만드는 것이 아니라,
+     이미 쌓이는 기록(배차 매출 · 출근/퇴근 · 단계별 시각 · 고정배차 · 주유일보 · 기사등록 급여/3.3%)을
+     그대로 불러 노무 관리와 세무 신고·정산 서류(엑셀·A4)로 뽑는다.
+       · 구글 시트의 탭·열은 그대로 둔다 — 읽기만 한다(앱스 스크립트 수정 없음).
+       · 정직원 근로소득세만 홈택스 간이세액표 값을 사람이 넣는다(이 PC에만 저장 · 시트에 안 올림).
+       · 회계장부(일반 전표·고정관리비 입력판)는 되살리지 않는다 — "기사관리 배차 app" 그대로.
+       · 기사님 화면(/driver/)에는 단추·창·스타일이 남지 않는다(_build.py 의 TAXLABOR 마커로 제거). */
+  var TAX_KEY = 'n3bus:taxlabor:v1';
+  var TAX_EMP_RATE = 9.404;      /* 근로자 4대보험 — 국민연금 4.5 + 건강 3.545 + 장기요양 0.459 + 고용 0.9 */
+  var TAX_OWN_RATE = 9.654;      /* 사업주 부담 — 같은 항목 + 고용보험 사업주 1.15 (산재는 업종별 별도) */
+  var TAX_HOURS = 52;            /* 주 52시간 기준 */
+  var taxOpen = false, taxHist = false, taxTab = 'labor', taxMonth = '', taxYear = 0, taxVatMode = 'month';
+  var taxIncome = {}, taxVatIncl = false;
+
+  function taxLoad(){
+    taxIncome = {}; taxVatIncl = false;
+    try{
+      var raw = DISK && DISK.getItem(TAX_KEY);
+      if(!raw) return;
+      var o = JSON.parse(raw) || {}, inc = o.income || {}, k;
+      for(k in inc){
+        if(Object.prototype.hasOwnProperty.call(inc,k)){
+          var v = Math.max(0, payRound(inc[k]));
+          if(v) taxIncome[k] = v;
+        }
+      }
+      taxVatIncl = !!o.vatIncl;
+    }catch(e){ taxIncome = {}; taxVatIncl = false; }
+  }
+  function taxSaveLocal(){
+    try{ if(DISK) DISK.setItem(TAX_KEY, JSON.stringify({income:taxIncome, vatIncl:taxVatIncl})); }catch(e){}
+  }
+  function taxSay(msg, bad){
+    var el = document.getElementById('taxMsg');
+    if(!el) return;
+    el.textContent = msg || '';
+    el.className = 'taxmsg' + (bad ? ' bad' : '');
+  }
+  function taxHM(mins){
+    var v = Math.max(0, Math.round(Number(mins)||0));
+    return Math.floor(v/60)+':'+pad2(v%60);
+  }
+
+  /* ── 달·분기·연 ── */
+  function taxMonthKey(){
+    if(!/^\d{4}-\d{2}$/.test(String(taxMonth))) taxMonth = monthKeyOf(todayISO());
+    return taxMonth;
+  }
+  function taxYearKey(){
+    var cy = Number(todayISO().slice(0,4)), y = Number(taxYear);
+    if(!(y >= 2000 && y <= cy + 1)) y = cy;
+    taxYear = y;
+    return y;
+  }
+  function taxQuarter(m){
+    var p = String(m || taxMonthKey()).split('-');
+    var q = Math.floor((Number(p[1]) - 1) / 3);          /* 0~3 → 1~4분기 */
+    return { q:q+1, label:p[0]+'년 '+(q+1)+'분기 ('+(q*3+1)+'~'+(q*3+3)+'월)',
+      months:[p[0]+'-'+pad2(q*3+1), p[0]+'-'+pad2(q*3+2), p[0]+'-'+pad2(q*3+3)] };
+  }
+  function taxPeriodMonths(){ return (taxVatMode === 'quarter') ? taxQuarter(taxMonthKey()).months : [taxMonthKey()]; }
+  function taxPeriodLabel(){ return (taxVatMode === 'quarter') ? taxQuarter(taxMonthKey()).label : monthLabel(taxMonthKey()); }
+
+  function taxTripsOf(m){ return trips.filter(function(t){ return String(t.date||'').slice(0,7) === m; }); }
+  /* 주유 기록 — 구글 장부에서 받은 전체(fuelAll)에, 아직 못 올린 이 기기 기록(fuel)을 id 로 겹치지 않게 더한다 */
+  function taxFuelOf(m){
+    var map = {}, out = [], k;
+    (fuelAll||[]).forEach(function(r){ if(r && r.id) map[r.id] = r; });
+    (fuel||[]).forEach(function(r){ if(r && r.id && !map[r.id]) map[r.id] = r; });
+    for(k in map){ if(Object.prototype.hasOwnProperty.call(map,k) && String(map[k].d||'').slice(0,7) === m) out.push(map[k]); }
+    return out;
+  }
+  function taxFixedRevOf(){ return Math.max(0, payRound(payFixedRev)); }
+  function taxDriverKey(name, bus){ return payKeyOf(name, bus); }
+
+  /* 단계별 시각 — 화면(t.times)에 있으면 그것, 이 기기에만 남은 기록처럼 stops 안에만 있으면 그 줄에서 읽는다. */
+  function taxTimesOf(t){
+    var tm = timesOf(t), has = false;
+    ST_TIME_KEYS.forEach(function(k){ if(tm[k]) has = true; });
+    if(has) return tm;
+    var pts = (t && t.stops instanceof Array) ? t.stops : [];
+    for(var i=0;i<pts.length;i++){
+      var x = pts[i];
+      if(x && x.kind === 'times'){
+        var o = {};
+        ST_TIME_KEYS.forEach(function(k){ if(x[k]) o[k] = String(x[k]); });
+        return o;
+      }
+    }
+    return tm;
+  }
+  /* 한 배차의 운행시간(추정) — 단계별로 누른 시각 중 첫 단계~마지막 단계의 차이. */
+  function taxTripMins(t){
+    var tm = taxTimesOf(t), first = null, last = null;
+    ST_TIME_KEYS.forEach(function(k){
+      var iso = tm[k];
+      if(!iso) return;
+      var d = new Date(iso);
+      if(isNaN(d.getTime())) return;
+      var ms = d.getTime();
+      if(first == null || ms < first) first = ms;
+      if(last == null || ms > last) last = ms;
+    });
+    if(first == null){
+      var s = t && t.startedAt ? new Date(t.startedAt) : null;
+      var e = t && t.arrivedAt ? new Date(t.arrivedAt) : null;
+      if(s && e && !isNaN(s.getTime()) && !isNaN(e.getTime()) && e.getTime() > s.getTime())
+        return Math.round((e.getTime() - s.getTime()) / 60000);
+      return 0;
+    }
+    if(last == null || last <= first) return 0;
+    return Math.max(0, Math.round((last - first) / 60000));
+  }
+  /* 주의 시작(월요일) — 주 52시간 주의 배지를 세는 단위 */
+  function taxWeekKey(iso){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(iso))) return '';
+    var d = dateObj(iso), dow = (d.getDay() + 6) % 7;
+    return addDays(iso, -dow);
+  }
+
+  /* ── 노무: 기사별 근태·운행시간(그 달 기록만) ── */
+  function taxLaborCalc(m){
+    var groups = payGroupsOf(m, false);
+    var map = {}, order = [];
+    function ensure(key, name, bus){
+      if(!key) return null;
+      var o = map[key];
+      if(!o){
+        o = map[key] = {key:key, name:'', buses:[], spare:false, days:{}, tripN:0, doneN:0,
+                        driveMin:0, attMin:0, attDays:0, weeks:{}};
+        order.push(key);
+      }
+      if(name && !o.name) o.name = String(name).trim().slice(0,20);
+      var b = String(bus||'').trim();
+      if(b){
+        var tail = busTail(b), dup = false;
+        for(var i=0;i<o.buses.length;i++){
+          if(o.buses[i] === b || (tail && busTail(o.buses[i]) === tail)){ dup = true; break; }
+        }
+        if(!dup) o.buses.push(b);
+      }
+      return o;
+    }
+    groups.forEach(function(g){ var o = ensure(g.key, g.name, g.buses[0]); if(o){ o.spare = !!(g.rec && g.rec.spare); } });
+    taxTripsOf(m).forEach(function(t){
+      var o = ensure(taxDriverKey(t.driver, t.busNo), t.driver, t.busNo);
+      if(!o) return;
+      o.tripN++;
+      if(stIsEnd(t)) o.doneN++;
+      var mins = taxTripMins(t);
+      if(mins > 0){
+        o.driveMin += mins;
+        var wk = taxWeekKey(t.date);
+        if(wk) o.weeks[wk] = (o.weeks[wk] || 0) + mins;
+      }
+      if(mins > 0 || (t.startedAt && String(t.startedAt))){
+        if(o.days[t.date] !== 'att') o.days[t.date] = 'drive';
+      }
+    });
+    att.forEach(function(a){
+      if(!a || String(a.d||'').slice(0,7) !== m) return;
+      var o = ensure(taxDriverKey(a.driver, a.bus), a.driver, a.bus);
+      if(!o) return;
+      if(a.in){
+        o.days[a.d] = 'att';
+        o.attDays++;
+        if(a.out){
+          var i = new Date(a.in).getTime(), z = new Date(a.out).getTime();
+          if(!isNaN(i) && !isNaN(z) && z > i) o.attMin += Math.round((z - i) / 60000);
+        }
+      }
+    });
+    var list = order.map(function(k){
+      var o = map[k], wks = Object.keys(o.weeks), wsum = 0, wmax = 0;
+      wks.forEach(function(w){ wsum += o.weeks[w]; if(o.weeks[w] > wmax) wmax = o.weeks[w]; });
+      return { key:o.key, name:o.name || ('차량 '+(o.buses.join('·')||'미등록')), buses:o.buses, spare:o.spare,
+               days:Object.keys(o.days).length, attDays:o.attDays, tripN:o.tripN, doneN:o.doneN,
+               driveMin:o.driveMin, attMin:o.attMin, weekN:wks.length,
+               weekAvg:(wks.length ? Math.round(wsum / wks.length) : 0), weekMax:wmax };
+    });
+    list.sort(function(a,b){ return String(a.name).localeCompare(String(b.name),'ko'); });
+    return { month:m, list:list };
+  }
+
+  /* ── 급여대장 — 정직원 4대보험 / 스페아 3.3% 를 항목별로 나눔 ── */
+  function taxPayrollRows(m){
+    var groups = payGroupsOf(m, false);
+    var rows = groups.map(function(g){
+      var rec = g.rec || {base:0, perTrip:0, extra:0, mode:'rate', rate:PAY_RATE, deduct:0, spare:false, bank:'', paidDate:''};
+      var spare = !!rec.spare;
+      var gross = Math.max(0, Number(g.gross)||0);
+      var cut = Math.max(0, Number(g.cut)||0);
+      var parts = [], i1 = 0, l1 = 0, rate = (rec.rate == null) ? PAY_RATE : (Number(rec.rate)||0);
+      if(spare){
+        i1 = Math.round(gross * 3 / 100);
+        l1 = Math.max(0, cut - i1);
+        parts = [{nm:'소득세', rate:3, amt:i1}, {nm:'지방소득세', rate:0.3, amt:l1}];
+      } else if(rec.mode === 'amount'){
+        parts = [{nm:'4대보험 공제(직접 입력)', rate:null, amt:cut}];
+      } else if(Math.abs(rate - PAY_RATE) < 0.0005){
+        var a1 = Math.round((rec.base||0) * 4.5 / 100), a2 = Math.round((rec.base||0) * 3.545 / 100), a3 = Math.round((rec.base||0) * 0.459 / 100);
+        parts = [{nm:'국민연금', rate:4.5, amt:a1}, {nm:'건강보험', rate:3.545, amt:a2},
+                 {nm:'장기요양보험', rate:0.459, amt:a3}, {nm:'고용보험', rate:0.9, amt:Math.max(0, cut - a1 - a2 - a3)}];
+      } else {
+        parts = [{nm:'4대보험 공제('+rate+'%)', rate:rate, amt:cut}];
+      }
+      var own = spare ? 0 : Math.round((rec.base||0) * TAX_OWN_RATE / 100);
+      var payDay = payPayDay(m) || payLastDay(m);
+      var paid = spare ? (payDateNorm(rec.paidDate) || payDay) : payDay;
+      return { key:g.key, name:g.name || ('차량 '+(g.buses.join('·')||'미등록')), bus:g.buses.join(' · '),
+               spare:spare, base:Math.max(0, rec.base||0), perTrip:Math.max(0, rec.perTrip||0),
+               gross:gross, cut:cut, parts:parts, net:Math.max(0, Number(g.net)||0), own:own,
+               payDay:paid, bank:g.bank || '', trips:g.count||0, fare:g.fare||0 };
+    });
+    rows.sort(function(a,b){ return String(a.name).localeCompare(String(b.name),'ko'); });
+    return rows;
+  }
+
+  /* ── 부가세: 매출 공급가·매출세액 vs 주유 매입세액 ── */
+  function taxVatCalc(months){
+    var pay = 0, tripN = 0, fixed = 0, fuelCost = 0, fuelN = 0;
+    (months||[]).forEach(function(m){
+      taxTripsOf(m).forEach(function(t){ tripN++; pay += (Number(t.pay)||0); });
+      taxFuelOf(m).forEach(function(r){ var c = fuelCostOf(r); if(c && c > 0){ fuelCost += c; fuelN++; } });
+      fixed += taxFixedRevOf();
+    });
+    var saleGross = pay + fixed, supply, saleTax;
+    if(taxVatIncl){ supply = Math.round(saleGross / 1.1); saleTax = saleGross - supply; }
+    else { supply = saleGross; saleTax = Math.round(saleGross * 0.1); }
+    var buySupply = Math.round(fuelCost / 1.1), buyTax = fuelCost - buySupply;
+    return { months:months, pay:pay, tripN:tripN, fixed:fixed, saleGross:saleGross, supply:supply, saleTax:saleTax,
+             fuelCost:fuelCost, fuelN:fuelN, buySupply:buySupply, buyTax:buyTax, due:saleTax - buyTax };
+  }
+
+  /* ── 화면: 노무관리 탭 ── */
+  function taxLaborHTML(){
+    var m = taxMonthKey();
+    var L = taxLaborCalc(m), P = taxPayrollRows(m);
+    var st = {days:0, drive:0, att:0, done:0, trips:0};
+    L.list.forEach(function(r){ st.days += r.days; st.drive += r.driveMin; st.att += r.attMin; st.done += r.doneN; st.trips += r.tripN; });
+    var over = L.list.filter(function(r){ return r.weekMax > TAX_HOURS*60; });
+    var near = L.list.filter(function(r){ return r.weekMax > 40*60 && r.weekMax <= TAX_HOURS*60; });
+    var spareN = 0;
+    P.forEach(function(r){ if(r.spare) spareN++; });
+    var h = '';
+    h += '<div class="paysum tlsum">'+
+      '<div class="payk rev"><i>이 달 기사</i><b>'+L.list.length+'명</b><span>정직원 '+(P.length-spareN)+'명 · 스페아 '+spareN+'명</span></div>'+
+      '<div class="payk lab"><i>출근일 합계</i><b>'+st.days+'일</b><span>출근기록·운행 기록이 있는 날</span></div>'+
+      '<div class="payk cost"><i>운행시간 합계</i><b>'+taxHM(st.drive)+'</b><span>단계별 시각 기준 (추정)</span></div>'+
+      '<div class="payk net'+(over.length?' neg':'')+'"><i>주 '+TAX_HOURS+'시간 주의</i><b class="'+(over.length?'neg':'pos')+'">'+(over.length ? (over.length+'명') : '없음')+'</b><span>'+(near.length ? ('40시간 초과 '+near.length+'명') : '이 달 최대 주 기준')+'</span></div>'+
+    '</div>';
+    h += '<div class="tlnote">📌 <b>노무관리</b>는 이 달 기록만 계산합니다. <b>출근일수</b>는 시동키 출근 기록과 배차 단계 시각이 있는 날, <b>운행시간</b>은 첫 단계~마지막 단계 시각의 차이(추정), <b>근무시간</b>은 시동키 출근~퇴근 시각의 차이입니다. 주 '+TAX_HOURS+'시간은 <b>근로자(정직원)</b> 기준이라 스페아 기사는 참고로만 보세요.</div>';
+    h += '<div class="tlscroll"><table class="tltbl"><thead><tr>'+
+      '<th>기사</th><th>구분</th><th>출근일수</th><th>배차 / 완료</th><th>운행시간</th><th>근무시간(출퇴근)</th><th>주 평균</th><th>최대 주</th><th>주의</th>'+
+      '</tr></thead><tbody>';
+    if(!L.list.length){
+      h += '<tr><td colspan="9" class="tlempty">이 달에 등록된 기사·배차가 없습니다.<br>🚌 회사·차량 입력에서 기사를 등록하거나 배차를 넣으면 여기에 자동으로 나옵니다.</td></tr>';
+    } else {
+      L.list.forEach(function(r){
+        var badge = (r.weekMax > TAX_HOURS*60) ? '<span class="tlbadge bad">'+TAX_HOURS+'시간 초과</span>'
+                  : (r.weekMax > 40*60) ? '<span class="tlbadge warn">40시간 초과</span>'
+                  : '<span class="tlbadge ok">정상</span>';
+        h += '<tr>'+
+          '<td class="tlname"><b>'+esc(r.name)+'</b><span>'+esc(r.buses.length ? ('차량 '+r.buses.join(' · ')) : '차량 미등록')+'</span></td>'+
+          '<td>'+(r.spare ? '<span class="tlkind spare">스페아</span>' : '<span class="tlkind staff">정직원</span>')+'</td>'+
+          '<td class="tlnum">'+r.days+'일<span>출근기록 '+r.attDays+'일</span></td>'+
+          '<td class="tlnum">'+r.tripN+' / '+r.doneN+'</td>'+
+          '<td class="tlnum">'+taxHM(r.driveMin)+'</td>'+
+          '<td class="tlnum">'+taxHM(r.attMin)+'</td>'+
+          '<td class="tlnum">'+taxHM(r.weekAvg)+'</td>'+
+          '<td class="tlnum">'+taxHM(r.weekMax)+'</td>'+
+          '<td>'+badge+'</td></tr>';
+      });
+    }
+    h += '</tbody></table></div>';
+
+    /* 급여대장 */
+    h += '<div class="tlsec"><div class="tlsech"><h3>💰 급여대장 · 4대보험 / 스페아 3.3%</h3><div class="tlacts">'+
+      (ROLE === 'admin' ? '' : '<button type="button" class="tlbtn" data-act="taxpayxlsx" title="이 달 급여대장과 4대보험·원천세 명세를 엑셀(.xlsx)로 내려받습니다"><span aria-hidden="true">📥</span> 급여대장 엑셀</button>')+
+      '<span class="tlhint">'+(ROLE === 'admin' ? '관리자 앱은 읽기 전용입니다' : '기사 행 오른쪽 🖨️ 로 급여명세서를 인쇄합니다')+'</span>'+
+      '</div></div>';
+    var miss = P.filter(function(r){ return r.gross <= 0; });
+    if(miss.length && ROLE !== 'admin'){
+      h += '<div class="tlnote warn">기본급(스페아 지급액)이 비어 있는 기사 <b>'+miss.length+'명</b> — 📊 매출현황·기사별 급여에서 입력하고 <b>저장</b>하면 급여대장·명세서·엑셀에 그대로 반영됩니다.</div>';
+    }
+    h += '<div class="tlscroll"><table class="tltbl pay"><thead><tr>'+
+      '<th>기사</th><th>구분</th><th>기본급 / 지급액</th><th>총 지급액</th><th>공제 내역</th><th>실수령액</th><th>사업주 4대보험</th><th>지급일</th><th>급여통장</th>'+(ROLE === 'admin' ? '' : '<th>명세서</th>')+
+      '</tr></thead><tbody>';
+    if(!P.length){
+      h += '<tr><td colspan="10" class="tlempty">이 달 급여대장이 비어 있습니다.<br>🚌 회사·차량 입력에서 기사를 등록하면 여기에 나옵니다.</td></tr>';
+    } else {
+      P.forEach(function(r){
+        var cutTxt = r.parts.map(function(p){ return '<span>'+esc(p.nm)+' '+money(p.amt)+'</span>'; }).join('');
+        h += '<tr>'+
+          '<td class="tlname"><b>'+esc(r.name)+'</b><span>'+esc(r.bus ? ('차량 '+r.bus) : '차량 미등록')+'</span></td>'+
+          '<td>'+(r.spare ? '<span class="tlkind spare">스페아</span>' : '<span class="tlkind staff">정직원</span>')+'</td>'+
+          '<td class="tlnum">'+(r.spare ? ('지급액 '+money(r.perTrip)) : ('기본급 '+money(r.base)))+(r.spare ? '' : '<span>추가수당 '+money(r.perTrip)+'</span>')+'</td>'+
+          '<td class="tlnum strong">'+money(r.gross)+'</td>'+
+          '<td class="tlcut">'+cutTxt+'<span class="tlcutsum">합계 '+money(r.cut)+'</span></td>'+
+          '<td class="tlnum strong">'+money(r.net)+'</td>'+
+          '<td class="tlnum">'+(r.own ? money(r.own) : '—')+'</td>'+
+          '<td class="tldate">'+esc(r.payDay || '—')+'</td>'+
+          '<td class="tlbank">'+esc(r.bank || '미등록')+'</td>'+
+          (ROLE === 'admin' ? '' : '<td class="tlrow"><button type="button" class="tlmini" data-act="taxslip" data-key="'+esc(r.key)+'" title="'+esc(r.name)+' 기사님 '+esc(monthLabel(m))+' 급여명세서 A4 인쇄">🖨️</button></td>')+
+        '</tr>';
+      });
+    }
+    if(P.length){
+      var T = {gross:0, cut:0, net:0, own:0};
+      P.forEach(function(r){ T.gross += r.gross; T.cut += r.cut; T.net += r.net; T.own += r.own; });
+      h += '<tfoot><tr><td colspan="3">합계 — 기사 '+P.length+'명</td><td class="tlnum">'+money(T.gross)+'</td><td class="tlcut">합계 '+money(T.cut)+'</td><td class="tlnum">'+money(T.net)+'</td><td class="tlnum">'+money(T.own)+'</td><td colspan="'+(ROLE === 'admin' ? '2' : '3')+'"></td></tr></tfoot>';
+    }
+    h += '</table></div>';
+    h += '<div class="tlnote">정직원은 <b>기본급 × 9.404%</b>(국민연금 4.5 + 건강 3.545 + 장기요양 0.459 + 고용 0.9)를 근로자 부담으로 떼고, 사업주는 <b>기본급 × 9.654%</b>(고용보험 사업주 1.15 포함)를 따로 냅니다. 스페아 기사는 <b>총 지급액 × 3.3%</b>(소득세 3% + 지방소득세 0.3%)만 떼고 4대보험은 없습니다. 산재보험은 업종별 요율이라 넣지 않았습니다.</div>';
+    return h;
+  }
+
+  /* ── 화면: 세무·신고 탭 ── */
+  function taxTaxHTML(){
+    var m = taxMonthKey();
+    var months = taxPeriodMonths();
+    var v = taxVatCalc(months);
+    var P = taxPayrollRows(m);
+    var h = '';
+
+    h += '<div class="tlsec"><div class="tlsech"><h3>🧾 부가세 (VAT) — 예상 납부·환급</h3>'+
+      '<div class="tlseg" role="group" aria-label="부가세 기간">'+
+        '<button type="button" data-act="taxvatmode" data-mode="month" class="'+(taxVatMode === 'month' ? 'on' : '')+'" aria-pressed="'+(taxVatMode === 'month' ? 'true' : 'false')+'">월</button>'+
+        '<button type="button" data-act="taxvatmode" data-mode="quarter" class="'+(taxVatMode === 'quarter' ? 'on' : '')+'" aria-pressed="'+(taxVatMode === 'quarter' ? 'true' : 'false')+'">분기</button>'+
+      '</div></div>';
+    h += '<div class="paysum tlsum">'+
+      '<div class="payk rev"><i>매출 공급가</i><b>'+money(v.supply)+'원</b><span>배차 '+v.tripN+'건'+(v.fixed ? (' + 월 고정매출 '+money(v.fixed)) : '')+'</span></div>'+
+      '<div class="payk lab"><i>매출세액 (10%)</i><b>'+money(v.saleTax)+'원</b><span>'+(taxVatIncl ? '부가세 포함 금액에서 분리' : '공급가에 10% 더한 값')+'</span></div>'+
+      '<div class="payk cost"><i>매입세액 (주유)</i><b>'+money(v.buyTax)+'원</b><span>주유 '+v.fuelN+'건 · '+money(v.fuelCost)+'원에 포함된 부가세</span></div>'+
+      '<div class="payk net'+(v.due < 0 ? ' neg' : '')+'"><i>'+(v.due < 0 ? '예상 환급' : '예상 납부')+'</i><b class="'+(v.due < 0 ? 'neg' : 'pos')+'">'+money(Math.abs(v.due))+'원</b><span>매출세액 − 매입세액</span></div>'+
+    '</div>';
+    h += '<div class="tlscroll"><table class="tltbl"><thead><tr><th>항목</th><th>금액 (원)</th><th>산출 근거</th></tr></thead><tbody>'+
+      '<tr><td>매출 공급가</td><td class="tlnum strong">'+money(v.supply)+'</td><td class="tlwhy">배차 운임 '+money(v.pay)+'원('+v.tripN+'건)'+(v.fixed ? (' + 월 고정매출 '+money(v.fixed)+'원') : '')+(taxVatIncl ? ' — 부가세 포함 금액을 1.1로 나눈 공급가' : '')+'</td></tr>'+
+      '<tr><td>매출세액 (부가세 10%)</td><td class="tlnum">'+money(v.saleTax)+'</td><td class="tlwhy">'+(taxVatIncl ? ('매출 총액 '+money(v.saleGross)+'원 − 공급가 '+money(v.supply)+'원') : ('공급가 '+money(v.supply)+'원 × 10%'))+'</td></tr>'+
+      '<tr><td>매입 (주유 · 부가세 포함)</td><td class="tlnum">'+money(v.fuelCost)+'</td><td class="tlwhy">주유일보 '+v.fuelN+'건 · 공급가 '+money(v.buySupply)+'원 + 부가세 '+money(v.buyTax)+'원</td></tr>'+
+      '<tr><td>매입세액 (공제·환급)</td><td class="tlnum">'+money(v.buyTax)+'</td><td class="tlwhy">주유 금액 × 10/110 (부가세 포함가에서 분리)</td></tr>'+
+      '<tr class="sum"><td>'+(v.due < 0 ? '예상 환급세액' : '예상 납부세액')+'</td><td class="tlnum">'+money(Math.abs(v.due))+'</td><td class="tlwhy">매출세액 '+money(v.saleTax)+' − 매입세액 '+money(v.buyTax)+'</td></tr>'+
+      '</tbody></table></div>';
+    h += '<div class="tlswitch"><span>배차 금액(세금계산서)에 부가세</span><div class="tlseg" role="group" aria-label="배차 금액 부가세 포함 여부">'+
+      '<button type="button" data-act="taxvatincl" data-on="0" class="'+(taxVatIncl ? '' : 'on')+'" aria-pressed="'+(taxVatIncl ? 'false' : 'true')+'">별도 (공급가)</button>'+
+      '<button type="button" data-act="taxvatincl" data-on="1" class="'+(taxVatIncl ? 'on' : '')+'" aria-pressed="'+(taxVatIncl ? 'true' : 'false')+'">포함</button>'+
+      '</div></div>';
+    if(taxVatMode === 'quarter'){
+      h += '<div class="tlsub">분기 안에서 달별로 보기</div><div class="tlscroll"><table class="tltbl"><thead><tr><th>월</th><th>배차</th><th>매출 공급가</th><th>매출세액</th><th>매입세액(주유)</th><th>예상 납부</th></tr></thead><tbody>';
+      months.forEach(function(mm){
+        var x = taxVatCalc([mm]);
+        h += '<tr><td>'+esc(monthLabel(mm))+'</td><td class="tlnum">'+x.tripN+'건</td><td class="tlnum">'+money(x.supply)+'</td><td class="tlnum">'+money(x.saleTax)+'</td><td class="tlnum">'+money(x.buyTax)+'</td><td class="tlnum">'+money(x.due)+'</td></tr>';
+      });
+      h += '</tbody></table></div>';
+    }
+    h += '<div class="tlnote">신고 기한 — 일반과세자 부가세는 <b>1월 25일 · 4월 25일 · 7월 25일 · 10월 25일</b>(직전 분기). 간이과세자는 1월 25일 1회. 매입세액을 공제받으려면 사업용 신용카드(주유)를 홈택스에 등록해 두어야 합니다.</div>';
+
+    /* 원천세 */
+    var staff = P.filter(function(r){ return !r.spare; });
+    var spare = P.filter(function(r){ return r.spare; });
+    var busInc = {n:spare.length, gross:0, tax:0, local:0};
+    spare.forEach(function(r){
+      var t = Math.round(r.gross * 3 / 100), l = Math.max(0, r.cut - t);
+      busInc.gross += r.gross; busInc.tax += t; busInc.local += l;
+    });
+    var jobInc = {n:staff.length, gross:0, tax:0, local:0};
+    staff.forEach(function(r){
+      var t = Math.max(0, payRound(taxIncome[r.key] || 0));
+      jobInc.gross += r.gross; jobInc.tax += t; jobInc.local += Math.round(t * 0.1);
+    });
+    var withTotal = busInc.tax + busInc.local + jobInc.tax + jobInc.local;
+
+    h += '<div class="tlsec"><div class="tlsech"><h3>🎯 매달 10일 원천세 · 간이지급명세서</h3><span class="tlhint">'+esc(monthLabel(m))+' 급여 기준 · 홈택스에 그대로 옮겨 적는 값</span></div>';
+    h += '<div class="tlscroll"><table class="tltbl"><thead><tr><th>구분</th><th>대상</th><th>인원</th><th>소득금액 (원)</th><th>소득세</th><th>지방소득세</th><th>합계</th></tr></thead><tbody>'+
+      '<tr><td>사업소득 3.3%</td><td>스페아 기사</td><td class="tlnum">'+busInc.n+'명</td><td class="tlnum">'+money(busInc.gross)+'</td><td class="tlnum">'+money(busInc.tax)+'</td><td class="tlnum">'+money(busInc.local)+'</td><td class="tlnum strong">'+money(busInc.tax + busInc.local)+'</td></tr>'+
+      '<tr><td>근로소득</td><td>정직원</td><td class="tlnum">'+jobInc.n+'명</td><td class="tlnum">'+money(jobInc.gross)+'</td><td class="tlnum">'+money(jobInc.tax)+'</td><td class="tlnum">'+money(jobInc.local)+'</td><td class="tlnum strong">'+money(jobInc.tax + jobInc.local)+'</td></tr>'+
+      '<tr class="sum"><td colspan="6">납부할 원천세 합계</td><td class="tlnum">'+money(withTotal)+'</td></tr>'+
+      '</tbody></table></div>';
+
+    if(staff.length){
+      h += '<div class="tlsub">정직원 근로소득세 — 홈택스·급여 프로그램의 간이세액표 값으로 넣으세요</div>';
+      h += '<div class="tlscroll"><table class="tltbl"><thead><tr><th>기사</th><th>급여 총액</th><th>근로소득세 (원)</th><th>지방소득세 (10%)</th></tr></thead><tbody>';
+      staff.forEach(function(r){
+        var t = Math.max(0, payRound(taxIncome[r.key] || 0));
+        h += '<tr><td class="tlname"><b>'+esc(r.name)+'</b><span>'+esc(r.bus || '')+'</span></td><td class="tlnum">'+money(r.gross)+'</td><td class="tlnum">'+
+          (ROLE === 'admin' ? money(t) : '<input type="text" inputmode="numeric" data-taxf="income" data-key="'+esc(r.key)+'" data-won="1" value="'+money(t)+'" aria-label="'+esc(r.name)+' 근로소득세">')+
+          '</td><td class="tlnum">'+money(Math.round(t * 0.1))+'</td></tr>';
+      });
+      h += '</tbody></table></div>';
+
+      h += '<div class="tlsub">4대보험 — 홈택스가 아니라 공단·4대보험 정보연계센터에 신고·납부합니다</div>';
+      h += '<div class="tlscroll"><table class="tltbl"><thead><tr><th>기사</th><th>보수월액 (기본급)</th><th>근로자 부담 9.404%</th><th>사업주 부담 9.654%</th><th>합계</th></tr></thead><tbody>';
+      var tEmp = 0, tOwn = 0;
+      staff.forEach(function(r){
+        var e = Math.round((r.base||0) * TAX_EMP_RATE / 100), o = Math.round((r.base||0) * TAX_OWN_RATE / 100);
+        tEmp += e; tOwn += o;
+        h += '<tr><td class="tlname"><b>'+esc(r.name)+'</b><span>'+esc(r.bus || '')+'</span></td><td class="tlnum">'+money(r.base)+'</td><td class="tlnum">'+money(e)+'</td><td class="tlnum">'+money(o)+'</td><td class="tlnum">'+money(e + o)+'</td></tr>';
+      });
+      h += '<tr class="sum"><td colspan="2">합계</td><td class="tlnum">'+money(tEmp)+'</td><td class="tlnum">'+money(tOwn)+'</td><td class="tlnum">'+money(tEmp + tOwn)+'</td></tr></tbody></table></div>';
+      h += '<div class="tlnote">근로자 부담은 급여에서 공제하는 9.404%(국민연금 4.5 + 건강 3.545 + 장기요양 0.459 + 고용 0.9), 사업주 부담은 9.654%(같은 항목 + 고용보험 사업주 1.15)입니다. <b>산재보험은 업종별 요율</b>이라 빼 두었습니다 — 공단 고지서를 확인하세요. 요율은 해마다 바뀝니다.</div>';
+    }
+
+    h += '<div class="tlsub">홈택스 직접 신고 순서 (1~4단계)</div><ol class="tlsteps">'+
+      '<li><b>홈택스 로그인</b> → 신고/납부 → 세금신고 → <b>원천세</b> → 「일반 신고서」 작성</li>'+
+      '<li><b>사업소득(스페아)</b> — 인원 '+busInc.n+'명 · 지급액 '+money(busInc.gross)+'원 → 소득세 '+money(busInc.tax)+'원 · 지방소득세 '+money(busInc.local)+'원</li>'+
+      '<li><b>근로소득(정직원)</b> — 인원 '+jobInc.n+'명 · 급여 '+money(jobInc.gross)+'원 → 소득세 '+money(jobInc.tax)+'원 · 지방소득세 '+money(jobInc.local)+'원'+(jobInc.n && !jobInc.tax ? ' <b class="tlem">(소득세를 넣으면 합계가 채워집니다)</b>' : '')+'</li>'+
+      '<li><b>납부</b> — 원천세 합계 '+money(withTotal)+'원 · 기한 <b>매월 10일</b>(반기납부 승인 사업자는 1월·7월 10일). 4대보험은 이 화면이 아니라 <b>4대보험 정보연계센터</b>에서 신고·납부합니다.</li></ol>'+
+      '<div class="tlnote">간이지급명세서(근로·사업소득)는 지급일이 속한 달의 <b>다음 달 10일</b>까지 홈택스 「간이지급명세서」에서 제출합니다. 스페아 기사는 사업소득 간이지급명세서 대상입니다.</div>';
+
+    /* 연 1회 결산 */
+    var y = taxYearKey();
+    h += '<div class="tlsec"><div class="tlsech"><h3>📦 연 1회 결산대리 · 세무사 전달용 통합 엑셀</h3></div><div class="tlacts">'+
+      '<div class="tlseg year"><button type="button" data-act="taxyear" data-delta="-1" aria-label="이전 해">‹</button><b>'+y+'년</b><button type="button" data-act="taxyear" data-delta="1" aria-label="다음 해">›</button></div>'+
+      (ROLE === 'admin' ? '' : '<button type="button" class="tlbtn" data-act="taxclosexlsx"><span aria-hidden="true">📥</span> 통합 엑셀 다운로드 (.xlsx)</button>')+
+      '</div>'+
+      '<div class="tlnote">한 파일 5장 — <b>요약</b>(월별 매출·주유·급여·손익 + 부가세) · <b>매출집계</b> · <b>주유매입</b> · <b>인건비·원천세</b> · <b>차량별 손익</b>. 배차·출근 기록이 없는 달은 급여·고정매출을 빼고 정리합니다. 세무사·결산대리에 넘길 때 이 파일 하나만 보내면 됩니다.</div></div>';
+    return h;
+  }
+
+  function renderTax(){
+    if(ROLE === 'driver') return;
+    var box = document.getElementById('taxModal');
+    if(!box) return;
+    var m = taxMonthKey();
+    var lab = document.getElementById('taxMonthLabel');
+    if(lab) lab.textContent = (taxTab === 'tax') ? taxPeriodLabel() : monthLabel(m);
+    var live = document.getElementById('taxLive');
+    if(live){
+      live.textContent = sync.ok ? '구글 시트 실시간' : '연결 끊김 · 이 기기 값';
+      live.className = 'taxlive' + (sync.ok ? '' : ' bad');
+    }
+    var tabs = document.querySelectorAll('#taxTabs .taxtab');
+    for(var i=0;i<tabs.length;i++){
+      var on = tabs[i].dataset.tab === taxTab;
+      tabs[i].classList.toggle('on', on);
+      tabs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    var body = document.getElementById('taxBody');
+    if(!body) return;
+    var sc = body.scrollTop;
+    body.innerHTML = (taxTab === 'tax') ? taxTaxHTML() : taxLaborHTML();
+    body.scrollTop = sc;
+  }
+  function taxTyping(){
+    var a = document.activeElement;
+    return !!(a && a.closest && a.closest('#taxModal') && a.tagName === 'INPUT');
+  }
+  function openTax(){
+    if(ROLE === 'driver') return;
+    var box = document.getElementById('taxModal');
+    if(!box) return;
+    taxOpen = true;
+    taxMonthKey();
+    box.classList.add('open');
+    box.setAttribute('aria-hidden','false');
+    document.documentElement.classList.add('taxmode');
+    taxSay('');
+    renderTax();
+    var x = box.querySelector('.taxx');
+    if(x) setTimeout(function(){ try{ x.focus(); }catch(e){} }, 60);
+    try{ history.pushState({n3tax:1}, ''); taxHist = true; }catch(e){ taxHist = false; }
+    pull(true);
+  }
+  function closeTax(fromPop){
+    if(!taxOpen) return;
+    taxOpen = false;
+    taxPrintClose();
+    var box = document.getElementById('taxModal');
+    if(box){ box.classList.remove('open'); box.setAttribute('aria-hidden','true'); }
+    document.documentElement.classList.remove('taxmode');
+    if(!fromPop && taxHist){ taxHist = false; try{ if(history.length>1) history.back(); }catch(e){} }
+  }
+  function taxInput(el){
+    if(!el || ROLE === 'admin') return;
+    if(el.dataset.taxf !== 'income') return;
+    var k = String(el.dataset.key || '');
+    if(!k) return;
+    var v = Math.max(0, payRound(numOf(el.value)));
+    if(v) taxIncome[k] = v; else delete taxIncome[k];
+    taxSaveLocal();
+    renderTax();
+  }
+
+  /* ── A4 급여명세서 ── */
+  function taxSlipHTML(m, r, l){
+    var c = corp || {};
+    l = l || {days:0, tripN:0, doneN:0, driveMin:0, attMin:0};
+    var first = m+'-01', last = payLastDay(m) || (m+'-28');
+    var kind = r.spare ? '스페아 기사 (사업소득 3.3%)' : '정직원 (4대보험)';
+    var payRows = '', cutRows = '';
+    function partAmt(nm){
+      for(var i=0;i<r.parts.length;i++){ if(r.parts[i].nm === nm) return r.parts[i].amt; }
+      return 0;
+    }
+    if(r.spare){
+      payRows = '<tr><td class="rt">스페아 지급액</td><td>'+money(r.perTrip)+'</td><td class="rt">기사등록·급여 기준에 입력한 지급액</td></tr>';
+      cutRows = '<tr><td class="rt">소득세 (3%)</td><td>'+money(partAmt('소득세'))+'</td><td class="rt">총 지급액 '+money(r.gross)+' × 3%</td></tr>'+
+                '<tr><td class="rt">지방소득세 (0.3%)</td><td>'+money(partAmt('지방소득세'))+'</td><td class="rt">총 지급액 '+money(r.gross)+' × 0.3%</td></tr>';
+    } else {
+      payRows = '<tr><td class="rt">기본급</td><td>'+money(r.base)+'</td><td class="rt">월 기본급</td></tr>'+
+                '<tr><td class="rt">추가수당</td><td>'+money(r.perTrip)+'</td><td class="rt">(수작업) 추가수당</td></tr>';
+      cutRows = r.parts.map(function(p){
+        return '<tr><td class="rt">'+esc(p.nm)+'</td><td>'+money(p.amt)+'</td><td class="rt">'+
+               (p.rate != null ? ('기본급 '+money(r.base)+' × '+p.rate+'%') : '직접 입력한 공제액')+'</td></tr>';
+      }).join('');
+    }
+    return '<div class="aptop">'+
+        '<h1>급 여 명 세 서</h1>'+
+        '<p>'+esc(m.slice(0,4))+'년 '+(+m.slice(5,7))+'월분 &nbsp;·&nbsp; 지급일 '+esc(r.payDay || '')+' &nbsp;·&nbsp; N3 버스</p>'+
+      '</div>'+
+      '<table class="apmeta">'+
+        '<tr><th>사업장명</th><td>'+esc(c.name || '')+'</td><th>사업자번호</th><td>'+esc(c.bizno || '')+'</td></tr>'+
+        '<tr><th>대표자</th><td>'+esc(c.owner || '')+'</td><th>연락처</th><td>'+esc(c.tel || '')+'</td></tr>'+
+        '<tr><th>성명</th><td>'+esc(r.name)+'</td><th>차량번호</th><td>'+esc(r.bus || '—')+'</td></tr>'+
+        '<tr><th>고용구분</th><td>'+esc(kind)+'</td><th>근무기간</th><td>'+esc(first)+' ~ '+esc(last)+'</td></tr>'+
+        '<tr><th>급여통장</th><td colspan="3">'+esc(r.bank || '미등록')+'</td></tr>'+
+      '</table>'+
+      '<div class="apsum">근무일수 '+l.days+'일 · 배차 '+l.tripN+'건(완료 '+l.doneN+') · 운행시간 '+taxHM(l.driveMin)+' · 근무시간(출퇴근) '+taxHM(l.attMin)+'</div>'+
+      '<div class="apcols">'+
+        '<table class="aptbl"><thead><tr><th>지급 항목</th><th style="width:22mm">금액 (원)</th><th>산출 근거</th></tr></thead><tbody>'+
+          payRows+
+          '<tr class="sum"><td class="rt">지급 합계</td><td>'+money(r.gross)+'</td><td class="rt"></td></tr>'+
+        '</tbody></table>'+
+        '<table class="aptbl"><thead><tr><th>공제 항목</th><th style="width:22mm">금액 (원)</th><th>산출 근거</th></tr></thead><tbody>'+
+          cutRows+
+          '<tr class="sum"><td class="rt">공제 합계</td><td>'+money(r.cut)+'</td><td class="rt"></td></tr>'+
+        '</tbody></table>'+
+      '</div>'+
+      '<div class="apnet"><span>실수령액</span><b>'+money(r.net)+' 원</b></div>'+
+      '<div class="apnote">※ 산출 근거 — '+(r.spare
+        ? '스페아 기사는 총 지급액에서 사업소득세 3% + 지방소득세 0.3% = 3.3%를 뗍니다. 4대보험은 가입하지 않습니다.'
+        : '정직원은 기본급의 9.404%(국민연금 4.5 + 건강보험 3.545 + 장기요양 0.459 + 고용보험 0.9)를 근로자 부담으로 뗍니다. 사업주는 별도로 기본급의 9.654%(고용보험 사업주 1.15 포함 · 산재 제외)를 냅니다.')+
+        ' 근로소득세는 이 앱이 계산하지 않습니다 — 급여 프로그램·국세청 간이세액표 값으로 따로 공제하고 원천세 신고에 넣으세요. 배차 '+r.trips+'건 · 운임 '+money(r.fare)+'원.</div>'+
+      '<div class="apsign"><div class="sig">근로자 (서명)</div><div class="sig">사업주 (서명·직인)</div></div>';
+  }
+  function taxSlipOpen(key){
+    if(ROLE === 'admin') return;
+    var m = taxMonthKey(), P = taxPayrollRows(m), L = taxLaborCalc(m);
+    var r = null, l = null, i;
+    for(i=0;i<P.length;i++){ if(P[i].key === key){ r = P[i]; break; } }
+    if(!r){ taxSay('급여명세서를 만들 기사님을 찾지 못했습니다.', true); return; }
+    for(i=0;i<L.list.length;i++){ if(L.list[i].key === key){ l = L.list[i]; break; } }
+    var page = document.getElementById('tlPrintPage');
+    if(page) page.innerHTML = taxSlipHTML(m, r, l);
+    var p = document.getElementById('tlPrint');
+    if(!p) return;
+    p.classList.add('open');
+    p.setAttribute('aria-hidden','false');
+    document.documentElement.classList.add('tlprinting');
+    var info = document.getElementById('tlPrintInfo');
+    if(info) info.textContent = 'A4 세로 · 흰 바탕·검은 글씨 · '+r.name+' 기사님 · '+monthLabel(m);
+    var sc = p.querySelector('.apscroll'); if(sc) sc.scrollTop = 0;
+    taxSay('급여명세서 미리보기 — 「🖨️ 인쇄하기」를 누르면 브라우저 인쇄 창이 뜨고, PDF 저장으로 보관할 수 있습니다.');
+  }
+  function taxPrintGo(){
+    document.documentElement.classList.add('tlprinting');
+    try{ window.print(); }catch(e){ taxSay('브라우저가 인쇄를 막았습니다. Ctrl+P 로 인쇄해 주세요.', true); }
+  }
+  function taxPrintClose(){
+    var p = document.getElementById('tlPrint');
+    if(!p) return;
+    p.classList.remove('open');
+    p.setAttribute('aria-hidden','true');
+    document.documentElement.classList.remove('tlprinting');
+  }
+
+  /* ── 엑셀: 급여대장(급여대장 + 4대보험·원천세 명세) ── */
+  function taxBuildPayrollBook(){
+    var m = taxMonthKey(), P = taxPayrollRows(m), L = taxLaborCalc(m), lmap = {}, F = '#,##0';
+    L.list.forEach(function(r){ lmap[r.key] = r; });
+    var nm = (corp && corp.name) ? corp.name : 'N3 버스';
+    function amtOf(r, name){
+      for(var i=0;i<r.parts.length;i++){ if(r.parts[i].nm === name) return r.parts[i].amt; }
+      return '';
+    }
+    var s1 = [
+      [nm+' · 급여대장 ('+monthLabel(m)+')'],
+      ['지급일 매월 15일(스페아는 지급일자) · 정직원 4대보험 근로자 9.404% / 사업주 9.654%(고용 1.15 포함 · 산재 제외) · 스페아 소득세 3% + 지방소득세 0.3% · '+xlsxNow()+' · N3 버스'],
+      [],
+      ['기사명','차량번호','고용구분','기본급','추가수당 / 지급액','총 지급액','국민연금(4.5%)','건강보험(3.545%)','장기요양(0.459%)','고용보험(0.9%)','소득세(3%)','지방소득세(0.3%)','공제 합계','실수령액','사업주 4대보험(9.654%)','지급일','급여통장','출근일수','배차(완료)']
+    ];
+    var T = {base:0, add:0, gross:0, cut:0, net:0, own:0};
+    var D = {'국민연금':0, '건강보험':0, '장기요양보험':0, '고용보험':0, '소득세':0, '지방소득세':0};
+    P.forEach(function(r){
+      var l = lmap[r.key] || {};
+      T.base += r.base; T.add += r.perTrip; T.gross += r.gross; T.cut += r.cut; T.net += r.net; T.own += r.own;
+      r.parts.forEach(function(pp){ if(Object.prototype.hasOwnProperty.call(D, pp.nm)) D[pp.nm] += (Number(pp.amt)||0); });
+      s1.push([r.name, r.bus, (r.spare ? '스페아 (사업소득 3.3%)' : '정직원 (4대보험)'), r.base, r.perTrip, r.gross,
+        amtOf(r,'국민연금'), amtOf(r,'건강보험'), amtOf(r,'장기요양보험'), amtOf(r,'고용보험'),
+        amtOf(r,'소득세'), amtOf(r,'지방소득세'), r.cut, r.net, r.own, r.payDay, r.bank, (l.days || 0), (l.tripN || 0)+' ('+(l.doneN || 0)+')']);
+    });
+    var totalRow = s1.length;
+    s1.push(['합계','','',T.base,T.add,T.gross,D['국민연금'],D['건강보험'],D['장기요양보험'],D['고용보험'],D['소득세'],D['지방소득세'],T.cut,T.net,T.own,'','','','']);
+    var s2 = [
+      [nm+' · 4대보험·원천세 명세 ('+monthLabel(m)+')'],
+      ['정직원 = 4대보험(근로자 9.404% / 사업주 9.654%) · 스페아 = 사업소득 원천세 3% + 0.3% · 산재보험은 업종별 별도 · '+xlsxNow()],
+      [],
+      ['기사명','구분','보수월액(기본급)','근로자 국민연금','근로자 건강보험','근로자 장기요양','근로자 고용보험','근로자 합계','사업주 국민연금','사업주 건강보험','사업주 장기요양','사업주 고용보험','사업주 합계','소득세','지방소득세','원천세 합계']
+    ];
+    P.forEach(function(r){
+      var base = r.base || 0, st = r.spare;
+      /* 근로자 = 국민연금 4.5 + 건강 3.545 + 장기요양 0.459 + 고용 0.9 / 사업주 = 같은 항목 + 고용 1.15 */
+      var e1 = st ? 0 : Math.round(base*4.5/100), e2 = st ? 0 : Math.round(base*3.545/100);
+      var e3 = st ? 0 : Math.round(base*0.459/100), e4 = st ? 0 : Math.round(base*0.9/100);
+      var o4 = st ? 0 : Math.round(base*1.15/100);
+      var eSum = st ? 0 : Math.round(base*TAX_EMP_RATE/100), oSum = st ? 0 : Math.round(base*TAX_OWN_RATE/100);
+      var tax = st ? amtOf(r,'소득세') : (Math.max(0, payRound(taxIncome[r.key] || 0)) || '');
+      var lt = st ? amtOf(r,'지방소득세') : (tax === '' ? '' : Math.round(tax*0.1));
+      s2.push([r.name, (st?'스페아':'정직원'), base, e1, e2, e3, e4, eSum, e1, e2, e3, o4, oSum, tax, lt, (Number(tax)||0)+(Number(lt)||0)]);
+    });
+    var wb = XLSX.utils.book_new();
+    var ws1 = XLSX.utils.aoa_to_sheet(s1), ws2 = XLSX.utils.aoa_to_sheet(s2);
+    ws1['!cols'] = [{wch:12},{wch:12},{wch:20},{wch:13},{wch:17},{wch:14},{wch:13},{wch:13},{wch:13},{wch:13},{wch:12},{wch:14},{wch:13},{wch:14},{wch:18},{wch:12},{wch:24},{wch:9},{wch:11}];
+    ws1['!merges'] = [{s:{r:0,c:0},e:{r:0,c:18}},{s:{r:1,c:0},e:{r:1,c:18}}];
+    for(var i=4;i<s1.length;i++){ [3,4,5,6,7,8,9,10,11,12,13,14].forEach(function(ci){ xlsxSetZ(ws1, i, ci, F); }); }
+    ws2['!cols'] = [{wch:12},{wch:10},{wch:15},{wch:14},{wch:14},{wch:14},{wch:14},{wch:13},{wch:14},{wch:14},{wch:14},{wch:14},{wch:13},{wch:12},{wch:13},{wch:13}];
+    s2.push([]);
+    s2.push(['정직원 4대보험은 기본 9.404%(근로자) / 9.654%(사업주) 기준입니다 — 매출현황에서 다른 율이나 직접 금액으로 바꾼 기사는 급여대장의 「공제 합계」를 보세요.']);
+    ws2['!merges'] = [{s:{r:0,c:0},e:{r:0,c:15}},{s:{r:1,c:0},e:{r:1,c:15}}];
+    for(var j=4;j<s2.length;j++){ for(var cj=2;cj<=15;cj++) xlsxSetZ(ws2, j, cj, F); }
+    XLSX.utils.book_append_sheet(wb, ws1, '급여대장');
+    XLSX.utils.book_append_sheet(wb, ws2, '4대보험·원천세 명세');
+    var bold1 = ['A1','A2','A4','B4','C4','D4','E4','F4','G4','H4','I4','J4','K4','L4','M4','N4','O4','P4','Q4','R4','S4'];
+    for(var k=1;k<=19;k++){ bold1.push(String.fromCharCode(64+k)+(totalRow+1)); }
+    return { wb:wb, count:P.length, bold:[{sheet:1, cells:bold1}, {sheet:2, cells:['A1','A2','A4','B4','C4','D4','E4','F4','G4','H4','I4','J4','K4','L4','M4','N4','O4','P4']}] };
+  }
+  function taxExportPayroll(){
+    if(ROLE === 'admin') return;
+    var m = taxMonthKey();
+    taxSay(monthLabel(m)+' 급여대장 엑셀을 만드는 중…');
+    withXlsx(function(){
+      try{
+        var out = taxBuildPayrollBook();
+        xlsxSave(out.wb, 'N3버스_급여대장_'+m.replace('-','')+'_'+xlsxStamp()+'.xlsx', out.bold);
+        taxSay('✅ '+monthLabel(m)+' 급여대장 · 기사 '+out.count+'명 → 엑셀(.xlsx) 두 장(급여대장 · 4대보험·원천세 명세)으로 내려받았습니다.');
+        toast('급여대장 엑셀을 내려받았습니다.');
+      }catch(err){ taxSay('엑셀 파일을 만들지 못했습니다. ('+((err && err.message) || '오류')+')', true); }
+    });
+  }
+
+  /* ── 엑셀: 연 1회 결산대리·세무사 전달용 5장 ── */
+  function taxBuildClosingBook(y){
+    var F = '#,##0';
+    var nm = (corp && corp.name) ? corp.name : 'N3 버스';
+    var months = [], i;
+    for(i=1;i<=12;i++) months.push(y+'-'+pad2(i));
+    var veh = {}, vehOrder = [];
+    function vehOf(bus, driver){
+      var b = busTail(bus) || String(bus||'').trim().slice(0,12) || '미지정';
+      var o = veh[b];
+      if(!o){ o = veh[b] = {bus:b, driver:'', rev:0, fuel:0, gross:0, own:0, trips:0}; vehOrder.push(b); }
+      if(driver && !o.driver) o.driver = String(driver).trim().slice(0,20);
+      return o;
+    }
+    var s1 = [
+      [nm+' · 연간 결산 자료 ('+y+'년)'],
+      ['세무사·결산대리 전달용 · '+xlsxNow()+' · 구글 시트 「n3 버스 실시간 배차 장부」 기준 · 급여 기준은 사무실 PC에 저장된 급여대장'],
+      [],
+      ['월','배차 건수','완료','매출 (원)','월 고정매출 (원)','주유비 (원)','급여 총지급 (원)','근로자 공제 (원)','실수령 합계 (원)','사업주 4대보험 (원)','손익 (원)']
+    ];
+    var s2 = [
+      [nm+' · 매출집계 ('+y+'년)'],
+      ['배차 운임 기준 · 금액이 0원인 배차도 건수에 넣고 금액은 0으로 둔다 · '+xlsxNow()],
+      [],
+      ['날짜','출발시각','기사님','차량번호','단체·고객','노선','금액 (원)','상태','구분']
+    ];
+    var s3 = [
+      [nm+' · 주유매입 ('+y+'년)'],
+      ['주유일보 기준 · 금액은 부가세 포함가 · 매입세액 = 금액 × 10/110 · '+xlsxNow()],
+      [],
+      ['날짜','차량번호','기사님','주유소','주유량 (L)','L단가 (원)','금액 (원)','공급가 (원)','매입세액 (원)','주행거리 (km)']
+    ];
+    var s4 = [
+      [nm+' · 인건비·원천세 ('+y+'년)'],
+      ['정직원 = 4대보험 근로자 9.404% + 근로소득세(세무·신고에서 입력한 값) · 스페아 = 사업소득 3% + 지방소득세 0.3% · '+xlsxNow()],
+      [],
+      ['월','기사명','구분','총 지급액 (원)','근로자 공제 (원)','소득세 (원)','지방소득세 (원)','실수령액 (원)','사업주 4대보험 (원)']
+    ];
+    var s5 = [
+      [nm+' · 차량별 손익 ('+y+'년)'],
+      ['매출 = 배차 운임 / 주유비 = 주유일보 / 인건비 = 급여 총지급 + 사업주 4대보험 · '+xlsxNow()],
+      [],
+      ['차량번호','기사님','배차 건수','매출 (원)','주유비 (원)','인건비 총지급 (원)','사업주 4대보험 (원)','차량 손익 (원)']
+    ];
+    var T = {tripN:0, done:0, pay:0, fixed:0, fuel:0, gross:0, cut:0, net:0, own:0, profit:0};
+    months.forEach(function(m){
+      /* 그 달에 배차·출근 기록이 하나도 없으면 급여·월 고정매출을 넣지 않는다 —
+         지금 급여 기준(월 급여)을 12달에 그대로 복제하면 연간 인건비가 몇 배로 부풀려진다. */
+      var works = taxTripsOf(m).length > 0 || att.some(function(a){ return a && String(a.d||'').slice(0,7) === m && a.in; });
+      var tripN = 0, done = 0, pay = 0, fuel = 0, gross = 0, cut = 0, net = 0, own = 0, fixed = works ? taxFixedRevOf() : 0;
+      taxTripsOf(m).forEach(function(t){
+        tripN++;
+        var v = Number(t.pay) || 0;
+        pay += v;
+        if(stIsEnd(t)) done++;
+        var o = vehOf(t.busNo, t.driver);
+        o.rev += v; o.trips++;
+        s2.push([t.date, t.time || '', t.driver || '', t.busNo || '', t.customer || '', routeText(t), v, stLabel(t.status) || '미선택', isFixedTrip(t) ? '고정배차' : '일반배차']);
+      });
+      taxFuelOf(m).forEach(function(r){
+        var c = fuelCostOf(r) || 0;
+        fuel += c;
+        var o = vehOf(r.bus, r.driver);
+        o.fuel += c;
+        var up = fuelUpOf(r);
+        s3.push([r.d || '', busTail(r.bus) || r.bus || '', r.driver || '', fuelStationOf(r) || '', Number(r.L) || 0, up || '', c,
+                 Math.round(c/1.1), c - Math.round(c/1.1), Number(r.odo) || '']);
+      });
+      (works ? taxPayrollRows(m) : []).forEach(function(r){
+        gross += r.gross; cut += r.cut; net += r.net; own += r.own;
+        var sp = 0, lp = 0;
+        r.parts.forEach(function(p){ if(p.nm === '소득세') sp = p.amt; if(p.nm === '지방소득세') lp = p.amt; });
+        if(!r.spare){ sp = Math.max(0, payRound(taxIncome[r.key] || 0)); lp = Math.round(sp * 0.1); }
+        s4.push([m, r.name, r.spare ? '스페아' : '정직원', r.gross, r.cut, sp, lp, r.net, r.own]);
+        var bs = String(r.bus || '').split(' · ').filter(function(x){ return x; });
+        if(bs.length){
+          var e1 = Math.round(r.gross / bs.length), e2 = Math.round(r.own / bs.length);
+          bs.forEach(function(b){ var o = vehOf(b, r.name); o.gross += e1; o.own += e2; });
+        }
+      });
+      var profit = pay + fixed - fuel - gross - own;
+      s1.push([m, tripN, done, pay, fixed, fuel, gross, cut, net, own, profit]);
+      T.tripN += tripN; T.done += done; T.pay += pay; T.fixed += fixed; T.fuel += fuel;
+      T.gross += gross; T.cut += cut; T.net += net; T.own += own; T.profit += profit;
+    });
+    var sumRow = s1.length;
+    s1.push(['합계', T.tripN, T.done, T.pay, T.fixed, T.fuel, T.gross, T.cut, T.net, T.own, T.profit]);
+    s1.push([]);
+    var vat = taxVatCalc(months);
+    var vatTitle = s1.length;
+    s1.push(['부가세 참고 (연간 · 매출세액 − 매입세액)']);
+    var vatHead = s1.length;
+    s1.push(['매출 공급가','매출세액','주유 매입 (부가세 포함)','매입세액','예상 납부세액']);
+    var vatRow = s1.length;
+    s1.push([vat.supply, vat.saleTax, vat.fuelCost, vat.buyTax, vat.due]);
+    s1.push([]);
+    s1.push(['정직원 근로소득세는 사무실 PC 「세무·신고」에서 입력한 값입니다 — 입력하지 않았으면 0으로 적혔습니다.']);
+    s1.push(['배차·출근 기록이 없는 달은 급여·월 고정매출을 넣지 않았습니다 — 지금 급여 기준을 12달에 복제하지 않기 위해서입니다.']);
+    s2.push(['합계', '', '', '', '', '', T.pay, '', '']);
+    s3.push(['합계', '', '', '', '', '', T.fuel, Math.round(T.fuel/1.1), T.fuel - Math.round(T.fuel/1.1), '']);
+    s4.push(['합계', '', '', T.gross, T.cut, '', '', T.net, T.own]);
+    vehOrder.sort(function(a,b){ return String(a).localeCompare(String(b)); });
+    vehOrder.forEach(function(b){
+      var o = veh[b];
+      s5.push([o.bus, o.driver || '', o.trips, o.rev, o.fuel, o.gross, o.own, o.rev - o.fuel - o.gross - o.own]);
+    });
+    if(T.fixed) s5.push(['공통', '월 고정매출 (차량 없음)', '', T.fixed, '', '', '', T.fixed]);
+
+    var wb = XLSX.utils.book_new();
+    var ws1 = XLSX.utils.aoa_to_sheet(s1);
+    ws1['!cols'] = [{wch:10},{wch:10},{wch:8},{wch:14},{wch:16},{wch:14},{wch:16},{wch:16},{wch:16},{wch:18},{wch:15}];
+    ws1['!merges'] = [{s:{r:0,c:0},e:{r:0,c:10}},{s:{r:1,c:0},e:{r:1,c:10}}];
+    for(var r1=4;r1<=sumRow;r1++){ for(var c1=1;c1<=10;c1++) xlsxSetZ(ws1, r1, c1, F); }
+    for(var cv=0;cv<=4;cv++) xlsxSetZ(ws1, vatRow, cv, F);
+    var ws2 = XLSX.utils.aoa_to_sheet(s2);
+    ws2['!cols'] = [{wch:12},{wch:8},{wch:10},{wch:10},{wch:24},{wch:40},{wch:13},{wch:10},{wch:10}];
+    ws2['!merges'] = [{s:{r:0,c:0},e:{r:0,c:8}},{s:{r:1,c:0},e:{r:1,c:8}}];
+    for(var r2=4;r2<s2.length;r2++) xlsxSetZ(ws2, r2, 6, F);
+    var ws3 = XLSX.utils.aoa_to_sheet(s3);
+    ws3['!cols'] = [{wch:12},{wch:10},{wch:10},{wch:22},{wch:11},{wch:12},{wch:13},{wch:13},{wch:13},{wch:13}];
+    ws3['!merges'] = [{s:{r:0,c:0},e:{r:0,c:9}},{s:{r:1,c:0},e:{r:1,c:9}}];
+    for(var r3=4;r3<s3.length;r3++){ [4,5,6,7,8,9].forEach(function(c3){ xlsxSetZ(ws3, r3, c3, F); }); }
+    var ws4 = XLSX.utils.aoa_to_sheet(s4);
+    ws4['!cols'] = [{wch:10},{wch:12},{wch:10},{wch:15},{wch:15},{wch:13},{wch:14},{wch:15},{wch:18}];
+    ws4['!merges'] = [{s:{r:0,c:0},e:{r:0,c:8}},{s:{r:1,c:0},e:{r:1,c:8}}];
+    for(var r4=4;r4<s4.length;r4++){ for(var c4=3;c4<=8;c4++) xlsxSetZ(ws4, r4, c4, F); }
+    var ws5 = XLSX.utils.aoa_to_sheet(s5);
+    ws5['!cols'] = [{wch:10},{wch:18},{wch:10},{wch:14},{wch:14},{wch:16},{wch:18},{wch:15}];
+    ws5['!merges'] = [{s:{r:0,c:0},e:{r:0,c:7}},{s:{r:1,c:0},e:{r:1,c:7}}];
+    for(var r5=4;r5<s5.length;r5++){ for(var c5=3;c5<=7;c5++) xlsxSetZ(ws5, r5, c5, F); }
+    XLSX.utils.book_append_sheet(wb, ws1, '요약');
+    XLSX.utils.book_append_sheet(wb, ws2, '매출집계');
+    XLSX.utils.book_append_sheet(wb, ws3, '주유매입');
+    XLSX.utils.book_append_sheet(wb, ws4, '인건비·원천세');
+    XLSX.utils.book_append_sheet(wb, ws5, '차량별 손익');
+
+    var A = 'ABCDEFGHIJK';
+    function hdr(sheetNo, n, cells){ var o = {sheet:sheetNo, cells:(cells||[]).slice()}; for(var q=0;q<n;q++) o.cells.push(A.charAt(q)+'4'); return o; }
+    var bold = [
+      hdr(1, 11, ['A1','A2']), hdr(2, 9, ['A1','A2']), hdr(3, 10, ['A1','A2']), hdr(4, 9, ['A1','A2']), hdr(5, 8, ['A1','A2'])
+    ];
+    var totalCells = [];
+    for(var q1=0;q1<11;q1++) totalCells.push(A.charAt(q1)+(sumRow+1));
+    bold[0].cells = bold[0].cells.concat(totalCells, ['A'+(vatTitle+1)]);
+    return { wb:wb, year:y, bold:bold };
+  }
+  function taxExportClosing(){
+    if(ROLE === 'admin') return;
+    var y = taxYearKey();
+    taxSay(y+'년 통합 엑셀을 만드는 중…');
+    withXlsx(function(){
+      try{
+        var out = taxBuildClosingBook(y);
+        xlsxSave(out.wb, 'N3버스_결산자료_'+y+'_'+xlsxStamp()+'.xlsx', out.bold);
+        taxSay('✅ '+y+'년 결산 자료 5장(요약 · 매출집계 · 주유매입 · 인건비·원천세 · 차량별 손익)을 엑셀(.xlsx)로 내려받았습니다.');
+        toast('결산 자료 엑셀을 내려받았습니다.');
+      }catch(err){ taxSay('엑셀 파일을 만들지 못했습니다. ('+((err && err.message) || '오류')+')', true); }
+    });
+  }
+
+  /* ── 단추 처리 ── */
+  function taxAction(act, el){
+    if(act === 'taxopen'){ openTax(); return true; }
+    if(act === 'taxclose'){ closeTax(false); return true; }
+    if(act === 'taxtab'){ taxTab = (el.dataset.tab === 'tax') ? 'tax' : 'labor'; taxSay(''); renderTax(); return true; }
+    if(act === 'taxprev'){ taxMonth = monthAdd(taxMonthKey(), -1); taxSay(''); renderTax(); return true; }
+    if(act === 'taxnext'){ taxMonth = monthAdd(taxMonthKey(), 1); taxSay(''); renderTax(); return true; }
+    if(act === 'taxnow'){ taxMonth = monthKeyOf(todayISO()); taxSay(''); renderTax(); return true; }
+    if(act === 'taxvatmode'){ taxVatMode = (el.dataset.mode === 'quarter') ? 'quarter' : 'month'; renderTax(); return true; }
+    if(act === 'taxvatincl'){ taxVatIncl = (el.dataset.on === '1'); taxSaveLocal(); renderTax(); return true; }
+    if(act === 'taxyear'){
+      var cy = Number(todayISO().slice(0,4));
+      taxYear = Math.min(cy + 1, Math.max(2000, taxYearKey() + Number(el.dataset.delta || 0)));
+      renderTax(); return true;
+    }
+    if(act === 'taxpayxlsx'){ taxExportPayroll(); return true; }
+    if(act === 'taxclosexlsx'){ taxExportClosing(); return true; }
+    if(act === 'taxslip'){ taxSlipOpen(el.dataset.key || ''); return true; }
+    if(act === 'taxprintgo'){ taxPrintGo(); return true; }
+    if(act === 'taxprintclose'){ taxPrintClose(); return true; }
+    return false;
+  }
+  /* /TAXJS */
+
   /* ══════════ 실시간 날씨 (Open-Meteo · API 키 없음) ══════════
      기사님 폰에서는 GPS 권한이 이미 허용돼 있으면 현재 위치 기준,
      아니면 바로 오산 기준으로 보여 준다. 15분마다 자동 갱신, 누르면 새로고침. */
@@ -10528,6 +11534,9 @@
     if(alertOpenType) renderAlertPanel();
     if(fixOpen) renderFix();
     if(attOpen) renderAtt();
+    /* ⛔ TAXJS */
+    if(taxOpen && !taxTyping()) renderTax();
+    /* /TAXJS */
     sirenSync();
     tick();
   }
@@ -10549,6 +11558,10 @@
     var act = el.dataset.act;
     /* 📊 매출현황·기사별 급여는 한곳에서 처리한다 */
     if(act && act.indexOf('pay') === 0){ if(payAction(act, el)) return; }
+    /* ⛔ TAXJS */
+    /* 🧾 세무·노무 — 노무관리·세무·신고 창 (기사님 화면에는 이 줄도 없다) */
+    if(act && act.indexOf('tax') === 0){ if(taxAction(act, el)) return; }
+    /* /TAXJS */
 
     if(act==='view'){
       applyView(el.dataset.setview, true);
@@ -10861,6 +11874,10 @@
     }
     /* 📊 매출현황 — 4대보험 공제 방식(% ↔ 원) */
     if(el.dataset && el.dataset.payf === 'mode'){ payModeChange(el); return; }
+    /* ⛔ TAXJS */
+    /* 🧾 세무·노무 — 정직원 근로소득세 입력 */
+    if(el.dataset && el.dataset.taxf){ taxInput(el); return; }
+    /* /TAXJS */
     /* 📊 매출현황 — 스페아 지급일자(달력) */
     if(el.dataset && el.dataset.payf === 'paidDate'){ payInput(el); return; }
     /* ↻ 고정배차 현황 — 일괄 삭제할 고정배차 체크 */
@@ -11014,6 +12031,10 @@
   document.addEventListener('keydown', function(e){
     if(e.key==='Escape'){
       if(document.getElementById('attPrint') && document.getElementById('attPrint').classList.contains('open')) attPrintClose();
+      /* ⛔ TAXJS */
+      else if(document.getElementById('tlPrint') && document.getElementById('tlPrint').classList.contains('open')) taxPrintClose();
+      else if(taxOpen) closeTax(false);
+      /* /TAXJS */
       else if(payOpen) closePay(false);
       else if(attOpen) closeAtt();
       else if(fixOpen) closeFix();
@@ -11026,6 +12047,9 @@
   });
 
   window.addEventListener('popstate', function(){
+    /* ⛔ TAXJS */
+    if(taxOpen){ taxHist = false; closeTax(true); return; }
+    /* /TAXJS */
     if(payOpen){ payHist = false; closePay(true); return; }
     if(fixOpen){ closeFix(); return; }
     if(monthOpen){ monthHist = false; closeMonth(true); return; }
@@ -11043,6 +12067,9 @@
   fleetLoad();
   corpLoad();
   payLoadLocal();
+  /* ⛔ TAXJS */
+  taxLoad();
+  /* /TAXJS */
   paintCorp();
   gateBoot();   /* 🔐 /office/ — 이 PC에 남은 로그인 표를 보고 잠금 화면을 먼저 그린다 */
   wxLoadCache();

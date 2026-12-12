@@ -43,12 +43,17 @@ ROLES = {
     ),
 }
 
-# 기사님 화면(/driver/)에서는 사무실·관리자 전용 화면(매출현황·회계장부·기사별 급여)을
+# 기사님 화면(/driver/)에서는 사무실·관리자 전용 화면(매출현황·회계장부·기사별 급여·세무노무)을
 # 파일에서 아예 빼고 만든다 — 화면(DOM)에도 스타일(CSS)에도 남기지 않는다.
 STRIP_FOR_DRIVER = [
     (r"<!-- \u26d4 PAYBTN -->.*?<!-- /PAYBTN -->", ""),
     (r"<!-- \u26d4 PAYUI -->.*?<!-- /PAYUI -->", ""),
     (r"/\* \u26d4 PAYCSS \*/.*?/\* /PAYCSS \*/", ""),
+    # 🧾 세무·노무 — 헤더 단추 · 창(급여명세서 인쇄 미리보기 포함) · 스타일 · 계산 코드
+    (r"<!-- \u26d4 TAXBTN -->.*?<!-- /TAXBTN -->", ""),
+    (r"<!-- \u26d4 TAXUI -->.*?<!-- /TAXUI -->", ""),
+    (r"/\* \u26d4 TAXCSS \*/.*?/\* /TAXCss \*/", ""),
+    (r"/\* \u26d4 TAXJS \*/.*?/\* /TAXJS \*/", ""),
 ]
 
 # 사무실 PC 화면(/office/)과 관리자 폰(/admin/) 모두 머리의 📊 매출현황·기사별 급여 단추를
@@ -98,7 +103,7 @@ def main() -> None:
         )
         if role == "driver":
             for pat, rep in STRIP_FOR_DRIVER:
-                html = re.sub(pat, rep, html, count=1, flags=re.S)
+                html = re.sub(pat, rep, html, flags=re.S)
         out = BASE / role
         out.mkdir(exist_ok=True)
         (out / "index.html").write_text(html, encoding="utf-8")
