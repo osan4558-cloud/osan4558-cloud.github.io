@@ -10206,7 +10206,6 @@
     var vat = taxVatCalc(months);
     var vatTitle = s1.length;
     s1.push(['부가세 참고 (연간 · 매출세액 − 매입세액)']);
-    var vatHead = s1.length;
     s1.push(['매출 공급가','매출세액','주유 매입 (부가세 포함)','매입세액','예상 납부세액']);
     var vatRow = s1.length;
     s1.push([vat.supply, vat.saleTax, vat.fuelCost, vat.buyTax, vat.due]);
@@ -12047,10 +12046,14 @@
   });
 
   window.addEventListener('popstate', function(){
+    /* 뒤로 가기로 닫을 때는 '지금 남은 history 상태'를 보고 어느 창을 닫을지 고른다 —
+       📊 매출현황을 연 채 🧾 세무·노무를 겹쳐 열었다가 닫으면 매출현황까지 같이 닫히던 문제를 막는다. */
+    var hst = {};
+    try{ hst = history.state || {}; }catch(e){ hst = {}; }
     /* ⛔ TAXJS */
-    if(taxOpen){ taxHist = false; closeTax(true); return; }
+    if(taxOpen && !hst.n3tax){ taxHist = false; closeTax(true); return; }
     /* /TAXJS */
-    if(payOpen){ payHist = false; closePay(true); return; }
+    if(payOpen && !hst.n3pay){ payHist = false; closePay(true); return; }
     if(fixOpen){ closeFix(); return; }
     if(monthOpen){ monthHist = false; closeMonth(true); return; }
     if(fuelOpen){ fuelHist = false; closeFuel(true); return; }

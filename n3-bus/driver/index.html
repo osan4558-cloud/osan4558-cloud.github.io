@@ -10749,8 +10749,12 @@
   });
 
   window.addEventListener('popstate', function(){
+    /* 뒤로 가기로 닫을 때는 '지금 남은 history 상태'를 보고 어느 창을 닫을지 고른다 —
+       📊 매출현황을 연 채 🧾 세무·노무를 겹쳐 열었다가 닫으면 매출현황까지 같이 닫히던 문제를 막는다. */
+    var hst = {};
+    try{ hst = history.state || {}; }catch(e){ hst = {}; }
     
-    if(payOpen){ payHist = false; closePay(true); return; }
+    if(payOpen && !hst.n3pay){ payHist = false; closePay(true); return; }
     if(fixOpen){ closeFix(); return; }
     if(monthOpen){ monthHist = false; closeMonth(true); return; }
     if(fuelOpen){ fuelHist = false; closeFuel(true); return; }
