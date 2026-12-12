@@ -1,21 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="N3 버스">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="832" y2="1024" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#1E1B4B"/>
-      <stop offset=".36" stop-color="#2A2570"/>
-      <stop offset=".7" stop-color="#4F46E5"/>
+      <stop offset="0" stop-color="#15143C"/>
+      <stop offset=".18" stop-color="#1E1B4B"/>
+      <stop offset=".55" stop-color="#312E81"/>
+      <stop offset=".82" stop-color="#4F46E5"/>
       <stop offset="1" stop-color="#06B6D4"/>
     </linearGradient>
     <radialGradient id="glowA" cx=".17" cy=".15" r=".52">
-      <stop offset="0" stop-color="#8B5CF6" stop-opacity=".42"/>
+      <stop offset="0" stop-color="#7C3AED" stop-opacity=".30"/>
       <stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="glowB" cx=".93" cy=".93" r=".5">
-      <stop offset="0" stop-color="#22D3EE" stop-opacity=".42"/>
+      <stop offset="0" stop-color="#22D3EE" stop-opacity=".38"/>
       <stop offset="1" stop-color="#22D3EE" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="mid" cx=".5" cy=".53" r=".5">
-      <stop offset="0" stop-color="#0A0E30" stop-opacity=".55"/>
+      <stop offset="0" stop-color="#0A0E30" stop-opacity=".50"/>
       <stop offset="1" stop-color="#0A0E30" stop-opacity="0"/>
     </radialGradient>
   </defs>
