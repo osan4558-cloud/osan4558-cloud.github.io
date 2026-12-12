@@ -7170,12 +7170,26 @@
   }
   /* 「세교동 주민센터 앞」처럼 뒤에 붙은 말을 떼고 한 번 더 물어본다 */
   function geoTidy(q){
-    return geoNorm(q).replace(/\s*(앞|옆|근처|부근|건너편|맞은편|입구|정문|후문|주차장)$/,'').trim();
+    return geoNorm(q).replace(/\s*(앞|옆|근처|부근|건너편|맞은편|입구|정문|후문|주차장|버스정류장)$/,'').trim();
   }
-  /* 주소 검색 → 없으면 키워드(장소명) 검색. 다 실패하면 null */
-  function geoAsk(q, cb){
-    q = geoNorm(q);
-    if(!q || !geoReady()){ cb(null); return; }
+  /* 한 지점의 후보 이름들 — 사무실이 넣은 주소와 장소명 둘 다.
+     (실제 배차 자료에는 주소란에 「감남대로」·「1동탄 대로」같이 장소명에 가까운 말이 들어오기도 한다) */
+  function geoKeys(q, alt){
+    var out = [], seen = {}, arr = [q, alt];
+    for(var i=0;i<arr.length;i++){
+      var v = geoNorm(arr[i]);
+      if(!v) continue;
+      var k = v.toLowerCase();
+      if(seen[k]) continue;
+      seen[k] = 1; out.push(v);
+    }
+    return out;
+  }
+  /* 후보들을 주소 검색 → 키워드(장소명) 검색 차례로 묻는다. 다 실패하면 null */
+  function geoAsk(cands, cb){
+    var list = [], i;
+    for(i=0;i<(cands||[]).length;i++){ var c = geoNorm(cands[i]); if(c) list.push(c); }
+    if(!list.length || !geoReady()){ cb(null); return; }
     var done = false;
     function fin(v){ if(done) return; done = true; cb(v); }
     function byAddr(txt, next){
@@ -7202,29 +7216,37 @@
         }, {size:1});
       }catch(e){ next(); }
     }
-    var alt = geoTidy(q);
-    var altOk = !!(alt && alt !== q);
-    byAddr(q, function(){
-      byPlace(q, function(){
-        if(altOk) byAddr(alt, function(){ byPlace(alt, function(){ fin(null); }); });
-        else fin(null);
-      });
-    });
+    /* 물어볼 차례 — 후보마다 주소→키워드, 마지막에 꼬리말을 떼어 놓은 후보들 */
+    var plan = [];
+    function addPlan(txt){
+      plan.push({t:txt, m:'a'});
+      plan.push({t:txt, m:'k'});
+    }
+    for(i=0;i<list.length;i++) addPlan(list[i]);
+    for(i=0;i<list.length;i++){ var td = geoTidy(list[i]); if(td && td !== list[i] && list.indexOf(td) < 0) addPlan(td); }
+    var at = 0;
+    function step(){
+      if(done) return;
+      if(at >= plan.length){ fin(null); return; }
+      var s = plan[at++];
+      if(s.m === 'a') byAddr(s.t, step); else byPlace(s.t, step);
+    }
+    step();
   }
-  /* 배차들에 적힌 목적지 주소를 모은다(출발·경유·도착·회차) */
-  function geoQueriesOf(list){
+  /* 배차들에 적힌 지점의 후보 이름들을 모은다(출발·경유·도착·회차) */
+  function geoKeysOf(list){
     var out = [], seen = {};
     for(var i=0;i<list.length;i++){
       var t = list[i]; if(!t) continue;
       var pts = orderedPoints(t);
       for(var j=0;j<pts.length;j++){
         var p = pts[j] && pts[j].p; if(!p) continue;
-        var q = geoNorm(p.addr) || geoNorm(p.name);
-        if(!q) continue;
-        var k = q.toLowerCase();
+        var ks = geoKeys(p.addr, p.name);
+        if(!ks.length) continue;
+        var k = ks[0].toLowerCase();
         if(seen[k]) continue;
         seen[k] = 1;
-        out.push(q);
+        out.push(ks);
       }
     }
     return out;
@@ -7232,12 +7254,15 @@
   /* 지금 화면(보고 있는 날 + 오늘)의 목적지를 미리 좌표로 바꿔 둔다 */
   function geoWarm(force){
     if(!geoReady()) return;
-    var qs = geoQueriesOf(dayTrips(selectedDate).concat(dayTrips(todayISO())));
-    var todo = [];
-    for(var i=0;i<qs.length;i++){ if(!geoLook(qs[i])) todo.push(qs[i]); }
-    var sig = todo.join('|');
-    if(!force && sig === geoWarmed) return;      /* 새로 구할 것이 없다 */
-    geoWarmed = sig;
+    var pairs = geoKeysOf(dayTrips(selectedDate).concat(dayTrips(todayISO())));
+    var todo = [], sig = [];
+    for(var i=0;i<pairs.length;i++){
+      if(geoLook(pairs[i][0])) continue;      /* 이미 좌표가 있거나(또는 못 찾음으로 기록됨) 건너뛴다 */
+      todo.push(pairs[i]); sig.push(pairs[i][0]);
+    }
+    var s = sig.join('|');
+    if(!force && s === geoWarmed) return;      /* 새로 구할 것이 없다 */
+    geoWarmed = s;
     if(!todo.length) return;
     geoQueue = todo;
     geoPump();
@@ -7248,12 +7273,11 @@
   }
   function geoPump(){
     if(geoBusy) return;
-    var q = geoQueue.shift();
-    if(!q) return;
-    if(geoLook(q)){ geoPump(); return; }
+    var keys = geoQueue.shift();
+    if(!keys) return;
     geoBusy = true;
-    geoAsk(q, function(v){
-      geoPut(q, v);
+    geoAsk(keys, function(v){
+      for(var i=0;i<keys.length;i++) geoPut(keys[i], v);   /* 한 지점의 주소·장소명 어느 것으로 물어도 같은 좌표 */
       geoBusy = false;
       setTimeout(geoPump, GEO_STEP);
     });
@@ -7278,21 +7302,27 @@
     return false;
   }
   /* 카카오내비 — 주소/장소명으로 바로 길안내. 좌표를 못 구할 때만 예전처럼 복사 안내로 물러난다 */
-  function navKakao(q, label){
+  function navKakao(q, label, alt){
     var nm = geoNorm(label) || geoNorm(q);
     /* 사무실 PC·맥엔 앱이 없다 — 웹 지도로 연다(좌표를 묻지 않는다) */
     if(!navIsAndroid() && !navIsIOS()){ navLaunchWeb('https://map.kakao.com/link/search/' + encodeURIComponent(q)); return; }
-    var hit = geoLook(q);
-    if(hit && hit.x && hit.y){ if(navKakaoGo(nm, hit.x, hit.y)) return; }
-    if(hit && hit.f){ navKakaoOld(q, nm); return; }            /* 최근에 못 찾은 주소 — 또 묻지 않고 바로 복사 안내 */
-    if(!geoReady()){ geoBoot(); navKakaoOld(q, nm); return; }   /* 카카오 SDK 가 아직·못 쓰면 예전 방식 */
+    var keys = geoKeys(q, alt), miss = false, bad = false, i;
+    for(i=0;i<keys.length;i++){
+      var v = geoLook(keys[i]);
+      if(v && v.x && v.y){ if(navKakaoGo(nm, v.x, v.y)) return; }
+      if(v) bad = true; else miss = true;
+    }
+    if(bad && !miss){ navKakaoOld(q, nm); return; }            /* 모두 최근에 못 찾은 주소 — 또 묻지 않는다 */
+    if(!geoReady()){ geoBoot(); navKakaoOld(q, nm); return; }  /* 카카오 SDK 가 아직·못 쓰면 예전 방식 */
     var t0 = Date.now();
-    geoAsk(q, function(v){
+    geoAsk(keys, function(v){
       if(v && v.x && v.y){
-        geoPut(q, v);
+        for(var j=0;j<keys.length;j++) geoPut(keys[j], v);
         /* 크롬은 누른 뒤 5초까지만 '사용자 제스처'로 인정한다 — 그 안에 열지 못하면 복사 안내로 */
         if(Date.now() - t0 < 4500 && navKakaoGo(nm || v.n, v.x, v.y)) return;
-      } else geoPut(q, null);
+      } else {
+        for(var k=0;k<keys.length;k++) geoPut(keys[k], null);
+      }
       navKakaoOld(q, nm);
     });
   }
@@ -7323,7 +7353,7 @@
     if(n.k==='kakao'){
       /* 「가까운 응급실」 같은 말은 주소가 아니다 — 앱에서 지금 위치로 찾는 예전 방식 그대로 */
       if(opt && opt.emg){ navKakaoOld(q, label || q); return; }
-      navKakao(q, label);
+      navKakao(q, label, opt && opt.alt);
       return;
     }
     if(android){ navNaver(q); return; }
@@ -7355,7 +7385,7 @@
     }
     var st = navTarget(t);
     if(!st){ toast('남은 목적지가 없습니다. 모든 지점에 도착했습니다.'); return; }
-    navLaunch(st.q, st.name);
+    navLaunch(st.q, st.name, {alt: st.name});
   }
   /* 🚨 긴급 연결 카드의 내비 단추 — 고른 내비 그대로 「가까운 응급실·경찰서·정비소」를 찾아 연다.
      아틀란은 검색어를 넘길 규격이 없어 단어를 복사하고 앱을 연다(navLaunch 그대로). */
@@ -7374,7 +7404,7 @@
     var nm = String(p.name||'').trim() || String(p.addr||'').trim();
     var q = String(p.addr||'').trim() || nm;
     var tag = (p.kind==='start') ? '출발' : (p.kind==='end') ? '도착' : (p.kind==='return') ? '회차' : '경유';
-    navLaunch(q, (tag+' '+nm).trim());
+    navLaunch(q, (tag+' '+nm).trim(), {alt: nm});
   }
   function navStep(t, seq){
     var pts = orderedPoints(t);
