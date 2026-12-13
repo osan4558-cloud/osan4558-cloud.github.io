@@ -479,12 +479,10 @@
   .gsg.none b{color:#64748B}
   .gsg.none span{color:#94A3B8}
   .gsacts{margin-left:auto;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-  .gsmap,.gscall{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:30px;padding:0 9px;border-radius:8px;
-                 font-size:.6875rem;font-weight:800;text-decoration:none;border:1px solid #CBD5E1;background:#fff;color:#334155;white-space:nowrap}
-  .gsmap:hover{background:#F8FAFC;border-color:#94A3B8;color:#0F172A}
-  .gsmap.nv{border-color:#BBF7D0;background:#F0FDF4;color:#15803D}
-  .gsmap.kk{border-color:#FDE68A;background:#FEFCE8;color:#A16207}
-  .gscall{border-color:#BFDBFE;background:#EFF6FF;color:#1D4ED8}
+  .gscall{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:32px;padding:0 12px;border-radius:8px;
+          font-size:.75rem;font-weight:800;text-decoration:none;white-space:nowrap;
+          border:1px solid #BFDBFE;background:#EFF6FF;color:#1D4ED8}
+  .gscall:hover{background:#DBEAFE;border-color:#93C5FD}
   .gscall.none{background:#F8FAFC;border-color:#E2E8F0;color:#94A3B8;font-weight:700}
   .gsempty{padding:34px 10px;text-align:center;font-weight:800;color:#64748B;line-height:1.7;grid-column:1 / -1}
   .gsempty b{display:block;font-size:.9375rem;color:#334155;margin-bottom:4px}
@@ -501,8 +499,8 @@
   html[data-view="mobile"] .gsc{padding:11px 11px}
   html[data-view="mobile"] .gstop .gsbus{font-size:1rem}
   html[data-view="mobile"] .gsfoot2{align-items:center}
-  html[data-view="mobile"] .gsacts{margin-left:0;flex:1 1 100%;justify-content:flex-end}
-  html[data-view="mobile"] .gsmap,html[data-view="mobile"] .gscall{height:34px;font-size:.75rem;padding:0 11px}
+  html[data-view="mobile"] .gsacts{margin-left:auto;flex:0 0 auto}
+  html[data-view="mobile"] .gscall{height:36px;font-size:.8125rem;padding:0 13px}
   html[data-view="mobile"] .gsfoot{padding:0 12px calc(10px + env(safe-area-inset-bottom))}
 
   /* ─────── 📋 고정배차 출근일지 — 엑셀 자료실 단추 · 근태 모달 · 운행일보 인쇄 ───────
@@ -3234,7 +3232,7 @@
     </div>
     <div class="gssum" id="gsSum"></div>
     <div class="gsbody" id="gsBody"></div>
-    <div class="gsfoot" id="gsFoot">위치를 누르면 카카오맵으로 바로 열립니다. 위치는 기사님이 기사 앱에서 위치 공유를 켜 둔 동안 10초마다 새로 받아 갱신합니다.</div>
+    <div class="gsfoot" id="gsFoot">📍 위치를 누르면 카카오맵에서 그 지점이 열립니다(길안내 아님). 위치는 기사님이 기사 앱에서 위치 공유를 켜 둔 동안 10초마다 새로 받아 갱신합니다.</div>
   </div>
 </div>
 <!-- /GEOUI -->
@@ -5658,12 +5656,9 @@
     var pin = bus ? (bus+(drv?' ('+drv+')':'')) : (drv?drv+' 기사님':'기사님');
     return 'https://map.kakao.com/link/map/'+encodeURIComponent(pin)+','+g.lat+','+g.lng;
   }
-  function gsNaverHref(t){
-    var g = geoAt(t);
-    if(!g) return '';
-    return 'https://map.naver.com/p/search/'+encodeURIComponent(g.lat+','+g.lng);
-  }
-  /* 카드 안의 현재 위치 — 위치가 있으면 📍 HH:MM (누르면 카카오맵), 없으면 이유까지 밝힌 미수신 */
+  /* 카드 안의 현재 위치 — 위치가 있으면 📍 HH:MM (누르면 카카오맵에서 그 지점을 연다), 없으면 이유까지 밝힌 미수신
+     2026-12-13 지시: 「여기 네비게이션이 왜들어가지」 — 길안내(내비)가 아니라 위치 확인임을 라벨에 분명히 쓰고,
+     지도 앱을 여는 단추는 이 위치 버튼 하나만 둔다(네이버지도·카카오맵 단추 중복 제거). */
   function gsGeoHTML(t){
     var g = geoAt(t);
     if(!g){
@@ -5676,8 +5671,8 @@
     var stale = !g.at || (Date.now() - g.at.getTime() > 10*60000);
     var when = g.at ? hmOf(g.at) : '--:--';
     return '<a class="gsg'+(stale?' stale':'')+'" href="'+gsKakaoHref(t)+'" target="_blank" rel="noopener" data-geo="1" title="'
-      +esc((String(t.busNo||'').trim()+' '+String(t.driver||'').trim()).trim()||'차량')+' 현재 위치 · 카카오맵에서 열기">'+
-      '<b>📍 '+when+'</b><span>'+(stale?'마지막 위치 · 카카오맵':'현재 위치 · 카카오맵')+'</span></a>';
+      +esc((String(t.busNo||'').trim()+' '+String(t.driver||'').trim()).trim()||'차량')+' 위치 — 누르면 카카오맵에서 이 지점을 엽니다(길안내 아님)">'+
+      '<b>📍 '+when+'</b><span>'+(stale?'마지막 위치 · 지도 보기':'현재 위치 · 지도 보기')+'</span></a>';
   }
   function gsCardHTML(t){
     var g = geoAt(t);
@@ -5685,12 +5680,8 @@
     var bus = String(t.busNo||'').trim() || '차량 미정';
     var drv = String(t.driver||'').trim() || '기사 미정';
     var tel = driverTelOf(t);
-    var acts = '';
-    if(g){
-      acts += '<a class="gsmap nv" href="'+gsNaverHref(t)+'" target="_blank" rel="noopener" data-geo="1">네이버지도</a>'+
-              '<a class="gsmap kk" href="'+gsKakaoHref(t)+'" target="_blank" rel="noopener" data-geo="1">카카오맵</a>';
-    }
-    acts += tel
+    /* 지도 앱은 위의 「📍 현재 위치 · 지도 보기」 버튼 하나로만 연다 — 옆에 지도 단추를 또 두지 않는다 */
+    var acts = tel
       ? '<a class="gscall" href="'+telHref(tel)+'" aria-label="'+esc(drv)+' 기사님께 전화 걸기"><span aria-hidden="true">📞</span> 전화</a>'
       : '<span class="gscall none" title="기사등록에 전화번호가 없습니다">📞 연락처 없음</span>';
     return '<article class="gsc'+(fresh?' gps':'')+'" data-id="'+esc(t.id)+'">'+
