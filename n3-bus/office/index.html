@@ -360,12 +360,17 @@
   table.fxtbl td{border-bottom:1px solid var(--line2);padding:8px 6px;vertical-align:top;font-size:.8125rem}
   /* table.fxtbl .cdate — 달 보기는 날짜 줄(fxdayrow)로 나누므로 행마다 날짜 열을 쓰지 않는다 */
   table.fxtbl .ctime{width:58px;font-weight:800;font-variant-numeric:tabular-nums;color:#0F172A;white-space:nowrap}
-  table.fxtbl .cdrv{width:132px}
+  table.fxtbl .cdrv{width:158px}
   table.fxtbl .cdrv b{display:block;font-weight:900;font-size:.9375rem;color:#0F172A;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   table.fxtbl .cdrv span{display:block;font-size:.6875rem;font-weight:700;color:var(--faint);margin-top:1px}
   /* 노선 — 넓은 화면은 따로 선 열(.crt)을 쓰고, 좁은 화면은 기사·차량 아래 줄(.cdrrt)로 내린다 */
   table.fxtbl .cdrv .cdrrt{display:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#475569;font-weight:800}
   table.fxtbl .cst{width:104px}
+  table.fxtbl .cgeo{width:96px}
+  table.fxtbl .cgeo .geoline{max-width:100%;overflow:hidden;text-overflow:ellipsis;display:inline-flex}
+  /* 좁은 화면에서는 현재 위치를 기사·차량 아래 줄로 내린다 */
+  table.fxtbl .cdrv .cdgeo{display:none;margin-top:4px}
+  table.fxtbl .cdrv .cdgeo .geoline{max-width:100%;overflow:hidden;text-overflow:ellipsis;display:inline-flex}
   table.fxtbl .crt b{font-weight:800;letter-spacing:-.01em;line-height:1.35;display:block}
   table.fxtbl .crt span{display:block;font-size:.6875rem;font-weight:700;color:var(--faint);margin-top:2px}
   table.fxtbl tr.fxdayrow td{background:#F8FAFC;border-bottom:1px solid var(--line);font-size:.6875rem;font-weight:900;color:#1E40AF;padding:5px 6px}
@@ -390,12 +395,115 @@
   html[data-view="mobile"] table.fxtbl .cdrv{width:auto}
   html[data-view="mobile"] table.fxtbl .cdrv b{font-size:.9375rem}
   html[data-view="mobile"] table.fxtbl .cdrv .cdrrt{display:block}
+  html[data-view="mobile"] table.fxtbl th.cgeo,
+  html[data-view="mobile"] table.fxtbl td.cgeo{display:none}
+  html[data-view="mobile"] table.fxtbl .cdrv .cdgeo{display:block}
   html[data-view="mobile"] table.fxtbl .cst{width:84px}
   html[data-view="mobile"] table.fxtbl .fst{min-width:76px;padding:4px 5px}
   html[data-view="mobile"] table.fxtbl .fst b{font-size:.8125rem}
   html[data-view="mobile"] table.fxtbl .fst i{font-size:.5625rem}
   html[data-view="mobile"] table.fxtbl td{padding:9px 5px}
   html[data-view="mobile"] .fxfoot{padding:0 4px}
+
+  /* ─────── 📍 고정배차 위치현황 — 엑셀 자료실·관리자 폰 단추 + 실시간 위치 창 ───────
+     2026-12-13 지시: 「관제판에 고정배차 위치현황 만들어서 클릭하게 볼수있게」.
+     사무실 PC(/office/)·관리자 폰(/admin/)만 쓴다 — 기사님 화면(/driver/)에는 단추도 창도 없다. */
+  .dlbtn.geo{min-width:222px;border-color:#A7F3D0;background:#F7FFFB}
+  .dlbtn.geo:hover{border-color:#34D399;box-shadow:0 6px 16px -12px rgba(4,120,87,.8)}
+  .dlbtn.geo .dlico{background:#D1FAE5;color:#047857;font-size:1.0625rem}
+  .dlbtn.geo .dltag.gtn{font-size:.6875rem;font-weight:900;padding:2px 8px;border-radius:999px;background:#DCFCE7;border:1px solid #86EFAC;color:#15803D;font-variant-numeric:tabular-nums;letter-spacing:0}
+  /* 관리자 폰 — ↻ 고정배차 현황 옆에 📍 위치현황을 나란히 */
+  .mbfix{gap:8px}
+  .mbfix .fixmb{width:auto;flex:1 1 0;min-width:0;padding:0 9px;gap:6px;font-size:.875rem;letter-spacing:-.03em}
+  .mbfix .fixmb > span{font-size:1.25rem}
+  .geomb{display:flex;align-items:center;justify-content:center;gap:6px;flex:1 1 0;min-width:0;min-height:56px;margin:0;padding:0 9px;
+          border-radius:13px;border:2px solid #6EE7B7;background:#ECFDF5;color:#065F46;
+          font-size:.875rem;font-weight:800;letter-spacing:-.03em;white-space:nowrap;text-align:center;
+          box-shadow:0 1px 2px rgba(15,23,42,.06),0 8px 20px -12px rgba(5,150,105,.45)}
+  .geomb:hover{background:#D1FAE5;border-color:#34D399}
+  .geomb:active{transform:translateY(1px);background:#A7F3D0}
+  .geomb .fixcount{min-width:30px;font-size:.875rem;font-weight:800;padding:3px 8px;border-radius:999px;background:#DCFCE7;
+                   border:1px solid #86EFAC;color:#15803D;font-variant-numeric:tabular-nums;letter-spacing:0;line-height:1.3;text-align:center}
+  /* 📍 고정배차 위치현황 창 */
+  .gspanel{position:fixed;inset:0;z-index:192;display:none}
+  .gspanel.open{display:block}
+  html.gsmode body{overflow:hidden}
+  html[data-view="driver"] .gspanel{display:none !important}
+  .gsbk{position:absolute;inset:0;background:rgba(15,23,42,.62)}
+  .gscard{position:relative;margin:4vh auto 0;width:min(940px,96vw);max-height:90vh;background:#EEF2F7;border-radius:18px;
+          box-shadow:0 24px 70px rgba(15,23,42,.45);display:flex;flex-direction:column;overflow:hidden}
+  .gshead{display:flex;align-items:center;gap:9px;padding:13px 16px;flex-wrap:wrap;
+          background:linear-gradient(135deg,#0F172A 0%,#1E3A8A 60%,#1D4ED8 100%);color:#fff}
+  .gshead h2{margin:0;display:flex;align-items:center;gap:7px;font-size:1.0625rem;font-weight:900;letter-spacing:-.02em;white-space:nowrap}
+  .gshead .gsdate{margin-left:auto;font-size:.8125rem;font-weight:800;color:#DBEAFE;background:rgba(255,255,255,.14);
+                  border:1px solid rgba(191,219,254,.45);border-radius:999px;padding:4px 11px;white-space:nowrap}
+  .gsclose{flex:0 0 auto;border:1px solid rgba(191,219,254,.6);background:rgba(255,255,255,.14);color:#fff;border-radius:9px;
+           font-weight:800;font-size:.75rem;padding:6px 12px;cursor:pointer}
+  .gsclose:hover{background:rgba(255,255,255,.26)}
+  .gssum{display:flex;gap:8px;padding:12px 16px 0;flex-wrap:wrap}
+  .gssum > div{flex:1 1 116px;min-width:0;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff}
+  .gssum .l{font-size:.6875rem;font-weight:800;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gssum .v{display:flex;align-items:baseline;gap:2px;margin-top:1px;font-size:1.25rem;font-weight:900;letter-spacing:-.02em;
+            font-variant-numeric:tabular-nums;line-height:1.2;color:#0F172A}
+  .gssum .v small{font-size:.75rem;font-weight:800;color:var(--faint)}
+  .gssum .tot{background:#EFF6FF;border-color:#BFDBFE}
+  .gssum .tot .v{color:#1E3A8A}
+  .gssum .got{background:#ECFDF5;border-color:#A7F3D0}
+  .gssum .got .v{color:#047857}
+  .gssum .up .v{font-size:.9375rem;font-weight:800;color:#334155}
+  .gslive{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:#15803D}
+  .gslive i{width:7px;height:7px;border-radius:50%;background:#10B981;box-shadow:0 0 0 3px rgba(16,185,129,.22);animation:gsled 1.6s ease-in-out infinite}
+  @keyframes gsled{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+  .gsbody{flex:1 1 auto;overflow:auto;padding:12px 16px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(336px,1fr));
+          gap:10px;align-content:start;-webkit-overflow-scrolling:touch}
+  .gsc{background:#fff;border:1px solid #DBEAFE;border-radius:14px;padding:11px 12px;display:flex;flex-direction:column;gap:8px;
+       box-shadow:0 1px 2px rgba(15,23,42,.05)}
+  .gsc.gps{border-color:#86EFAC;box-shadow:0 8px 20px -16px rgba(4,120,87,.95)}
+  .gstop{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .gstop .gsbus{font-size:.9375rem;font-weight:900;letter-spacing:-.02em;color:#0F172A}
+  .gstop .gsdrv{font-size:.8125rem;font-weight:800;color:#334155;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .gstop .gstime{margin-left:auto;font-size:.875rem;font-weight:900;color:#1E3A8A;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .gstop .gstime small{font-size:.625rem;font-weight:800;color:var(--faint);margin-left:2px}
+  .gsroute{font-size:.75rem;line-height:1.4;min-width:0}
+  .gsroute b{display:block;font-weight:900;color:#0F172A;letter-spacing:-.01em}
+  .gsroute span{display:block;margin-top:1px;font-size:.6875rem;font-weight:700;color:#64748B}
+  .gsfoot2{display:flex;align-items:center;gap:7px;flex-wrap:wrap;border-top:1px dashed #E2E8F0;padding-top:8px;margin-top:auto}
+  .gsfoot2 .fst{flex:0 0 auto}
+  .gsg{display:inline-flex;flex-direction:column;gap:1px;min-width:0;max-width:100%;text-decoration:none;border-radius:9px;padding:5px 9px;
+       background:#ECFDF5;border:1px solid #A7F3D0;color:#047857}
+  .gsg b{font-size:.8125rem;font-weight:900;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .gsg span{font-size:.625rem;font-weight:800;color:#059669;overflow-wrap:anywhere}
+  .gsg.stale{background:#F1F5F9;border-color:#E2E8F0;color:#64748B}
+  .gsg.stale span{color:#94A3B8}
+  .gsg.none{background:#F8FAFC;border-color:#E2E8F0}
+  .gsg.none b{color:#64748B}
+  .gsg.none span{color:#94A3B8}
+  .gsacts{margin-left:auto;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .gsmap,.gscall{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:30px;padding:0 9px;border-radius:8px;
+                 font-size:.6875rem;font-weight:800;text-decoration:none;border:1px solid #CBD5E1;background:#fff;color:#334155;white-space:nowrap}
+  .gsmap:hover{background:#F8FAFC;border-color:#94A3B8;color:#0F172A}
+  .gsmap.nv{border-color:#BBF7D0;background:#F0FDF4;color:#15803D}
+  .gsmap.kk{border-color:#FDE68A;background:#FEFCE8;color:#A16207}
+  .gscall{border-color:#BFDBFE;background:#EFF6FF;color:#1D4ED8}
+  .gscall.none{background:#F8FAFC;border-color:#E2E8F0;color:#94A3B8;font-weight:700}
+  .gsempty{padding:34px 10px;text-align:center;font-weight:800;color:#64748B;line-height:1.7;grid-column:1 / -1}
+  .gsempty b{display:block;font-size:.9375rem;color:#334155;margin-bottom:4px}
+  .gsfoot{flex:0 0 auto;padding:0 16px 12px;font-size:.6875rem;font-weight:700;color:#64748B;line-height:1.55;text-align:center}
+  /* 📱 관리자 폰(390px) — 창을 꽉 채우고 카드 한 장씩 세로로 */
+  html[data-view="mobile"] .gscard{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}
+  html[data-view="mobile"] .gshead{padding:11px 12px;gap:7px}
+  html[data-view="mobile"] .gshead h2{font-size:.9375rem;flex:1 1 auto;min-width:0}
+  html[data-view="mobile"] .gshead .gsdate{order:3;flex:1 1 100%;margin-left:0;text-align:center}
+  html[data-view="mobile"] .gssum{padding:10px 12px 0;gap:6px}
+  html[data-view="mobile"] .gssum > div{flex:1 1 44%;padding:6px 9px}
+  html[data-view="mobile"] .gssum .v{font-size:1.0625rem}
+  html[data-view="mobile"] .gsbody{padding:10px 12px calc(16px + env(safe-area-inset-bottom));grid-template-columns:1fr;gap:9px}
+  html[data-view="mobile"] .gsc{padding:11px 11px}
+  html[data-view="mobile"] .gstop .gsbus{font-size:1rem}
+  html[data-view="mobile"] .gsfoot2{align-items:center}
+  html[data-view="mobile"] .gsacts{margin-left:0;flex:1 1 100%;justify-content:flex-end}
+  html[data-view="mobile"] .gsmap,html[data-view="mobile"] .gscall{height:34px;font-size:.75rem;padding:0 11px}
+  html[data-view="mobile"] .gsfoot{padding:0 12px calc(10px + env(safe-area-inset-bottom))}
 
   /* ─────── 📋 고정배차 출근일지 — 엑셀 자료실 단추 · 근태 모달 · 운행일보 인쇄 ───────
      2026-12-09 지시: 기사님이 고정배차에서 「운행시작(출근)」·「운행종료(퇴근)」를 누른 시각을
@@ -2964,6 +3072,13 @@
       <span>구글 시트 장부에 지금 들어 있는 내용 그대로 · 누르면 바로 내려받습니다</span>
     </div>
     <div class="dlrow">
+      <!-- ⛔ GEOBTN -->
+      <button type="button" class="dlbtn geo" data-act="gsopen" aria-haspopup="dialog" aria-controls="geoModal" title="📍 오늘 고정배차 차량의 지금 위치를 카드로 모아 봅니다 — 위치·지도·기사님 전화를 바로 엽니다">
+        <span class="dlico" aria-hidden="true">📍</span>
+        <span class="dltxt"><b>📍 고정배차 위치현황</b><i>지금 위치 · 지도 · 전화</i></span>
+        <span class="dltag gtn" id="geoBtnCount" data-geocount aria-hidden="true">0/0</span>
+      </button>
+      <!-- /GEOBTN -->
       <button type="button" class="dlbtn fix" data-act="fixopen" aria-haspopup="dialog" aria-controls="fixModal" title="↻ 고정배차(통근·셔틀) 진행 상황만 모아 봅니다">
         <span class="dlico" aria-hidden="true">↻</span>
         <span class="dltxt"><b>↻ 고정배차 현황</b><i>통근·셔틀만 · 누르면 상황 창</i></span>
@@ -3052,6 +3167,12 @@
       <span aria-hidden="true">↻</span> 고정배차 현황
       <b class="fixcount" data-fixcount aria-hidden="true">0</b>
     </button>
+    <!-- ⛔ GEOBTN -->
+    <button type="button" class="geomb" data-act="gsopen" aria-haspopup="dialog" aria-controls="geoModal" title="📍 오늘 고정배차 차량의 지금 위치 — 누르면 위치·지도·기사님 전화">
+      <span aria-hidden="true">📍</span> 위치현황
+      <b class="fixcount" data-geocount aria-hidden="true">0/0</b>
+    </button>
+    <!-- /GEOBTN -->
   </div>
   <div class="mbnote" id="mbNote"></div>
   <div class="mbfleet">
@@ -3100,6 +3221,23 @@
     <div class="fxbody" id="fixBody"></div>
   </div>
 </div>
+
+<!-- ══════════ 📍 고정배차 위치현황 — 관제 단추를 누르면 열린다. 사무실·관리자 전용(기사님 화면에는 없다) ══════════ -->
+<!-- ⛔ GEOUI -->
+<div class="gspanel" id="geoModal" aria-hidden="true">
+  <div class="gsbk" data-act="gsclose"></div>
+  <div class="gscard" role="dialog" aria-modal="true" aria-labelledby="gsTitle">
+    <div class="gshead">
+      <h2 id="gsTitle"><span aria-hidden="true">📍</span> 고정배차 위치현황</h2>
+      <b class="gsdate" id="gsDate">—</b>
+      <button type="button" class="gsclose" data-act="gsclose" aria-label="고정배차 위치현황 닫기">닫기 ✕</button>
+    </div>
+    <div class="gssum" id="gsSum"></div>
+    <div class="gsbody" id="gsBody"></div>
+    <div class="gsfoot" id="gsFoot">위치를 누르면 카카오맵으로 바로 열립니다. 위치는 기사님이 기사 앱에서 위치 공유를 켜 둔 동안 10초마다 새로 받아 갱신합니다.</div>
+  </div>
+</div>
+<!-- /GEOUI -->
 
 <!-- ══════════ 📋 고정배차 출근일지 — 엑셀 자료실 「고정배차 출근일지」 단추를 누르면 열린다 (사무실 PC 전용) ══════════ -->
 <div class="atpanel" id="attModal" aria-hidden="true">
@@ -4344,17 +4482,18 @@
     return {lat:la, lng:ln, at:at};
   }
   function hmOf(d){ return pad2(d.getHours())+':'+pad2(d.getMinutes()); }
-  function geoCellHTML(t){
+  function geoCellHTML(t, compact){
     var g = geoAt(t);
     if(!g) return '<div class="geoline none">위치 미수신</div>';
     var bus = String(t.busNo||'').trim();
     var drv = String(t.driver||'').trim();
     var pin = bus ? (bus+(drv?' ('+drv+')':'')) : (drv?drv+' 기사님':'기사님');
-    var who = bus ? bus : (drv || '차량');
+    /* compact — 차량번호·기사 이름 옆 칸에서 보여 줄 때는 이름을 빼고 시각만 */
+    var who = compact ? '' : (bus ? bus : (drv || '차량'));
     var url = 'https://map.kakao.com/link/map/'+encodeURIComponent(pin)+','+g.lat+','+g.lng;
     var stale = !g.at || (Date.now()-g.at.getTime() > 10*60000);
     var when = g.at ? hmOf(g.at) : '--:--';
-    return '<a class="geoline'+(stale?' stale':'')+'" href="'+url+'" target="_blank" rel="noopener" data-geo="1" title="'+esc(pin)+' 현재 위치 · 카카오맵에서 열기">'+esc(who)+' · 📍 '+when+' 위치</a>';
+    return '<a class="geoline'+(stale?' stale':'')+'" href="'+url+'" target="_blank" rel="noopener" data-geo="1" title="'+esc(pin)+' 현재 위치 · 카카오맵에서 열기">'+esc(who)+(who?' · ':'')+'📍 '+when+' 위치</a>';
   }
   function paintSync(){
     var dot = document.getElementById('liveDot');
@@ -5353,6 +5492,18 @@
       b.style.borderColor = n ? '#1D4ED8' : '#CBD5E1';
       b.style.color = n ? '#FFFFFF' : '#64748B';
     }
+    /* 📍 고정배차 위치현황 단추 — '위치 수신 / 오늘 고정배차' 대수 */
+    var gn = 0;
+    trips.forEach(function(t){ if(String(t.date||'')===selectedDate && isFixedTrip(t) && geoAt(t)) gn++; });
+    var gs = document.querySelectorAll('[data-geocount]');
+    for(var j=0;j<gs.length;j++){
+      var gb = gs[j];
+      if(!gb) continue;
+      gb.textContent = gn+'/'+n;
+      gb.style.background = gn ? '#DCFCE7' : '#E2E8F0';
+      gb.style.borderColor = gn ? '#5EEAD4' : '#CBD5E1';
+      gb.style.color = gn ? '#0F766E' : '#64748B';
+    }
   }
   /* 출근 / 퇴근 / 대기 — 고정배차 현황은 세 가지로만 보여 준다(2026-12-08 지시).
      기사 폰 시동키의 「출근」·「근무중」·「퇴근」·아직 안 누름(대기)과 같은 값이다. */
@@ -5440,7 +5591,7 @@
     list.forEach(function(t){
       if((fixScope==='month' || fixScope==='q3') && t.date !== lastDate){
         lastDate = t.date;
-        rows += '<tr class="fxdayrow"><td colspan="'+(canDel?5:4)+'">'+esc(fmtDate(t.date))+' · '+(dayCount[t.date]||0)+'건</td></tr>';
+        rows += '<tr class="fxdayrow"><td colspan="'+(canDel?6:5)+'">'+esc(fmtDate(t.date))+' · '+(dayCount[t.date]||0)+'건</td></tr>';
       }
       var k = stKey(t.status);
       var stcls = isAlertStatus(k) ? 'style="color:#B91C1C"' : '';
@@ -5450,18 +5601,20 @@
         '<td class="ctime">'+esc(t.time||'—')+'</td>'+
         '<td class="cdrv"><b>'+esc(t.busNo||'차량 미정')+' · '+esc(String(t.driver||'').trim()||'기사 미정')+'</b>'+
           (t.busType?'<span>'+esc(t.busType)+'</span>':'')+
-          '<span class="cdrrt">'+esc(routeText(t)||'노선 미입력')+'</span></td>'+
+          '<span class="cdrrt">'+esc(routeText(t)||'노선 미입력')+'</span>'+
+          '<div class="cdgeo">'+geoCellHTML(t, true)+'</div></td>'+
         '<td class="crt">'+fixRouteHTML(t)+'</td>'+
         '<td class="cst" '+stcls+'>'+fixStatePill(t)+'</td>'+
+        '<td class="cgeo">'+geoCellHTML(t, true)+'</td>'+
       '</tr>';
     });
     /* 달·3개월 보기는 「12월 8일(화) · 3건」 줄로 날짜를 나누므로 행마다 날짜를 또 찍지 않는다 */
     body.innerHTML =
       '<table class="fxtbl"><thead><tr>'+
         (canDel ? '<th class="cx"><span class="sr" hidden>선택</span></th>' : '')+
-        '<th class="ctime">출발</th><th class="cdrv">차량번호 · 기사님</th><th class="crt">노선 (출발 → 도착 → 회차)</th><th class="cst">상태</th>'+
+        '<th class="ctime">출발</th><th class="cdrv">차량번호 · 기사님</th><th class="crt">노선 (출발 → 도착 → 회차)</th><th class="cst">상태</th><th class="cgeo">현재 위치</th>'+
       '</tr></thead><tbody>'+rows+'</tbody></table>'+
-      '<div class="fxfoot"><b style="color:#15803D">초록 · 출근</b> = 기사님이 시동키 「출근」을 눌러 근무 중(폰에서는 붉은 「근무중」) · <b style="color:#334155">회색 · 퇴근</b> = 「퇴근」까지 마친 상태 · <b style="color:#94A3B8">흰색 · 대기</b> = 아직 누르지 않은 상태.<br>사무실 배차 입력에서 「↻ 고정배차 (주5일 · 주말/공휴일 제외)」로 등록한 통근·셔틀 배차만 모았습니다.</div>';
+      '<div class="fxfoot"><b style="color:#15803D">초록 · 출근</b> = 기사님이 시동키 「출근」을 눌러 근무 중(폰에서는 붉은 「근무중」) · <b style="color:#334155">회색 · 퇴근</b> = 「퇴근」까지 마친 상태 · <b style="color:#94A3B8">흰색 · 대기</b> = 아직 누르지 않은 상태.<br>현재 위치는 눌리면 카카오맵으로 열립니다 · 사무실 배차 입력에서 「↻ 고정배차 (주5일 · 주말/공휴일 제외)」로 등록한 통근·셔틀 배차만 모았습니다.</div>';
   }
   function openFix(){
     paintFixBtn();
@@ -5477,6 +5630,118 @@
     fixSel = {};
     fixArmAt = 0;
     var p = document.getElementById('fixModal');
+    if(!p) return;
+    p.classList.remove('open');
+    p.setAttribute('aria-hidden','true');
+  }
+
+  /* ══════════ 📍 고정배차 위치현황 — 고정배차 차량의 지금 위치를 한눈에 (사무실·관리자 전용) ══════════
+     2026-12-13 지시: 「관제판에 고정배차 위치현황 만들어서 클릭하게 볼수있게」.
+     선택한 날짜의 고정배차를 차량·기사·노선·시간·상태·현재 위치 카드 한 장씩 보여 주고,
+     위치를 누르면 카카오맵, 옆 단추로 네이버지도·기사님 전화까지 바로 연다.
+     실시간 연동(sync)이 새로 받아 오면 renderAll() 이 이 창도 함께 새로 그린다(위치·시각 갱신). */
+  var gsOpen = false;
+  function gsCanOpen(){ return ROLE !== 'driver'; }
+  function gsDate(){ return selectedDate || todayISO(); }
+  function gsTrips(){
+    var d = gsDate();
+    return trips.filter(function(t){ return isFixedTrip(t) && String(t.date||'') === d; })
+      .slice().sort(function(a,b){
+        return String(a.time||'').localeCompare(String(b.time||'')) ||
+               String(a.busNo||'').localeCompare(String(b.busNo||''));
+      });
+  }
+  function gsKakaoHref(t){
+    var g = geoAt(t);
+    if(!g) return '';
+    var bus = String(t.busNo||'').trim(), drv = String(t.driver||'').trim();
+    var pin = bus ? (bus+(drv?' ('+drv+')':'')) : (drv?drv+' 기사님':'기사님');
+    return 'https://map.kakao.com/link/map/'+encodeURIComponent(pin)+','+g.lat+','+g.lng;
+  }
+  function gsNaverHref(t){
+    var g = geoAt(t);
+    if(!g) return '';
+    return 'https://map.naver.com/p/search/'+encodeURIComponent(g.lat+','+g.lng);
+  }
+  /* 카드 안의 현재 위치 — 위치가 있으면 📍 HH:MM (누르면 카카오맵), 없으면 이유까지 밝힌 미수신 */
+  function gsGeoHTML(t){
+    var g = geoAt(t);
+    if(!g){
+      var s = fixCrewState(t);
+      var why = (s==='off') ? '오늘 운행을 마쳤습니다'
+              : (s==='on' ? '기사 앱 위치를 기다리는 중'
+                          : '출근 전 · 앱을 열면 올라옵니다');
+      return '<div class="gsg none"><b>📍 위치 미수신</b><span>'+why+'</span></div>';
+    }
+    var stale = !g.at || (Date.now() - g.at.getTime() > 10*60000);
+    var when = g.at ? hmOf(g.at) : '--:--';
+    return '<a class="gsg'+(stale?' stale':'')+'" href="'+gsKakaoHref(t)+'" target="_blank" rel="noopener" data-geo="1" title="'
+      +esc((String(t.busNo||'').trim()+' '+String(t.driver||'').trim()).trim()||'차량')+' 현재 위치 · 카카오맵에서 열기">'+
+      '<b>📍 '+when+'</b><span>'+(stale?'마지막 위치 · 카카오맵':'현재 위치 · 카카오맵')+'</span></a>';
+  }
+  function gsCardHTML(t){
+    var g = geoAt(t);
+    var fresh = !!g && !!g.at && (Date.now() - g.at.getTime() <= 10*60000);   /* 10분 안에 받은 위치만 살아 있는 것으로 */
+    var bus = String(t.busNo||'').trim() || '차량 미정';
+    var drv = String(t.driver||'').trim() || '기사 미정';
+    var tel = driverTelOf(t);
+    var acts = '';
+    if(g){
+      acts += '<a class="gsmap nv" href="'+gsNaverHref(t)+'" target="_blank" rel="noopener" data-geo="1">네이버지도</a>'+
+              '<a class="gsmap kk" href="'+gsKakaoHref(t)+'" target="_blank" rel="noopener" data-geo="1">카카오맵</a>';
+    }
+    acts += tel
+      ? '<a class="gscall" href="'+telHref(tel)+'" aria-label="'+esc(drv)+' 기사님께 전화 걸기"><span aria-hidden="true">📞</span> 전화</a>'
+      : '<span class="gscall none" title="기사등록에 전화번호가 없습니다">📞 연락처 없음</span>';
+    return '<article class="gsc'+(fresh?' gps':'')+'" data-id="'+esc(t.id)+'">'+
+      '<div class="gstop">'+
+        '<b class="gsbus">'+esc(bus)+'</b>'+
+        '<span class="gsdrv">'+esc(drv)+(t.busType?' · '+esc(t.busType):'')+'</span>'+
+        '<span class="gstime">'+esc(t.time||'—')+'<small>출발</small></span>'+
+      '</div>'+
+      '<div class="gsroute">'+fixRouteHTML(t)+'</div>'+
+      '<div class="gsfoot2">'+fixStatePill(t)+gsGeoHTML(t)+'<div class="gsacts">'+acts+'</div></div>'+
+    '</article>';
+  }
+  function renderGs(){
+    var d = gsDate();
+    var dEl = document.getElementById('gsDate');
+    if(dEl) dEl.textContent = fmtDate(d) + ' · ' + (d===todayISO() ? '오늘' : relDay(d));
+    var list = gsTrips();
+    var got = 0;
+    list.forEach(function(t){ if(geoAt(t)) got++; });
+    var sum = document.getElementById('gsSum');
+    if(sum){
+      sum.innerHTML =
+        '<div class="tot"><div class="l">고정배차</div><div class="v">'+list.length+'<small>대</small></div></div>'+
+        '<div class="got"><div class="l">📍 위치 수신</div><div class="v">'+got+'<small>대</small></div></div>'+
+        '<div class="not"><div class="l">위치 미수신</div><div class="v">'+(list.length-got)+'<small>대</small></div></div>'+
+        '<div class="up"><div class="l">자동 갱신</div><div class="v"><span class="gslive"><i aria-hidden="true"></i>10초마다</span></div></div>';
+    }
+    var body = document.getElementById('gsBody');
+    if(!body) return;
+    if(!list.length){
+      body.innerHTML = '<div class="gsempty"><b>'+esc(fmtDate(d))+'에는 고정배차가 없습니다</b>'+
+        '통근·셔틀 고정배차는 주5일(주말·공휴일 제외)로 등록되어, 주말·공휴일에는 잡히지 않습니다.<br>'+
+        '사무실 배차 입력의 「↻ 고정배차 (주5일)」로 등록하면 이 화면에 바로 나옵니다.</div>';
+      return;
+    }
+    body.innerHTML = list.map(gsCardHTML).join('');
+  }
+  function openGs(){
+    if(!gsCanOpen()) return;               /* 기사님 화면에는 이 창이 없다 */
+    gsOpen = true;
+    renderGs();
+    var p = document.getElementById('geoModal');
+    if(!p) return;
+    document.documentElement.classList.add('gsmode');
+    p.classList.add('open');
+    p.setAttribute('aria-hidden','false');
+  }
+  function closeGs(){
+    gsOpen = false;
+    var p = document.getElementById('geoModal');
+    document.documentElement.classList.remove('gsmode');
     if(!p) return;
     p.classList.remove('open');
     p.setAttribute('aria-hidden','true');
@@ -12688,6 +12953,7 @@
     var lbl = document.getElementById('viewLabel');
     if(lbl) lbl.textContent = v==='pc' ? '사무실 관제판' : (v==='mobile' ? '관리자 폰 관제' : '기사 APP');
     if(manual) manualView = true;
+    if(v==='driver' && gsOpen) closeGs();   /* 기사님 화면으로 돌리면 위치현황 창은 닫는다 */
     if(v==='driver'){ geoBoot(); renderDriver(); }
   }
   function autoView(){
@@ -12724,6 +12990,7 @@
     /* 사고·고장 상세 창이 열려 있으면 내용도 같이 새로 — 사이렌은 새 신고가 생기면 다시 운다 */
     if(alertOpenType) renderAlertPanel();
     if(fixOpen) renderFix();
+    if(gsOpen) renderGs();
     if(attOpen) renderAtt();
     /* ⛔ TAXJS */
     if(taxOpen && !taxTyping()) renderTax();
@@ -12937,6 +13204,9 @@
     }
     if(act==='fixopen'){ openFix(); return; }
     if(act==='fixclose'){ closeFix(); return; }
+    /* 📍 고정배차 위치현황 */
+    if(act==='gsopen'){ openGs(); return; }
+    if(act==='gsclose'){ closeGs(); return; }
     /* 📋 고정배차 출근일지 (사무실 PC) */
     if(act==='attopen'){ openAtt(); return; }
     if(act==='attclose'){ closeAtt(); return; }
@@ -13243,6 +13513,7 @@
       /* /TAXJS */
       else if(payOpen) closePay(false);
       else if(attOpen) closeAtt();
+      else if(gsOpen) closeGs();
       else if(fixOpen) closeFix();
       else if(monthOpen) closeMonth(false);
       else if(fuelOpen) closeFuel(false);
