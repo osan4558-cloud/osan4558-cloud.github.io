@@ -1436,6 +1436,11 @@
   .mpwait{border:1px dashed #C7D2FE;border-radius:16px;background:linear-gradient(180deg,#EEF2FF 0%,#F8FAFF 100%);padding:12px 14px}
   .mpwait b{display:block;font-size:.9375rem;font-weight:900;color:#312E81;letter-spacing:-.02em}
   .mpwait span{display:block;margin-top:3px;font-size:.75rem;font-weight:700;color:#475569;line-height:1.45}
+  /* 💰 급여 확정 확인 안내 — 아직 사무실이 금액을 넣지 않았을 때 "지급 3일 전(○월 ○일)부터 확인" (2026-12-13 지시) */
+  .mpwait .mpopen{display:block;margin-top:7px;padding-top:7px;border-top:1px dashed #C7D2FE;font-size:.6875rem;font-weight:800;color:#1E3A8A;line-height:1.5}
+  .mpwait .mpopen b{display:inline;font-size:.6875rem;font-weight:900;color:#312E81}
+  .mpwait .mpopen.late{color:#B45309;border-top-color:#FDBA74}
+  .mpwait .mpopen.late b{color:#B45309}
   .mptbl{border:1px solid #E2E8F0;border-radius:13px;overflow:hidden;background:#fff}
   .mptbl h4{margin:0;padding:6px 11px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:.71875rem;font-weight:900;color:#1E3A8A;background:#F1F5F9;border-bottom:1px solid #E2E8F0;letter-spacing:-.02em}
   .mptbl h4 em{font-style:normal;font-size:.75rem;color:#475569;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -1451,6 +1456,8 @@
   .mpatt i{display:block;font-style:normal;font-size:.65625rem;font-weight:800;color:#64748B}
   .mpatt b{display:block;margin-top:1px;font-size:.875rem;font-weight:900;color:#1E293B;font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:nowrap}
   .mpsmall{font-size:.65625rem;font-weight:700;color:#94A3B8;line-height:1.45;padding:0 2px}
+  /* 💰 급여 확인 공지 — 이 달 급여는 지급 3일 전(주말이 끼면 직전 평일)부터 공지된다 (2026-12-13 지시) */
+  .mpnotice{font-size:.6875rem;font-weight:800;color:#1E3A8A;line-height:1.5;background:#EEF2FF;border:1px solid #C7D2FE;border-radius:11px;padding:7px 10px;margin-top:8px}
   .mpacts{display:flex;flex-direction:column;gap:7px;position:relative}
   /* 목록이 더 있다는 표시 — 스크롤 경계선이 줄 중간에서 끊겨 보이지 않게 위쪽에 얇은 그늘 */
   .mpacts::before{content:'';position:absolute;left:0;right:0;top:-11px;height:11px;pointer-events:none;
@@ -1489,6 +1496,8 @@
   .mpppage .mppnet span{font-size:11pt;font-weight:900;letter-spacing:.04em}
   .mpppage .mppnet b{font-size:16pt;font-weight:900;font-variant-numeric:tabular-nums}
   .mpppage .mppnote{margin-top:3mm;font-size:7.6pt;color:#333;line-height:1.55}
+  /* 💰 급여 확인 공지 — A4 명세서에도 같이 찍는다 (2026-12-13 지시) */
+  .mpppage .mpnotice{margin:0 0 6px;padding:3px 6px;border:1px solid #444;background:#F8FAFC;font-size:8pt;font-weight:800;color:#000;line-height:1.45}
   .mpppage .mppsign{display:flex;justify-content:flex-end;gap:18px;margin-top:10mm;font-size:9pt;font-weight:800}
   .mpppage .mppsign div{border:1px solid #444;width:52mm;height:17mm;display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px;font-size:8pt;color:#555}
   @media(max-width:760px){
@@ -6594,6 +6603,35 @@
   }
   function myPayCompany(){ return (corp && corp.name) ? String(corp.name) : '새림투어'; }
   function myPayWho(o){ return (me && me.name) ? me.name : (o.name || ''); }
+  /* 이 달 급여는 언제부터 확정 금액으로 보이는지 — 금액 입력 전·후 항상 보이는 안내문 (2026-12-13 지시)
+     "기사가 보는 급여명세서에도 이달급여확인은 지급 3일 전부터 공지된다는 안내문도 넣어죠"
+     · 회사정보등록의 급여일을 기준으로 지급예정일 3일 전을 계산하고, 주말·공휴일이 끼면 직전 평일로 당긴다 */
+  function myPayNoticeHTML(o){
+    var pay = payPayDayOf(o.month) || payLastDay(o.month);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(pay||''))) return '';
+    var dl = payDeadlineOf(o.month), raw = addDays(pay, -3), pulled = (dl !== raw);
+    return '<div class="mpnotice">※ 이 달 급여 확인은 지급예정일 3일 전'+
+      '('+(pulled ? '주말이 끼면 직전 평일, ' : '')+esc(payDayShort(dl))+')부터 공지됩니다.</div>';
+  }
+  /* 지급예정일 표기 — 회사정보등록의 급여일(2026-12-13 지시). 스페아 기사가 지급일자를 따로 받았으면 그 날 */
+  function myPayDayText(o){
+    if(!o || !o.payDay) return '—';
+    if(o.spare && payDateNorm(o.paidDate)) return payDayDisp(o.payDay) + ' · 지정 지급일';
+    return payDayDisp(o.payDay) + ' · ' + paydayLabel(corpPayday());
+  }
+  /* 아직 사무실이 금액을 넣지 않았을 때 — 언제부터 확정 급여를 볼 수 있는지 (2026-12-13 지시)
+     "매월 ○일 지급 · 지급 3일 전(○월 ○일)부터 확인" · 3일 전이 주말·공휴일이면 그 앞 평일(예: 금요일) */
+  function myPayOpenHTML(o){
+    var pay = payPayDayOf(o.month) || payLastDay(o.month);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(pay||''))) return '';
+    var dl = payDeadlineOf(o.month), raw = addDays(pay, -3), pulled = (dl !== raw);
+    var lab = paydayLabel(corpPayday());
+    if(todayISO() >= dl){
+      var past = String(o.month) < monthKeyOf(todayISO());
+      return '<span class="mpopen late"><b>'+(past ? '원래 지급 3일 전은 ' : '지급 3일 전 ')+esc(payDayShort(dl))+'이었습니다</b> — 사무실에서 아직 이 달 급여를 입력하지 않았습니다. 금액이 들어오면 이 화면에 바로 나타납니다.</span>';
+    }
+    return '<span class="mpopen"><b>'+esc(lab)+' 지급</b> · 지급 3일 전'+(pulled ? ' · 주말·공휴일 제외' : '')+' <b>'+esc(payDayShort(dl))+'</b>부터 확정 급여를 확인할 수 있습니다.</span>';
+  }
   function mpCell(k, v){
     if(!v) return '';
     return '<div><b>' + esc(k) + '</b><span>' + esc(v) + '</span></div>';
@@ -6644,7 +6682,10 @@
     var veh = o.buses.length ? o.buses.join(' · ') : '미등록';
     var kind = o.spare ? '스페아 기사 (사업소득 3.3%)' : '정직원 (4대보험)';
     var bank = o.bank || '미등록 — 사무실 기사등록에 넣으면 여기에 나옵니다';
-    var payDay = o.payDay ? (o.payDay + (o.spare && payDateNorm(o.paidDate) ? ' (지정 지급일)' : ' (매월 15일)')) : '—';
+    /* 지급예정일은 날짜만, 급여일은 회사정보등록에서 고른 '매월 ○일' 을 따로 한 칸에 —
+       한 칸에 몰아 넣으면 좁은 폰 화면에서 '매월 15 / 일' 처럼 쪼개져 보인다 (2026-12-13) */
+    var payDay = o.payDay ? payDayDisp(o.payDay) : '—';
+    var payLab = (o.spare && payDateNorm(o.paidDate)) ? '지정 지급일' : paydayLabel(corpPayday());
     var who =
       '<div class="mpwho"><div class="mpgrid">' +
         mpCell('회사', cname) +
@@ -6652,6 +6693,7 @@
         mpCell('차량번호', o.type ? (veh + ' · ' + o.type) : veh) +
         mpCell('구분', kind) +
         mpCell('지급예정일', payDay) +
+        mpCell('급여일', payLab) +
         mpCell('급여통장', bank) +
       '</div></div>';
     var hl;
@@ -6659,16 +6701,17 @@
       hl = '<div class="mpwait"><b>사무실에서 이 달 급여를 산정 중입니다</b>' +
         '<span>' + esc(monthLabel(o.month)) + ' 기록 — 출근 ' + o.attDays + '일 · 배차 완료 ' + o.doneN + '건' +
           (o.tripN ? (' · 등록 배차 ' + o.tripN + '건') : '') + ' · 운행 ' + esc(myPayHM(o.driveMin)) + '</span>' +
-        '<span>사무실에서 기본급·지급액을 넣으면 실수령액과 공제 내역이 여기에 바로 나타납니다.</span></div>';
+        '<span>사무실에서 기본급·지급액을 넣으면 실수령액과 공제 내역이 여기에 바로 나타납니다.</span>' +
+        myPayOpenHTML(o) + '</div>';
     } else {
       hl = '<div class="mpnet"><i>실수령액</i><b>' + money(o.netAll) + '<small>원</small></b>' +
         '<em>지급총액 ' + money(o.gross) + '원 − 공제총액 ' + money(o.cutAll) + '원</em></div>';
     }
-    var html = who + hl;
+    var html = who + hl + myPayNoticeHTML(o);
     if(o.hasAmount) html += myPayTablesHTML(o);
     if(!o.groups.length && !o.tripN && !o.attDays){
       return '<div class="mpempty"><b>' + esc(monthLabel(o.month)) + '에 내 배차·출근 기록이 없습니다</b>' +
-        '사무실에 기사 등록(차량번호·이름)과 배차를 넣으면 여기에 급여명세서가 나옵니다.</div>' + who;
+        '사무실에 기사 등록(차량번호·이름)과 배차를 넣으면 여기에 급여명세서가 나옵니다.</div>' + who + myPayNoticeHTML(o);
     }
     html += '<div class="mpatt">' +
         '<div><i>출근</i><b>' + o.attDays + '일</b></div>' +
@@ -6760,7 +6803,7 @@
       ? '스페아 기사는 4대보험이 없고, 총 지급액에서 사업소득세 3% + 지방소득세 0.3% = 3.3%를 뗍니다.'
       : '정직원은 기본급의 9.404%(국민연금 4.5 + 건강보험 3.545 + 장기요양 0.459 + 고용보험 0.9)를 근로자 부담으로 뗍니다. 사업주는 별도로 기본급의 9.654%(고용보험 사업주 1.15 포함 · 산재 제외)를 냅니다.';
     return '<h1>급 여 명 세 서</h1>' +
-      '<p class="mppsub">' + esc(o.month.slice(0,4)) + '년 ' + (+o.month.slice(5,7)) + '월분 &nbsp;·&nbsp; 지급예정일 ' + esc(o.payDay || '—') + ' &nbsp;·&nbsp; N3 버스</p>' +
+      '<p class="mppsub">' + esc(o.month.slice(0,4)) + '년 ' + (+o.month.slice(5,7)) + '월분 &nbsp;·&nbsp; 지급예정일 ' + esc(myPayDayText(o)) + ' &nbsp;·&nbsp; N3 버스</p>' +
       '<table class="mppmeta">' +
         '<tr><th>사업장명</th><td>' + esc(cname) + '</td><th>사업자번호</th><td>' + esc(c.bizno || '—') + '</td></tr>' +
         '<tr><th>대표자</th><td>' + esc(c.owner || '—') + '</td><th>연락처</th><td>' + esc(c.tel || '—') + '</td></tr>' +
@@ -6768,6 +6811,7 @@
         '<tr><th>고용구분</th><td>' + esc(kind) + '</td><th>근무기간</th><td>' + esc(first) + ' ~ ' + esc(last) + '</td></tr>' +
         '<tr><th>급여통장</th><td colspan="3">' + esc(o.bank || '미등록') + '</td></tr>' +
       '</table>' +
+      myPayNoticeHTML(o) +
       '<div class="mppsum">출근 ' + o.attDays + '일 · 배차 ' + o.tripN + '건(완료 ' + o.doneN + ') · 운행시간 ' + esc(myPayHM(o.driveMin)) +
         ' · 근무시간(출퇴근) ' + esc(myPayHM(o.attMin)) + '</div>' +
       cols + now +
@@ -9016,6 +9060,7 @@
              owner:String(r.owner!=null?r.owner:(r.ceo||'')).trim().slice(0,30),
              tel:String(r.tel!=null?r.tel:'').trim().slice(0,20),
              phone:String(r.phone!=null?r.phone:'').trim().slice(0,20),   /* ☎ 복구용 연락처 — 비밀번호 찾기 본인 확인에 쓴다 */
+             payday:paydayNorm(r.payday),   /* 💰 급여일 — '1'~'28' | 'last' (기본 15일) */
              pw:pw, at:String(r.at||'') };
   }
   function corpLoad(){
@@ -9037,7 +9082,7 @@
     }
     if(!rec && t.memo){ try{ var m = JSON.parse(t.memo); if(m && (m.name || m.pw)) rec = m; }catch(e){} }
     if(!rec) return null;
-    return corpNorm({ name:rec.name, bizno:rec.bizno, owner:rec.owner, tel:rec.tel, phone:rec.phone, pw:rec.pw, at:(rec.at||t.startedAt) });
+    return corpNorm({ name:rec.name, bizno:rec.bizno, owner:rec.owner, tel:rec.tel, phone:rec.phone, payday:rec.payday, pw:rec.pw, at:(rec.at||t.startedAt) });
   }
   function corpMerge(){
     var remote = corpRemote ? corpNorm(corpRemote) : null;
@@ -9059,7 +9104,7 @@
       id:CORP_ID, date:'COMPANY', time:'', route:CORP_TAG,
       busNo:'', busType:'', driver:'', status:'company', pay:0,
       memo:memo, startedAt:c.at||'', arrivedAt:'',
-      stops:[{kind:'corp', name:c.name||'', bizno:c.bizno||'', owner:c.owner||'', tel:c.tel||'', phone:c.phone||'', pw:c.pw||'', at:c.at||''}]
+      stops:[{kind:'corp', name:c.name||'', bizno:c.bizno||'', owner:c.owner||'', tel:c.tel||'', phone:c.phone||'', payday:paydayNorm(c.payday), pw:c.pw||'', at:c.at||''}]
     };
   }
   function corpSync(payload, quiet){
@@ -9104,6 +9149,11 @@
         '<label class="f"><span>연락처 <em>선택</em></span><input type="tel" id="corpTel" data-tel="1" value="'+esc(telFmt(c.tel||''))+'" placeholder="031-000-0000" inputmode="tel" autocomplete="off" maxlength="20"></label>'+
       '</div>'+
       '<label class="f"><span>☎ 복구용 연락처 (휴대폰) <em>선택 · 비밀번호 찾기에 쓰입니다</em></span><input type="tel" id="corpPhone" data-tel="1" value="'+esc(telFmt(c.phone||''))+'" placeholder="010-0000-0000" inputmode="tel" autocomplete="off" maxlength="20"></label>'+
+      '<h3 class="fltsech">💰 급여일 (기사님 급여 지급일)</h3>'+
+      '<label class="f"><span>매월 며칠에 급여를 지급합니까? <em>기사님 「내 급여」·급여대장에 그대로 쓰입니다</em></span>'+
+        '<select id="corpPayday" aria-label="급여일 선택">'+paydayOptionsHTML(c.payday)+'</select></label>'+
+      '<div class="paydd" id="corpPaydayPrev">'+paydayPreviewHTML(c.payday)+'</div>'+
+      '<p class="formnote">💰 고른 급여일로 <b>급여대장 지급일</b>·<b>급여명세서 지급예정일</b>·<b>기사님 「내 급여」</b>가 함께 바뀝니다. 급여 입력은 <b>지급 3일 전</b>까지 마치도록 사무실 화면에 안내하고, 3일 전이 <b>토·일·법정공휴일이면 그 앞 평일</b>로 당겨 안내합니다. 기사님은 사무실이 금액을 넣으면 바로, 아직 안 넣었으면 그 마감일부터 확정 급여를 볼 수 있습니다.</p>'+
       '<h3 class="fltsech">🔐 사무실 관제판 로그인</h3>'+
       '<div class="fltgrid">'+
         '<label class="f"><span>새 비밀번호 (PW) <em>설정/변경</em></span><input type="password" id="corpPw" value="" placeholder="비워 두면 지금 그대로" autocomplete="new-password" maxlength="64"></label>'+
@@ -9128,6 +9178,8 @@
     var nameEl = document.getElementById('corpName'), bizEl = document.getElementById('corpBiz');
     var ownerEl = document.getElementById('corpOwner'), telEl = document.getElementById('corpTel');
     var phoneEl = document.getElementById('corpPhone');
+    var pdEl = document.getElementById('corpPayday');
+    var payday = paydayNorm(pdEl ? pdEl.value : (corp && corp.payday));
     var pwEl = document.getElementById('corpPw'), pw2El = document.getElementById('corpPw2');
     var name = nameEl ? String(nameEl.value||'').trim().slice(0,40) : '';
     var biz = bizEl ? bizNo(bizEl.value) : '';
@@ -9158,7 +9210,7 @@
       return;
     }
     var pwNew = pwRaw ? sha256hex(pwRaw) : ((corp && corp.pw) || '');
-    corp = corpNorm({ name:name, bizno:biz, owner:owner, tel:tel, phone:phone, pw:pwNew, at:new Date().toISOString() });
+    corp = corpNorm({ name:name, bizno:biz, owner:owner, tel:tel, phone:phone, payday:payday, pw:pwNew, at:new Date().toISOString() });
     corpSaveLocal();
     if(pwRaw){
       pwMirrorSave(pwNew);
@@ -9441,7 +9493,7 @@
     if(pw !== pw2){ gateMsgFail(f, '비밀번호가 두 번 다르게 입력됐습니다. 다시 확인해 주세요.', b); return; }
     var h = sha256hex(pw), base = corp || {};
     corp = corpNorm({ name:base.name, bizno:base.bizno, owner:base.owner, tel:base.tel,
-                      phone:base.phone, pw:h, at:base.at });
+                      phone:base.phone, payday:base.payday, pw:h, at:base.at });
     corpSaveLocal();
     pwMirrorSave(h);
     authPw = h;
@@ -9674,11 +9726,98 @@
     var d = new Date(+p[0], (+p[1]), 0);
     return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
   }
-  /* 정기 급여 지급일 — 매월 15일 (사용자 지시: "매월급여가 15일이야") */
-  function payPayDay(m){
-    var p = String(m||'').split('-');
-    return (p.length === 2 && p[0] && p[1]) ? (p[0]+'-'+pad2(+p[1])+'-15') : '';
+  /* ══════════ 💰 급여 지급일 — 회사가 고른 '매월 ○일' ══════════
+     2026-12-13 지시: "응 급여일 선택 넣어주고 최소 삼일전에 기사가 볼수있게해줘"
+                    (이어서) "주말이끼면 그전에 입력하게 해주고"
+     · 회사정보등록(🏢)의 「급여일」 = corp.payday ('1'~'28' | 'last') — 기본 15일
+     · 지급예정일 = 그 달의 그 날 (말일이면 실제 마지막 날 28/29/30/31)
+     · 입력 마감 권장일 = 지급 3일 전. 그 날이 토·일·법정공휴일이면 앞 평일로 당긴다
+       (예: 2026-12-15(화) 지급 → 3일 전 12-12(토) → 마감 12-11(금)) */
+  var PAYDAY_DEFAULT = '15';
+  function paydayNorm(v){
+    var s = String(v==null ? '' : v).trim();
+    if(!s) return PAYDAY_DEFAULT;
+    if(s === 'last' || s === '말일') return 'last';
+    var n = Math.round(Number(String(s).replace(/[^0-9]/g, '')));
+    if(!n || n < 1 || n > 31) return PAYDAY_DEFAULT;
+    return String(Math.min(28, n));
   }
+  function corpPayday(){ return paydayNorm(corp && corp.payday); }
+  function paydayLabel(v){
+    v = paydayNorm(v == null ? corpPayday() : v);
+    /* '매월 15일' 이 줄바꿔에서 '15' / '일' 로 쪼개지지 않게 끊지 않는 칸(NBSP) */
+    return (v === 'last') ? '매월\u00A0말일' : ('매월\u00A0' + (+v) + '일');
+  }
+  function paydayOptionsHTML(cur){
+    var c = paydayNorm(cur), out = '', i;
+    for(i=1;i<=28;i++) out += '<option value="'+i+'"'+(c === String(i) ? ' selected' : '')+'>매월 '+i+'일</option>';
+    out += '<option value="last"'+(c === 'last' ? ' selected' : '')+'>매월 말일 (그 달 마지막 날)</option>';
+    return out;
+  }
+  /* 그 달의 지급예정일 — v 를 안 주면 회사정보등록의 급여일 */
+  function payPayDayOf(m, v){
+    var mp = /^(\d{4})-(\d{2})$/.exec(String(m||''));
+    if(!mp) return '';
+    var mo = mp[0], last = payLastDay(mo);
+    if(!last) return '';
+    var dv = (v == null || v === '') ? corpPayday() : paydayNorm(v);
+    var lastD = +String(last).slice(8,10);
+    var d = (dv === 'last') ? lastD : Math.min(+dv, lastD);
+    return mo + '-' + pad2(d);
+  }
+  /* 입력 마감 권장일 — 지급 3일 전, 토·일·법정공휴일이면 그 앞 평일까지 당긴다 */
+  function payDeadlineOf(m, v){
+    var p = payPayDayOf(m, v) || payLastDay(m);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(p||''))) return '';
+    var d = addDays(p, -3), guard = 0;
+    while(redDayOf(d) && guard++ < 12) d = addDays(d, -1);
+    return d;
+  }
+  function payDayDisp(iso){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(iso||''))) return String(iso||'—');
+    return iso + ' (' + WD[dateObj(iso).getDay()] + ')';
+  }
+  /* 배지·안내문 안에 쓰는 짧은 날짜 — 12월 11일(금) */
+  function payDayShort(iso){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(iso||''))) return String(iso||'—');
+    var d = dateObj(iso);
+    return (d.getMonth()+1)+'월 '+d.getDate()+'일('+WD[d.getDay()]+')';
+  }
+  /* 회사정보등록 — 고른 급여일의 지급예정일·입력 마감일 미리보기 */
+  function paydayPreviewHTML(v){
+    var m = monthKeyOf(todayISO());
+    var pay = payPayDayOf(m, v), dl = payDeadlineOf(m, v);
+    if(!pay || !dl) return '';
+    var raw = addDays(pay, -3), pulled = (dl !== raw);
+    var why = redDayOf(raw);
+    return '<span class="d1">이번 달('+esc(monthLabel(m))+') 지급일 <b>'+esc(payDayDisp(pay))+'</b></span>'+
+      '<span class="d2">입력 마감 권장 <b>'+esc(payDayShort(dl))+'</b> 까지'+
+        (pulled ? (' — 지급 3일 전 '+esc(raw.slice(5).replace('-','/'))+'이 '+esc(why || '주말·공휴일')+'이라 '+esc(dl.slice(5).replace('-','/'))+'로 당김') : ' (지급 3일 전)')+
+      '</span>';
+  }
+  /* 사무실 📊 기사별 급여 · 🧾 세무·노무 급여대장 위 배지 + D-3 경고 */
+  function payDeadlineBadge(m, miss){
+    var pay = payPayDayOf(m) || payLastDay(m);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(pay||''))) return '';
+    var dl = payDeadlineOf(m), raw = addDays(pay, -3), pulled = (dl !== raw);
+    var h = '<div class="paydd">'+
+      '<span class="d1">💰 급여일 <b>'+esc(paydayLabel(corpPayday()))+'</b> · 이 달 지급일 <b>'+esc(payDayDisp(pay))+'</b></span>'+
+      '<span class="d2">입력 마감 권장 <b>'+esc(payDayShort(dl))+'</b>'+
+        (pulled ? (' — 지급 3일 전 '+esc(raw.slice(5).replace('-','/'))+'이 '+esc(redDayOf(raw) || '주말·공휴일')+'이라 당김') : ' (지급 3일 전)')+
+      '</span></div>';
+    miss = miss || [];
+    if(m === monthKeyOf(todayISO()) && dl && todayISO() >= dl && miss.length){
+      var dd = Math.round((dateObj(pay) - dateObj(todayISO())) / 86400000);
+      var head = (dd > 0) ? ('⚠️ 지급 D-'+dd+'일 이내 · 지급액 입력 필요')
+               : (dd === 0) ? '⚠️ 오늘이 지급일(D-day) · 지급액 입력 필요'
+               : ('⚠️ 지급일이 ' + (-dd) + '일 지났습니다 · 지급액 입력 필요');
+      h += '<div class="paydd warn"><b>'+head+'</b>'+
+        '<span>'+esc(miss.slice(0,6).join(' · '))+(miss.length > 6 ? (' 외 '+(miss.length-6)+'명') : '')+' — 기본급/지급액이 0원입니다. 📊 기사별 급여에서 입력·저장해 주세요.</span></div>';
+    }
+    return h;
+  }
+  /* 정기 급여 지급일 — 회사정보등록(🏢)에서 고른 급여일 */
+  function payPayDay(m){ return payPayDayOf(m); }
   function payDateShort(d){
     var p = String(d||'').split('-');
     if(p.length !== 3) return String(d||'');
@@ -9849,7 +9988,7 @@
     });
     o.groups.forEach(function(g){
       var nm = g.name || ('차량 '+g.buses.join('·'));
-      /* 급여 지급일 — 정직원은 매월 15일, 스페아는 지급일자(없으면 15일) */
+      /* 급여 지급일 — 회사정보등록의 급여일(기본 15일), 스페아는 지급일자가 있으면 그 날 */
       var pd = g.rec && g.rec.spare ? (payDateNorm(g.rec.paidDate) || payDay) : payDay;
       if(g.net) rows.push({ d:pd, order:1, kind:'지출', acct:'급여·수당',
         label:nm + ' 실수령 (배차 '+g.count+'건 · 총지급 '+money(g.gross)+'원)', amount:-g.net });
@@ -9928,7 +10067,10 @@
   }
   function payPeopleHTML(o){
     var ed = payIsEditor();
-    var top = '<div class="paynote">'+(ed
+    /* 💰 급여일·입력 마감 배지 + D-3 경고 — 지급액이 0원인 기사를 이름으로 알린다 */
+    var ddMiss = o.groups.filter(function(g){ return !(g.gross > 0); })
+      .map(function(g){ return g.name || ('차량 '+((g.buses||[]).join('·')||'미등록')); });
+    var top = payDeadlineBadge(o.month, ddMiss) + '<div class="paynote">'+(ed
       ? '기사별 <b>기본급 · 추가수당</b>과 <b>공제</b>를 넣습니다. 기본 <b>'+PAY_RATE+'%</b> = 국민연금 4.5 + 건강 3.545 + 장기요양 0.459 + 고용 0.9 — 정직원은 <b>4대보험을 기본급에서만</b> 떼고(추가수당 제외), <b>스페아 기사</b>는 <b>총 지급액 전체에서 소득세 3.3%</b>(사업소득세 3% + 지방소득세 0.3%)를 뺍니다. <b>스페아 여부는 🚌 회사·차량 입력 → 기사등록</b>에서 정합니다. <b>스페아 기사</b>는 <b>지급액 한 칸</b>만 넣으면 총 지급액의 3.3%를 소득세로 빼고 실수령액을 계산하고, 정직원만 공제를 % 또는 직접 금액(원)으로 바꿀 수 있습니다.'
       : '관리자 앱은 <b>읽기 전용</b>입니다. 사무실 관제판에서 저장한 급여 기준이 그대로 보입니다.')+'</div>';
     if(!o.groups.length){
@@ -10234,10 +10376,10 @@
     /* ── 손익 요약 ──
        월매출합계 · 지불합계 · 당기순이익 3줄을 맨 위에 제목으로 두고,
        그 아래에 구성 항목(배차 운임·월 고정매출 / 급여·공제·주유비)을 소분류로 붙인다.
-       정기 급여 지급일(매월 15일)도 표에 함께 적는다. */
+       정기 급여 지급일(회사정보등록의 급여일)도 표에 함께 적는다. */
     var s1 = [
       ['n3 버스 · 매출현황 · 기사별 급여 ('+monthLabel(m)+')'],
-      ['내려받은 시각 '+xlsxNow()+' · 구글 시트 「n3 버스 실시간 배차 장부」 기준 · 정기 급여 지급일: 매월 15일 · 정직원 4대보험 '+PAY_RATE+'% (국민연금 4.5 + 건강 3.545 + 장기요양 0.459 + 고용 0.9) · 스페아 소득세 3.3%'],
+      ['내려받은 시각 '+xlsxNow()+' · 구글 시트 「n3 버스 실시간 배차 장부」 기준 · 정기 급여 지급일: '+paydayLabel(corpPayday())+' · 급여 입력 마감 권장일: '+payDeadlineOf(m)+' · 정직원 4대보험 '+PAY_RATE+'% (국민연금 4.5 + 건강 3.545 + 장기요양 0.459 + 고용 0.9) · 스페아 소득세 3.3%'],
       [],
       ['계정과목','금액 (원)','비고']
     ];
@@ -10259,7 +10401,7 @@
     line('■ 당기순이익', o.net, '월매출합계 − 지불합계', true);
     s1.push([]);
     var payDayRow = s1.length;
-    s1.push(['정기 급여 지급일', '매월 15일', '정직원 급여 분개 일자 = 매월 15일 · 스페아 기사는 지급일자가 있으면 그 날, 없으면 15일']);
+    s1.push(['정기 급여 지급일', paydayLabel(corpPayday())+' ('+payPayDay(m)+')', '정직원 급여 분개 일자 = '+paydayLabel(corpPayday())+' · 스페아 기사는 지급일자가 있으면 그 날, 없으면 '+paydayLabel(corpPayday())+' · 급여 입력 마감 권장일 '+payDeadlineOf(m)+' (지급 3일 전 · 주말·공휴일이면 그 앞 평일)']);
     s1.push([]);
     var chartTitleRow = s1.length;
     s1.push(['최근 6개월 매출·당기순이익']);
@@ -10313,12 +10455,12 @@
        정직원 급여   차변 급여 / 대변 보통예금(급여지급) + 대변 예수금(4대보험)
        스페아 급여   차변 외주용역비(스페아) / 대변 보통예금(급여지급) + 대변 예수금(원천세 3.3%)
        주유          차변 차량유지비(주유비) / 대변 보통예금(카드·미지급)
-     · 급여 분개 일자 = 정기 급여 지급일(매월 15일). 스페아 기사만 지급일자가 있으면 그 날.
+     · 급여 분개 일자 = 정기 급여 지급일(회사정보등록의 급여일). 스페아 기사만 지급일자가 있으면 그 날.
      · 차변/대변 합계 아래에 월매출합계 · 지불합계 · 당기순이익 3줄을 굵게 더한다. */
   function payLedgerBook(o, m){
     var F = '#,##0';
     var last = payLastDay(m), rows = [], dr = 0, cr = 0;
-    /* 정기 급여 지급일 = 매월 15일 — 정직원 급여 분개 일자를 달말에서 15일로 바꿔 적는다. */
+    /* 정기 급여 지급일 = 회사정보등록의 급여일 (기본 15일) */
     var payDay = payPayDay(m) || last;
     function put(d, label, dAcct, amt, cAcct, memo){
       amt = Math.round(Number(amt)||0);
@@ -10341,7 +10483,7 @@
       var acct = sp ? '외주용역비(스페아)' : '급여';
       var taxAcct = sp ? '예수금(원천세 3.3%)' : '예수금(4대보험)';
       var bank = g.bank ? (' · 급여통장 '+g.bank) : '';
-      /* 정직원은 매월 15일, 스페아 기사는 지급일자가 있으면 그 날(없으면 15일) */
+      /* 정직원은 회사 급여일, 스페아 기사는 지급일자가 있으면 그 날(없으면 급여일) */
       var own = payDateNorm(g.rec && g.rec.paidDate);
       var pd = sp ? (own || payDay) : payDay;
       put(pd, '급여 지급 · '+nm+' 실수령', acct, g.net, '보통예금(급여지급)', nm+' · '+(sp?'스페아':'정직원')+bank+' · 지급일 '+pd);
@@ -10367,7 +10509,7 @@
     /* ── 이 달 요약 3줄 (차변·대변 합계 바로 아래 · 굵게) ──
        월매출합계 = 운송매출 전체 / 지불합계 = 급여·수당 + 공제 + 주유비 / 당기순이익 = 월매출합계 − 지불합계 */
     s.push([]);
-    s.push(['', '■ 이 달 요약 (급여일 매월 15일 기준)', '', '', '', '', '차변·대변 합계와 별도로 이 달 매출·지출·손익만 모은 값']);
+    s.push(['', '■ 이 달 요약 (급여일 '+paydayLabel(corpPayday())+' 기준)', '', '', '', '', '차변·대변 합계와 별도로 이 달 매출·지출·손익만 모은 값']);
     var rRev = s.length;
     s.push(['', '■ 월매출합계', '운송매출', Math.round(o.revenue||0), '', '', '배차 운임 '+money(o.fare)+'원 + 월 고정매출 '+money(o.fixedRev)+'원']);
     var rPy  = s.length;
@@ -12013,6 +12155,12 @@
   document.addEventListener('change', function(e){
     var el = e.target;
     if(!el) return;
+    /* 💰 회사정보등록 — 급여일을 고르면 지급예정일·입력 마감일 미리보기를 바로 다시 그린다 (2026-12-13 지시) */
+    if(el.id === 'corpPayday'){
+      var pdPrev = document.getElementById('corpPaydayPrev');
+      if(pdPrev) pdPrev.innerHTML = paydayPreviewHTML(el.value);
+      return;
+    }
     /* ↻ 고정배차 — 토글을 켜면 기간 칸이 열리고, 기간을 바꾸면 미리보기를 다시 그린다 */
     if(el.classList && el.classList.contains('fixon')){
       var fbForm = el.closest ? el.closest('form') : null;
