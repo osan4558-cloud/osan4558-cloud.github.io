@@ -5224,8 +5224,11 @@
     var body = document.getElementById('gsBody');
     if(!body) return;
     if(!list.length){
+      /* 주말에만 「주5일(주말·공휴일 제외)」 안내를 붙인다 — 평일에는 그 말이 맞지 않는다 */
+      var wd = dateObj(d).getDay();
+      var weekend = (wd === 0 || wd === 6);
       body.innerHTML = '<div class="gsempty"><b>'+esc(fmtDate(d))+'에는 고정배차가 없습니다</b>'+
-        '통근·셔틀 고정배차는 주5일(주말·공휴일 제외)로 등록되어, 주말·공휴일에는 잡히지 않습니다.<br>'+
+        (weekend ? '통근·셔틀 고정배차는 주5일(주말·공휴일 제외)이라 주말에는 잡히지 않습니다.<br>' : '')+
         '사무실 배차 입력의 「↻ 고정배차 (주5일)」로 등록하면 이 화면에 바로 나옵니다.</div>';
       return;
     }
