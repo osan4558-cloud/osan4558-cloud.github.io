@@ -7190,11 +7190,15 @@
       return '<div class="mpempty"><b>' + esc(monthLabel(o.month)) + '에 내 배차·출근 기록이 없습니다</b>' +
         '사무실에 기사 등록(차량번호·이름)과 배차를 넣으면 여기에 급여명세서가 나옵니다.</div>' + who + myPayNoticeHTML(o);
     }
-    html += '<div class="mpatt">' +
+    /* 기록 숫자 카드 — 금액이 들어오면 크게 보여 준다.
+       미입력(준비 중)일 때는 바로 위 안내문이 같은 숫자를 이미 한 줄로 적으므로 겹치지 않게 뺀다 (2026-12-13 수정) */
+    if(o.hasAmount){
+      html += '<div class="mpatt">' +
         '<div><i>출근</i><b>' + o.attDays + '일</b></div>' +
         '<div><i>배차 완료</i><b>' + o.doneN + '건</b></div>' +
         '<div><i>총 운행</i><b>' + esc(myPayHM(o.driveMin)) + '</b></div>' +
       '</div>';
+    }
     html += '<div class="mpsmall">산출 근거 — ' + esc(monthLabel(o.month)) + ' 출근·퇴근 시각과 배차 단계별 시각으로 계산했습니다.' +
       (o.spare ? '' : (o.incKnown ? '' : ' 근로소득세·지방소득세는 사무실에서 산정합니다.')) +
       ' 다른 기사님 급여와 회사 전체 매출은 이 화면에 나오지 않습니다.</div>';
