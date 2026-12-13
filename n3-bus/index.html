@@ -1436,11 +1436,6 @@
   .mpwait{border:1px dashed #C7D2FE;border-radius:16px;background:linear-gradient(180deg,#EEF2FF 0%,#F8FAFF 100%);padding:12px 14px}
   .mpwait b{display:block;font-size:.9375rem;font-weight:900;color:#312E81;letter-spacing:-.02em}
   .mpwait span{display:block;margin-top:3px;font-size:.75rem;font-weight:700;color:#475569;line-height:1.45}
-  /* 💰 급여 확정 확인 안내 — 아직 사무실이 금액을 넣지 않았을 때 "지급 3일 전(○월 ○일)부터 확인" (2026-12-13 지시) */
-  .mpwait .mpopen{display:block;margin-top:7px;padding-top:7px;border-top:1px dashed #C7D2FE;font-size:.6875rem;font-weight:800;color:#1E3A8A;line-height:1.5}
-  .mpwait .mpopen b{display:inline;font-size:.6875rem;font-weight:900;color:#312E81}
-  .mpwait .mpopen.late{color:#B45309;border-top-color:#FDBA74}
-  .mpwait .mpopen.late b{color:#B45309}
   .mptbl{border:1px solid #E2E8F0;border-radius:13px;overflow:hidden;background:#fff}
   .mptbl h4{margin:0;padding:6px 11px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:.71875rem;font-weight:900;color:#1E3A8A;background:#F1F5F9;border-bottom:1px solid #E2E8F0;letter-spacing:-.02em}
   .mptbl h4 em{font-style:normal;font-size:.75rem;color:#475569;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -1497,7 +1492,7 @@
   .mpppage .mppnet b{font-size:16pt;font-weight:900;font-variant-numeric:tabular-nums}
   .mpppage .mppnote{margin-top:3mm;font-size:7.6pt;color:#333;line-height:1.55}
   /* 💰 급여 확인 공지 — A4 명세서에도 같이 찍는다 (2026-12-13 지시) */
-  .mpppage .mpnotice{margin:0 0 6px;padding:3px 6px;border:1px solid #444;background:#F8FAFC;font-size:8pt;font-weight:800;color:#000;line-height:1.45}
+  .mpppage .mpnotice{margin:0 0 6px;padding:3px 6px;border:1px solid #444;background:#F8FAFC;font-size:7.4pt;font-weight:800;color:#000;line-height:1.45;letter-spacing:-.01em}
   .mpppage .mppsign{display:flex;justify-content:flex-end;gap:18px;margin-top:10mm;font-size:9pt;font-weight:800}
   .mpppage .mppsign div{border:1px solid #444;width:52mm;height:17mm;display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px;font-size:8pt;color:#555}
   @media(max-width:760px){
@@ -7100,32 +7095,20 @@
   function myPayWho(o){ return (me && me.name) ? me.name : (o.name || ''); }
   /* 이 달 급여는 언제부터 확정 금액으로 보이는지 — 금액 입력 전·후 항상 보이는 안내문 (2026-12-13 지시)
      "기사가 보는 급여명세서에도 이달급여확인은 지급 3일 전부터 공지된다는 안내문도 넣어죠"
-     · 회사정보등록의 급여일을 기준으로 지급예정일 3일 전을 계산하고, 주말·공휴일이 끼면 직전 평일로 당긴다 */
+     · 회사정보등록의 급여일을 기준으로 지급예정일 3일 전 날짜만 짧게 — 구구절절한 괄호 설명은 뺀다 (2026-12-13 수정)
+     · 주말·공휴일이 끼면 그 앞 평일에 당겨진 날짜가 그대로 들어간다 */
   function myPayNoticeHTML(o){
     var pay = payPayDayOf(o.month) || payLastDay(o.month);
     if(!/^\d{4}-\d{2}-\d{2}$/.test(String(pay||''))) return '';
-    var dl = payDeadlineOf(o.month), raw = addDays(pay, -3), pulled = (dl !== raw);
-    return '<div class="mpnotice">※ 이 달 급여 확인은 지급예정일 3일 전'+
-      '('+(pulled ? '주말이 끼면 직전 평일, ' : '')+esc(payDayShort(dl))+')부터 공지됩니다.</div>';
+    var dl = payDeadlineOf(o.month);
+    var when = (String(o.month) === myPayCur()) ? '이번 달 ' : ((+o.month.slice(5, 7)) + '월 ');
+    return '<div class="mpnotice">※ 급여 확인은 지급일 3일 전부터 가능합니다. (' + when + esc(payDayShort(dl)) + ')</div>';
   }
   /* 지급예정일 표기 — 회사정보등록의 급여일(2026-12-13 지시). 스페아 기사가 지급일자를 따로 받았으면 그 날 */
   function myPayDayText(o){
     if(!o || !o.payDay) return '—';
     if(o.spare && payDateNorm(o.paidDate)) return payDayDisp(o.payDay) + ' · 지정 지급일';
     return payDayDisp(o.payDay) + ' · ' + paydayLabel(corpPayday());
-  }
-  /* 아직 사무실이 금액을 넣지 않았을 때 — 언제부터 확정 급여를 볼 수 있는지 (2026-12-13 지시)
-     "매월 ○일 지급 · 지급 3일 전(○월 ○일)부터 확인" · 3일 전이 주말·공휴일이면 그 앞 평일(예: 금요일) */
-  function myPayOpenHTML(o){
-    var pay = payPayDayOf(o.month) || payLastDay(o.month);
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(pay||''))) return '';
-    var dl = payDeadlineOf(o.month), raw = addDays(pay, -3), pulled = (dl !== raw);
-    var lab = paydayLabel(corpPayday());
-    if(todayISO() >= dl){
-      var past = String(o.month) < monthKeyOf(todayISO());
-      return '<span class="mpopen late"><b>'+(past ? '원래 지급 3일 전은 ' : '지급 3일 전 ')+esc(payDayShort(dl))+'이었습니다</b> — 사무실에서 아직 이 달 급여를 입력하지 않았습니다. 금액이 들어오면 이 화면에 바로 나타납니다.</span>';
-    }
-    return '<span class="mpopen"><b>'+esc(lab)+' 지급</b> · 지급 3일 전'+(pulled ? ' · 주말·공휴일 제외' : '')+' <b>'+esc(payDayShort(dl))+'</b>부터 확정 급여를 확인할 수 있습니다.</span>';
   }
   function mpCell(k, v){
     if(!v) return '';
@@ -7193,11 +7176,10 @@
       '</div></div>';
     var hl;
     if(!o.hasAmount){
-      hl = '<div class="mpwait"><b>사무실에서 이 달 급여를 산정 중입니다</b>' +
-        '<span>' + esc(monthLabel(o.month)) + ' 기록 — 출근 ' + o.attDays + '일 · 배차 완료 ' + o.doneN + '건' +
-          (o.tripN ? (' · 등록 배차 ' + o.tripN + '건') : '') + ' · 운행 ' + esc(myPayHM(o.driveMin)) + '</span>' +
-        '<span>사무실에서 기본급·지급액을 넣으면 실수령액과 공제 내역이 여기에 바로 나타납니다.</span>' +
-        myPayOpenHTML(o) + '</div>';
+      /* 미입력 안내 — 제목 한 줄 + 기록 한 줄 + 안내 한 줄. 겹치는 설명은 넣지 않는다 (2026-12-13 수정) */
+      hl = '<div class="mpwait"><b>이 달 급여 준비 중입니다</b>' +
+        '<span>' + (+o.month.slice(5, 7)) + '월 기록 · 출근 ' + o.attDays + '일 · 배차 완료 ' + o.doneN + '건 · 운행 ' + esc(myPayHM(o.driveMin)) + '</span>' +
+        '<span>사무실 입력이 끝나면 실수령액이 바로 표시됩니다.</span></div>';
     } else {
       hl = '<div class="mpnet"><i>실수령액</i><b>' + money(o.netAll) + '<small>원</small></b>' +
         '<em>지급총액 ' + money(o.gross) + '원 − 공제총액 ' + money(o.cutAll) + '원</em></div>';
