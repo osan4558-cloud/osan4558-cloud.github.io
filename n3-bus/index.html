@@ -863,13 +863,24 @@
   .wx.cool b,.wx.cool .wxt{color:#1D4ED8}
   .wxtop{margin-left:2px;font-size:.8125rem;padding:4px 10px}
   html[data-view="driver"] .wxtop{display:none !important}
-  /* 상단 헤더 안의 날씨 배지 — 기사님 이름·출근 상태 오른쪽에 한 줄로 붙는다
-     (2026-12-11: 날짜 줄 아래 칩 줄을 없애고 헤더로 올리면서 작은 크기로 줄였다) */
-  html[data-view="driver"] .dvwx{display:inline-flex;min-width:0;flex:0 1 auto}
+  /* 날짜 줄(.dvbar) 가운데의 날씨 칩 — 2026-12-13 지시: "내급여, 날씨 위치 교환 해서 바꿔."
+     헤더에서 내려와 「내 급여」가 있던 자리로. 날짜 고르개·⛽ 주유일보와 높이 40px·
+     모서리 11px·같은 글씨 크기로 나란히 놓인다. */
+  html[data-view="driver"] .dvwx{display:inline-flex;min-width:0;flex:0 0 auto;align-self:center;height:40px}
   .dvwx:empty{display:none}
-  html[data-view="driver"] #wxDrv{min-height:24px;padding:0 8px;font-size:.6875rem;gap:3px;border-width:1px;box-shadow:none}
-  html[data-view="driver"] #wxDrv i{font-size:.8125rem}
-  html[data-view="driver"] #wxDrv b{font-size:.75rem}
+  html[data-view="driver"] .dvbar #wxDrv{
+    height:40px;min-height:40px;padding:0 11px;gap:5px;border-radius:11px;
+    font-size:.8125rem;font-weight:900;letter-spacing:-.02em;white-space:nowrap;
+    background:linear-gradient(180deg,#0EA5E9 0%,#0284C7 46%,#075985 100%);
+    border:1px solid #075985;border-top:2px solid #7DD3FC;color:#fff;
+    box-shadow:0 2px 0 #0C4A6E;
+  }
+  html[data-view="driver"] .dvbar #wxDrv i{font-size:.9375rem;line-height:1}
+  html[data-view="driver"] .dvbar #wxDrv b{font-size:.875rem;font-weight:900;line-height:1.1}
+  html[data-view="driver"] .dvbar #wxDrv .wxt{font-size:.75rem;color:#E0F2FE}
+  html[data-view="driver"] .dvbar #wxDrv .ico{width:15px;height:15px;vertical-align:-.2em}
+  html[data-view="driver"] .dvbar #wxDrv.cool{background:linear-gradient(180deg,#3B82F6 0%,#1D4ED8 46%,#1E3A8A 100%);border-color:#1E40AF;border-top-color:#BFDBFE;box-shadow:0 2px 0 #172554}
+  html[data-view="driver"] .dvbar #wxDrv.warn{background:linear-gradient(180deg,#F87171 0%,#DC2626 46%,#B91C1C 100%);border-color:#B91C1C;border-top-color:#FECACA;box-shadow:0 2px 0 #7F1D1D}
   /* 회사명이 들어와도 헤더가 넘치지 않게 */
   html[data-view="driver"] .bcorp{max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   /* 기사님 폰 날씨 배지 — 운전 중 한눈에 들어오도록 진한 바탕 + 굵은 흰 글씨 (실내 흰 바탕과 확실히 구분) */
@@ -1391,7 +1402,8 @@
      사무실의 📊 매출현황·기사별 급여 / 🧾 세무·노무와 달리 여기서는 로그인한 기사님 본인 몫만 계산해 보여 준다.
      다른 기사님 이름·급여·통장, 회사 전체 매출·순이익은 DOM에도 만들지 않는다.
      _build.py 의 STRIP_FOR_DRIVER 목록에 MYPY… 마커를 넣지 않았으므로 기사 앱(/driver/)에도 그대로 남는다. */
-  /* 「내 급여」 칸은 2026-12-12 지시로 날짜 줄(.dvbar)로 옮겼다 — 스타일은 위 ② 날짜 줄 묶음에 있다.
+  /* 「내 급여」 칸은 2026-12-13 지시로 헤더 브랜드 아래 줄(날씨 배지 자리)로 올라갔다 —
+     스타일은 위 기사님 폰 헤더 묶음(html[data-view="driver"] .brand .mypaybtn)에 있다.
      내 급여 시트 — 「내 배차」 상세 시트와 같은 바텀시트 결, 머리·아래 단추는 고정이고 가운데만 굴러간다 */
   #myPaySheet .nvshpanel{overflow:hidden;gap:8px;max-height:93vh}
   .mphead{display:flex;flex-direction:column;gap:2px}
@@ -2491,20 +2503,37 @@
   html[data-view="driver"] .topInner .finishbtn{height:40px;border-radius:12px;padding:0 12px 0 7px;gap:5px;font-size:.84375rem}
   html[data-view="driver"] .topInner .finishbtn .key{width:26px;height:26px}
   html[data-view="driver"] .topInner .finishbtn .key svg{width:17px;height:15px}
-  /* 날씨 배지 — 헤더 둘째 줄에 납작하게. 운전 중 한눈에 보이도록 진한 바탕 + 흰 글씨는 유지 */
-  html[data-view="driver"] #wxDrv{
-    height:22px;min-height:22px;padding:0 9px;gap:4px;border-radius:999px;
-    font-size:.6875rem;background:#075985;border:1px solid #0C4A6E;box-shadow:none;
+  /* 💰 내 급여 — 2026-12-13 지시로 날짜 줄에서 헤더로 올린 뒤, 다시 "내급여가 기사이름 아래로" 지시.
+     기사님 헤더 브랜드 칸을 격자(grid)로 잡아 둘째 줄을 「이재명 기사님」 이름 바로 아래에 놓는다.
+     (로고 아래로 붙지 않고, 이름 글자 시작점에 맞춰 정렬된다) 높이 30px·금테·보라 그라데이션은 그대로. */
+  html[data-view="driver"] .brand{
+    display:grid;grid-template-columns:auto auto auto minmax(0,1fr);
+    column-gap:6px;row-gap:5px;align-items:center;min-width:0;
   }
-  html[data-view="driver"] #wxDrv i{font-size:.8125rem;line-height:1}
-  html[data-view="driver"] #wxDrv b{font-size:.75rem;font-weight:800;line-height:1.1}
-  html[data-view="driver"] #wxDrv .wxt{font-size:.6875rem}
-  html[data-view="driver"] #wxDrv.cool{background:#1D4ED8;border-color:#1E40AF}
-  html[data-view="driver"] #wxDrv.warn{background:#DC2626;border-color:#B91C1C}
+  html[data-view="driver"] .brand > .logo{grid-row:1;grid-column:1;justify-self:start}
+  html[data-view="driver"] .brand > .bname{grid-row:1;grid-column:2;justify-self:start}
+  html[data-view="driver"] .brand > .bcorp{grid-row:1;grid-column:3;justify-self:start}
+  html[data-view="driver"] .brand > .bview{grid-row:1;grid-column:4;min-width:0}
+  html[data-view="driver"] .hdrpay{
+    grid-row:2;grid-column:3 / -1;justify-self:start;
+    display:flex;min-width:0;max-width:100%;
+  }
+  html[data-view="driver"] .hdrpay[hidden]{display:none !important}
+  html[data-view="driver"] .brand .mypaybtn{
+    flex:0 0 auto;
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    height:30px;padding:0 12px;border-radius:9px;
+    border:1px solid #1E1B4B;border-top:2px solid #C8A24A;
+    background:linear-gradient(180deg,#3B3373 0%,#312E81 48%,#1E1B4B 100%);
+    color:#FFF8E1;font-size:.8125rem;font-weight:900;letter-spacing:-.02em;white-space:nowrap;
+    box-shadow:0 2px 0 #14123A;
+  }
+  html[data-view="driver"] .brand .mypaybtn > span{font-size:1rem;line-height:1}
+  html[data-view="driver"] .brand .mypaybtn:active{transform:translateY(2px);box-shadow:0 1px 0 #14123A}
+  html[data-view="driver"] .brand .mypaybtn:focus-visible{outline:2px solid #D4AF37;outline-offset:2px}
 
-  /* ② 날짜 줄 — 2026-12-12 지시: "날자를 반으로 줄이고 주유일보 버튼 왼쪽에 같은 크기로 해".
-     날짜 고르개는 남는 너비만 쓰고(절반 수준), 그 오른쪽에 「💰 내 급여」·「⛽ 주유일보」를
-     높이 40px·같은 여백·글씨·모서리로 나란히 놓는다(내 급여가 주유일보 바로 왼쪽). */
+  /* ② 날짜 줄 — 2026-12-13 지시: 「내 급여」와 날씨 자리를 맞바꾼다.
+     날짜 고르개 + 🌤️ 날씨(가운데) + ⛽ 주유일보 세 칸이 높이 40px·같은 여백·모서리로 나란히 선다. */
   html[data-view="driver"] .dvhead{padding:0 0 9px}
   html[data-view="driver"] .dvbar{display:flex;align-items:center;gap:7px}
   html[data-view="driver"] .dvnv{
@@ -2520,25 +2549,28 @@
   html[data-view="driver"] .dvnv .dvtxt b{font-size:.8125rem;line-height:1.25;letter-spacing:-.03em;white-space:nowrap;overflow:hidden}
   html[data-view="driver"] .dvnv .dvtxt span{margin-top:1px;font-size:.65625rem;line-height:1.2;white-space:nowrap}
   /* 날짜 칸 오른쪽 달력 아이콘 — 폰 폭(430px 미만)에서는 숨긴다(아래 @media) */
-  /* 날짜 줄 오른측 — 「내 급여」와「주유일보」는 같은 크기(높이 40 · 같은 여백·글씨·모서리) */
-  html[data-view="driver"] .dvbar .mypaybtn,
+  /* 날짜 줄 오른측 — ⛽ 주유일보는 높이 40 · 여백·글씨·모서리 그대로 (날씨 칩은 위 .dvwx 규칙) */
   html[data-view="driver"] .dvbar .fuelbtn{
     flex:0 0 auto;height:40px;padding:0 11px;border-radius:11px;gap:4px;
     font-size:.8125rem;font-weight:900;letter-spacing:-.02em;white-space:nowrap;
   }
-  html[data-view="driver"] .dvbar .mypaybtn > span,
   html[data-view="driver"] .dvbar .fuelbtn > span{font-size:1.0625rem;line-height:1}
-  html[data-view="driver"] .dvbar .mypaybtn{
-    display:inline-flex;align-items:center;justify-content:center;
-    border:1px solid #1E1B4B;border-top:2px solid #C8A24A;
-    background:linear-gradient(180deg,#3B3373 0%,#312E81 48%,#1E1B4B 100%);
-    color:#FFF8E1;box-shadow:0 2px 0 #14123A;
+  /* 좁은 폰(360·344px) — 세 칸을 나눠 쓰느라 날짜 글자가 화살표에 바짝 붙지 않게
+     화살표·날씨 칩·주유일보 여백을 한 단계씩 줄인다 */
+  @media (max-width:379px){
+    html[data-view="driver"] .dvnv{grid-template-columns:26px minmax(0,1fr) 26px}
+    html[data-view="driver"] .dvnv button[data-delta]{width:26px;font-size:1.125rem}
+    html[data-view="driver"] .dvbar #wxDrv{padding:0 9px;gap:4px}
+    html[data-view="driver"] .dvbar #wxDrv b{font-size:.8125rem}
+    html[data-view="driver"] .dvbar #wxDrv .wxt{font-size:.6875rem}
+    html[data-view="driver"] .dvbar .fuelbtn{padding:0 9px}
   }
-  html[data-view="driver"] .dvbar .mypaybtn:active{transform:translateY(2px);box-shadow:0 1px 0 #14123A}
-  html[data-view="driver"] .dvbar .mypaybtn:focus-visible{outline:2px solid #D4AF37;outline-offset:2px}
   @media (max-width:344px){
-    html[data-view="driver"] .dvbar .mypaybtn{padding:0 9px}
-    html[data-view="driver"] .dvbar .fuelbtn{padding:0 10px}
+    html[data-view="driver"] .hdrpay{grid-column:2 / -1}
+    html[data-view="driver"] .brand .mypaybtn{padding:0 10px;gap:4px;font-size:.75rem}
+    html[data-view="driver"] .brand .mypaybtn > span{font-size:.9375rem}
+    html[data-view="driver"] .dvbar .fuelbtn{padding:0 8px}
+    html[data-view="driver"] .dvbar .fuelbtn > span{display:none}
   }
 
   /* ③ 현황 2칸 — 2026-12-11 10:03 지시: 「내 배차」·「운행종료」만 남기고 2열 한 줄로.
@@ -3012,9 +3044,13 @@
       <span class="bcorp" id="brandCorp"></span>
       <span class="bdiv" aria-hidden="true"></span>
       <span class="bview" id="viewLabel">사무실 관제판</span>
-      <!-- 기사님 폰 — 날씨 배지. 이름(· 기사 APP 자리) 오른쪽에 붙는다.
-           2026-12-11 지시로 「아직 출근 전」 상태 칩은 뺐다 -->
-      <span class="dvwx" id="dvWxHost"></span>
+      <!-- 💰 내 급여 — 2026-12-13 지시: "내급여, 날씨 위치 교환 해서 바꿔."
+           날씨 배지가 있던 브랜드 아래 줄로 올렸다. 누르면 본인 급여명세서 시트가 열린다. -->
+      <span class="hdrpay" id="hdrPay">
+        <button type="button" class="mypaybtn" id="myPayBtn" data-act="mypayopen" aria-haspopup="dialog" aria-controls="myPaySheet" title="내 급여 — 이번 달 내 급여명세서 확인" aria-label="내 급여 명세서 확인" hidden>
+          <span aria-hidden="true">💰</span> 내 급여
+        </button>
+      </span>
     </div>
     <!-- ⛔ PAYBTN -->
     <!-- ⛔ HDRPAY -->
@@ -3399,10 +3435,9 @@
         <button type="button" class="dvtxt dbtn" id="dvDateBtn" data-act="monthopen" aria-haspopup="dialog" aria-controls="monthSheet" title="누르면 이 달 전체 일정과 예약 현황을 한눈에 봅니다"><b id="dvDate">—</b><span id="dvDateSub"></span><i class="dcal" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" focusable="false"><rect x="3.6" y="5.4" width="16.8" height="15" rx="2.6"/><path d="M3.6 10.4h16.8"/><path d="M8.2 3.4v3.4M15.8 3.4v3.4"/></svg></i></button>
         <button type="button" data-act="date" data-delta="1" aria-label="다음 날">›</button>
       </div>
-      <!-- 💰 내 급여 — 2026-12-12 지시: 날짜 칸을 반으로 줄이고 「주유일보」 바로 왼쪽에 같은 크기로 -->
-      <button type="button" class="mypaybtn" id="myPayBtn" data-act="mypayopen" aria-haspopup="dialog" aria-controls="myPaySheet" title="내 급여 — 이번 달 내 급여명세서 확인" aria-label="내 급여 명세서 확인" hidden>
-        <span aria-hidden="true">💰</span> 내 급여
-      </button>
+      <!-- 🌤️ 날씨 — 2026-12-13 지시: 「내 급여」와 자리를 맞바꿔 날짜 줄 가운데(「주유일보」 왼쪽)로 내렸다.
+           누르면 지금 위치 기준으로 새로고침되는 동작은 그대로다. -->
+      <span class="dvwx" id="dvWxHost"></span>
       <!-- ⛽ 주유일보 — 2026-12-11 지시로 상단 헤더에서 날짜 줄 오른쪽으로 옮겼다(기존 2/3 크기) -->
       <button type="button" class="fuelbtn" id="fuelBtn" data-act="fuelopen" aria-haspopup="dialog" aria-controls="fuelWrap" hidden>
         <span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" focusable="false"><path d="M5.4 21V5.2a1.8 1.8 0 0 1 1.8-1.8h5a1.8 1.8 0 0 1 1.8 1.8V21"/><path d="M3.6 21h12.4"/><path d="M14 9.4h2.2a2 2 0 0 1 2 2v5.8a1.9 1.9 0 0 0 3.8 0v-6.4l-2.4-2.4"/><path d="M7.2 7.2h5v3.2h-5z"/></svg></span> 주유일보
@@ -8155,9 +8190,13 @@
 
     var fb = document.getElementById('fuelBtn');
     if(fb) fb.hidden = locked;
-    /* 💰 내 급여 — 날짜 줄에서 「주유일보」 왼쪽. 기사님 화면에서만 보인다(사무실·관리자에는 없음) */
+    /* 💰 내 급여 — 2026-12-13 지시로 헤더 브랜드 아래(날씨 배지 자리)로 올라갔다. 기사님 화면에서만 보인다(사무실·관리자에는 없음) */
     var mpb = document.getElementById('myPayBtn');
-    if(mpb) mpb.hidden = (locked || !isDriverView());
+    if(mpb){
+      mpb.hidden = (locked || !isDriverView());
+      var mpw = document.getElementById('hdrPay');
+      if(mpw) mpw.hidden = mpb.hidden;   /* 단추가 숨으면 헤더의 그 줄도 같이 숨긴다 */
+    }
     /* 🔔 출발 알림 켜기 — 폰 상단 알림 권한이 아직 없을 때(default)만 기사님 화면에 보인다 */
     var bellRow = document.getElementById('depBellRow');
     if(bellRow){
