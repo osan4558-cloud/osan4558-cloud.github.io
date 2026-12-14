@@ -2749,15 +2749,16 @@
   html[data-view="driver"] .dvnv .dcal svg{width:15px;height:15px;display:block}
   /* 날짜 칸을 절반으로 줄인 폰 폭(430px 미만)에서는 달력 아이콘을 뺀다 — 날짜 글씨(「12.12(토)」)와 겹친다 */
   @media (max-width:429px){ html[data-view="driver"] .dvnv .dcal{display:none} }
-  /* ⑤ 주유일보 — 2026-12-11 지시: 고속도로 주유소 표지판 색(진한 초록) 바탕에 흰 글씨·흰 주유기 */
+  /* ⑤ 주유일보 — 2026-12-14 지시: 초록 헤더와 겹치지 않게 「주유소 색(오렌지)」으로 바꾸고 한 단계 크게.
+     (이전 2026-12-11 지시의 고속도로 주유소 초록은 헤더가 초록이 되면서 뺐다) */
   html[data-view="driver"] .dvbar .fuelbtn{
-    background:linear-gradient(180deg,#007A52 0%,#005C3D 100%);
-    border:1px solid rgba(255,255,255,.30);color:#FFFFFF;border-radius:12px;
-    box-shadow:0 8px 18px -14px rgba(0,92,61,.95), inset 0 1px 0 rgba(255,255,255,.28);
+    background:linear-gradient(135deg,#F97316 0%,#EA580C 100%);
+    border:1px solid #C2410C;border-top:2px solid #FED7AA;color:#FFFFFF;border-radius:11px;
+    box-shadow:0 2px 0 #9A3412, 0 8px 18px -14px rgba(154,52,18,.95), inset 0 1px 0 rgba(255,255,255,.30);
     letter-spacing:-.02em;
   }
   html[data-view="driver"] .dvbar .fuelbtn svg{stroke:#FFFFFF}
-  html[data-view="driver"] .dvbar .fuelbtn:active{transform:translateY(1px);filter:brightness(.95)}
+  html[data-view="driver"] .dvbar .fuelbtn:active{transform:translateY(1px);filter:brightness(.96)}
   html[data-view="driver"] .fuelbtn svg{width:17px;height:17px}
   /* ⑥ 현황 2칸 — 대시보드 카드(위쪽 색 띠 + 그라데이션 바탕) */
   html[data-view="driver"] .dvbox{
