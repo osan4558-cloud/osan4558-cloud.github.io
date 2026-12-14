@@ -1075,6 +1075,9 @@
   html[data-view="driver"] .clock i{display:none}   /* 2026-12-11 지시: 시계 아래 날짜는 지운다(날짜 줄에 있음) */
   html[data-view="driver"] .clock{display:none !important}   /* 24시간 시계는 헤더 날씨 아래 12시간제로 옮겼다 */
   html[data-view="driver"] .live{display:none !important}   /* 실시간 연결 배지 — 기사님 헤더에서는 감춤 */
+  /* 2026-12-14 지시: "그냥 자동으로하고 삭제해" — 관리자 폰(/admin/) 헤더의 「● 실시간 연결 · HH:MM:SS」 배지도 감춘다.
+     10초 자동 동기화(pull)는 그대로 돈다 — 표시만 뺐다. */
+  html[data-view="mobile"] .live{display:none !important}
   html[data-view="driver"] #liveTxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   html[data-view="driver"] .fuelbtn{grid-column:3;justify-self:end;flex:0 0 auto;align-self:center}
   html[data-view="driver"] .dvbar{grid-template-columns:1fr auto 1fr;column-gap:8px}
