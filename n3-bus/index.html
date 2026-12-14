@@ -9206,11 +9206,11 @@
     var payLbl = document.getElementById('myPayLabel');
     if(payLbl){
       var spareNow = myIsSpare();
-      var ptxt = spareNow ? '내 급여' : '급여/휴무';
+      var ptxt = spareNow ? '일용급여' : '급여/휴무';   /* 2026-12-14 지시: 스페아기사는 「일용급여」 */
       if(payLbl.textContent !== ptxt) payLbl.textContent = ptxt;
       var payBtnEl = document.getElementById('myPayBtn');
       if(payBtnEl){
-        payBtnEl.title = spareNow ? '내 급여 — 이번 달 내 급여명세서 확인'
+        payBtnEl.title = spareNow ? '일용급여 — 이번 달 내 급여명세서 확인'
                                   : '급여/휴무 — 이번 달 내 급여명세서 확인 · 휴무 신청';
         payBtnEl.setAttribute('aria-label', spareNow ? '급여명세서 확인' : '급여명세서 확인 · 휴무 신청');
       }
