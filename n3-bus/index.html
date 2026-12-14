@@ -12964,11 +12964,14 @@
   }
   function taxExpHTML(){
     var m = taxMonthKey(), rows = taxExpOf(m), sum = taxExpSum([m]);
-    var dv = taxExDraft.d;
+    var dv = taxExDraft.d, ro = (ROLE === 'admin');   /* 관리자 폰은 읽기 전용 */
     if(!/^\d{4}-\d{2}-\d{2}$/.test(String(dv))) dv = (m === monthKeyOf(todayISO())) ? todayISO() : (m+'-01');
     var h = '';
     h += '<div class="tlsec"><div class="tlsech"><h3>🧾 주유 외 경비 (매입·지출)</h3>'+
       '<span class="tlhint">'+esc(monthLabel(m))+' · 넣으면 부가세 매입세액과 결산 엑셀에 바로 들어갑니다</span></div>';
+    if(ro){
+      h += '<div class="tlnote">📌 관리자 앱은 <b>읽기 전용</b>입니다 — 경비 입력·삭제는 <b>사무실 PC</b>의 「세무·노무 → 세무·신고」에서 합니다.</div>';
+    } else {
     h += '<div class="txexp">'+
       '<label><i>날짜</i><input type="date" id="taxExDate" data-taxf="exp" value="'+esc(dv)+'" aria-label="경비 날짜"></label>'+
       '<label><i>구분</i><select id="taxExCat" data-taxf="exp" aria-label="경비 구분">'+
@@ -12981,9 +12984,10 @@
       '<label class="wide"><i>메모 · 거래처</i><input type="text" id="taxExMemo" data-taxf="exp" maxlength="60" value="'+esc(taxExDraft.memo||'')+'" placeholder="예: ○○정비 1차 엔진오일" aria-label="경비 메모 거래처"></label>'+
       '<div class="txexpgo"><button type="button" class="tlbtn" data-act="taxexpadd">＋ 경비 추가</button></div>'+
     '</div>';
-    h += '<div class="tlscroll"><table class="tltbl txexptbl"><thead><tr><th>날짜</th><th>구분</th><th>금액 (원)</th><th>부가세</th><th>차량</th><th>메모 · 거래처</th><th>지우기</th></tr></thead><tbody>';
+    }
+    h += '<div class="tlscroll"><table class="tltbl txexptbl"><thead><tr><th>날짜</th><th>구분</th><th>금액 (원)</th><th>부가세</th><th>차량</th><th>메모 · 거래처</th>'+(ro ? '' : '<th>지우기</th>')+'</tr></thead><tbody>';
     if(!rows.length){
-      h += '<tr><td colspan="7" class="tlempty">'+esc(monthLabel(m))+'에 넣은 경비가 없습니다.<br>위 칸에 정비·통행료·보험료·임대료를 넣으면 부가세와 결산에 반영됩니다.</td></tr>';
+      h += '<tr><td colspan="'+(ro ? '6' : '7')+'" class="tlempty">'+esc(monthLabel(m))+'에 넣은 경비가 없습니다.<br>위 칸에 정비·통행료·보험료·임대료를 넣으면 부가세와 결산에 반영됩니다.</td></tr>';
     } else {
       rows.forEach(function(r){
         h += '<tr><td class="tldate">'+esc(r.d)+'</td><td>'+esc(r.cat)+'</td>'+
@@ -12991,7 +12995,7 @@
           '<td>'+(r.vat ? ('과세<span>매입세액 '+money(r.amt - Math.round(r.amt / 1.1))+'</span>') : '면세·제외')+'</td>'+
           '<td>'+(r.bus ? esc(r.bus) : '—')+'</td>'+
           '<td class="tlwhy">'+esc(r.memo || '')+'</td>'+
-          '<td class="tlrow"><button type="button" class="tlmini" data-act="taxexpdel" data-id="'+esc(r.id)+'" title="이 경비를 지웁니다">🗑</button></td></tr>';
+          (ro ? '' : '<td class="tlrow"><button type="button" class="tlmini" data-act="taxexpdel" data-id="'+esc(r.id)+'" title="이 경비를 지웁니다">🗑</button></td>')+'</tr>';
       });
     }
     h += '</tbody>';
