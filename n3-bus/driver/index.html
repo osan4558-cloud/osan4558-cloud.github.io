@@ -1045,23 +1045,30 @@
   html[data-view="driver"] .hdrwx .dvwx{display:flex;min-width:0;justify-content:center}
   html[data-view="driver"] .hdrwx .dvwx:empty{display:none}
   html[data-view="driver"] .hdrwx #wxDrv{
-    height:auto;min-height:23px;padding:2px 8px;border-radius:8px;gap:4px;
+    height:auto;min-height:24px;padding:2px 9px;border-radius:9px;gap:4px;
     flex-direction:row;align-items:center;justify-content:center;
-    font-size:.8125rem;box-shadow:0 1px 0 #0C4A6E;
+    font-size:.8125rem;
+    background:linear-gradient(135deg,#FFFFFF 0%,#E0F2FE 100%);
+    border:1px solid #BAE6FD;border-top:1px solid #FFFFFF;color:#0F172A;
+    box-shadow:0 1px 0 rgba(12,74,110,.18);
   }
+  html[data-view="driver"] .hdrwx #wxDrv b{color:#0F172A}
+  html[data-view="driver"] .hdrwx #wxDrv i{color:#0284C7}
+  html[data-view="driver"] .hdrwx #wxDrv.cool{background:linear-gradient(135deg,#FFFFFF 0%,#DBEAFE 100%);border-color:#BFDBFE;color:#0F172A}
+  html[data-view="driver"] .hdrwx #wxDrv.warn{background:linear-gradient(135deg,#FFFFFF 0%,#FEE2E2 100%);border-color:#FCA5A5;color:#7F1D1D}
   html[data-view="driver"] .hdrwx #wxDrv i{font-size:.8125rem;line-height:1}
   html[data-view="driver"] .hdrwx #wxDrv b{font-size:.8125rem;font-weight:900;line-height:1.1}
   html[data-view="driver"] .hdrwx #wxDrv .wxat{display:none}   /* 카운트다운은 헤더에서 뺀다(폭 확보) */
   html[data-view="driver"] .hdrwx #wxDrv .wxt{display:none}
   html[data-view="driver"] .hdrclk{
-    font-size:.8125rem;font-weight:900;color:#F8FAFC;letter-spacing:-.02em;
+    font-size:.75rem;font-weight:900;color:#F8FAFC;letter-spacing:-.02em;
     white-space:nowrap;text-align:center;line-height:1.15;font-variant-numeric:tabular-nums;
   }
   /* 브랜드 한 줄이 좁은 폰에서 길어지면 통째로 다음 줄로 넘긴다 — 글자가 겹치지 않게 */
   html[data-view="driver"] .brand{grid-area:brand;min-width:0;flex-wrap:wrap;gap:5px 6px}
   /* 2026-12-11 지시: 「· 기사 APP」 자리에 기사님 이름을, 그 오른쪽에 날씨 배지를.
      같은 날 지시로 「아직 출근 전」 상태 칩은 헤더에서 지웠다(이름·날씨 배지만 남김). */
-  html[data-view="driver"] .bview{color:#F1F5F9;font-weight:800;font-size:.75rem;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  html[data-view="driver"] .bview{color:#F1F5F9;font-weight:800;font-size:.75rem;min-width:0;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.03em}
   html[data-view="driver"] .bname{font-size:.9375rem}
   html[data-view="driver"] .logo{min-width:32px;height:23px;font-size:1.0625rem;border-radius:7px}
   html[data-view="driver"] .clock b{font-size:.9375rem}
@@ -1077,7 +1084,7 @@
      배터리 메인 스위치 마크·붉은 근무중 테마는 그대로 두고 크기만 헤더 높이에 맞춘다. */
   html[data-view="driver"] .topInner .finishbtn{
     grid-area:shift;justify-self:end;align-self:center;
-    height:38px;padding:0 9px 0 6px;border-radius:11px;gap:4px;font-size:.8125rem;
+    height:38px;padding:0 8px 0 6px;border-radius:11px;gap:4px;font-size:.8125rem;
   }
   html[data-view="driver"] .topInner .finishbtn .key{width:24px;height:24px}
   html[data-view="driver"] .topInner .finishbtn .key svg{width:16px;height:14px}
@@ -1210,7 +1217,7 @@
   /* ─────────── 기사님 폰 ─────────── */
   html[data-view="pc"] .dvmain, html[data-view="mobile"] .dvmain{display:none}
   html[data-view="driver"] .pcmain, html[data-view="driver"] .mbmain{display:none}
-  html[data-view="driver"] .topInner{max-width:540px;height:auto;padding:8px 12px 9px;flex-wrap:wrap;gap:8px}
+  html[data-view="driver"] .topInner{max-width:540px;height:auto;padding:8px 9px 9px;flex-wrap:wrap;gap:6px}
   html[data-view="driver"] .bdiv{display:none}
   html[data-view="driver"] .bview::before{content:"· ";color:var(--faint)}
   html[data-view="driver"] .clock b{font-size:1rem}
@@ -2277,9 +2284,11 @@
   /* ② 날짜 줄 — 2026-12-13 지시: 「내 급여」와 날씨 자리를 맞바꾼다.
      날짜 고르개 + 🌤️ 날씨(가운데) + ⛽ 주유일보 세 칸이 높이 40px·같은 여백·모서리로 나란히 선다. */
   html[data-view="driver"] .dvhead{padding:0 0 9px}
-  html[data-view="driver"] .dvbar{display:flex;align-items:center;gap:7px}
+  /* 2026-12-14 지시: 1행(날짜·주유일보)을 2행(내 배차·네비선택)과 똑같은 1:1 두 칸으로 —
+     날짜 칸을 줄이고 주유일보를 네비선택과 같은 폭·높이로 맞춘다 */
+  html[data-view="driver"] .dvbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch}
   html[data-view="driver"] .dvnv{
-    flex:1 1 0;min-width:0;height:40px;padding:0 2px;border-radius:13px;
+    width:100%;min-width:0;height:52px;padding:0 2px;border-radius:14px;
     display:grid;grid-template-columns:30px minmax(0,1fr) 30px;align-items:center;
   }
   html[data-view="driver"] .dvnv button[data-delta]{width:30px;height:32px;border-radius:9px;font-size:1.25rem;font-weight:700;color:#334155;line-height:1}
@@ -2294,7 +2303,7 @@
   /* 날짜 줄 오른측 — ⛽ 주유일보. 2026-12-14 지시: 「약간 크게, 주유소 이미지 색으로」
      → 날짜·날씨 칩과 같은 높이감에서 한 단계 큰 44px, 헤더 초록과 부딪치지 않게 주유소 오렌지. */
   html[data-view="driver"] .dvbar .fuelbtn{
-    flex:0 0 auto;height:54px;padding:0 20px;border-radius:14px;gap:8px;
+    width:100%;height:52px;padding:0 14px;border-radius:14px;gap:8px;justify-content:center;
     background:linear-gradient(135deg,#F97316 0%,#EA580C 100%);
     border:1px solid #C2410C;border-top:2px solid #FED7AA;color:#fff;
     font-size:1.125rem;font-weight:900;letter-spacing:-.02em;white-space:nowrap;
