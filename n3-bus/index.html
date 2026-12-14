@@ -7767,6 +7767,9 @@
         var bh = document.getElementById('lvBalHost');
         var bhtml = leaveBalHTML(leaves.filter(leaveMine), myPayMonth());
         if(bh && bh.__h !== bhtml){ bh.innerHTML = bhtml; bh.__h = bhtml; }
+        var ph = document.getElementById('lvPendHost');
+        var phtml = leavePendInner(leaves.filter(leaveMine));
+        if(ph && ph.__h !== phtml){ ph.innerHTML = phtml; ph.__h = phtml; }
         return;
       }
       var hl = myPayLeaveHTML();
@@ -7778,6 +7781,8 @@
       if(mh2) mh2.__h = leaveMineHTML();
       var bh2 = document.getElementById('lvBalHost');
       if(bh2) bh2.__h = leaveBalHTML(leaves.filter(leaveMine), myPayMonth());
+      var ph2 = document.getElementById('lvPendHost');
+      if(ph2) ph2.__h = leavePendInner(leaves.filter(leaveMine));
       return;
     }
     var h2 = myPayBodyHTML(o);
@@ -10594,27 +10599,25 @@
     }).join('') + '</div></div>';
     return h;
   }
-  /* 맨 위 「승인 대기」 띠 — 기사가 방금 보낸 신청을 바로 취소할 수 있게 한다 */
-  function leavePendHTML(mine){
+  /* 맨 위 「승인 대기」 띠 — 기사가 방금 보낸 신청을 바로 취소할 수 있게 한다.
+     (#lvPendHost 껍데기는 늘 두고 속만 갈아 끼운다 — 시트에서 늦게 도착한 신청도 10초 폴링에서 바로 보이게) */
+  function leavePendInner(mine){
     var pend = mine.filter(function(l){ return l.status === 'pending'; }).sort(leaveSortCmp);
     if(!pend.length) return '';
-    var h = '<div class="lvpend" id="lvPendHost">' + pend.map(function(l){
-      var armed = (leaveDelArm === l.id);
+    return '<div class="lvpend">' + pend.map(function(l){
       return '<div class="lvprow">'+
         '<div class="lvptop"><span class="lvst pending">승인 대기</span><b>'+esc(leaveRangeText(l))+'</b>'+
           leaveBadgeHTML(l)+'</div>'+
-        '<button type="button" class="lvcancel'+(armed?' armed':'')+'" data-act="lvcancel" data-id="'+esc(l.id)+'">'+
-          '신청 취소</button>'+
+        '<button type="button" class="lvcancel" data-act="lvcancel" data-id="'+esc(l.id)+'">신청 취소</button>'+
       '</div>';
     }).join('') + '<p class="lvphint">잘못 보냈으면 「신청 취소」를 누르면 바로 지워집니다(사무실 승인 전까지). 이미 승인된 휴무는 사무실에 말씀해 주세요.</p></div>';
-    return h;
   }
   function myPayLeaveHTML(){
     var nm = myNameOf();
     var mine = leaves.filter(leaveMine);
     var h = '<div class="lvwho">'+esc(nm ? (nm+' 기사님') : meLabel())+' · 내 휴무만 보입니다</div>';
     h += '<div id="lvBalHost">'+leaveBalHTML(mine, myPayMonth())+'</div>';
-    h += leavePendHTML(mine);
+    h += '<div id="lvPendHost">'+leavePendInner(mine)+'</div>';
     h += leaveFormHTML();
     h += '<div id="lvMineHost">'+leaveMineHTML()+'</div>';
     return h;
