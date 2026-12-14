@@ -3319,6 +3319,28 @@
   .lvrmacts button{flex:1 1 0;min-height:50px;border-radius:12px;font-size:1rem;font-weight:900}
   .lvrmno{border:2px solid var(--line);background:#F1F5F9;color:#334155}
   .lvrmok{border:2px solid #991B1B;background:linear-gradient(180deg,#DC2626 0%,#B91C1C 100%);color:#fff}
+  /* 머리 「🏖️ 휴무 관리」 옆 「대기 중 N건」 굴자 배지 */
+  .lvpendpill{background:#FEF3C7;border:1px solid #FCD34D;color:#92400E;font-size:.75rem;font-weight:900;
+              padding:2px 8px;border-radius:999px;white-space:nowrap;letter-spacing:-.01em}
+  .lvpendpill[hidden]{display:none}
+  /* 🏖️ 새 휴무 신청 알림창 — 화면 가운데 위쪽에 눈에 띄게 */
+  .lvnotewrap{position:fixed;inset:0;z-index:11000;display:flex;align-items:flex-start;justify-content:center;
+              padding:16px;pointer-events:none}
+  .lvnotecard{pointer-events:auto;width:min(460px,94vw);margin-top:8vh;background:#fff;border:3px solid #F59E0B;
+              border-radius:16px;box-shadow:0 18px 50px rgba(15,23,42,.4);padding:14px;display:flex;flex-direction:column;gap:10px;
+              animation:lvnoteIn .22s ease-out}
+  @keyframes lvnoteIn{from{transform:translateY(-10px);opacity:.4}to{transform:none;opacity:1}}
+  .lvnotecard > b{font-size:1.0625rem;font-weight:900;color:#92400E;letter-spacing:-.02em}
+  .lvnotelist{display:flex;flex-direction:column;gap:6px}
+  .lvnoterow{border:1px solid #FDE68A;border-radius:11px;background:#FFFBEB;padding:8px 10px;
+             font-size:.875rem;font-weight:800;color:#78350F;line-height:1.35}
+  .lvnoterow b{font-weight:900;color:#0F172A}
+  .lvnotemore{font-size:.78125rem;font-weight:800;color:#92400E}
+  .lvnoteacts{display:flex;gap:8px}
+  .lvnoteacts button{flex:1 1 0;min-height:48px;border-radius:12px;font-size:.9375rem;font-weight:900}
+  .lvnotego{border:2px solid #B45309;background:linear-gradient(180deg,#F59E0B 0%,#B45309 100%);color:#fff}
+  .lvnoteno{border:2px solid var(--line);background:#F1F5F9;color:#334155}
+  html[data-view="mobile"] .lvpendpill{font-size:.6875rem;padding:1px 6px}
   .lvnone{font-size:.875rem;font-weight:700;color:var(--faint);padding:6px 2px}
 
   /* 사무실 PC · 관리자 폰 — 휴무 관리/현황 창 */
@@ -3419,6 +3441,7 @@
     <!-- 🏖️ 휴무 관리 — 사무실 PC(/office/). 대기중인 휴무 신청이 있으면 숫자 배지가 붙는다 -->
     <button type="button" class="leavetop" id="leaveBtn" data-act="lvmanage" aria-haspopup="dialog" aria-controls="leaveModal" title="기사님 휴무 신청 승인·반려 — 승인된 기사는 배차입력에서 「이 날짜에 휴무 승인된 기사입니다」로 경고합니다">
       <span aria-hidden="true">🏖️</span> 휴무 관리
+      <b class="lvpendpill" data-leavepend hidden>대기 중 0건</b>
       <b class="lvbadge" data-leavecount hidden>0</b>
     </button>
     <!-- /PAYBTN -->
@@ -5040,6 +5063,8 @@
         attResend();       /* 시트에 못 올린 출근·퇴근 기록이 있으면 다시 올린다 */
         leavesRemote = lvs;     /* 🏖️ 휴무 — 사무실·관리자=전체, 기사님=본인 것만(leaveMerge 안에서 거른다) */
         leaveMerge();
+        leaveNoticeCheck();    /* 🏖️ 새로 들어온 대기 신청이면 알림창 */
+        renderLeaveBadges();   /* 「대기 중 N건」— 창을 열지 않아도 보이게 */
         leaveResend();
         if(corpPushPayload && (Date.now() - corpPushAt) > 60000) corpSync(corpPushPayload, true);   /* 못 올린 회사 정보 재전송 */
         payMerge();       /* 기사님 폰도 본인 급여 기준 한 줄은 맞춰 둔다 — 「내 급여」 시트가 쓴다 */
@@ -10687,6 +10712,12 @@
       q[i].textContent = String(n);
       q[i].hidden = !n;
     }
+    /* 머리 「🏖️ 휴무 관리」 옆에 「대기 중 N건」을 굴자로도 보이게 (2026-12-14 지시) */
+    var p = document.querySelectorAll('[data-leavepend]');
+    for(var j=0;j<p.length;j++){
+      p[j].textContent = '대기 중 ' + n + '건';
+      p[j].hidden = !n;
+    }
   }
   function openLeaveManage(){
     leaveOpen = true;
@@ -10841,6 +10872,80 @@
         if(ok) ok.click();
       }
     });
+  }
+
+  /* ── 🏖️ 새 휴무 신청 알림 — 사무실 관제판 ─────────────────────────
+     2026-12-14 지시: "관제판에서 휴무 올리면 알림창도 뜨게만들어서 배차담당이 놓치지않게"
+     · 화면을 처음 열었을 때 이미 있던 대기 건은 조용히 기준(seen)으로만 잡는다.
+     · 10초 폴링에서 새로 들어온 대기 신청만 알림창 + (화면을 한 번 튿은 뒤에는) 띵동 소리 + 토스트. */
+  var leaveNote = {ready:false, seen:{}, armed:false, lastAt:0};
+  try{
+    document.addEventListener('pointerdown', function(){
+      leaveNote.armed = true; try{ sirenCtx(); }catch(e){}
+    }, {passive:true});
+  }catch(e){}
+  function leaveNoticeCheck(){
+    if(ROLE !== 'office' && ROLE !== 'admin') return;
+    var pend = leaves.filter(function(l){ return l && l.status === 'pending'; });
+    if(!leaveNote.ready){                      /* 첫 로드 — 있던 건은 알리지 않고 기준만 */
+      leaveNote.ready = true;
+      pend.forEach(function(l){ leaveNote.seen[l.id] = 1; });
+      return;
+    }
+    var fresh = pend.filter(function(l){ return !leaveNote.seen[l.id]; });
+    pend.forEach(function(l){ leaveNote.seen[l.id] = 1; });
+    if(!fresh.length) return;
+    if((Date.now() - leaveNote.lastAt) < 3000) return;
+    leaveNote.lastAt = Date.now();
+    leaveNoticeShow(fresh);
+  }
+  function leaveNoticeShow(list){
+    var old = document.getElementById('lvNoteModal');
+    if(old && old.parentNode) old.parentNode.removeChild(old);
+    var rows = list.slice(0,5).map(function(l){
+      var nm = leaveWho(l) || '기사';
+      var d = leaveDays(l); if(l.leaveKind === 'half' && d === 1) d = 0.5;
+      var range = leaveShortText(l) + ' · ' + d + '일';
+      return '<div class="lvnoterow"><b>'+esc(nm)+'</b> '+esc(leaveKindLabel(l))+' ('+esc(range)+')'+
+             (l.reason ? (' · 사유: '+esc(l.reason)) : '')+'</div>';
+    }).join('');
+    if(list.length > 5) rows += '<div class="lvnotemore">그 밖 '+ (list.length-5) +'건 더 있습니다</div>';
+    var w = document.createElement('div');
+    w.id = 'lvNoteModal';
+    w.className = 'lvnotewrap';
+    w.innerHTML =
+      '<div class="lvnotecard" role="alertdialog" aria-live="assertive" aria-labelledby="lvNoteT">'+
+        '<b id="lvNoteT">🏖️ 새 휴무 신청 도착!</b>'+
+        '<div class="lvnotelist">'+ rows +'</div>'+
+        '<div class="lvnoteacts">'+
+          '<button type="button" class="lvnotego" data-lvnote="go">바로 확인하기</button>'+
+          '<button type="button" class="lvnoteno" data-lvnote="close">닫기</button>'+
+        '</div>'+
+      '</div>';
+    document.body.appendChild(w);
+    w.addEventListener('click', function(ev){
+      var t = ev.target, a = (t && t.getAttribute) ? t.getAttribute('data-lvnote') : null;
+      if(a === 'go'){
+        if(w.parentNode) w.parentNode.removeChild(w);
+        leaveTab = 'pending';
+        try{ openLeaveManage(); }catch(e){}
+        return;
+      }
+      if(a === 'close'){ if(w.parentNode) w.parentNode.removeChild(w); }
+    });
+    /* 소리는 화면을 한 번 튿은 뒤(오디오 허용)에만 — 막혀도 알림창은 그대로 뜬다 */
+    try{
+      if(leaveNote.armed){ departChime('in'); }
+    }catch(e){}
+    try{ toast('🏖️ 새 휴무 신청 '+list.length+'건 — 「휴무 관리」에서 확인하세요.'); }catch(e){}
+    try{
+      if(!leaveNote.armed) return;
+      var SS = window.speechSynthesis, U = window.SpeechSynthesisUtterance;
+      if(!SS || !U) return;
+      var u = new U('새 휴무 신청 ' + list.length + '건이 들어왔습니다');
+      u.lang = 'ko-KR'; u.rate = 1.0;
+      SS.cancel(); SS.speak(u);
+    }catch(e){}
   }
 
   /* 반려에는 반려 사유를 반드시 받는다 — 2026-12-14 지시: "반려했을때 관제판에서 반려내용 쓰게하고
