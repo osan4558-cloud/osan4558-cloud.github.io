@@ -2742,6 +2742,8 @@
   /* 2026-12-14 지시: 1행(날짜·주유일보)을 2행(내 배차·네비선택)과 똑같은 1:1 두 칸으로 —
      날짜 칸을 줄이고 주유일보를 네비선택과 같은 폭·높이로 맞춘다 */
   html[data-view="driver"] .dvbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch}
+  html[data-view="driver"] .dvbar .dvnv{grid-column:1;justify-self:stretch;align-self:stretch}
+  html[data-view="driver"] .dvbar .fuelbtn{grid-column:2;justify-self:stretch;align-self:stretch;flex:1 1 auto}
   html[data-view="driver"] .dvnv{
     width:100%;min-width:0;height:52px;padding:0 2px;border-radius:14px;
     display:grid;grid-template-columns:30px minmax(0,1fr) 30px;align-items:center;
