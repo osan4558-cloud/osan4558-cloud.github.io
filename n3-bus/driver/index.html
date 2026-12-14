@@ -2179,14 +2179,14 @@
     flex:0 0 auto;
     display:inline-flex;align-items:center;justify-content:center;gap:5px;
     height:30px;padding:0 12px;border-radius:9px;
-    border:1px solid #1E1B4B;border-top:2px solid #C8A24A;
-    background:linear-gradient(180deg,#3B3373 0%,#312E81 48%,#1E1B4B 100%);
-    color:#FFF8E1;font-size:.8125rem;font-weight:900;letter-spacing:-.02em;white-space:nowrap;
-    box-shadow:0 2px 0 #14123A;
+    border:1px solid #15803D;border-top:2px solid #FDE68A;
+    background:linear-gradient(180deg,#FFFFFF 0%,#F0FDF4 100%);
+    color:#14532D;font-size:.8125rem;font-weight:900;letter-spacing:-.02em;white-space:nowrap;
+    box-shadow:0 2px 0 rgba(20,83,45,.38), 0 6px 12px -8px rgba(6,78,59,.8);
   }
   html[data-view="driver"] .brand .mypaybtn > span{font-size:1rem;line-height:1}
-  html[data-view="driver"] .brand .mypaybtn:active{transform:translateY(2px);box-shadow:0 1px 0 #14123A}
-  html[data-view="driver"] .brand .mypaybtn:focus-visible{outline:2px solid #D4AF37;outline-offset:2px}
+  html[data-view="driver"] .brand .mypaybtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(20,83,45,.4)}
+  html[data-view="driver"] .brand .mypaybtn:focus-visible{outline:2px solid #FDE68A;outline-offset:2px}
 
   /* ② 날짜 줄 — 2026-12-13 지시: 「내 급여」와 날씨 자리를 맞바꾼다.
      날짜 고르개 + 🌤️ 날씨(가운데) + ⛽ 주유일보 세 칸이 높이 40px·같은 여백·모서리로 나란히 선다. */
@@ -2311,36 +2311,38 @@
       radial-gradient(820px 400px at 50% -8%, #E2EDFB 0%, rgba(226,237,251,0) 62%),
       linear-gradient(180deg,#F3F7FC 0%,#F1F5FA 260px,#F1F5FA 100%);
   }
-  /* ② 위쪽 어두운 띠(안내·저작권) — 헤더와 한 덩어리로 이어지게 딥 스페이스 톤 */
+  /* ② 위쪽 얕은 띠(안내·저작권) — 헤더와 같이 밝은 잔디빛으로 이어지게 (2026-12-14 지시: 헤더를 피클 그린으로) */
   html[data-view="driver"] .notice{
-    background:#070C16;color:#8CA0BC;border-bottom:1px solid rgba(148,163,184,.10);letter-spacing:-.01em;
+    background:#ECFDF5;color:#15803D;border-bottom:1px solid #BBF7D0;letter-spacing:-.01em;
   }
   html[data-view="driver"] .copybar{
-    background:#070C16;color:#7E90AA;border-bottom:1px solid rgba(56,189,248,.10);letter-spacing:-.01em;
+    background:#F0FDF4;color:#15803D;border-bottom:1px solid #BBF7D0;letter-spacing:-.01em;
   }
-  /* ③ 헤더 — 딥 네이비~인디고 그라데이션 + 하단 시안 글로우 라인 */
+  /* ③ 헤더 — 2026-12-14 지시: 너무 어두운 네이비 대신 피클(메리)의 산뜻한 잔디 초록.
+     흰 글씨·로고·내 급여 버튼이 초록 바탕에서 또렷하게 보이도록 대비를 맞춤. */
   html[data-view="driver"] .top{
     background:
-      radial-gradient(120% 150% at 10% -30%, rgba(56,189,248,.24) 0%, rgba(56,189,248,0) 56%),
-      linear-gradient(135deg,#090E1A 0%,#111D3B 52%,#0F172A 100%);
+      radial-gradient(120% 150% at 10% -30%, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 58%),
+      linear-gradient(135deg,#22C55E 0%,#16A34A 54%,#15803D 100%);
     border-bottom:0;
-    box-shadow:0 14px 30px -22px rgba(2,6,23,.95);
+    box-shadow:0 14px 30px -22px rgba(6,78,59,.85);
   }
   html[data-view="driver"] .top::after{
     content:"";position:absolute;left:0;right:0;bottom:0;height:1px;pointer-events:none;
-    background:linear-gradient(90deg,rgba(56,189,248,0) 0%,rgba(56,189,248,.70) 24%,rgba(99,102,241,.60) 64%,rgba(56,189,248,0) 100%);
-    box-shadow:0 0 14px rgba(56,189,248,.45);
+    background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.75) 26%,rgba(220,252,231,.55) 66%,rgba(255,255,255,0) 100%);
+    box-shadow:0 0 12px rgba(255,255,255,.35);
   }
   html[data-view="driver"] .topInner{position:relative}
   html[data-view="driver"] .logo{
     min-width:38px;height:26px;border-radius:9px;padding:0 7px;
-    background:linear-gradient(135deg,#38BDF8 0%,#2563EB 54%,#6366F1 100%);color:#fff;
-    letter-spacing:.01em;
-    box-shadow:0 0 0 1px rgba(56,189,248,.32), 0 7px 16px -7px rgba(37,99,235,.95), inset 0 1px 0 rgba(255,255,255,.45);
+    background:#FFFFFF;color:#15803D;letter-spacing:.01em;
+    box-shadow:0 0 0 1px rgba(255,255,255,.85), 0 6px 14px -8px rgba(6,78,59,.9), inset 0 -2px 0 rgba(21,128,61,.14);
   }
-  html[data-view="driver"] .bname{letter-spacing:-.03em;color:#fff}
-  html[data-view="driver"] .bview{color:#CBD8EE}
-  html[data-view="driver"] .clock b{color:#EAF2FF;letter-spacing:.0em;font-variant-numeric:tabular-nums}
+  html[data-view="driver"] .bname{letter-spacing:-.03em;color:#fff;text-shadow:0 1px 1px rgba(6,78,59,.35)}
+  html[data-view="driver"] .bdiv{background:rgba(255,255,255,.5)}
+  html[data-view="driver"] .bcorp{color:#DCFCE7;text-shadow:0 1px 1px rgba(6,78,59,.3)}
+  html[data-view="driver"] .bview{color:#ECFDF5;text-shadow:0 1px 1px rgba(6,78,59,.32)}
+  html[data-view="driver"] .clock b{color:#fff;letter-spacing:.0em;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(6,78,59,.42)}
   /* ④ 날짜 줄 — 2026-12-11 지시: 흰 바탕이라 눈에 잘 안 들어온다 → AI 느낌의 인디고·바이올렛 바탕에 흰 글씨
     (아래 「네비선택」 단추의 파란색과 겹치지 않게 보라 쪽으로 기울인 그라데이션.
      12월 11일 (금) · 오늘 · ‹ › 가 한눈에 보이게. 달력 아이콘은 밝은 라벤더) */
