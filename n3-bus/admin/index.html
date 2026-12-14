@@ -3466,9 +3466,17 @@
   .lvnoteno{border:2px solid var(--line);background:#F1F5F9;color:#334155}
   html[data-view="mobile"] .lvpendpill{font-size:.6875rem;padding:1px 6px}
   .lvnone{font-size:.875rem;font-weight:700;color:var(--faint);padding:6px 2px}
+  .lvnoreg{margin:2px 0 6px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#F8FAFC;font-size:.8125rem;font-weight:800;color:#334155;line-height:1.45}
 
   /* 사무실 PC · 관리자 폰 — 휴무 관리/현황 창 */
   .lvpanel .fxcard{width:min(860px,96vw)}
+  /* 2026-12-15 지시: "닫기 버튼도 좀더크게해서 중앙에 놓아줘" — 휴무 현황 창의 「닫기 ✕」를
+     필터 칩(대기중·승인·반려·전체) 아래 줄 가운데에, 눌기 편한 크기로 둔다. */
+  .lvpanel .fxhead .fxclose{order:9;flex:1 1 100%;display:block;width:min(320px,100%);margin:6px auto 0;
+    min-height:46px;padding:11px 18px;border:2px solid #93C5FD;border-radius:12px;background:#fff;
+    color:#1E3A8A;font-size:.9375rem;font-weight:900;letter-spacing:-.01em;text-align:center}
+  .lvpanel .fxhead .fxclose:active{background:#DBEAFE}
+  html[data-view="mobile"] .lvpanel .fxhead .fxclose{order:9;width:100%;padding:12px 14px;font-size:.9375rem}
   .lvsum{display:flex;gap:7px;flex-wrap:wrap;padding:10px 16px 0;font-size:.8125rem;font-weight:800;color:#334155}
   .lvsum .sc{padding:5px 11px;border-radius:999px;background:#F1F5F9;border:1px solid var(--line)}
   .lvsum .sc.warn{background:#FEF3C7;border-color:#FCD34D;color:#92400E}
@@ -10595,8 +10603,11 @@
   var LAW_TAX_FIXED = '소득세법 제127조·제129조(근로소득 원천징수) · 지방세법 제103조의13(지방소득세) · 국민연금법·국민건강보험법·고용보험법(4대보험 근로자 부담분 10.0947%).';
   /* 기사등록(rec)·급여 한 벌(o) 어느 쪽이든 고용구분 키로 바꾼다 — daily 가 spare 를 포함하므로 먼저 본다 */
   function empKindOf(r){ return (r && r.daily) ? 'daily' : ((r && r.spare) ? 'spare' : 'fixed'); }
-  function lawNoteHTML(where, emp){
+  /* opt.laborOnly — 휴무 현황/관리 창 아래 법적 기준처럼 [노무 기준]만 보여 줄 곳에서 쓴다.
+     2026-12-15 지시: "좌우 맨아래 세무기준도 삭제해죠." (휴무 현황 모달 한정, 세무·노무 탭·급여명세서는 그대로) */
+  function lawNoteHTML(where, emp, opt){
     var labor, tax, ltitle = '[노무 기준]', ttitle = '[세무 기준]';
+    var laborOnly = !!(opt && opt.laborOnly);
     if(where === 'gps'){
       ltitle = '[노무·운수 기준]'; labor = LAW_ROAD;
       tax = '법인세법·소득세법·부가가치세법상 운송용역 이행 및 원청 정산·경비 증빙 보관 기준(5년).';
@@ -10614,7 +10625,7 @@
     }
     return '<div class="lawbox">'+
       '<div><b>⚖️ '+ltitle+'</b><p>'+esc(labor)+'</p></div>'+
-      '<div><b>⚖️ '+ttitle+'</b><p>'+esc(tax)+'</p></div>'+
+      (laborOnly ? '' : ('<div><b>⚖️ '+ttitle+'</b><p>'+esc(tax)+'</p></div>'))+
     '</div>';
   }
 
@@ -10996,30 +11007,43 @@
       esc(b.hasHire ? b.hire : '미등록') + (b.hasHire ? (' · '+(b.monthlyMode ? '1년 미만' : (b.years+'년차'))) : ' · 1년 이상으로 봄') +
       ' · 휴가 연도 ' + esc(b.from) + ' ~ ' + esc(b.to) + (b.spare ? ' · 스페아(도급)' : '') + '</div>';
   }
-  /* 사무실·관리자 — 기사별 연차·월차 잔여 (연말 미사용 연차수당 정산의 기초) */
+  /* 사무실·관리자 — 기사별 연차·월차 잔여 (연말 미사용 연차수당 정산의 기초)
+     2026-12-15 지시: "관리자 앱 휴무현황에 스페아기사 내가 왜들어가 스페아기사는 빼야지"
+     → 스페아기사(도급 spare·일용직 daily)는 근로기준법 연차·월차 대상이 아니므로 이 표에서 아예 뺀다.
+       표에는 정기사(정직원: empKindOf === 'fixed')만 남는다. */
   function leaveBalRowsHTML(){
-    var groups = {}, order = [];
+    var groups = {}, order = [], skip = {};
+    /* 스페아기사(도급·일용직)의 차량·이름 — 기사등록(empKindOf)으로 확인해 표에서 제외 */
+    fleetSorted().forEach(function(r){
+      if(empKindOf(r) === 'fixed') return;
+      if(r.bus) skip['b'+busTail(r.bus)] = 1;
+      if(r.driver) skip['n'+normName(r.driver)] = 1;
+    });
     function put(key, name, bus, hire, spare){
-      if(!key) return;
+      if(!key || skip[key]) return false;
       if(!groups[key]){ groups[key] = {key:key, name:name||'', bus:bus||'', hire:hire||'', spare:!!spare, list:[]}; order.push(key); }
       if(name && !groups[key].name) groups[key].name = name;
       if(bus && !groups[key].bus) groups[key].bus = bus;
       if(hire && !groups[key].hire) groups[key].hire = hire;
       if(spare) groups[key].spare = true;
+      return true;
     }
     fleetSorted().forEach(function(r){ put(r.bus ? ('b'+r.bus) : ('n'+normName(r.driver)), r.driver, r.bus, r.hire, r.spare); });
     /* 이름만 적힌 휴무(차량번호 없음)는 기사등록의 차량번호 칸으로 모아 한 줄로 보이게 */
     var nameKey = {};
     fleetSorted().forEach(function(r){ if(r.bus && r.driver) nameKey[normName(r.driver)] = 'b'+r.bus; });
     leaves.forEach(function(l){
-      var key = l.bus ? ('b'+l.bus) : (nameKey[normName(l.driver)] || ('n'+normName(l.driver)));
-      put(key, l.driver, l.bus);
-      groups[key].list.push(l);
+      var key = l.bus ? ('b'+busTail(l.bus)) : (nameKey[normName(l.driver)] || ('n'+normName(l.driver)));
+      if(put(key, l.driver, l.bus)) groups[key].list.push(l);
     });
     var rows = order.map(function(k){ return groups[k]; });
     rows.sort(function(a,b){ return String(a.name||a.bus).localeCompare(String(b.name||b.bus)); });
-    if(!rows.length) return '';
     var h = '<div class="lvbh">🏖️ 기사별 연차·월차 <em>법정 부여 · 승인된 휴무만 사용으로 셈 · 남음/부여</em></div>';
+    if(!rows.length){
+      h += '<div class="lvnoreg">등록된 정기사가 없습니다. (스페아기사는 연차·월차 대상 제외)</div>';
+      h += '<p class="lvbn">'+esc(LEAVE_LAW_NOTE)+'. 정기사(정직원)만 표시되며, 스페아기사(도급·일용직)는 근로기준법 연차·월차 적용 제외 대상이므로 표에서 빠집니다.</p>';
+      return h;
+    }
     h += '<div class="lvbtblw"><table class="lvbtbl"><thead><tr><th>기사님</th><th>연차 (남음/부여)</th><th>월차 (남음/부여)</th><th>사용 내역</th></tr></thead><tbody>';
     h += rows.map(function(g){
       var b = leaveBalOf(g.list, null, g.hire, g.spare);
@@ -11042,7 +11066,7 @@
         '<td>'+esc(use.join(' · ')||'—')+'</td></tr>';
     }).join('');
     h += '</tbody></table></div>';
-    h += '<p class="lvbn">'+esc(LEAVE_LAW_NOTE)+'. 입사 1년 미만은 연차 0일·월차만, 1년 이상은 연차 15일부터 3년 이상부터 매 2년마다 1일씩 늘어 최대 25일입니다. 반차는 연차에서 0.5일.<br>스페아(도급) 기사도 같은 기준으로 표시하며, 근로기준법 적용 대상은 정직원(근로자)입니다. 이 표가 연말·퇴직 시 미사용 연차수당 정산의 기초가 됩니다.</p>';
+    h += '<p class="lvbn">'+esc(LEAVE_LAW_NOTE)+'. 입사 1년 미만은 연차 0일·월차만, 1년 이상은 연차 15일부터 3년 이상부터 매 2년마다 1일씩 늘어 최대 25일입니다. 반차는 연차에서 0.5일.<br>정기사(정직원)만 표시되며, 스페아기사(도급·일용직)는 근로기준법 연차·월차 적용 제외 대상이므로 표에서 빠집니다. 이 표가 연말·퇴직 시 미사용 연차수당 정산의 기초가 됩니다.</p>';
     return h;
   }
 
@@ -11198,7 +11222,7 @@
     renderLeaveBadges();
     if(!leaveOpen) return;
     var lawHost = document.getElementById('lvLawNote');
-    if(lawHost && !lawHost.__h){ lawHost.innerHTML = lawNoteHTML('leave'); lawHost.__h = 1; }
+    if(lawHost && !lawHost.__h){ lawHost.innerHTML = lawNoteHTML('leave', null, {laborOnly:true}); lawHost.__h = 1; }   /* 2026-12-15 — 휴무 현황 창은 [노무 기준]만 */
     var ttl = document.getElementById('lvMTitleTxt');
     if(ttl) ttl.textContent = (ROLE === 'admin') ? '휴무 현황' : '휴무 관리';
     var chips = document.getElementById('lvChips');
