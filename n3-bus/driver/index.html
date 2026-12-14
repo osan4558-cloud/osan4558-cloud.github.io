@@ -883,13 +883,22 @@
   html[data-view="driver"] .dvwx{display:inline-flex;min-width:0;flex:0 0 auto;align-self:center;height:auto}
   .dvwx:empty{display:none}
   html[data-view="driver"] .dvbar #wxDrv{
-    height:40px;min-height:40px;padding:0 10px;gap:5px;border-radius:11px;
+    height:40px;min-height:40px;padding:2px 9px 3px;gap:0;border-radius:11px;
+    flex-direction:column;align-items:center;justify-content:center;
     font-size:.8125rem;font-weight:900;letter-spacing:-.02em;white-space:nowrap;
     background:linear-gradient(180deg,#0EA5E9 0%,#0284C7 46%,#075985 100%);
     border:1px solid #075985;border-top:2px solid #7DD3FC;color:#fff;
     box-shadow:0 2px 0 #0C4A6E;
   }
-  html[data-view="driver"] .dvbar #wxDrv .wxline{gap:5px}
+  html[data-view="driver"] .dvbar #wxDrv .wxline{gap:4px;height:auto}
+  /* 2026-12-14 지시 「날씨에 우측 시간을 아래에 놓아죠」 — 날짜 칸처럼 두 줄:
+     위 = 아이콘+온도, 아래 = 15분 카운트다운(mm:ss). 세로로 쌓아 가로 폭을 줄인다. */
+  html[data-view="driver"] .dvbar #wxDrv .wxat{
+    margin-top:1px;padding:0;min-width:0;border:0;background:transparent;
+    font-size:.5625rem;font-weight:900;line-height:1;letter-spacing:.02em;text-align:center;color:#DBEAFE;
+  }
+  html[data-view="driver"] .dvbar #wxDrv.cool .wxat{color:#DBEAFE}
+  html[data-view="driver"] .dvbar #wxDrv.warn .wxat{color:#FEE2E2}
   /* 390px 폰 — 날씨 칩은 「아이콘 · 온도 · 다음 갱신」만. 날씨 이름은 툴팁으로 (한 줄 유지) */
   html[data-view="driver"] .dvbar #wxDrv .wxt{display:none}
   html[data-view="driver"] .dvbar #wxDrv i{font-size:.9375rem;line-height:1}
@@ -2207,7 +2216,7 @@
   @media (max-width:379px){
     html[data-view="driver"] .dvnv{grid-template-columns:26px minmax(0,1fr) 26px}
     html[data-view="driver"] .dvnv button[data-delta]{width:26px;font-size:1.125rem}
-    html[data-view="driver"] .dvbar #wxDrv{padding:0 9px;gap:4px}
+    html[data-view="driver"] .dvbar #wxDrv{padding:2px 7px 3px}
     html[data-view="driver"] .dvbar #wxDrv b{font-size:.8125rem}
     html[data-view="driver"] .dvbar #wxDrv .wxt{font-size:.6875rem}
     html[data-view="driver"] .dvbar .fuelbtn{padding:0 9px}
