@@ -6780,7 +6780,7 @@
     exList.sort(function(a,b){ return String(a.date).localeCompare(String(b.date)); });
     o.extra = exSum;
     o.extraList = exList;
-    o.gross += exSum;                     /* 총 지급액 = 기본급 + 추가수당 + 추가배차 수당 */
+    /* 총 지급액은 위 payGroupsOf 에서 이미 기본급 + 추가수당 + 추가배차 수당으로 합산됐다 — 또 더하지 않는다 */
     /* 출근·퇴근 일지 — 이 달, 본인 것만 */
     (att || []).forEach(function(a){
       if(!a || !a.in || String(a.d || '').slice(0,7) !== m) return;
@@ -9471,6 +9471,9 @@
     var nm = String((l && l.driver)||'').trim();
     var b = busTail((l && l.bus)||'');
     if(!nm && b){ var reg = fleetLookup(b); if(reg && reg.driver) nm = reg.driver; }
+    if(!b && nm){
+      for(var i=0;i<fleet.length;i++){ if(fleet[i] && fleet[i].bus && normName(fleet[i].driver) === normName(nm)){ b = fleet[i].bus; break; } }
+    }
     if(nm && b) return nm + ' · ' + b;
     if(nm) return nm;
     return b ? ('차량 ' + b) : '기사 미지정';
@@ -9582,8 +9585,11 @@
       if(bus && !groups[key].bus) groups[key].bus = bus;
     }
     fleetSorted().forEach(function(r){ put(r.bus ? ('b'+r.bus) : ('n'+normName(r.driver)), r.driver, r.bus); });
+    /* 이름만 적힌 휴무(차량번호 없음)는 기사등록의 차량번호 칸으로 모아 한 줄로 보이게 */
+    var nameKey = {};
+    fleetSorted().forEach(function(r){ if(r.bus && r.driver) nameKey[normName(r.driver)] = 'b'+r.bus; });
     leaves.forEach(function(l){
-      var key = l.bus ? ('b'+l.bus) : ('n'+normName(l.driver));
+      var key = l.bus ? ('b'+l.bus) : (nameKey[normName(l.driver)] || ('n'+normName(l.driver)));
       put(key, l.driver, l.bus);
       groups[key].list.push(l);
     });
