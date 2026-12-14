@@ -5328,7 +5328,7 @@
         timesHTML(t)+'</td>'+
       '<td>'+statusPill(t.status)+alertBadgeHTML(t)+stageNextHTML(t)+'</td>'+
       '<td>'+geoCellHTML(t)+'</td>'+
-      '<td class="r-n">'+money(t.pay)+'</td>'+
+      '<td class="r-n">'+money(t.pay)+(t.extraPay?'<div class="xpay" title="추가배차 기사수당">+수당 '+money(t.extraPay)+'</div>':'')+'</td>'+
     '</tr>';
   }
   function renderAlerts(){
@@ -6661,6 +6661,8 @@
         '<div class="right">'+
           '<span>운행 지점 완료 <b>'+s.stopsDone+'/'+s.stopsAll+'</b></span>'+
           '<span>운임 합계 <b>'+money(s.pay)+'원</b></span>'+
+          (function(){ var ex=0; list.forEach(function(t){ ex += Number(t.extraPay)||0; });
+            return ex ? '<span>기사수당 <b>'+money(ex)+'원</b></span>' : ''; })()+
         '</div>';
     }
     renderBulk();
@@ -13182,6 +13184,11 @@
         '<label class="f"><span>단체 이름 <em>선택 · 예: ○○초등학교 6학년</em></span><input type="text" name="customer" value="'+esc(t.customer||'')+'" placeholder="예: ○○초등학교 6학년 · 통근노선이면 비워 두세요" autocomplete="off"></label>'+
         '<label class="f"><span>금액 <em>원</em></span><input type="text" name="pay" data-won="1" value="'+(t.pay?money(t.pay):'')+'" placeholder="예: 320,000" inputmode="numeric" autocomplete="off"></label>'+
       '</div>'+
+      /* 🚌 추가배차 기사수당(추가탕) — 운임과 별도. 기사님 「내 급여」에만 더해진다 (2026-12-14 지시) */
+      '<div class="fgrid">'+
+        '<label class="f"><span>추가배차 기사수당 <em>원 · 추가탕이 있을 때만</em></span><input type="text" name="extraPay" data-won="1" value="'+(t.extraPay?money(t.extraPay):'')+'" placeholder="예: 80,000" inputmode="numeric" autocomplete="off"></label>'+
+        '<div class="exhint">추가배차(추가탕)로 더 드린 <b>기사수당</b>입니다. 운임과 따로 계산해 기사님 <b>내 급여</b>·급여명세서의 <b>추가배차 수당</b>에 그대로 더해집니다. 기사님 배차 화면에는 금액이 보이지 않습니다.</div>'+
+      '</div>'+
       '<div class="fgrid">'+
         '<label class="f"><span>인솔자 (이름·직함) <em>선택 · 예: 김민수 선생님</em></span><input type="text" name="leader" value="'+esc(t.leader||'')+'" placeholder="예: 김민수 선생님" autocomplete="off"></label>'+
         '<label class="f"><span>인솔자 연락처 <em>선택 · 예: 010-1234-5678</em></span><input type="tel" name="leaderTel" data-tel="1" value="'+esc(telFmt(t.customerPhone||''))+'" placeholder="010-1234-5678" inputmode="tel" autocomplete="off"></label>'+
@@ -13283,7 +13290,7 @@
       customer: get('customer').trim(), customerPhone: get('leaderTel').trim(),
       mgrTel: get('mgrTel').trim(),
       leader: get('leader').trim().slice(0,30),
-      pay: payRound(numOf(get('pay'))), memo: String(get('memo')).trim().slice(0,MEMO_MAX), stops: stops
+      pay: payRound(numOf(get('pay'))), extraPay: payRound(numOf(get('extraPay'))), memo: String(get('memo')).trim().slice(0,MEMO_MAX), stops: stops
     };
   }
 
