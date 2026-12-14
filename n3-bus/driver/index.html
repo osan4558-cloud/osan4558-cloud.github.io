@@ -2655,6 +2655,160 @@
   .depbell:focus-visible{outline:2px solid #F59E0B;outline-offset:2px}
   html[data-view="pc"] .depband,html[data-view="mobile"] .depband,
   html[data-view="pc"] .depbellrow,html[data-view="mobile"] .depbellrow{display:none !important}
+
+  /* ══════════ 🏖️ 기사님 휴무 신청 · 사무실 휴무 관리 · 관리자 휴무 현황 ══════════
+     2026-12-14 지시: 「기사 휴무 신청·관리 기능」. 기사님 폰은 큰 단추 하나(🏖️ 휴무 신청),
+     사무실 PC 는 목록 창(승인·반려), 관리자 폰은 현황 창(읽기 전용). */
+  .leavetop{
+    display:none;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 14px;border-radius:11px;
+    background:#B45309;border:1px solid #92400E;color:#fff;font-size:.84375rem;font-weight:800;letter-spacing:-.02em;white-space:nowrap;
+    box-shadow:0 3px 0 #92400E;
+  }
+  .leavetop:active{transform:translateY(2px);box-shadow:0 1px 0 #92400E}
+  html[data-role="office"] .leavetop{display:inline-flex}
+  html[data-view="driver"] .leavetop{display:none !important}
+  .lvbadge{min-width:22px;padding:1px 6px;border-radius:999px;background:#FDE68A;color:#78350F;
+           font-size:.75rem;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:0;line-height:1.3;text-align:center}
+
+  /* 관리자 폰 — 📍 위치현황 줄 아래 「🏖️ 휴무 현황」 큰 단추 */
+  .mbleave{display:flex;padding:0 12px 9px}
+  html[data-view="pc"] .mbleave{display:none}
+  html[data-view="driver"] .mbleave{display:none !important}
+  .lvmb{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:56px;margin:0;padding:0 14px;
+        border-radius:13px;border:2px solid #FCD34D;background:#FFFBEB;color:#92400E;
+        font-size:1.0625rem;font-weight:800;letter-spacing:-.02em;white-space:nowrap;text-align:center;
+        box-shadow:0 1px 2px rgba(15,23,42,.06),0 8px 20px -12px rgba(180,83,9,.45)}
+  .lvmb:active{transform:translateY(1px);background:#FEF3C7}
+  .lvmb > span{font-size:1.375rem;line-height:1}
+
+  /* 기사님 폰 — 💰 내 급여 안의 「🏖️ 휴무 신청」 탭 (2026-12-14 지시: "휴무 신청은 내급여난에넣어주고") */
+  .mptabs{display:flex;gap:6px;padding:2px 0 0}
+  .mptab{flex:1 1 0;min-height:46px;border:2px solid var(--line);border-radius:12px;background:#F8FAFC;color:var(--ink2);
+         font-size:.875rem;font-weight:900;letter-spacing:-.02em;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+  .mptab.on{border-color:#F59E0B;background:#FEF3C7;color:#78350F}
+  .mptabb{min-width:20px;padding:1px 6px;border-radius:999px;background:#B45309;color:#fff;font-size:.6875rem;font-weight:900}
+  #myPaySheet.lvt .mpprint{display:none}
+  #myPaySheet.lvt .mpnav{display:none}
+  .lvform{display:flex;flex-direction:column;gap:9px;border:1px solid var(--line);border-radius:14px;padding:11px;background:#fff}
+  .lvformh{display:flex;flex-direction:column;gap:2px;font-size:.9375rem;font-weight:900;color:#0F172A;letter-spacing:-.02em}
+  .lvformh em{font-style:normal;font-size:.71875rem;font-weight:700;color:var(--faint)}
+  .lvrs{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .lvkbtn{display:flex;flex-direction:column;gap:1px;min-height:58px;padding:7px 9px;border:2px solid var(--line);border-radius:12px;
+          background:#F8FAFC;color:var(--ink2);text-align:left}
+  .lvkbtn b{font-size:1rem;font-weight:900;letter-spacing:-.02em}
+  .lvkbtn i{font-style:normal;font-size:.6875rem;font-weight:700;color:var(--faint)}
+  .lvkbtn.on{border-color:#F59E0B;background:#FEF3C7;color:#78350F}
+  .lvkbtn.on i{color:#92400E}
+  .lvhalf{display:flex;gap:7px}
+  .lvhalf[hidden]{display:none !important}
+  .lvhalf .lvhb{flex:1 1 0;min-height:46px;border:2px solid var(--line);border-radius:11px;background:#F8FAFC;color:var(--ink2);font-size:.9375rem;font-weight:900}
+  .lvhalf .lvhb.on{border-color:#F59E0B;background:#FEF3C7;color:#78350F}
+  .lvk{font-size:.6875rem;font-weight:900;padding:2px 8px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+  .lvk.monthly{background:#DBEAFE;border-color:#93C5FD;color:#1E40AF}
+  .lvk.annual{background:#D1FAE5;border-color:#6EE7B7;color:#065F46}
+  .lvk.half{background:#E0E7FF;border-color:#A5B4FC;color:#3730A3}
+  .lvk.congrats{background:#FCE7F3;border-color:#F9A8D4;color:#9D174D}
+  .lvk.unpaid{background:#F1F5F9;border-color:#CBD5E1;color:#475569}
+  .lvdates{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .lvf{display:flex;flex-direction:column;gap:4px}
+  .lvf > span{font-size:.78125rem;font-weight:800;color:var(--sub)}
+  .lvf > span em{font-style:normal;font-weight:700;color:var(--faint);font-size:.6875rem}
+  .lvf input[type="date"]{width:100%;min-height:52px;border:2px solid var(--line);border-radius:12px;padding:8px 10px;
+                          font-size:1rem;font-weight:800;color:var(--ink);background:#fff}
+  .lvquick{display:flex;gap:6px;flex-wrap:wrap}
+  .lvquick button{flex:1 1 0;min-width:88px;min-height:44px;border:1px solid #BFDBFE;border-radius:11px;background:#EFF6FF;color:#1E40AF;
+                  font-size:.8125rem;font-weight:800;padding:0 8px}
+  .lvquick button:active{background:#DBEAFE}
+  /* 🏖️ 남은 연차·월차 — 기사 내 급여·사무실 휴무 창 */
+  .lvbal{border:1px solid #BFDBFE;border-radius:13px;background:linear-gradient(180deg,#F8FBFF 0%,#EFF6FF 100%);padding:10px 11px;display:flex;flex-direction:column;gap:7px}
+  .lvbh{font-size:.875rem;font-weight:900;color:#1E3A8A;letter-spacing:-.02em;display:flex;flex-direction:column;gap:1px}
+  .lvbh em{font-style:normal;font-size:.6875rem;font-weight:700;color:#3B82F6}
+  .lvbrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .lvbi{border:1px solid #BFDBFE;border-radius:11px;background:#fff;padding:7px 9px;display:flex;flex-direction:column;gap:1px}
+  .lvbi i{font-style:normal;font-size:.6875rem;font-weight:800;color:var(--faint)}
+  .lvbi b{font-size:1.125rem;font-weight:900;color:#1E40AF;letter-spacing:-.02em}
+  .lvbi.m b{color:#065F46}
+  .lvbi span{font-size:.6875rem;font-weight:700;color:var(--sub)}
+  .lvbn{font-size:.6875rem;font-weight:700;color:var(--faint);line-height:1.45}
+  .lvbals{padding:9px 16px 0;display:flex;flex-direction:column;gap:7px}
+  .lvbals[hidden]{display:none !important}
+  .lvbtblw{overflow-x:auto}
+  .lvbtbl{width:100%;border-collapse:collapse;font-size:.8125rem}
+  .lvbtbl th{background:#F1F5F9;font-size:.75rem;font-weight:800;color:#334155;padding:6px 8px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+  .lvbtbl td{padding:6px 8px;border-bottom:1px solid var(--line2);font-weight:700;color:var(--ink2);white-space:nowrap}
+  .lvbtbl td b{font-weight:900;color:var(--ink)}
+  .lvbtbl td.over{color:#B91C1C;font-weight:900}
+  html[data-view="mobile"] .lvbals{padding:8px 12px 0}
+  .lvetc{min-height:48px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.9375rem;font-weight:700;width:100%}
+  .lvgo{min-height:60px;border-radius:14px;background:linear-gradient(180deg,#F59E0B 0%,#B45309 100%);color:#fff;
+        font-size:1.125rem;font-weight:900;letter-spacing:-.02em;box-shadow:0 3px 0 #92400E}
+  .lvgo:active{transform:translateY(2px);box-shadow:0 1px 0 #92400E}
+  .lvmsg{font-size:.875rem;font-weight:800;color:#047857;line-height:1.4}
+  .lvmsg.bad{color:#B91C1C}
+  .lvhint{font-size:.71875rem;font-weight:700;color:var(--faint);line-height:1.4}
+  .lvmyh{margin-top:3px;font-size:.875rem;font-weight:900;color:#0F172A;letter-spacing:-.02em}
+  .lvmy{display:flex;flex-direction:column;gap:7px}
+  .lvmyrow{border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:#fff;display:flex;flex-direction:column;gap:4px}
+  .lvmyrow.pending{border-color:#FCD34D;background:#FFFBEB}
+  .lvmyrow.approved{border-color:#6EE7B7;background:#ECFDF5}
+  .lvmyrow.rejected{border-color:#FCA5A5;background:#FEF2F2}
+  .lvmytop{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .lvmytop b{font-size:.9375rem;font-weight:900}
+  .lvst{font-size:.75rem;font-weight:900;padding:2px 9px;border-radius:999px;border:1px solid transparent}
+  .lvst.pending{background:#FEF3C7;border-color:#FCD34D;color:#92400E}
+  .lvst.approved{background:#D1FAE5;border-color:#6EE7B7;color:#065F46}
+  .lvst.rejected{background:#FEE2E2;border-color:#FCA5A5;color:#991B1B}
+  .lvmyrow .lvd{font-size:.875rem;font-weight:800;color:var(--ink2)}
+  .lvmyrow .lvr{font-size:.8125rem;font-weight:700;color:var(--faint)}
+  .lvcancel{align-self:flex-start;margin-top:2px;min-height:40px;padding:0 14px;border:1px solid #FCA5A5;border-radius:10px;
+            background:#FEF2F2;color:#B91C1C;font-size:.8125rem;font-weight:800}
+  .lvcancel.armed{background:#B91C1C;color:#fff;border-color:#991B1B}
+  .lvnone{font-size:.875rem;font-weight:700;color:var(--faint);padding:6px 2px}
+
+  /* 사무실 PC · 관리자 폰 — 휴무 관리/현황 창 */
+  .lvpanel .fxcard{width:min(860px,96vw)}
+  .lvsum{display:flex;gap:7px;flex-wrap:wrap;padding:10px 16px 0;font-size:.8125rem;font-weight:800;color:#334155}
+  .lvsum .sc{padding:5px 11px;border-radius:999px;background:#F1F5F9;border:1px solid var(--line)}
+  .lvsum .sc.warn{background:#FEF3C7;border-color:#FCD34D;color:#92400E}
+  .lvsum .sc.ok{background:#ECFDF5;border-color:#6EE7B7;color:#065F46}
+  .lvtoday{padding:8px 16px 0;font-size:.8125rem;font-weight:700;color:var(--sub);line-height:1.45}
+  .lvtoday b{color:#0F172A}
+  .lvchips{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+  .lvchips button{min-height:36px;padding:0 12px;border:1px solid #CBD5E1;border-radius:999px;background:#F8FAFC;color:var(--ink2);
+                  font-size:.8125rem;font-weight:800;white-space:nowrap}
+  .lvchips button.on{background:#1D4ED8;border-color:#1E40AF;color:#fff}
+  .lvlist{flex:1 1 auto;min-height:0;overflow-y:auto;padding:10px 16px 16px;display:flex;flex-direction:column;gap:8px}
+  .lvrow{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .lvrow.pending{border-color:#FCD34D;background:#FFFBEB}
+  .lvrow.approved{background:#F7FEFB}
+  .lvrow .lvtp{display:flex;align-items:center;gap:8px;min-width:190px;flex:1 1 190px}
+  .lvrow .lvtp b{font-size:1rem;font-weight:900}
+  .lvrow .lvd{flex:1 1 220px;font-size:.9375rem;font-weight:800;color:var(--ink2)}
+  .lvrow .lvr{flex:0 1 auto;font-size:.8125rem;font-weight:800;color:#475569;background:#F1F5F9;border-radius:999px;padding:3px 10px}
+  .lvrow .lva{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+  .lvrow .lva button{min-height:40px;padding:0 14px;border-radius:10px;font-size:.875rem;font-weight:900}
+  .lvok{background:#047857;color:#fff}
+  .lvok:active{background:#065F46}
+  .lvno{background:#fff;border:1px solid #FCA5A5;color:#B91C1C}
+  .lvdel{background:#fff;border:1px solid #CBD5E1;color:#475569}
+  .lvdel.armed{background:#B91C1C;border-color:#991B1B;color:#fff}
+  .lvempty{padding:26px 10px;text-align:center;font-size:.9375rem;font-weight:800;color:var(--faint)}
+  html[data-view="mobile"] .lvlist{padding:9px 12px 14px}
+  html[data-view="mobile"] .lvsum,html[data-view="mobile"] .lvtoday{padding:8px 12px 0}
+  html[data-view="mobile"] .lvrow .lvtp{min-width:0;flex:1 1 100%}
+  html[data-view="mobile"] .lvrow .lvd{flex:1 1 100%}
+  html[data-view="mobile"] .lvrow .lva{margin-left:0;flex:1 1 100%}
+  html[data-view="mobile"] .lvrow .lva button{flex:1 1 0}
+  html[data-view="mobile"] .lvchips{margin-left:0;width:100%}
+  html[data-view="mobile"] .lvchips button{flex:1 1 0;padding:0 8px}
+
+  /* 배차입력 폼 — 휴무 승인 경고 */
+  .leavetip{margin-top:8px;border:2px solid #F59E0B;border-radius:12px;background:#FFFBEB;padding:9px 11px;
+            font-size:.8125rem;font-weight:800;color:#7C2D12;line-height:1.45}
+  .leavetip[hidden]{display:none !important}
+  .leavetip .lvtipw{display:block;font-size:.875rem;font-weight:900;color:#B45309;margin-bottom:3px}
+  .leavetip .lvtiph{display:block;margin-top:4px;font-size:.75rem;font-weight:700;color:#92400E}
+  .drvchip .drvlv{font-size:.8125rem;margin-left:2px}
 </style>
 </head>
 <body>
@@ -2676,8 +2830,9 @@
       <!-- 💰 내 급여 — 2026-12-13 지시: "내급여, 날씨 위치 교환 해서 바꿔."
            날씨 배지가 있던 브랜드 아래 줄로 올렸다. 누르면 본인 급여명세서 시트가 열린다. -->
       <span class="hdrpay" id="hdrPay">
-        <button type="button" class="mypaybtn" id="myPayBtn" data-act="mypayopen" aria-haspopup="dialog" aria-controls="myPaySheet" title="내 급여 — 이번 달 내 급여명세서 확인" aria-label="내 급여 명세서 확인" hidden>
+        <button type="button" class="mypaybtn" id="myPayBtn" data-act="mypayopen" aria-haspopup="dialog" aria-controls="myPaySheet" title="내 급여 — 이번 달 내 급여명세서 확인 · 휴무 신청" aria-label="내 급여 명세서 확인 · 휴무 신청" hidden>
           <span aria-hidden="true">💰</span> 내 급여
+          <b class="lvbadge" data-leavecount hidden>0</b>
         </button>
       </span>
     </div>
@@ -2814,6 +2969,12 @@
       <b class="fixcount" data-fixcount aria-hidden="true">0</b>
     </button>
     
+  </div>
+  <div class="mbleave">
+    <button type="button" class="lvmb" data-act="lvmanage" aria-haspopup="dialog" aria-controls="leaveModal" title="오늘·이번 주·전체 기사 휴무 신청과 승인 현황">
+      <span aria-hidden="true">🏖️</span> 휴무 현황
+      <b class="fixcount lvbadge" data-leavecount hidden>0</b>
+    </button>
   </div>
   <div class="mbnote" id="mbNote"></div>
   <div class="mbfleet">
@@ -3022,6 +3183,22 @@
     <button type="button" class="mppx" data-act="mypayprintclose">닫기 ✕</button>
   </div>
   <div class="mppscroll"><div class="mpppage" id="myPayPrintPage"></div></div>
+</div>
+
+<!-- ══════════ 🏖️ 휴무 관리(사무실) · 휴무 현황(관리자) — 머리 단추를 누르면 열린다 ══════════ -->
+<div class="fxpanel lvpanel" id="leaveModal" aria-hidden="true">
+  <div class="fxbk" data-act="lvmanageclose"></div>
+  <div class="fxcard" role="dialog" aria-modal="true" aria-labelledby="lvMTitle">
+    <div class="fxhead">
+      <h2 id="lvMTitle"><span aria-hidden="true">🏖️</span> <span id="lvMTitleTxt">휴무 관리</span></h2>
+      <div class="lvchips" id="lvChips" role="group" aria-label="휴무 보기 범위"></div>
+      <button type="button" class="fxclose" data-act="lvmanageclose" aria-label="휴무 창 닫기">닫기 ✕</button>
+    </div>
+    <div class="lvsum" id="lvSum"></div>
+    <div class="lvtoday" id="lvToday" hidden></div>
+    <div class="lvbals" id="lvBals" hidden></div>
+    <div class="lvlist" id="lvList"></div>
+  </div>
 </div>
 
 <!-- ══════════ ⛽ 주유일보 (기사님 폰) ══════════ -->
@@ -4098,7 +4275,7 @@
       sync.fails = 0;
       if(d.trips instanceof Array){
         /* 주유일보·기사·차량 행은 배차(trips)와 갈라 둔다 — 사무실·관리자 배차 목록에 절대 섞이지 않게 */
-        var tri = [], fts = [], fals = [], vhs = [], corpRow = null, ats = [];
+        var tri = [], fts = [], fals = [], vhs = [], corpRow = null, ats = [], lvs = [];
         var prs = {}, finRec = null;
         var departPrev = departSnap();     /* 🌅 출근 알림 — 새 목록으로 갈아 끼우기 전 상태 */
         d.trips.forEach(function(raw){
@@ -4122,6 +4299,9 @@
                다른 기사님 급여 기준은 폰 메모리에도 올리지 않는다(내 명세서에 섞일 수 없게). */
             var pr = payFromRow(raw);
             if(pr && (ROLE !== 'driver' || payRowMine(pr))) prs[pr.key] = pr;
+          } else if(isLeaveRow(raw)){
+            var lr = leaveFromRow(raw);                 /* 🏖️ 휴무 신청 */
+            if(lr) lvs.push(lr);
           } else if(isFinanceRow(raw)){
             /* 🧾 월 고정비 — 기사님 폰에는 읽지도 않는다 */
             if(ROLE !== 'driver'){ var frw = finFromRow(raw); if(frw) finRec = frw; }
@@ -4142,6 +4322,9 @@
         attRemote = ats;
         attMerge();
         attResend();       /* 시트에 못 올린 출근·퇴근 기록이 있으면 다시 올린다 */
+        leavesRemote = lvs;     /* 🏖️ 휴무 — 사무실·관리자=전체, 기사님=본인 것만(leaveMerge 안에서 거른다) */
+        leaveMerge();
+        leaveResend();
         if(corpPushPayload && (Date.now() - corpPushAt) > 60000) corpSync(corpPushPayload, true);   /* 못 올린 회사 정보 재전송 */
         payMerge();       /* 기사님 폰도 본인 급여 기준 한 줄은 맞춰 둔다 — 「내 급여」 시트가 쓴다 */
         save();
@@ -4391,6 +4574,13 @@
     var list = driverRosterOfDay(selectedDate), i, has = false;
     if(!list.length) return '';
     for(i=0;i<list.length;i++){ if(list[i].key === driverFilter){ has = true; break; } }
+    /* 🏖️ 그 날짜에 휴무 승인된 기사 — 칩 옆에 표시해 배차 전에 눈에 띄게 */
+    var lvOn = {};
+    leaves.forEach(function(l){
+      if(l.status !== 'approved' || !leaveCovers(l, selectedDate)) return;
+      if(l.bus) lvOn['b'+l.bus] = l;
+      if(l.driver) lvOn['n'+normName(l.driver)] = l;
+    });
     var h = '<span class="drvlb">기사명</span>'+
       '<button type="button" class="drvchip'+(!driverFilter?' on':'')+'" data-act="drvfilter" data-key="" aria-pressed="'+(!driverFilter)+'">전체</button>';
     if(driverFilter && !has){
@@ -4398,8 +4588,9 @@
     }
     list.forEach(function(d){
       var on = (driverFilter === d.key);
-      h += '<button type="button" class="drvchip'+(on?' on':'')+'" data-act="drvfilter" data-key="'+esc(d.key)+'" aria-pressed="'+on+'" title="'+esc((d.bus?d.bus+' · ':'')+(d.name||'기사님')+' 배차만 봅니다')+'">'+
-        (d.bus ? '<b>'+esc(d.bus)+'</b>' : '')+' '+esc(d.name||'기사님')+(d.n ? ' <i>'+d.n+'</i>' : '')+'</button>';
+      var lv = lvOn['b'+d.key] || (d.name ? lvOn['n'+normName(d.name)] : null);
+      h += '<button type="button" class="drvchip'+(on?' on':'')+(lv?' haslv':'')+'" data-act="drvfilter" data-key="'+esc(d.key)+'" aria-pressed="'+on+'" title="'+esc((d.bus?d.bus+' · ':'')+(d.name||'기사님')+' 배차만 봅니다'+(lv?(' · 이 날 '+leaveKindLabel(lv)+' 휴무 승인됨'):''))+'"'+(lv?' aria-label="'+esc((d.name||'기사님')+' — '+leaveKindLabel(lv)+' 휴무 승인됨')+'"':'')+'>'+
+        (d.bus ? '<b>'+esc(d.bus)+'</b>' : '')+' '+esc(d.name||'기사님')+(d.n ? ' <i>'+d.n+'</i>' : '')+(lv ? ' <span class="drvlv" aria-hidden="true">🏖️</span>' : '')+'</button>';
     });
     if(driverFilter){
       h += '<button type="button" class="drvall" data-act="drvdetail">📋 '+esc(driverLabelOf(driverFilter))+' 전체 기간 배차</button>';
@@ -6441,7 +6632,7 @@
        · 사무실 🧾 세무·노무/📊 매출현황 코드(STRIP 대상)는 쓰지 않고, 여기서 필요한 값만 다시 계산한다.
      금액은 사무실에서 넣은 본인 급여 기준(기본급·추가수당·지급액·공제)과 이 기기에 쌓인
      배차·출근 기록에서만 나온다 — 아직 안 넣었으면 "사무실에서 산정 중"으로 정직하게 안내한다. */
-  var myPay = { open:false, month:'' };
+  var myPay = { open:false, month:'', tab:'pay' };   /* tab — 'pay' 급여명세서 / 'leave' 🏖️ 휴무 신청 (2026-12-14 지시) */
   function myPayCur(){ return monthKeyOf(todayISO()); }
   function myPayMonth(){
     if(!/^\d{4}-\d{2}$/.test(String(myPay.month))) myPay.month = myPayCur();
@@ -6619,13 +6810,24 @@
     if(!v) return '';
     return '<div><b>' + esc(k) + '</b><span>' + esc(v) + '</span></div>';
   }
+  function myPayTabsHTML(){
+    var pend = 0;
+    leaves.filter(leaveMine).forEach(function(l){ if(l.status==='pending') pend++; });
+    var on = (myPay.tab === 'leave');
+    return '<div class="mptabs" role="tablist" aria-label="내 급여 안 보기">'+
+      '<button type="button" role="tab" class="mptab'+(on?'':' on')+'" data-act="mytab" data-tab="pay" aria-selected="'+(!on)+'">💰 급여명세서</button>'+
+      '<button type="button" role="tab" class="mptab'+(on?' on':'')+'" data-act="mytab" data-tab="leave" aria-selected="'+on+'">🏖️ 휴무 신청'+
+        (pend ? ' <b class="mptabb">'+pend+'</b>' : '')+'</button>'+
+    '</div>';
+  }
   function myPayTopHTML(o){
     var nm = myPayWho(o);
     var who = nm ? (nm + ' 기사님') : (o.buses.length ? ('차량 ' + o.buses[0] + ' 기사님') : '기사님');
     var nextOff = String(o.month) >= myPayCur();
+    var lv = (myPay.tab === 'leave');
     return '<div class="mphead">' +
-        '<span class="mpt" id="myPayTitle"><span aria-hidden="true">💰</span> ' + esc(who) + ' 급여명세서</span>' +
-        '<span class="mps">' + esc(myPayCompany()) + ' · 내 급여명세서만 보입니다</span>' +
+        '<span class="mpt" id="myPayTitle"><span aria-hidden="true">'+(lv?'🏖️':'💰')+'</span> ' + esc(who) + (lv ? ' 휴무 신청' : ' 급여명세서') + '</span>' +
+        '<span class="mps">' + esc(myPayCompany()) + (lv ? ' · 내 휴무만 보입니다' : ' · 내 급여명세서만 보입니다') + '</span>' +
       '</div>' +
       '<div class="mpnav">' +
         '<button type="button" class="mpstepM" data-act="mypayprev" aria-label="이전 달 급여명세서">‹</button>' +
@@ -6633,7 +6835,8 @@
         '<button type="button" class="mpstepM" data-act="mypaynext" aria-label="다음 달 급여명세서"' +
           (nextOff ? ' disabled aria-disabled="true"' : '') + '>›</button>' +
         '<button type="button" class="mpnow" data-act="mypaynow">이번 달</button>' +
-      '</div>';
+      '</div>' +
+      myPayTabsHTML();
   }
   function myPayTablesHTML(o){
     var payRows;
@@ -6689,11 +6892,12 @@
       hl = '<div class="mpnet"><i>실수령액</i><b>' + money(o.netAll) + '<small>원</small></b>' +
         '<em>지급총액 ' + money(o.gross) + '원 − 공제총액 ' + money(o.cutAll) + '원</em></div>';
     }
-    var html = who + hl + myPayNoticeHTML(o);
+    var html = who + hl + myPayNoticeHTML(o) + leaveBalHTML(leaves.filter(leaveMine), o.month);
     if(o.hasAmount) html += myPayTablesHTML(o);
     if(!o.groups.length && !o.tripN && !o.attDays){
       return '<div class="mpempty"><b>' + esc(monthLabel(o.month)) + '에 내 배차·출근 기록이 없습니다</b>' +
-        '사무실에 기사 등록(차량번호·이름)과 배차를 넣으면 여기에 급여명세서가 나옵니다.</div>' + who + myPayNoticeHTML(o);
+        '사무실에 기사 등록(차량번호·이름)과 배차를 넣으면 여기에 급여명세서가 나옵니다.</div>' + who + myPayNoticeHTML(o) +
+        leaveBalHTML(leaves.filter(leaveMine), o.month);
     }
     /* 기록 숫자 카드 — 금액이 들어오면 크게 보여 준다.
        미입력(준비 중)일 때는 바로 위 안내문이 같은 숫자를 이미 한 줄로 적으므로 겹치지 않게 뺀다 (2026-12-13 수정) */
@@ -6713,7 +6917,12 @@
     var top = document.getElementById('myPayTop'), body = document.getElementById('myPayBody');
     if(!top || !body) return;
     var o = myPayCalc(myPayMonth());
-    var h1 = myPayTopHTML(o), h2 = myPayBodyHTML(o);
+    var lv = (myPay.tab === 'leave');
+    var sheet = document.getElementById('myPaySheet');
+    if(sheet) sheet.classList.toggle('lvt', lv);
+    /* 휴무 탭 — 다시 그리는 순간에 입력하던 날짜·사유를 초안으로 기억한다(10초마다 새로 받아도 안 날아가게) */
+    if(lv) leaveDraftSync();
+    var h1 = myPayTopHTML(o), h2 = lv ? myPayLeaveHTML() : myPayBodyHTML(o);
     if(top.__h !== h1){ top.innerHTML = h1; top.__h = h1; }
     if(body.__h !== h2){
       var keep = body.scrollTop;
@@ -6800,6 +7009,7 @@
       myPayNoticeHTML(o) +
       '<div class="mppsum">출근 ' + o.attDays + '일 · 배차 ' + o.tripN + '건(완료 ' + o.doneN + ') · 운행시간 ' + esc(myPayHM(o.driveMin)) +
         ' · 근무시간(출퇴근) ' + esc(myPayHM(o.attMin)) + '</div>' +
+      leaveBalSlipHTML(o.month) +
       cols + now +
       '<div class="mppnote">※ 산출 근거 — ' + esc(note) +
         (o.incKnown ? ' 근로소득세·지방소득세는 사무실 「세무·신고」에 입력한 값(간이세액표)으로 공제했습니다.'
@@ -8732,6 +8942,7 @@
     }
     fleetTip(form, '🚌 '+rec.bus+' · 등록된 차량 — '+
       (got.length ? got.join(' · ')+' 자동 입력' : '이미 채워져 있습니다'), 'ok');
+    leaveTip(form);
   }
   function fleetWire(r){
     var memo = '차량 '+r.bus+(r.type?' · '+r.type:'')+(r.driver?' · '+r.driver:'')+(r.tel?' · '+r.tel:'')+
@@ -9010,6 +9221,582 @@
     fleetSync('add', {trip:fleetWire(rec)}, true);
     toast('차량 '+b+' · '+String(driver).trim()+' 기사님을 등록했습니다.');
     return true;
+  }
+
+  /* ══════════ 🏖️ 기사님 휴무 신청(월차·연차·반차·경조·일반) · 사무실 휴무 관리 · 관리자 휴무 현황 ══════════
+     기사님 폰(/driver/)은 「💰 내 급여」 안의 「🏖️ 휴무 신청」 탭에서 시작일~종료일·휴무 구분을 보내고,
+     사무실(/office/) 「🏖️ 휴무 관리」에서 승인·반려하면 기사님 폰에 바로 내려온다.
+     관리자 폰(/admin/)은 「🏖️ 휴무 현황」으로 오늘·이번 주·전체를 본다.
+     저장은 ⛽ 주유일보·🚌 기사·차량과 같은 방식 — '배차표' 시트에 date='LEAVE' 한 줄.
+     (앱스 스크립트를 다시 배포하지 않는다. 액션 add/list/delete 그대로 쓴다.)
+     isLeaveRow 로 걸러 배차 목록·달력·주유일보·엑셀에는 절대 섞이지 않는다. */
+  var LEAVE_KEY = 'n3bus:leave:v1';
+  var LEAVE_TAG = '🏖️ 휴무';
+  var LEAVE_ST = {pending:'대기중', approved:'승인됨', rejected:'반려됨'};
+  /* 휴무 구분 — 2026-12-14 지시: 월차·연차·반차(오전/오후)·경조 네 가지.
+     급여·세무·출근일지와 이어 붙일 수 있게 leaveKind 를 그대로 남긴다. (일반휴무는 빼기로 했다) */
+  var LEAVE_KINDS = [
+    {k:'monthly', nm:'월차',     pay:'유급', hint:'한 달에 한 번'},
+    {k:'annual',  nm:'연차',     pay:'유급', hint:'1년에 15일'},
+    {k:'half',    nm:'반차',     pay:'유급', hint:'오전·오후 반나절'},
+    {k:'congrats',nm:'경조',     pay:'유급', hint:'결혼·상·출산'}
+  ];
+  var leaves = [], leavesRemote = [], leaveOpen = false, leaveTab = 'pending';
+  var leaveDelArm = null, leaveRetryAt = {};
+  var leaveDraft = {start:'', end:'', leaveKind:'annual', half:'am', reason:''};
+
+  function leaveKindOf(k){
+    var s = String(k||'');
+    for(var i=0;i<LEAVE_KINDS.length;i++){ if(LEAVE_KINDS[i].k===s) return LEAVE_KINDS[i]; }
+    return null;
+  }
+  function leaveKindKey(l){ var g = leaveKindOf(l && l.leaveKind); return g ? g.k : 'annual'; }
+  function leaveKindLabel(l){
+    var k = leaveKindKey(l);
+    if(k==='half') return '반차(' + ((l && l.half==='am') ? '오전' : '오후') + ')';
+    var g = leaveKindOf(k);
+    return g ? g.nm : '연차';
+  }
+  function leavePayLabel(l){ var g = leaveKindOf(leaveKindKey(l)); return g ? g.pay : '유급'; }
+  function leavePayNote(l){ return '유급 — 급여 삭감 없음'; }
+  function leaveBadgeHTML(l){
+    return '<span class="lvk '+leaveKindKey(l)+'">'+esc(leaveKindLabel(l))+'</span>';
+  }
+  function leaveNorm(r){
+    if(!r) return null;
+    var id = String(r.id||'');
+    if(!id) return null;
+    var s = String(r.start||'').slice(0,10), e = String(r.end||'').slice(0,10);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(e) || e < s) e = s;
+    var st = String(r.status||'pending');
+    if(st!=='approved' && st!=='rejected') st = 'pending';
+    var k = leaveKindOf(r.leaveKind) ? String(r.leaveKind) : 'annual';
+    var hf = '';
+    if(k==='half'){ hf = (String(r.half||'')==='am') ? 'am' : 'pm'; e = s; }   /* 반차는 하루짜리 */
+    return {
+      id:id, driver:String(r.driver||'').trim().slice(0,20), bus:busTail(r.bus||r.busNo||''),
+      start:s, end:e, leaveKind:k, half:hf,
+      reason:String(r.reason!=null?r.reason:(r.memo||'')).trim().slice(0,60),
+      status:st, at:String(r.at||''), rev:String(r.rev||''), pending:!!r.pending
+    };
+  }
+  function leaveLoad(){
+    var arr = [];
+    try{ var raw = DISK && DISK.getItem(LEAVE_KEY); if(raw) arr = JSON.parse(raw); }catch(e){ arr = []; }
+    leaves = [];
+    if(arr instanceof Array){ arr.forEach(function(x){ var l = leaveNorm(x); if(l){ l.pending = !!x.pending; leaves.push(l); } }); }
+  }
+  function leaveSaveLocal(){ try{ if(DISK) DISK.setItem(LEAVE_KEY, JSON.stringify(leaves)); }catch(e){} }
+  function leaveById(id){
+    for(var i=0;i<leaves.length;i++){ if(leaves[i].id===id) return leaves[i]; }
+    return null;
+  }
+  /* 시트 한 줄이 휴무 신청인지 — 배차·주유일보·기사·출근일지와 절대 섞이지 않게 표식으로 알아본다 */
+  function isLeaveRow(t){
+    if(!t) return false;
+    return /^LEAVE[-_]/i.test(String(t.id||'')) || String(t.date||'')==='LEAVE' ||
+           String(t.status||'')==='leave' || String(t.route||'').indexOf('휴무')>=0;
+  }
+  function leaveFromRow(t){
+    var rec = null;
+    if(t.stops instanceof Array){
+      for(var i=0;i<t.stops.length;i++){
+        var x = t.stops[i];
+        if(x && x.kind==='leave'){ rec = x; break; }
+      }
+    }
+    if(!rec && t.memo){
+      try{ var m = JSON.parse(t.memo); if(m && (m.start || m.startDate)) rec = m; }catch(e){}
+    }
+    if(!rec) rec = {start:t.date, end:t.date, driver:t.driver, bus:t.busNo};
+    return leaveNorm({ id:t.id, driver:(rec.driver!=null?rec.driver:t.driver), bus:(rec.bus!=null?rec.bus:t.busNo),
+                       start:(rec.start||rec.startDate||''), end:(rec.end||rec.endDate||''),
+                       leaveKind:(rec.leaveKind||rec.kind2||''), half:(rec.half||''),
+                       reason:(rec.reason||rec.memoText||''), status:(rec.status||'pending'),
+                       at:(rec.at||t.startedAt), rev:(rec.rev||rec.reviewedAt||t.arrivedAt) });
+  }
+  function leaveWire(l){
+    var memo = '휴무 ' + leaveKindLabel(l) + ' · ' + l.start + (l.end!==l.start ? ('~'+l.end) : '') +
+               ' · ' + LEAVE_ST[l.status] + (l.reason ? (' · '+l.reason) : '');
+    return {
+      id:l.id, date:'LEAVE', time:'', route:LEAVE_TAG,
+      busNo:l.bus||'', busType:'', driver:l.driver||'', status:'leave', pay:0,
+      memo:memo, startedAt:l.at||'', arrivedAt:l.rev||'',
+      stops:[{kind:'leave', driver:l.driver||'', bus:l.bus||'', start:l.start, end:l.end,
+              leaveKind:leaveKindKey(l), half:l.half||'', reason:l.reason||'', status:l.status,
+              at:l.at||'', rev:l.rev||''}]
+    };
+  }
+  function leaveMerge(){
+    var map = {}, out = [], k;
+    leaves.forEach(function(r){ if(r && r.pending) map[r.id] = r; });
+    leavesRemote.forEach(function(r){ if(r) map[r.id] = r; });
+    for(k in map){ if(Object.prototype.hasOwnProperty.call(map,k)) out.push(map[k]); }
+    out.sort(function(a,b){ return String(a.start).localeCompare(String(b.start)); });
+    if(ROLE === 'driver'){ out = out.filter(leaveMine); }   /* 다른 기사님 휴무는 폰에 올리지도 않는다 */
+    leaves = out;
+    leaveSaveLocal();
+  }
+  function leaveSync(action, payload, quiet){
+    var pid = payload && (payload.id || (payload.trip && payload.trip.id));
+    apiCall({action:action, payload:JSON.stringify(payload||{})}, function(err, d){
+      if(err || !d || d.ok!==true){
+        var r = leaveById(pid);
+        if(r){ r.pending = true; leaveSaveLocal(); }
+        if(!quiet) toast('폰에는 저장했습니다. 구글 장부는 연결되면 다시 올립니다.');
+        renderLeave(); renderLeaveBadges();
+        return;
+      }
+      var r2 = leaveById(pid);
+      if(r2){ r2.pending = false; leaveSaveLocal(); }
+      pull();
+      renderLeave(); renderLeaveBadges();
+    });
+  }
+  /* 시트에 못 올린 휴무가 있으면 20초에 한 번 다시 올린다 — add 는 같은 id 면 update 라 안전하다 */
+  function leaveResend(){
+    leaves.forEach(function(l){
+      if(!l || !l.pending) return;
+      if((Date.now() - (leaveRetryAt[l.id]||0)) < 20000) return;
+      leaveRetryAt[l.id] = Date.now();
+      leaveSync('add', {trip:leaveWire(l)}, true);
+    });
+  }
+  function leaveMine(l){
+    if(!l || !me) return false;
+    if(me.name && normName(l.driver) === me.name) return true;
+    if(me.bus && l.bus && l.bus === me.bus) return true;
+    return false;
+  }
+  function leaveDays(l){ return Math.round((dateObj(l.end)-dateObj(l.start))/86400000) + 1; }
+  function leaveRangeText(l){
+    if(l.start === l.end) return fmtDate(l.start);
+    return fmtDate(l.start) + ' ~ ' + fmtDate(l.end) + ' · ' + leaveDays(l) + '일';
+  }
+  function leaveShortText(l){
+    function sm(d){ return (+d.slice(5,7)) + '.' + (+d.slice(8,10)); }
+    return l.start === l.end ? sm(l.start) : (sm(l.start) + '~' + sm(l.end));
+  }
+  function leaveWho(l){
+    var nm = String((l && l.driver)||'').trim();
+    var b = busTail((l && l.bus)||'');
+    if(!nm && b){ var reg = fleetLookup(b); if(reg && reg.driver) nm = reg.driver; }
+    if(nm && b) return nm + ' · ' + b;
+    if(nm) return nm;
+    return b ? ('차량 ' + b) : '기사 미지정';
+  }
+  function leaveCovers(l, d){ return !!l && l.start <= d && d <= l.end; }
+  function leaveOverlap(l, s, e){ return !!l && l.start <= e && s <= l.end; }
+  /* 그 날짜에 「승인됨」 휴무가 있는 기사 — 배차입력 경고에 쓴다 */
+  function leaveApprovedFor(bus, driver, start, end){
+    var b = busTail(bus||''), nm = normName(driver||'');
+    if(!b && !nm) return [];
+    var out = [];
+    leaves.forEach(function(l){
+      if(l.status !== 'approved') return;
+      var hit = false;
+      if(b && l.bus && l.bus === b) hit = true;
+      if(nm && l.driver && normName(l.driver) === nm) hit = true;
+      if(!hit) return;
+      if(!leaveOverlap(l, start, end)) return;
+      out.push(l);
+    });
+    return out;
+  }
+  function leavePendingCount(){
+    var n = 0;
+    leaves.forEach(function(l){ if(l.status==='pending') n++; });
+    return n;
+  }
+  function weekRangeOf(d){
+    var wd = dateObj(d).getDay();
+    var s = addDays(d, -((wd+6)%7));
+    return {s:s, e:addDays(s,6)};
+  }
+  function leaveSortCmp(a,b){
+    var pa = a.status==='pending'?0:1, pb = b.status==='pending'?0:1;
+    if(pa!==pb) return pa-pb;
+    return String(a.start).localeCompare(String(b.start));
+  }
+  function myNameOf(){
+    if(me && me.name) return me.name;
+    if(me && me.bus){ var reg = fleetLookup(me.bus); if(reg && reg.driver) return reg.driver; }
+    return '';
+  }
+
+  /* ── 🏖️ 연차·월차 잔여 일수 ───────────────────────────────────────
+     회사 기본값(연차 15일 · 월차 월 1일)으로 부여 일수를 세고, 승인된 휴무만 사용으로 뺀다.
+     반차는 연차에서 0.5일. 경조·일반휴무은 연차·월차에서 빼지 않는다.
+     기사 내 급여·명세서와 사무실 노무·급여가 같이 보는 숫자이며,
+     연말·퇴직 때 미사용 연차수당(통상임금) 정산의 기초 자료가 된다. */
+  var LEAVE_ALLOW = {annual:15, monthlyPerMonth:1};
+  function leaveAllowance(month){
+    var y = String(month||todayISO()).slice(0,4);
+    var t = todayISO(), curY = t.slice(0,4);
+    var months = (y < curY) ? 12 : (y > curY ? 0 : (+t.slice(5,7)));
+    return {year:y, annual:LEAVE_ALLOW.annual, monthly:months * LEAVE_ALLOW.monthlyPerMonth};
+  }
+  function leaveUsedOf(list, y){
+    var u = {annual:0, monthly:0, half:0, congrats:0};
+    (list||[]).forEach(function(l){
+      if(!l || l.status !== 'approved') return;
+      if(String(l.start).slice(0,4) > y || String(l.end).slice(0,4) < y) return;
+      var a = (String(l.start).slice(0,4) === y) ? l.start : (y+'-01-01');
+      var b = (String(l.end).slice(0,4) === y) ? l.end : (y+'-12-31');
+      var n = Math.round((dateObj(b)-dateObj(a))/86400000) + 1;
+      var k = leaveKindKey(l);
+      if(k === 'half') u.half += 0.5;
+      else if(k === 'annual') u.annual += n;
+      else if(k === 'monthly') u.monthly += n;
+      else if(k === 'congrats') u.congrats += n;
+    });
+    return u;
+  }
+  function leaveBalOf(list, month){
+    var al = leaveAllowance(month), u = leaveUsedOf(list, al.year);
+    var aUse = u.annual + u.half;
+    return { year:al.year, aAllow:al.annual, aUse:aUse, aLeft:al.annual - aUse,
+             mAllow:al.monthly, mUse:u.monthly, mLeft:al.monthly - u.monthly,
+             halfN:u.half, congrats:u.congrats };
+  }
+  function leaveNum(n){
+    var v = Math.round((Number(n)||0) * 10) / 10;
+    return (v % 1 === 0 ? String(v) : v.toFixed(1));
+  }
+  function leaveBalHTML(list, month){
+    var b = leaveBalOf(list||leaves, month);
+    return '<div class="lvbal">'+
+      '<div class="lvbh">🏖️ '+esc(b.year)+'년 남은 연차·월차<em>연말·퇴직 때 통상임금으로 정산합니다</em></div>'+
+      '<div class="lvbrow">'+
+        '<div class="lvbi a"><i>연차</i><b>'+leaveNum(b.aLeft)+'일</b><span>부여 '+leaveNum(b.aAllow)+' · 사용 '+leaveNum(b.aUse)+'</span></div>'+
+        '<div class="lvbi m"><i>월차</i><b>'+leaveNum(b.mLeft)+'일</b><span>부여 '+leaveNum(b.mAllow)+' · 사용 '+leaveNum(b.mUse)+'</span></div>'+
+      '</div>'+
+      '<p class="lvbn">기본 부여 — 연차 15일 · 월차 월 1일. 반차는 연차에서 0.5일, 경조는 차감 없음(별도).<br>승인된 휴무만 셉니다(대기중·반려는 사용에 넣지 않음).</p>'+
+    '</div>';
+  }
+  /* A4 급여명세서의 한 줄 — 남은 연차·월차 */
+  function leaveBalSlipHTML(month){
+    var b = leaveBalOf(leaves.filter(leaveMine), month);
+    return '<table class="mppmeta" style="margin-top:5px"><tr>'+
+      '<th>연차</th><td>남은 ' + leaveNum(b.aLeft) + '일 / 부여 ' + leaveNum(b.aAllow) + '일 (사용 ' + leaveNum(b.aUse) + ')</td>'+
+      '<th>월차</th><td>남은 ' + leaveNum(b.mLeft) + '일 / 부여 ' + leaveNum(b.mAllow) + '일 (사용 ' + leaveNum(b.mUse) + ')</td>'+
+    '</tr></table>';
+  }
+  /* 사무실·관리자 — 기사별 연차·월차 잔여 (연말 미사용 연차수당 정산의 기초) */
+  function leaveBalRowsHTML(){
+    var groups = {}, order = [];
+    function put(key, name, bus){
+      if(!key) return;
+      if(!groups[key]){ groups[key] = {key:key, name:name||'', bus:bus||'', list:[]}; order.push(key); }
+      if(name && !groups[key].name) groups[key].name = name;
+      if(bus && !groups[key].bus) groups[key].bus = bus;
+    }
+    fleetSorted().forEach(function(r){ put(r.bus ? ('b'+r.bus) : ('n'+normName(r.driver)), r.driver, r.bus); });
+    leaves.forEach(function(l){
+      var key = l.bus ? ('b'+l.bus) : ('n'+normName(l.driver));
+      put(key, l.driver, l.bus);
+      groups[key].list.push(l);
+    });
+    var rows = order.map(function(k){ return groups[k]; });
+    rows.sort(function(a,b){ return String(a.name||a.bus).localeCompare(String(b.name||b.bus)); });
+    if(!rows.length) return '';
+    var y = todayISO().slice(0,4);
+    var h = '<div class="lvbh">🏖️ '+esc(y)+'년 기사별 연차·월차 <em>남은 일수 · 승인된 휴무만 사용으로 셈</em></div>';
+    h += '<div class="lvbtblw"><table class="lvbtbl"><thead><tr><th>기사님</th><th>연차 (남음/부여)</th><th>월차 (남음/부여)</th><th>사용 내역</th></tr></thead><tbody>';
+    h += rows.map(function(g){
+      var b = leaveBalOf(g.list, y);
+      var nm = g.name || (g.bus ? ('차량 '+g.bus) : '기사 미지정');
+      var use = [];
+      if(b.aUse) use.push('연차 '+leaveNum(b.aUse)+'일');
+      if(b.mUse) use.push('월차 '+leaveNum(b.mUse)+'일');
+      if(b.halfN) use.push('반차 '+leaveNum(b.halfN)+'회');
+      if(b.congrats) use.push('경조 '+leaveNum(b.congrats)+'일');
+      return '<tr><td><b>'+esc(nm)+'</b>'+(g.bus?(' · '+esc(g.bus)):'')+'</td>'+
+        '<td'+(b.aLeft<0?' class="over"':'')+'>'+leaveNum(b.aLeft)+' / '+leaveNum(b.aAllow)+'</td>'+
+        '<td'+(b.mLeft<0?' class="over"':'')+'>'+leaveNum(b.mLeft)+' / '+leaveNum(b.mAllow)+'</td>'+
+        '<td>'+esc(use.join(' · ')||'—')+'</td></tr>';
+    }).join('');
+    h += '</tbody></table></div>';
+    h += '<p class="lvbn">기본 부여 — 연차 15일 · 월차 월 1일(회사 규정에 맞게 조정). 반차는 연차에서 0.5일. 이 표가 연말·퇴직 시 미사용 연차수당 정산의 기초가 됩니다.</p>';
+    return h;
+  }
+
+  /* ── 기사님 폰 — 💰 내 급여 안 「🏖️ 휴무 신청」 탭 ── */
+  function leaveDraftSync(){
+    var s = document.getElementById('lvStart'), e = document.getElementById('lvEnd'), m = document.getElementById('lvMemo');
+    if(s && s.value) leaveDraft.start = String(s.value||'').slice(0,10);
+    if(e && e.value) leaveDraft.end = String(e.value||'').slice(0,10);
+    if(m) leaveDraft.reason = String(m.value||'').slice(0,60);
+  }
+  function leaveDefStart(){
+    var t = todayISO();
+    return (selectedDate && selectedDate >= t) ? selectedDate : t;
+  }
+  function leaveFormHTML(){
+    var d = leaveDraft;
+    var s = d.start || leaveDefStart(), e = d.end || s;
+    var h = '<div class="lvform">';
+    h += '<div class="lvformh">🏖️ 휴무 신청<em>쉴 종류와 날짜를 고르고 「휴무 신청 보내기」를 누르세요</em></div>';
+    h += '<div class="lvrs" id="lvKinds" role="group" aria-label="휴무 구분">';
+    LEAVE_KINDS.forEach(function(g){
+      var on = (d.leaveKind===g.k);
+      h += '<button type="button" class="lvkbtn'+(on?' on':'')+'" data-act="lvkind" data-k="'+g.k+'" aria-pressed="'+on+'">'+
+             '<b>'+esc(g.nm)+'</b><i>'+esc(g.pay)+' · '+esc(g.hint)+'</i></button>';
+    });
+    h += '</div>';
+    h += '<div class="lvhalf" id="lvHalf"'+(d.leaveKind==='half'?'':' hidden')+'>'+
+      '<button type="button" class="lvhb'+(d.half!=='pm'?' on':'')+'" data-act="lvhalf" data-h="am">오전 반차</button>'+
+      '<button type="button" class="lvhb'+(d.half==='pm'?' on':'')+'" data-act="lvhalf" data-h="pm">오후 반차</button>'+
+    '</div>';
+    h += '<div class="lvdates">'+
+      '<label class="lvf"><span>시작일 <em>쉬기 시작하는 날</em></span><input type="date" id="lvStart" value="'+esc(s)+'"></label>'+
+      '<label class="lvf"><span>종료일 <em>하루만 쉴 땐 같은 날짜</em></span><input type="date" id="lvEnd" value="'+esc(e)+'"'+(d.leaveKind==='half'?' disabled':'')+'></label>'+
+    '</div>';
+    h += '<div class="lvquick">'+
+      '<button type="button" data-act="lvquick" data-d="0">오늘 하루</button>'+
+      '<button type="button" data-act="lvquick" data-d="1">내일 하루</button>'+
+      '<button type="button" data-act="lvquick" data-d="7">일주일 뒤 하루</button>'+
+    '</div>';
+    h += '<input type="text" id="lvMemo" class="lvetc" maxlength="60" autocomplete="off" placeholder="사유 한 줄 (선택) 예: 병원 진료" value="'+esc(d.reason||'')+'">';
+    h += '<div class="lvmsg" id="lvMsg" role="status" aria-live="polite"></div>';
+    h += '<button type="button" class="lvgo" data-act="lvsubmit">🏖️ 휴무 신청 보내기</button>';
+    h += '<p class="lvhint">보내면 사무실 「🏖️ 휴무 관리」에 <b>대기중</b>으로 올라갑니다. 사무실이 승인하면 여기에 <b>승인됨</b>으로 바뀌고, 대기중일 때는 직접 취소할 수 있습니다.</p>';
+    h += '</div>';
+    return h;
+  }
+  function leaveMineHTML(){
+    var mine = leaves.filter(leaveMine).slice().sort(leaveSortCmp);
+    var h = '<div class="lvmyh">내 휴무 신청 내역</div>';
+    if(!mine.length) return h + '<div class="lvnone">아직 신청한 휴무가 없습니다.</div>';
+    h += '<div class="lvmy">' + mine.map(function(l){
+      var armed = (leaveDelArm === l.id);
+      return '<div class="lvmyrow '+l.status+'">'+
+        '<div class="lvmytop">'+leaveBadgeHTML(l)+'<b>'+esc(leaveRangeText(l))+'</b>'+
+          '<span class="lvst '+l.status+'">'+esc(LEAVE_ST[l.status])+'</span></div>'+
+        '<div class="lvd">'+esc(leavePayNote(l))+(l.reason ? (' · '+esc(l.reason)) : '')+'</div>'+
+        (l.status==='pending'
+          ? '<button type="button" class="lvcancel'+(armed?' armed':'')+'" data-act="lvcancel" data-id="'+esc(l.id)+'">'+(armed?'한 번 더 누르면 취소':'신청 취소')+'</button>'
+          : '')+
+      '</div>';
+    }).join('') + '</div>';
+    return h;
+  }
+  function myPayLeaveHTML(){
+    var nm = myNameOf();
+    var mine = leaves.filter(leaveMine);
+    var h = '<div class="lvwho">'+esc(nm ? (nm+' 기사님') : meLabel())+' · 내 휴무만 보입니다</div>';
+    h += leaveBalHTML(mine, myPayMonth());
+    h += leaveFormHTML();
+    h += '<div id="lvMineHost">'+leaveMineHTML()+'</div>';
+    return h;
+  }
+  function lvSay(msg, bad){
+    var el = document.getElementById('lvMsg');
+    if(!el) return;
+    el.textContent = msg || '';
+    el.className = 'lvmsg' + (bad ? ' bad' : '');
+  }
+
+  /* ── 사무실 · 관리자 — 휴무 관리/현황 창 ── */
+  function leaveChipsHTML(){
+    var c = {pending:0, approved:0, rejected:0, all:leaves.length};
+    leaves.forEach(function(l){ if(c[l.status]!=null) c[l.status]++; });
+    return [['pending','대기중'],['approved','승인'],['rejected','반려'],['all','전체']].map(function(t){
+      var on = (leaveTab === t[0]);
+      return '<button type="button" class="'+(on?'on':'')+'" data-act="lvtap" data-tab="'+t[0]+'" aria-pressed="'+on+'">'+t[1]+' '+c[t[0]]+'</button>';
+    }).join('');
+  }
+  function leaveSumHTML(){
+    var td = todayISO(), wk = weekRangeOf(td);
+    var pend = 0, today = 0, week = 0;
+    leaves.forEach(function(l){
+      if(l.status==='pending') pend++;
+      if(l.status==='approved' && leaveCovers(l, td)) today++;
+      if(l.status==='approved' && leaveOverlap(l, wk.s, wk.e)) week++;
+    });
+    return '<span class="sc'+(pend?' warn':'')+'">대기중 '+pend+'건</span>'+
+      '<span class="sc'+(today?' ok':'')+'">오늘 휴무 '+today+'명</span>'+
+      '<span class="sc">이번 주 휴무 '+week+'건</span>'+
+      '<span class="sc">전체 신청 '+leaves.length+'건</span>';
+  }
+  function leaveTodayHTML(){
+    var td = todayISO();
+    var on = leaves.filter(function(l){ return l.status==='approved' && leaveCovers(l, td); });
+    if(!on.length) return '';
+    on.sort(function(a,b){ return String(a.driver).localeCompare(String(b.driver)); });
+    return '<b>오늘('+esc(fmtDate(td))+') 휴무</b> · ' + on.map(function(l){
+      return esc(leaveWho(l)) + ' ' + leaveBadgeHTML(l);
+    }).join(' · ');
+  }
+  function leaveRowHTML(l){
+    var can = (ROLE === 'office');
+    var armed = (leaveDelArm === l.id);
+    return '<div class="lvrow '+l.status+'">'+
+      '<div class="lvtp">'+leaveBadgeHTML(l)+'<b>'+esc(leaveWho(l))+'</b>'+
+        '<span class="lvst '+l.status+'">'+esc(LEAVE_ST[l.status])+'</span></div>'+
+      '<div class="lvd">'+esc(leaveRangeText(l))+'</div>'+
+      '<div class="lvr">'+esc(leavePayLabel(l))+(l.reason ? (' · '+esc(l.reason)) : '')+'</div>'+
+      (can ? '<div class="lva">'+
+        (l.status==='pending'
+          ? '<button type="button" class="lvok" data-act="lvapprove" data-id="'+esc(l.id)+'">승인</button>'+
+            '<button type="button" class="lvno" data-act="lvreject" data-id="'+esc(l.id)+'">반려</button>'
+          : '<button type="button" class="lvok" data-act="lvapprove" data-id="'+esc(l.id)+'">승인으로</button>'+
+            '<button type="button" class="lvno" data-act="lvreject" data-id="'+esc(l.id)+'">반려로</button>')+
+        '<button type="button" class="lvdel'+(armed?' armed':'')+'" data-act="lvdel" data-id="'+esc(l.id)+'">'+(armed?'한 번 더':'삭제')+'</button>'+
+      '</div>' : '')+
+    '</div>';
+  }
+  function renderLeave(){
+    renderLeaveBadges();
+    if(!leaveOpen) return;
+    var ttl = document.getElementById('lvMTitleTxt');
+    if(ttl) ttl.textContent = (ROLE === 'admin') ? '휴무 현황' : '휴무 관리';
+    var chips = document.getElementById('lvChips');
+    if(chips) chips.innerHTML = leaveChipsHTML();
+    var sum = document.getElementById('lvSum');
+    if(sum) sum.innerHTML = leaveSumHTML();
+    var tdEl = document.getElementById('lvToday');
+    if(tdEl){
+      var th = leaveTodayHTML();
+      tdEl.hidden = !th;
+      tdEl.innerHTML = th;
+    }
+    var balEl = document.getElementById('lvBals');
+    if(balEl){
+      var bh = leaveBalRowsHTML();
+      balEl.hidden = !bh;
+      balEl.innerHTML = bh;
+    }
+    var host = document.getElementById('lvList');
+    if(!host) return;
+    var list = leaves.filter(function(l){ return leaveTab==='all' || l.status===leaveTab; }).sort(leaveSortCmp);
+    host.innerHTML = list.length
+      ? list.map(leaveRowHTML).join('')
+      : '<div class="lvempty">'+(leaveTab==='pending' ? '지금 대기중인 휴무 신청이 없습니다.' : '해당하는 휴무가 없습니다.')+'</div>';
+  }
+  function renderLeaveBadges(){
+    var n = leavePendingCount();
+    var q = document.querySelectorAll('[data-leavecount]');
+    for(var i=0;i<q.length;i++){
+      q[i].textContent = String(n);
+      q[i].hidden = !n;
+    }
+  }
+  function openLeaveManage(){
+    leaveOpen = true;
+    leaveDelArm = null;
+    var m = document.getElementById('leaveModal');
+    if(m){ m.classList.add('open'); m.setAttribute('aria-hidden','false'); }
+    document.documentElement.classList.add('lvmode');
+    renderLeave();
+  }
+  function closeLeaveManage(){
+    leaveOpen = false;
+    leaveDelArm = null;
+    var m = document.getElementById('leaveModal');
+    if(m){ m.classList.remove('open'); m.setAttribute('aria-hidden','true'); }
+    document.documentElement.classList.remove('lvmode');
+  }
+
+  /* ── 기사님 신청 처리 ── */
+  function leaveStartSubmit(){
+    if(!me){ toast('본인 확인 후 신청할 수 있습니다.'); return; }
+    leaveDraftSync();
+    var s = String(leaveDraft.start||'').slice(0,10), e = String(leaveDraft.end||s).slice(0,10);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(s)){ lvSay('시작일을 골라 주세요.', true); var el=document.getElementById('lvStart'); if(el&&el.focus) el.focus(); return; }
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(e)) e = s;
+    if(e < s){ lvSay('종료일이 시작일보다 빠릅니다. 날짜를 다시 골라 주세요.', true); return; }
+    if(leaveDraft.leaveKind === 'half' && e !== s){ e = s; leaveDraft.end = s; }
+    if(leaveDays({start:s, end:e}) > 30){ lvSay('휴무는 한 번에 30일까지 신청합니다. 나누어 신청해 주세요.', true); return; }
+    var dup = false;
+    leaves.filter(leaveMine).forEach(function(l){
+      if(l.status==='rejected') return;
+      if(leaveOverlap(l, s, e)) dup = true;
+    });
+    if(dup){ lvSay('이미 신청한 휴무와 기간이 겹칩니다. 신청 내역을 확인해 주세요.', true); return; }
+    var nm = myNameOf();
+    if(!nm){ toast('기사님 이름을 찾지 못했습니다. 사무실 기사등록을 확인해 주세요.'); return; }
+    var rec = leaveNorm({
+      id:'LEAVE-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase(),
+      driver:nm, bus:(me && me.bus) ? me.bus : '', start:s, end:e,
+      leaveKind:leaveDraft.leaveKind, half:leaveDraft.half, reason:leaveDraft.reason,
+      status:'pending', at:new Date().toISOString(), pending:true
+    });
+    if(!rec){ lvSay('신청 내용을 확인해 주세요.', true); return; }
+    leaves.push(rec);
+    leaveSaveLocal();
+    leaveSync('add', {trip:leaveWire(rec)}, true);
+    leaveDraft.reason = '';
+    renderMyPay();
+    renderLeaveBadges();
+    lvSay('휴무 신청을 보냈습니다 · 사무실 승인을 기다립니다.', false);
+    toast('휴무 신청을 보냈습니다. 사무실 승인을 기다립니다.');
+    try{ pull(); }catch(err){}
+  }
+  function leaveCancelMine(id){
+    var l = leaveById(id);
+    if(!l || l.status !== 'pending') return;
+    leaves = leaves.filter(function(x){ return x.id !== id; });
+    leaveDelArm = null;
+    leaveSaveLocal();
+    renderMyPay(); renderLeaveBadges(); renderLeave();
+    apiCall({action:'delete', payload:JSON.stringify({id:id})}, function(err, d){
+      if(err || !d || d.ok!==true){ toast('구글 장부에서 지우지 못했습니다. 연결되면 다시 지웁니다.'); return; }
+      pull();
+    });
+    toast('휴무 신청을 취소했습니다.');
+  }
+  function leaveReview(id, status){
+    var l = leaveById(id);
+    if(!l) return;
+    l.status = status;
+    l.rev = new Date().toISOString();
+    l.pending = true;
+    leaveSaveLocal();
+    renderLeave(); renderLeaveBadges();
+    leaveSync('add', {trip:leaveWire(l)}, true);
+    toast((status==='approved' ? '휴무를 승인했습니다.' : '휴무를 반려했습니다.') + (leaveWho(l) ? ' · '+leaveWho(l) : ''));
+  }
+  function leaveRemove(id){
+    var l = leaveById(id);
+    if(!l) return;
+    leaves = leaves.filter(function(x){ return x.id !== id; });
+    leaveDelArm = null;
+    leaveSaveLocal();
+    renderLeave(); renderLeaveBadges();
+    apiCall({action:'delete', payload:JSON.stringify({id:id})}, function(err, d){
+      if(err || !d || d.ok!==true){ toast('구글 장부에서 지우지 못했습니다. 연결되면 다시 지웁니다.'); return; }
+      pull();
+    });
+    toast('휴무 신청을 지웠습니다.');
+  }
+  /* 배차입력 폼의 「⚠ 이 날짜에 휴무 승인된 기사입니다」 경고 */
+  function leaveTip(form){
+    if(!form) return;
+    var el = form.querySelector('[data-leavetip]');
+    if(!el) return;
+    var dEl = form.querySelector('[name="date"]');
+    var s = dEl ? String(dEl.value||'') : '';
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(s)){ el.hidden = true; el.innerHTML = ''; return; }
+    var e = s;
+    var fx = form.querySelector('.fixon');
+    if(fx && fx.checked){
+      var eEl = form.querySelector('[name="fixEnd"]');
+      var ee = eEl ? String(eEl.value||'') : '';
+      if(/^\d{4}-\d{2}-\d{2}$/.test(ee) && ee >= s) e = ee;
+    }
+    var bEl = form.querySelector('[name="busNo"]');
+    var nEl = form.querySelector('[name="driver"]');
+    var hits = leaveApprovedFor(bEl ? bEl.value : '', nEl ? nEl.value : '', s, e);
+    if(!hits.length){ el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false;
+    el.innerHTML = '<span class="lvtipw">⚠ 이 날짜에 휴무 승인된 기사입니다</span>' +
+      hits.slice(0,3).map(function(l){
+        return '<b>'+esc(leaveWho(l))+'</b> · '+leaveBadgeHTML(l)+' '+esc(leaveRangeText(l))+
+               (l.reason ? (' · '+esc(l.reason)) : '');
+      }).join('<br>') +
+      '<span class="lvtiph">휴무 기사에게 배차하지 않도록 한 번 더 확인하세요.</span>';
   }
 
   /* ══════════ 🏢 회사 정보 — 이 앱을 쓰는 버스회사(우리 회사) ══════════
@@ -10890,6 +11677,8 @@
         '<label class="f"><span>기사님 이름</span><input type="text" name="driver" value="'+esc(t.driver||'')+'" placeholder="예: 김성호" autocomplete="off"></label>'+
       '</div>'+
       '<div class="fleettip" data-fleettip aria-live="polite"></div>'+
+      /* 🏖️ 배차입력·고정배차 등록 — 그 날짜에 휴무 승인된 기사면 여기에 경고가 뜼다 */
+      '<div class="leavetip" data-leavetip aria-live="polite" hidden></div>'+
       fleetDatalistHTML(prefix)+
       /* 모두 선택 입력이다 — 통근·셔틀은 단체 이름·인솔자 없이 금액만 넣고 바로 등록한다.
          인솔자 연락처는 예전 '손님 연락처' 칸 자리(customerPhone)에 저장해 기사님 폰의
@@ -10923,6 +11712,7 @@
       '<h2>배차입력</h2>'+
       (t?'<span class="pbadge edit">수정 중</span>':'')+'</div>'+
       tripFormHTML('pc', t);
+    leaveTip(host.querySelector('form'));
   }
 
   /* ══════════ 시트 ══════════ */
@@ -10934,6 +11724,7 @@
     var t = id ? byId(id) : null;
     if(title) title.textContent = t ? '배차 수정' : '간편 배차 추가';
     body.innerHTML = tripFormHTML('mb', t);
+    leaveTip(body.querySelector('form'));
     sheet.classList.add('open');
     sheet.setAttribute('aria-hidden','false');
   }
@@ -11818,8 +12609,7 @@
     renderDates();
     renderChips();
     renderDrivers();
-    renderAlerts();
-    renderTable();
+    renderAlerts();    renderTable();
     renderMobile();
     renderDriver();
     if(monthOpen) renderMonth();
@@ -11832,6 +12622,14 @@
     if(fixOpen) renderFix();
     if(gsOpen) renderGs();
     if(attOpen) renderAtt();
+    /* 🏖️ 휴무 — 대기 배지 · 목록 창 · 배차입력 휴무 경고를 지금 기록으로 다시 맞춘다 */
+    renderLeaveBadges();
+    if(leaveOpen) renderLeave();
+    (function(){
+      var host = document.getElementById('pcFormHost');
+      var pf = host ? host.querySelector('form') : null;
+      if(pf) leaveTip(pf);
+    })();
     
     sirenSync();
     tick();
@@ -11941,6 +12739,54 @@
     if(act==='mypayprint'){ myPayPrintOpenEv(); return; }
     if(act==='mypayprintgo'){ myPayPrintGo(); return; }
     if(act==='mypayprintclose'){ myPayPrintClose(); return; }
+    /* 🏖️ 휴무 — 기사님 신청(내 급여 안) · 사무실 휴무 관리 · 관리자 휴무 현황 */
+    if(act==='mytab'){ myPay.tab = (el.dataset.tab==='leave') ? 'leave' : 'pay'; leaveDelArm = null; renderMyPay(); return; }
+    if(act==='lvmanage'){ openLeaveManage(); return; }
+    if(act==='lvmanageclose'){ closeLeaveManage(); return; }
+    if(act==='lvtap'){ leaveTab = el.dataset.tab || 'pending'; leaveDelArm = null; renderLeave(); return; }
+    if(act==='lvkind'){
+      leaveDraftSync();
+      leaveDraft.leaveKind = el.dataset.k || 'annual';
+      if(leaveDraft.leaveKind==='half') leaveDraft.end = leaveDraft.start || leaveDefStart();
+      renderMyPay();
+      return;
+    }
+    if(act==='lvhalf'){
+      leaveDraft.half = (el.dataset.h==='am') ? 'am' : 'pm';
+      leaveDraftSync();
+      renderMyPay();
+      return;
+    }
+    if(act==='lvquick'){
+      var lvq = addDays(todayISO(), Number(el.dataset.d)||0);
+      leaveDraftSync();
+      leaveDraft.start = lvq;
+      leaveDraft.end = lvq;
+      var lvsEl = document.getElementById('lvStart'), lveEl = document.getElementById('lvEnd');
+      if(lvsEl) lvsEl.value = lvq;
+      if(lveEl && !lveEl.disabled) lveEl.value = lvq;
+      lvSay('');
+      return;
+    }
+    if(act==='lvsubmit'){ leaveStartSubmit(); return; }
+    if(act==='lvcancel'){
+      var lcid = el.dataset.id;
+      if(leaveDelArm === lcid){ leaveDelArm = null; leaveCancelMine(lcid); return; }
+      leaveDelArm = lcid;
+      renderMyPay();
+      setTimeout(function(){ if(leaveDelArm===lcid){ leaveDelArm=null; try{ renderMyPay(); }catch(e){} } }, 5000);
+      return;
+    }
+    if(act==='lvapprove'){ leaveReview(el.dataset.id, 'approved'); return; }
+    if(act==='lvreject'){ leaveReview(el.dataset.id, 'rejected'); return; }
+    if(act==='lvdel'){
+      var ldid = el.dataset.id;
+      if(leaveDelArm === ldid){ leaveRemove(ldid); return; }
+      leaveDelArm = ldid;
+      renderLeave();
+      setTimeout(function(){ if(leaveDelArm===ldid){ leaveDelArm=null; try{ renderLeave(); }catch(e){} } }, 5000);
+      return;
+    }
     if(act==='navgo'){ navGoCard(el.dataset.id); return; }
     if(act==='emgnav'){ emgNav(el.dataset.id, el.dataset.q); return; }
     if(act==='emgoffice'){ toast('사무실 전화번호가 아직 없습니다. 사무실 화면 「🏢 회사정보」에 대표전화를 넣으면 이 단추가 바로 전화로 연결됩니다.'); return; }
@@ -12165,6 +13011,7 @@
           if(!fbEnd.value || !/^\d{4}-\d{2}-\d{2}$/.test(sv) || fbEnd.value < sv) fbEnd.value = fixMonthEnd(/^\d{4}-\d{2}-\d{2}$/.test(sv) ? sv : todayISO());
         }
         fixPreview(fbForm);
+        leaveTip(fbForm);
       }
       return;
     }
@@ -12172,6 +13019,7 @@
       var feForm = el.closest ? el.closest('form') : null;
       var feOn = feForm ? feForm.querySelector('.fixon') : null;
       if(feOn && feOn.checked) fixPreview(feForm);
+      leaveTip(feForm);
       return;
     }
     /* 🚌 기사등록 — 고정기사 / 스페아기사 중 하나만 켜진다. 켜고 끄는 순간 라벨 색도 따라 바뀐다 */
@@ -12257,6 +13105,7 @@
       if(v !== selectedDate){ selectedDate = v; save(); renderAll(); }
       var fxOn = el.closest('form').querySelector('.fixon');
       if(fxOn && fxOn.checked) fixPreview(el.closest('form'));
+      leaveTip(el.closest('form'));
     }
   });
 
@@ -12320,6 +13169,7 @@
       if(e.target.classList) e.target.classList.remove('bad');
       var bForm = e.target.closest('form');
       if(bClean.length===4) fleetFill(bForm, bClean); else fleetTip(bForm, '');
+      leaveTip(bForm);
       return;
     }
     /* 차종·기사님 이름을 손으로 고치면 더는 자동 입력으로 보지 않는다 */
@@ -12328,6 +13178,7 @@
         delete e.target.dataset.auto;
         if(e.target.classList) e.target.classList.remove('autofill');
       }
+      if(e.target.name==='driver') leaveTip(e.target.closest ? e.target.closest('form') : null);
     }
     if(e.target.classList && e.target.classList.contains('bad')) e.target.classList.remove('bad');
     if(e.target.name === 'memo') syncMemoCount(e.target);
@@ -12348,6 +13199,7 @@
       
       else if(payOpen) closePay(false);
       else if(attOpen) closeAtt();
+      else if(leaveOpen) closeLeaveManage();
       else if(gsOpen) closeGs();
       else if(fixOpen) closeFix();
       else if(monthOpen) closeMonth(false);
@@ -12384,6 +13236,7 @@
   attLoad();
   fleetLoad();
   corpLoad();
+  leaveLoad();
   payLoadLocal();
   
   paintCorp();
