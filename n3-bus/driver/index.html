@@ -2855,6 +2855,35 @@
   .lvptop{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .lvptop b{font-size:.9375rem;font-weight:900;color:#7F1D1D;letter-spacing:-.02em}
   .lvphint{margin:0;font-size:.71875rem;font-weight:700;color:#9A3412;line-height:1.4}
+  /* ❌ 반려 사유 — 기사님 내역 카드 안에 사무실이 고른 사유를 그대로 보인다 */
+  .lvrej{border:1px solid #FCA5A5;border-radius:10px;background:#FEF2F2;padding:6px 9px;
+         font-size:.8125rem;font-weight:800;color:#B91C1C;line-height:1.35}
+  /* 반려 사유 선택 창 — 사유 앞 라디오(◯) 체크 + 「반려 확정」(사무실 PC·관리자 폰) */
+  .lvrmwrap{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px}
+  .lvrmbk{position:absolute;inset:0;background:rgba(15,23,42,.55)}
+  .lvrmcard{position:relative;width:min(420px,94vw);max-height:86vh;overflow:auto;background:#fff;border-radius:16px;
+            box-shadow:0 18px 50px rgba(15,23,42,.35);padding:14px 14px 12px;display:flex;flex-direction:column;gap:10px}
+  .lvrmh{display:flex;flex-direction:column;gap:3px}
+  .lvrmh b{font-size:1rem;font-weight:900;color:#0F172A;letter-spacing:-.02em}
+  .lvrmh em{font-style:normal;font-size:.78125rem;font-weight:800;color:#64748B}
+  .lvrmlist{display:flex;flex-direction:column;gap:6px}
+  .lvrmr{position:relative;display:flex;align-items:center;gap:9px;min-height:50px;padding:8px 11px;
+         border:2px solid var(--line);border-radius:12px;background:#F8FAFC;cursor:pointer}
+  .lvrmr input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+  .lvrmrd{flex:0 0 auto;width:22px;height:22px;border:2px solid #94A3B8;border-radius:50%;background:#fff;position:relative}
+  .lvrmrt{font-size:.9375rem;font-weight:800;color:var(--ink);line-height:1.3}
+  .lvrmr input:checked + .lvrmrd{border-color:#B91C1C}
+  .lvrmr input:checked + .lvrmrd::after{content:"";position:absolute;inset:3px;border-radius:50%;background:#DC2626}
+  .lvrmr input:checked ~ .lvrmrt{color:#7F1D1D}
+  .lvrmr:has(input:checked){border-color:#FCA5A5;background:#FEF2F2}
+  .lvrmr input:focus-visible + .lvrmrd{outline:3px solid #93C5FD;outline-offset:2px}
+  .lvrmetc[hidden]{display:none}
+  .lvrmetc input{width:100%;min-height:46px;border:2px solid var(--line);border-radius:11px;padding:8px 11px;
+                 font-size:.9375rem;font-weight:700;box-sizing:border-box}
+  .lvrmacts{display:flex;gap:8px}
+  .lvrmacts button{flex:1 1 0;min-height:50px;border-radius:12px;font-size:1rem;font-weight:900}
+  .lvrmno{border:2px solid var(--line);background:#F1F5F9;color:#334155}
+  .lvrmok{border:2px solid #991B1B;background:linear-gradient(180deg,#DC2626 0%,#B91C1C 100%);color:#fff}
   .lvnone{font-size:.875rem;font-weight:700;color:var(--faint);padding:6px 2px}
 
   /* 사무실 PC · 관리자 폰 — 휴무 관리/현황 창 */
@@ -9550,6 +9579,7 @@
       id:id, driver:String(r.driver||'').trim().slice(0,20), bus:busTail(r.bus||r.busNo||''),
       start:s, end:e, leaveKind:k, half:hf,
       reason:String(r.reason!=null?r.reason:(r.memo||'')).trim().slice(0,60),
+      rejectReason:String(r.rejectReason!=null?r.rejectReason:(r.rej||'')).trim().slice(0,80),
       status:st, at:String(r.at||''), rev:String(r.rev||''), pending:!!r.pending
     };
   }
@@ -9585,19 +9615,21 @@
     return leaveNorm({ id:t.id, driver:(rec.driver!=null?rec.driver:t.driver), bus:(rec.bus!=null?rec.bus:t.busNo),
                        start:(rec.start||rec.startDate||''), end:(rec.end||rec.endDate||''),
                        leaveKind:(rec.leaveKind||rec.kind2||''), half:(rec.half||''),
-                       reason:(rec.reason||rec.memoText||''), status:(rec.status||'pending'),
+                       reason:(rec.reason||rec.memoText||''), rejectReason:(rec.rejectReason||rec.rej||''),
+                       status:(rec.status||'pending'),
                        at:(rec.at||t.startedAt), rev:(rec.rev||rec.reviewedAt||t.arrivedAt) });
   }
   function leaveWire(l){
     var memo = '휴무 ' + leaveKindLabel(l) + ' · ' + l.start + (l.end!==l.start ? ('~'+l.end) : '') +
-               ' · ' + LEAVE_ST[l.status] + (l.reason ? (' · '+l.reason) : '');
+               ' · ' + LEAVE_ST[l.status] + (l.reason ? (' · '+l.reason) : '') +
+               (l.rejectReason ? (' · 반려사유: '+l.rejectReason) : '');
     return {
       id:l.id, date:'LEAVE', time:'', route:LEAVE_TAG,
       busNo:l.bus||'', busType:'', driver:l.driver||'', status:'leave', pay:0,
       memo:memo, startedAt:l.at||'', arrivedAt:l.rev||'',
       stops:[{kind:'leave', driver:l.driver||'', bus:l.bus||'', start:l.start, end:l.end,
               leaveKind:leaveKindKey(l), half:l.half||'', reason:l.reason||'', status:l.status,
-              at:l.at||'', rev:l.rev||''}]
+              rejectReason:l.rejectReason||'', at:l.at||'', rev:l.rev||''}]
     };
   }
   function leaveMerge(){
@@ -9970,6 +10002,9 @@
         '<div class="lvmytop">'+leaveBadgeHTML(l)+'<b>'+esc(leaveRangeText(l))+'</b>'+
           '<span class="lvst '+l.status+'">'+esc(LEAVE_ST_ICON[l.status] || LEAVE_ST[l.status])+'</span></div>'+
         '<div class="lvd">'+esc(leavePayNote(l))+(l.reason ? (' · 사유: '+esc(l.reason)) : ' · 사유 없음')+'</div>'+
+        (l.status==='rejected'
+          ? '<div class="lvrej">반려 사유: '+esc(l.rejectReason||'사무실에 문의해 주세요')+'</div>'
+          : '')+
         (l.status==='pending'
           ? '<button type="button" class="lvcancel'+(armed?' armed':'')+'" data-act="lvcancel" data-id="'+esc(l.id)+'">'+(armed?'한 번 더 누르면 취소':'신청 취소')+'</button>'
           : (l.status==='approved'
@@ -10049,7 +10084,8 @@
       '<div class="lvtp">'+leaveBadgeHTML(l)+'<b>'+esc(leaveWho(l))+'</b>'+
         '<span class="lvst '+l.status+'">'+esc(LEAVE_ST[l.status])+'</span></div>'+
       '<div class="lvd">'+esc(leaveRangeText(l))+'</div>'+
-      '<div class="lvr">'+esc(leavePayLabel(l))+(l.reason ? (' · '+esc(l.reason)) : '')+'</div>'+
+      '<div class="lvr">'+esc(leavePayLabel(l))+(l.reason ? (' · '+esc(l.reason)) : '')+
+        (l.status==='rejected' && l.rejectReason ? (' · 반려 사유: '+esc(l.rejectReason)) : '')+'</div>'+
       (can ? '<div class="lva">'+
         (l.status==='pending'
           ? '<button type="button" class="lvok" data-act="lvapprove" data-id="'+esc(l.id)+'">승인</button>'+
@@ -10167,16 +10203,110 @@
     });
     toast('휴무 신청을 취소했습니다.');
   }
-  function leaveReview(id, status){
+  /* ── 반려 사유 선택 창 — 2026-12-14 지시: "반려했을때 관제판에서 반려내용 쓰게하고 그내용도
+     기사앱에서 볼수있게해" → "적게하는게 아니고 선택하게 만들어" → "선택 체크".
+     사유 앞 라디오(◯)를 체크하고 「반려 확정」을 누르면 그 사유로 반려·저장·시트 동기화. */
+  var LEAVE_REJ_WHY = [
+    '대체 기사 부족 (대체 기사 미확보)',
+    '운행 집중일 (전 차량 배차일)',
+    '동일 날짜 휴무 인원 초과',
+    '신청 기한 경과 (사전 협의 필요)'
+  ];
+  function closeLeaveReject(){
+    var w = document.getElementById('lvRejectModal');
+    if(w && w.parentNode) w.parentNode.removeChild(w);
+  }
+  function leaveRejectAsk(id){
     var l = leaveById(id);
     if(!l) return;
+    closeLeaveReject();
+    var preset = LEAVE_REJ_WHY.indexOf(l.rejectReason);
+    var etcOn = !!l.rejectReason && preset < 0;
+    var rows = LEAVE_REJ_WHY.map(function(t, i){
+      return '<label class="lvrmr"><input type="radio" name="lvRmWhy" value="'+i+'"'+(preset===i?' checked':'')+'>'+
+             '<span class="lvrmrd" aria-hidden="true"></span><span class="lvrmrt">'+esc(t)+'</span></label>';
+    }).join('');
+    rows += '<label class="lvrmr"><input type="radio" name="lvRmWhy" value="etc"'+(etcOn?' checked':'')+'>'+
+            '<span class="lvrmrd" aria-hidden="true"></span><span class="lvrmrt">기타 직접 입력</span></label>';
+    var w = document.createElement('div');
+    w.className = 'lvrmwrap';
+    w.id = 'lvRejectModal';
+    w.innerHTML =
+      '<div class="lvrmbk" data-lvrm="cancel"></div>'+
+      '<div class="lvrmcard" role="dialog" aria-modal="true" aria-labelledby="lvRmTitle">'+
+        '<div class="lvrmh">'+
+          '<b id="lvRmTitle">휴무 반려 — 사유를 하나 체크하세요</b>'+
+          '<em>'+esc(leaveWho(l)||'기사님')+' · '+esc(leaveRangeText(l))+'</em>'+
+        '</div>'+
+        '<div class="lvrmlist" role="radiogroup" aria-label="반려 사유">'+rows+'</div>'+
+        '<div class="lvrmetc" id="lvRmEtc"'+(etcOn?'':' hidden')+'>'+
+          '<input type="text" id="lvRmWhy2" maxlength="80" autocomplete="off" placeholder="반려 사유를 한 줄로 적어 주세요" value="'+esc(etcOn?(l.rejectReason||''):'')+'">'+
+        '</div>'+
+        '<div class="lvrmacts">'+
+          '<button type="button" class="lvrmno" data-lvrm="cancel">취소</button>'+
+          '<button type="button" class="lvrmok" data-lvrm="ok">반려 확정</button>'+
+        '</div>'+
+      '</div>';
+    document.body.appendChild(w);
+    w.addEventListener('click', function(ev){
+      var t = ev.target;
+      var act2 = t && t.getAttribute ? t.getAttribute('data-lvrm') : null;
+      if(act2 === 'cancel'){ closeLeaveReject(); return; }
+      if(act2 === 'ok'){
+        var sel = w.querySelector('input[name="lvRmWhy"]:checked');
+        if(!sel){ toast('반려 사유를 하나 체크해 주세요.'); return; }
+        var v = sel.value;
+        if(v === 'etc'){
+          var box = document.getElementById('lvRmWhy2');
+          var txt = box ? String(box.value||'').trim() : '';
+          if(!txt){ toast('기타 사유를 적어 주세요.'); if(box) box.focus(); return; }
+          v = txt;
+        }else{
+          v = LEAVE_REJ_WHY[+v] || '';
+        }
+        closeLeaveReject();
+        leaveReview(id, 'rejected', v);
+        return;
+      }
+    });
+    w.addEventListener('change', function(ev){
+      var t = ev.target;
+      if(!t || t.name !== 'lvRmWhy') return;
+      var box = document.getElementById('lvRmEtc');
+      if(box) box.hidden = (t.value !== 'etc');
+      var inp = document.getElementById('lvRmWhy2');
+      if(t.value === 'etc' && inp) setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 30);
+    });
+    w.addEventListener('keydown', function(ev){
+      if(ev.key === 'Escape'){ closeLeaveReject(); }
+      if(ev.key === 'Enter' && ev.target && ev.target.id === 'lvRmWhy2'){
+        ev.preventDefault();
+        var ok = w.querySelector('[data-lvrm="ok"]');
+        if(ok) ok.click();
+      }
+    });
+  }
+
+  /* 반려에는 반려 사유를 반드시 받는다 — 2026-12-14 지시: "반려했을때 관제판에서 반려내용 쓰게하고
+     그내용도 기사앱에서 볼수있게해." 사유 없이 창을 닫으면 반려 자체를 하지 않는다 */
+  function leaveReview(id, status, reason){
+    var l = leaveById(id);
+    if(!l) return;
+    if(status === 'rejected'){
+      var why = String(reason == null ? '' : reason).trim().slice(0,80);
+      if(!why){ toast('반려 사유를 쓰지 않아 반려를 취소했습니다.'); return; }
+      l.rejectReason = why;
+    }else{
+      l.rejectReason = '';
+    }
     l.status = status;
     l.rev = new Date().toISOString();
     l.pending = true;
     leaveSaveLocal();
     renderLeave(); renderLeaveBadges();
     leaveSync('add', {trip:leaveWire(l)}, true);
-    toast((status==='approved' ? '휴무를 승인했습니다.' : '휴무를 반려했습니다.') + (leaveWho(l) ? ' · '+leaveWho(l) : ''));
+    toast((status==='approved' ? '휴무를 승인했습니다.' : ('휴무를 반려했습니다' + (l.rejectReason ? ' · 사유: '+l.rejectReason : ''))) +
+          (leaveWho(l) ? ' · '+leaveWho(l) : ''));
   }
   function leaveRemove(id){
     var l = leaveById(id);
@@ -13263,7 +13393,7 @@
       return;
     }
     if(act==='lvapprove'){ leaveReview(el.dataset.id, 'approved'); return; }
-    if(act==='lvreject'){ leaveReview(el.dataset.id, 'rejected'); return; }
+    if(act==='lvreject'){ leaveRejectAsk(el.dataset.id); return; }
     if(act==='lvdel'){
       var ldid = el.dataset.id;
       if(leaveDelArm === ldid){ leaveRemove(ldid); return; }
