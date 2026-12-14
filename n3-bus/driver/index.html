@@ -3069,6 +3069,89 @@
   .mpexr span{margin-left:2px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .pexrow td{color:#5B21B6;font-weight:800}
   .tlx{color:#6D28D9;font-weight:800}
+
+  /* ══════════════════════════════════════════════════════════════════
+     2026-12-15 지시 — 관리자 폰(/admin/) 상단 헤더
+     "세무.노무 오른쪽에 날씨를 넣고 오른쪽 날짜는 지우고 기사앱하고 같은 바탕색으로
+      변형시켜 또 기사앱처럼 날씨아래 시간 넣어주고"
+     · 헤더 바탕을 기사님 앱(/driver/)과 똑같은 피클 잔디 초록으로
+     · 오른쪽 24시간 시계·날짜(#clock·#clockDate)는 지운다
+     · 1행 [N3 버스 · 관리자 폰 관제] [📊 매출현황·기사별 급여]
+       2행 [🧾 세무·노무] [🌤 날씨 + 그 아래 오전/오후 H:MM]
+     · 따로 한 줄을 쓰던 날씨 알약 행은 없앤다
+     사무실 PC(/office/)·기사님 앱(/driver/) 화면은 건드리지 않는다.
+     ══════════════════════════════════════════════════════════════════ */
+  /* ① 맨 위 안내·저작권 줄도 초록빛으로 이어지게 (기사님 앱과 같은 톤) */
+  html[data-view="mobile"] .notice{
+    background:#ECFDF5;color:#15803D;border-bottom:1px solid #BBF7D0;letter-spacing:-.01em;
+  }
+  html[data-view="mobile"] .copybar{
+    background:#F0FDF4;color:#15803D;border-bottom:1px solid #BBF7D0;letter-spacing:-.01em;
+  }
+  /* ② 헤더 바탕 — 기사님 앱과 똑같은 그라데이션 */
+  html[data-view="mobile"] .top{
+    background:
+      radial-gradient(120% 150% at 10% -30%, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 58%),
+      linear-gradient(135deg,#22C55E 0%,#16A34A 54%,#15803D 100%);
+    border-bottom:0;
+    box-shadow:0 14px 30px -22px rgba(6,78,59,.85);
+  }
+  html[data-view="mobile"] .top::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:1px;pointer-events:none;
+    background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.75) 26%,rgba(220,252,231,.55) 66%,rgba(255,255,255,0) 100%);
+    box-shadow:0 0 12px rgba(255,255,255,.35);
+  }
+  html[data-view="mobile"] .logo{
+    background:#FFFFFF;color:#15803D;
+    box-shadow:0 0 0 1px rgba(255,255,255,.85), 0 6px 14px -8px rgba(6,78,59,.9), inset 0 -2px 0 rgba(21,128,61,.14);
+  }
+  html[data-view="mobile"] .bname{color:#fff;letter-spacing:-.03em;text-shadow:0 1px 1px rgba(6,78,59,.35)}
+  html[data-view="mobile"] .bcorp{color:#DCFCE7;text-shadow:0 1px 1px rgba(6,78,59,.3)}
+  html[data-view="mobile"] .bview{color:#ECFDF5;text-shadow:0 1px 1px rgba(6,78,59,.32)}
+  /* ③ 배치 — 2행 2칸 격자 */
+  html[data-view="mobile"] .topInner{
+    max-width:460px;height:auto;padding:8px 12px 10px;
+    display:grid;grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"brand pay" "tax hwx";
+    align-items:center;column-gap:8px;row-gap:7px;
+  }
+  html[data-view="mobile"] .brand{grid-area:brand;flex-wrap:wrap;min-width:0;column-gap:6px;row-gap:2px}
+  html[data-view="mobile"] .paytop{grid-area:pay;justify-self:end;margin-left:0;height:34px;padding:0 10px;font-size:.75rem;gap:4px;
+    box-shadow:0 3px 0 #115E59, 0 0 0 1px rgba(255,255,255,.32), 0 8px 16px -12px rgba(6,78,59,.95)}
+  html[data-view="mobile"] .paytop>span{font-size:.9375rem;line-height:1}
+  html[data-view="mobile"] .taxtop{grid-area:tax;justify-self:start;margin-left:0;height:36px;padding:0 12px;font-size:.8125rem}
+  /* 화면 전환 단추(입구 페이지에서만 보임)는 격자 아래 한 줄 전체 */
+  html[data-view="mobile"] .switch{grid-column:1 / -1}
+  /* 오른쪽 24시간 시계·날짜는 관리자 폰 헤더에서 지운다 */
+  html[data-view="mobile"] .clock{display:none !important}
+  /* 따로 한 줄을 차지하던 날씨 알약은 2행 날씨 칸으로 옮겼다 */
+  html[data-view="mobile"] .wxtop{display:none !important}
+  /* 🌤 날씨 + 🕒 시간 — 세로 2단(위 날씨 · 아래 오전/오후 H:MM), 기사님 앱 헤더와 같은 모양 */
+  html[data-view="mobile"] .hdrwx{
+    grid-area:hwx;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;
+    gap:2px;min-width:0;
+  }
+  html[data-view="mobile"] .hdrwx .dvwx{display:flex;min-width:0;justify-content:flex-end}
+  html[data-view="mobile"] .hdrwx .dvwx:empty{display:none}
+  html[data-view="mobile"] .hdrwx #wxDrv{
+    height:auto;min-height:26px;padding:3px 10px;border-radius:10px;gap:5px;
+    flex-direction:row;align-items:center;justify-content:center;font-size:.875rem;
+    background:linear-gradient(135deg,#FFFFFF 0%,#E0F2FE 100%);
+    border:1px solid #BAE6FD;border-top:1px solid #FFFFFF;color:#0F172A;
+    box-shadow:0 1px 0 rgba(12,74,110,.18);
+  }
+  html[data-view="mobile"] .hdrwx #wxDrv i{font-size:.9375rem;line-height:1;color:#0284C7}
+  html[data-view="mobile"] .hdrwx #wxDrv b{font-size:.875rem;font-weight:900;line-height:1.1;color:#0F172A}
+  html[data-view="mobile"] .hdrwx #wxDrv.cool{background:linear-gradient(135deg,#FFFFFF 0%,#DBEAFE 100%);border-color:#BFDBFE}
+  html[data-view="mobile"] .hdrwx #wxDrv.warn{background:linear-gradient(135deg,#FFFFFF 0%,#FEE2E2 100%);border-color:#FCA5A5;color:#7F1D1D}
+  /* 폭을 내주려고 아이콘·온도만 남긴다(기사님 앱 헤더와 같다) */
+  html[data-view="mobile"] .hdrwx #wxDrv .wxt,
+  html[data-view="mobile"] .hdrwx #wxDrv .wxat{display:none}
+  html[data-view="mobile"] .hdrclk{
+    font-size:.8125rem;font-weight:900;color:#F8FAFC;letter-spacing:-.02em;
+    white-space:nowrap;text-align:right;line-height:1.15;font-variant-numeric:tabular-nums;
+    text-shadow:0 1px 2px rgba(6,78,59,.42);
+  }
 </style>
 </head>
 <body>
@@ -6807,6 +6890,10 @@
   function isDriverView(){
     return ROLE === 'driver' || document.documentElement.getAttribute('data-view') === 'driver';
   }
+  /* 관리자 폰(/admin/) 화면인가 — 헤더 날씨 배지·시간은 여기에도 필요하다(2026-12-15 지시) */
+  function isMobileView(){
+    return document.documentElement.getAttribute('data-view') === 'mobile';
+  }
   /* 위치를 실어 보낼 배차 — 출근 중이면 오늘 내 배차 중 지금 타고 있는 것부터 고른다.
      하루 배차를 모두 마감했어도 마지막 배차에 계속 실어 보낸다(퇴근 전까지 추적 유지). */
   function geoCarrier(){
@@ -8662,8 +8749,7 @@
         payBtnEl.setAttribute('aria-label', spareNow ? '급여명세서 확인' : '급여명세서 확인 · 휴무 신청');
       }
     }
-    var wxh = document.getElementById('dvWxHost');
-    if(wxh) wxh.innerHTML = isDriverView() ? wxChipHTML() : '';   /* 사무실·관리자 화면에는 날씨 배지를 넣지 않는다 */
+    syncWxChip();   /* 기사님 화면 · 관리자 폰 화면에만 날씨 배지를 둔다 */
 
     var list = sorted(dayTrips(selectedDate)).filter(tripMine);
     /* ⏰ 오늘은 끝난 배차를 아래로 내리고, 아직 안 끝난 배차 중 출발이 가장 임박한 배차를 맨 위에 둔다 */
@@ -12741,7 +12827,17 @@
     if(WX.temp!=null && i.lv==='warn') el.classList.add('warn'); else el.classList.remove('warn');
     if(WX.temp!=null && i.lv==='cool') el.classList.add('cool'); else el.classList.remove('cool');
   }
+  /* 🌤 헤더 날씨 배지 — 기사님 앱(/driver/)과 관리자 폰(/admin/) 헤더의 「날씨 + 그 아래 시간」 칸에 넣는다.
+     사무실 PC 화면은 날씨를 따로(.wxtop) 쓰니 비워 둔다. 이미 있으면 다시 만들지 않는다. */
+  function syncWxChip(){
+    var wxh = document.getElementById('dvWxHost');
+    if(!wxh) return;
+    var want = isDriverView() || isMobileView();
+    if(!want){ if(wxh.firstChild) wxh.innerHTML = ''; return; }
+    if(!wxh.firstChild) wxh.innerHTML = wxChipHTML();
+  }
   function paintWx(){
+    syncWxChip();
     wxApply(document.getElementById('wxDrv'));
     wxApply(document.getElementById('wxTop'));
   }
@@ -13890,6 +13986,7 @@
     })();
     if(manual) manualView = true;
     if(v==='driver' && gsOpen) closeGs();   /* 기사님 화면으로 돌리면 위치현황 창은 닫는다 */
+    try{ syncWxChip(); }catch(e){}   /* 화면을 바꾸면 헤더 날씨 배지도 그 화면에 맞춰 준다(2026-12-15) */
     if(v==='driver'){ geoBoot(); renderDriver(); }
   }
   function autoView(){
