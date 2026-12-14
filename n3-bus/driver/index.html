@@ -2821,6 +2821,7 @@
 
   /* 기사님 폰 — 💰 내 급여 안의 「🏖️ 휴무 신청」 탭 (2026-12-14 지시: "휴무 신청은 내급여난에넣어주고") */
   .mptabs{display:flex;gap:6px;padding:2px 0 0}
+  .mptabs.one .mptab{flex:0 0 auto;padding:0 16px}
   .mptab{flex:1 1 0;min-height:46px;border:2px solid var(--line);border-radius:12px;background:#F8FAFC;color:var(--ink2);
          font-size:.875rem;font-weight:900;letter-spacing:-.02em;display:inline-flex;align-items:center;justify-content:center;gap:5px}
   .mptab.on{border-color:#F59E0B;background:#FEF3C7;color:#78350F}
@@ -3073,7 +3074,7 @@
            날씨 배지가 있던 브랜드 아래 줄로 올렸다. 누르면 본인 급여명세서 시트가 열린다. -->
       <span class="hdrpay" id="hdrPay">
         <button type="button" class="mypaybtn" id="myPayBtn" data-act="mypayopen" aria-haspopup="dialog" aria-controls="myPaySheet" title="급여/휴무 — 이번 달 내 급여명세서 확인 · 휴무 신청" aria-label="급여명세서 확인 · 휴무 신청" hidden>
-          <span aria-hidden="true">💰</span> 급여/휴무
+          <span aria-hidden="true">💰</span> <span class="mppaylabel" id="myPayLabel">급여/휴무</span>
           <b class="lvbadge" data-leavecount hidden>0</b>
         </button>
       </span>
@@ -7364,7 +7365,13 @@
   function myPayTabsHTML(){
     var pend = 0;
     leaves.filter(leaveMine).forEach(function(l){ if(l.status==='pending') pend++; });
-    var on = (myPay.tab === 'leave');
+    var spare = myIsSpare();
+    var on = (myPay.tab === 'leave') && !spare;
+    if(spare){   /* 스페아기사(도급·일용)는 연차·월차 대상이 아니다 — 휴무 신청 탭을 두지 않는다 */
+      return '<div class="mptabs one" role="tablist" aria-label="내 급여 안 보기">'+
+        '<button type="button" role="tab" class="mptab on" data-act="mytab" data-tab="pay" aria-selected="true">💰 급여명세서</button>'+
+      '</div>';
+    }
     return '<div class="mptabs" role="tablist" aria-label="내 급여 안 보기">'+
       '<button type="button" role="tab" class="mptab'+(on?'':' on')+'" data-act="mytab" data-tab="pay" aria-selected="'+(!on)+'">💰 급여명세서</button>'+
       '<button type="button" role="tab" class="mptab'+(on?' on':'')+'" data-act="mytab" data-tab="leave" aria-selected="'+on+'">🏖️ 휴무 신청'+
@@ -7456,13 +7463,14 @@
       hl = '<div class="mpnet"><i>실수령액</i><b>' + money(o.netAll) + '<small>원</small></b>' +
         '<em>지급총액 ' + money(o.gross) + '원 − 공제총액 ' + money(o.cutAll) + '원</em></div>';
     }
-    var html = who + hl + myPayNoticeHTML(o) + leaveBalHTML(leaves.filter(leaveMine), o.month);
+    /* 정기사만 「남은 연차·월차」 — 스페아기사(도급·일용)는 근로기준법 연차 대상이 아니다 */
+    var html = who + hl + myPayNoticeHTML(o) + (myIsSpare() ? '' : leaveBalHTML(leaves.filter(leaveMine), o.month));
     if(o.hasAmount) html += myPayTablesHTML(o);
     html += myPayExHTML(o);
     if(!o.groups.length && !o.tripN && !o.attDays){
       return '<div class="mpempty"><b>' + esc(monthLabel(o.month)) + '에 내 배차·출근 기록이 없습니다</b>' +
         '사무실에 기사 등록(차량번호·이름)과 배차를 넣으면 여기에 급여명세서가 나옵니다.</div>' + who + myPayNoticeHTML(o) +
-        leaveBalHTML(leaves.filter(leaveMine), o.month) + lawNoteHTML('slip');
+        (myIsSpare() ? '' : leaveBalHTML(leaves.filter(leaveMine), o.month)) + lawNoteHTML('slip');
     }
     /* 기록 숫자 카드 — 금액이 들어오면 크게 보여 준다.
        미입력(준비 중)일 때는 바로 위 안내문이 같은 숫자를 이미 한 줄로 적으므로 겹치지 않게 뺀다 (2026-12-13 수정) */
@@ -7482,6 +7490,7 @@
     var top = document.getElementById('myPayTop'), body = document.getElementById('myPayBody');
     if(!top || !body) return;
     var o = myPayCalc(myPayMonth());
+    if(myPay.tab === 'leave' && myIsSpare()) myPay.tab = 'pay';   /* 스페아기사는 휴무 탭이 없다 */
     var lv = (myPay.tab === 'leave');
     var sheet = document.getElementById('myPaySheet');
     if(sheet) sheet.classList.toggle('lvt', lv);
@@ -8611,6 +8620,19 @@
       var vl = document.getElementById('viewLabel');
       if(vl) vl.textContent = me ? meLabel() : '기사 APP';
       /* 2026-12-11 지시: 헤더의 출근 상태 칩(아직 출근 전·근무중·퇴근)은 지웠다 — 이름·날씨 배지만 */
+    }
+    /* 헤더 단추 문구 — 정기사 「급여/휴무」 · 스페아기사 「내 급여」 (2026-12-14 지시) */
+    var payLbl = document.getElementById('myPayLabel');
+    if(payLbl){
+      var spareNow = myIsSpare();
+      var ptxt = spareNow ? '내 급여' : '급여/휴무';
+      if(payLbl.textContent !== ptxt) payLbl.textContent = ptxt;
+      var payBtnEl = document.getElementById('myPayBtn');
+      if(payBtnEl){
+        payBtnEl.title = spareNow ? '내 급여 — 이번 달 내 급여명세서 확인'
+                                  : '급여/휴무 — 이번 달 내 급여명세서 확인 · 휴무 신청';
+        payBtnEl.setAttribute('aria-label', spareNow ? '급여명세서 확인' : '급여명세서 확인 · 휴무 신청');
+      }
     }
     var wxh = document.getElementById('dvWxHost');
     if(wxh) wxh.innerHTML = isDriverView() ? wxChipHTML() : '';   /* 사무실·관리자 화면에는 날씨 배지를 넣지 않는다 */
@@ -10200,6 +10222,17 @@
     return (v % 1 === 0 ? String(v) : v.toFixed(1));
   }
   /* 내(로그인한 기사님) 기사등록 값 — 입사일·스페아 여부 */
+  /* 스페아기사(도급·일용)인가 — 연차·월차 대상이 아니라 휴무 신청을 쓰지 않는다 (2026-12-14 지시) */
+  function myIsSpare(){
+    var h = myHireInfo();
+    return !!h.spare;
+  }
+  function myKindsName(){
+    var h = myHireInfo();
+    if(h.daily) return '스페아기사(일용직)';
+    if(h.spare) return '스페아기사(도급)';
+    return '정기사';
+  }
   function myHireInfo(){
     var bus = (me && me.bus) ? busTail(me.bus) : '';
     var nm = normName(myNameOf());
@@ -10209,7 +10242,8 @@
         if(fleet[i] && normName(fleet[i].driver) === nm){ reg = fleet[i]; break; }
       }
     }
-    return { hire: reg ? (reg.hire||'') : '', spare: !!(reg && reg.spare) };
+    return { hire: reg ? (reg.hire||'') : '', spare: !!(reg && (reg.spare || reg.daily)),
+             daily: !!(reg && reg.daily) };
   }
   function leaveDot(s){ return String(s||'').replace(/-/g,'.'); }
   function leaveBalHTML(list, month, hire, spare){
