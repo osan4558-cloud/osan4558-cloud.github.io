@@ -10578,7 +10578,6 @@
       return h + '<div class="lvnone">아직 신청한 휴무 내역이 없습니다.</div></div>';
     }
     h += '<div class="lvmy">' + mine.map(function(l){
-      var armed = (leaveDelArm === l.id);
       return '<div class="lvmyrow '+l.status+'">'+
         '<div class="lvmytop">'+leaveBadgeHTML(l)+'<b>'+esc(leaveRangeText(l))+'</b>'+
           '<span class="lvst '+l.status+'">'+esc(LEAVE_ST_ICON[l.status] || LEAVE_ST[l.status])+'</span></div>'+
@@ -10587,7 +10586,7 @@
           ? '<div class="lvrej">반려 사유: '+esc(l.rejectReason||'사무실에 문의해 주세요')+'</div>'
           : '')+
         (l.status==='pending'
-          ? '<button type="button" class="lvcancel'+(armed?' armed':'')+'" data-act="lvcancel" data-id="'+esc(l.id)+'">'+(armed?'한 번 더 누르면 취소':'신청 취소')+'</button>'
+          ? '<button type="button" class="lvcancel" data-act="lvcancel" data-id="'+esc(l.id)+'">신청 취소</button>'
           : (l.status==='approved'
               ? '<div class="lvnocancel">이미 승인된 휴무입니다. 취소는 사무실에 말씀해 주세요.</div>'
               : ''))+
@@ -10605,9 +10604,9 @@
         '<div class="lvptop"><span class="lvst pending">승인 대기</span><b>'+esc(leaveRangeText(l))+'</b>'+
           leaveBadgeHTML(l)+'</div>'+
         '<button type="button" class="lvcancel'+(armed?' armed':'')+'" data-act="lvcancel" data-id="'+esc(l.id)+'">'+
-          (armed ? '한 번 더 누르면 취소' : '신청 취소')+'</button>'+
+          '신청 취소</button>'+
       '</div>';
-    }).join('') + '<p class="lvphint">잘못 보냈으면 「신청 취소」를 두 번 누르면 지워집니다(사무실 승인 전까지). 이미 승인된 휴무는 사무실에 말씀해 주세요.</p></div>';
+    }).join('') + '<p class="lvphint">잘못 보냈으면 「신청 취소」를 누르면 바로 지워집니다(사무실 승인 전까지). 이미 승인된 휴무는 사무실에 말씀해 주세요.</p></div>';
     return h;
   }
   function myPayLeaveHTML(){
@@ -15196,14 +15195,7 @@
       return;
     }
     if(act==='lvsubmit'){ leaveStartSubmit(); return; }
-    if(act==='lvcancel'){
-      var lcid = el.dataset.id;
-      if(leaveDelArm === lcid){ leaveDelArm = null; leaveCancelMine(lcid); return; }
-      leaveDelArm = lcid;
-      renderMyPay();
-      setTimeout(function(){ if(leaveDelArm===lcid){ leaveDelArm=null; try{ renderMyPay(); }catch(e){} } }, 5000);
-      return;
-    }
+    if(act==='lvcancel'){ leaveCancelMine(el.dataset.id); return; }   /* 2026-12-14 지시: 한 번만 누르면 바로 삭제 */
     if(act==='lvapprove'){ leaveReview(el.dataset.id, 'approved'); return; }
     if(act==='lvreject'){ leaveRejectAsk(el.dataset.id); return; }
     if(act==='lvdel'){
