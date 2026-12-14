@@ -440,6 +440,17 @@
   .gsclose{flex:0 0 auto;border:1px solid rgba(191,219,254,.6);background:rgba(255,255,255,.14);color:#fff;border-radius:9px;
            font-weight:800;font-size:.75rem;padding:6px 12px;cursor:pointer}
   .gsclose:hover{background:rgba(255,255,255,.26)}
+  /* 🖨️ 월단위 위치관제 출력 — 월·기사 고르고 A4 한 장 */
+  .gsmo,.gswh{display:inline-flex;align-items:center;gap:5px;font-size:.75rem;font-weight:800;color:#CBD5E1;white-space:nowrap}
+  .gsmo input{height:34px;border:1px solid #475569;border-radius:9px;background:#1E293B;color:#E2E8F0;padding:0 8px;font-size:.8125rem;font-weight:800}
+  .gswh select{height:34px;border:1px solid #475569;border-radius:9px;background:#1E293B;color:#E2E8F0;padding:0 8px;font-size:.8125rem;font-weight:800;max-width:150px}
+  .gsa4{height:34px;padding:0 12px;border-radius:9px;border:1px solid #15803D;background:#16A34A;color:#fff;font-size:.8125rem;font-weight:900;white-space:nowrap}
+  .gsa4:active{filter:brightness(.95)}
+  #attPrintPages .apppage{margin:0 auto 16px}
+  @media print{
+    html.attprinting #attPrintPages .apppage{page-break-after:always;break-after:page}
+    html.attprinting #attPrintPages .apppage:last-child{page-break-after:auto;break-after:auto}
+  }
   .gssum{display:flex;gap:8px;padding:12px 16px 0;flex-wrap:wrap}
   .gssum > div{flex:1 1 116px;min-width:0;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff}
   .gssum .l{font-size:.6875rem;font-weight:800;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -590,8 +601,14 @@
   .appage table.aptbl td{text-align:center;vertical-align:middle;word-break:keep-all}
   .appage table.aptbl td.rt{text-align:left}
   .appage table.aptbl tr:nth-child(even) td{background:#FAFAFA}
+  .appage table.g4t th,.appage table.g4t td{padding:0.78mm 1.2mm;font-size:6.9pt;line-height:1.2}
+  .appage table.g4t tbody tr{height:5.4mm}
+  .appage table.g4t th{font-size:6.8pt}
+  .appage table.g4t td.rt{font-size:6.8pt}
+  .appage table.g4m th{width:13mm;font-size:7.4pt;padding:1mm 1.6mm}
+  .appage table.g4m td{font-size:7.8pt;padding:1mm 1.6mm}
   .appage .apnote{margin-top:8px;font-size:7.6pt;color:#333;line-height:1.5}
-  .appage .apsign{display:flex;justify-content:flex-end;gap:18px;margin-top:12px;font-size:9pt;font-weight:800}
+  .appage .apsign{display:flex;justify-content:flex-end;gap:18px;margin-top:5mm;font-size:9pt;font-weight:800}
   .appage .apsign .sig{border:1px solid #444;width:52mm;height:17mm;display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px;font-size:8pt;color:#555}
   @media print{
     @page{size:A4 portrait;margin:12mm 10mm}
@@ -3223,7 +3240,7 @@
     <button type="button" class="apgo" data-act="attprintgo">🖨️ 인쇄하기</button>
     <button type="button" class="apclose" data-act="attprintclose">닫기 ✕</button>
   </div>
-  <div class="apscroll"><div class="appage" id="attPrintPage"></div></div>
+  <div class="apscroll"><div class="appage" id="attPrintPage"></div><div id="attPrintPages"></div></div>
 </div>
 
 <!-- ══════════ 🚌 회사·차량 입력 — 회사정보등록 · 기사등록 두 탭 ══════════ -->
@@ -5631,6 +5648,25 @@
     var d = gsDate();
     var dEl = document.getElementById('gsDate');
     if(dEl) dEl.textContent = fmtDate(d) + ' · ' + (d===todayISO() ? '오늘' : relDay(d));
+    /* 🖨️ 월단위 출력용 — 월·기사 선택 (2026-12-14) */
+    var mo = document.getElementById('gsMonth');
+    var ymSel = '';
+    if(mo){
+      if(!/^\d{4}-\d{2}$/.test(String(mo.value||''))) mo.value = monthKeyOf(d);
+      ymSel = String(mo.value);
+    }
+    var whoSel = document.getElementById('gsWho');
+    if(whoSel && ymSel){
+      if(whoSel.__ym !== ymSel){
+        var keep = whoSel.value;
+        var gs = gsA4Groups(ymSel, '');
+        whoSel.innerHTML = '<option value="">전체 기사</option>' + gs.map(function(g){
+          return '<option value="'+esc(g.key)+'">'+esc(g.name)+(g.bus ? (' · '+esc(g.bus)) : '')+'</option>';
+        }).join('');
+        whoSel.__ym = ymSel;
+        if(keep && whoSel.querySelector('option[value="'+String(keep).replace(/"/g,'')+'"]')) whoSel.value = keep;
+      }
+    }
     var list = gsTrips();
     var got = 0;
     list.forEach(function(t){ if(geoAt(t)) got++; });
@@ -5654,6 +5690,149 @@
       return;
     }
     body.innerHTML = list.map(gsCardHTML).join('');
+  }
+  /* ── 🖨️ 월단위 위치 추적 관제 일지 — 기사 1명당 A4 세로 1장 (2026-12-14 지시:
+     "고정배차 위치 추적 관제도 기사별 월단위 일지처럼 a4 출력해서 보관하게" · "월별 기사 한명 a4한장") ── */
+  function gsA4Groups(ym, whoKey){
+    var map = {}, ord = [];
+    function ensure(k, nm, bus){
+      var g = map[k];
+      if(!g){ g = map[k] = {key:k, name:String(nm||'').trim() || ('차량 '+String(bus||'')), bus:String(bus||''), routes:[], days:{}}; ord.push(k); }
+      if(!g.bus && bus) g.bus = String(bus);
+      return g;
+    }
+    trips.forEach(function(t){
+      if(!isFixedTrip(t)) return;
+      var d = String(t.date||'');
+      if(d.slice(0,7) !== ym) return;
+      var k = normName(t.driver) || ('bus'+busTail(t.busNo));
+      if(whoKey && k !== whoKey) return;
+      var g = ensure(k, t.driver, busTail(t.busNo));
+      var rt = routeText(t);
+      if(rt && g.routes.indexOf(rt) < 0) g.routes.push(rt);
+      if(!g.days[d]) g.days[d] = {d:d, trips:[]};
+      g.days[d].trips.push(t);
+    });
+    /* 고정배차가 지워진 날이라도 출근·퇴근 기록이 있으면 한 줄 남긴다 */
+    att.forEach(function(a){
+      if(!a || String(a.d||'').slice(0,7) !== ym) return;
+      var k = normName(a.driver) || ('bus'+busTail(a.bus));
+      if(whoKey && k !== whoKey) return;
+      var g = ensure(k, a.driver, busTail(a.bus));
+      if(!g.days[a.d]) g.days[a.d] = {d:a.d, trips:[]};
+    });
+    return ord.map(function(k){
+      var g = map[k];
+      g.list = Object.keys(g.days).sort().map(function(d){ return g.days[d]; });
+      return g;
+    }).filter(function(g){ return g.list.length; })
+      .sort(function(a,b){ return String(a.name).localeCompare(String(b.name),'ko'); });
+  }
+  function gsA4StatusText(t){
+    var a = t ? alertInfo(t) : null;
+    if(a) return (a.type === 'accident' ? '🚨 사고' : '🔧 고장') + (a.hm ? ' '+a.hm : '');
+    var s = fixCrewState(t), k = t ? stKey(t.status) : 'none';
+    if(s === 'off') return '퇴근 완료';
+    if(s === 'on') return (k === 'run') ? '운행 중' : (k === 'pickup_go' ? '탑승지 출발' : '출근');
+    return '대기';
+  }
+  function gsA4PageHTML(g, ym){
+    /* 국토부 점검·원청 정산 제출용 공문서 양식 — 기사 1명 · 한 달 1일~말일 전체가 A4 세로 1장
+       (2026-12-14 지시: "국토부나 원청에서 요구시 증빙자료로 보여주게") */
+    var c = corp || {}, cname = c.name || myPayCompany();
+    var y = +ym.slice(0,4), mon = +ym.slice(5,7);
+    var lastD = new Date(y, mon, 0).getDate();
+    var okN = 0, subN = 0, offN = 0, geoN = 0, alertN = 0;
+    var myLeaves = leaves.filter(function(l){
+      return l.status === 'approved' && normName(l.driver) === normName(g.name);
+    });
+    var rows = '';
+    for(var i=1;i<=lastD;i++){
+      var d = ym + '-' + pad2(i);
+      var wd = WD[dateObj(d).getDay()];
+      var x = g.days[d] || null;
+      var t = (x && x.trips && x.trips[0]) ? x.trips[0] : null;
+      var rec = attFind(d, g.name, g.bus);
+      var st = attState(rec);
+      var gg = null;
+      if(x && x.trips) x.trips.forEach(function(tt){
+        var v = geoAt(tt);
+        if(v && (!gg || ((v.at && gg.at) ? (v.at > gg.at) : !gg.at))) gg = v;
+      });
+      if(gg) geoN++;
+      if(t && alertInfo(t)) alertN++;
+      var off = false;
+      myLeaves.forEach(function(l){ if(leaveCovers(l, d)) off = true; });
+      var state;
+      if(off){ state = '휴무'; offN++; }
+      else if(t || (rec && rec.in)){ state = (st === 'in' || st === 'off') ? '정상' : '대체'; if(state === '정상') okN++; else subN++; }
+      else { state = (wd === '토' || wd === '일') ? '휴무' : '미운행'; if(state === '휴무') offN++; }
+      var times = [], routes = [];
+      if(x && x.trips) x.trips.slice().sort(function(p2,q){ return String(p2.time||'').localeCompare(String(q.time||'')); }).forEach(function(tt){
+        var tm = String(tt.time||'').trim();
+        if(tm && times.indexOf(tm) < 0) times.push(tm);
+        var rt = routeText(tt);
+        if(rt && routes.indexOf(rt) < 0) routes.push(rt);
+      });
+      var plan = times.length ? (times.join('·') + (routes.length ? ' ' + routes.join(' / ') : '')) : '—';
+      var loc = gg ? (hmOf(gg.at) + ' ' + gg.lat.toFixed(5) + ', ' + gg.lng.toFixed(5))
+                   : (state === '휴무' ? '—' : (st === 'off' ? '운행 마침 · 위치 종료' : '위치 미수신'));
+      rows += '<tr>'+
+        '<td>'+pad2(i)+'/'+pad2(mon)+' ('+wd+')</td>'+
+        '<td class="rt">'+esc(plan)+'</td>'+
+        '<td>'+(rec && rec.in ? esc(attHm(rec.in)) : '—')+'</td>'+
+        '<td class="rt">'+esc(loc)+'</td>'+
+        '<td>'+(rec && rec.out ? esc(attHm(rec.out)) : '—')+'</td>'+
+        '<td>'+esc(state)+'</td>'+
+        '<td></td>'+
+      '</tr>';
+    }
+    return '<div class="appage">'+
+      '<div class="aptop"><h1>고정배차 운행 및 위치관제 증빙일지</h1>'+
+        '<p>원청 계약 이행 및 여객운송 준수 확인용</p></div>'+
+      '<table class="apmeta g4m">'+
+        '<tr><th>사업장명</th><td>'+esc(cname)+'</td><th>사업자번호</th><td>'+esc(c.bizno||'—')+'</td></tr>'+
+        '<tr><th>계약/노선명</th><td colspan="3">'+esc(g.routes.join(' / ')||'—')+'</td></tr>'+
+        '<tr><th>차량번호</th><td>'+esc(g.bus||'—')+'</td><th>기사 성명</th><td>'+esc(g.name)+'</td></tr>'+
+        '<tr><th>대상 년월</th><td>'+esc(y+'년 '+mon+'월')+'</td><th>출력일</th><td>'+esc(todayISO())+'</td></tr>'+
+      '</table>'+
+      '<div class="apsum">운행 정상 '+okN+'일 · 대체 '+subN+'일 · 휴무 '+offN+'일 · 위치 수신 '+geoN+'일'+
+        (alertN ? (' · 사고·고장 '+alertN+'건') : '')+'</div>'+
+      '<table class="aptbl g4t">'+
+        '<colgroup><col style="width:19mm"><col><col style="width:13mm"><col style="width:41mm"><col style="width:13mm"><col style="width:15mm"><col style="width:15mm"></colgroup>'+
+        '<thead><tr><th>일자(요일)</th><th>배차명 / 운행구간</th><th>출근시각</th><th>출발/운행 위치</th><th>퇴근시각</th><th>운행상태</th><th>확인자</th></tr></thead>'+
+        '<tbody>'+rows+'</tbody>'+
+      '</table>'+
+      '<div class="apnote">※ 출근·퇴근시각은 기사 APP 시동키 기록, 출발/운행 위치는 기사 앱이 10초마다 보낸 마지막 좌표(위도, 경도)입니다. '+
+        '운행상태 「정상」은 배차에 따른 출근 기록이 있는 날, 「대체」는 배차는 있으나 본인 출근 기록이 없어 대체 기사 운행 확인이 필요한 날, 「휴무」는 주말·승인 휴무일입니다.</div>'+
+      '<div class="apsign">'+
+        '<div class="sig">작성자(배차관리자) 서명</div>'+
+        '<div class="sig" style="width:46mm">'+esc(cname)+' 대표자(운송사업자) 직인</div>'+
+      '</div></div>';
+  }
+  function gsA4Open(){
+    var mo = document.getElementById('gsMonth');
+    var ym = (mo && /^\d{4}-\d{2}$/.test(String(mo.value||''))) ? String(mo.value) : monthKeyOf(gsDate());
+    var sel = document.getElementById('gsWho');
+    var who = sel ? String(sel.value||'') : '';
+    var groups = gsA4Groups(ym, who);
+    if(!groups.length){ toast(monthLabel(ym)+'에는 인쇄할 고정배차 기록이 없습니다.'); return; }
+    var host = document.getElementById('attPrintPages');
+    var one = document.getElementById('attPrintPage');
+    var p = document.getElementById('attPrint');
+    if(!host || !one || !p) return;
+    host.innerHTML = groups.map(function(g){ return gsA4PageHTML(g, ym); }).join('');
+    one.style.display = 'none';
+    one.innerHTML = '';
+    p.classList.add('open');
+    p.setAttribute('aria-hidden','false');
+    document.documentElement.classList.add('attprinting');
+    var bar = p.querySelector('.apbar b');
+    if(bar) bar.innerHTML = '<span aria-hidden="true">🖨️</span> 위치관제 월 일지 인쇄 미리보기';
+    var info = document.getElementById('apInfo');
+    if(info) info.textContent = 'A4 세로 · '+monthLabel(ym)+' · '+(who ? (groups[0].name+' 기사 1명 1장') : ('기사 '+groups.length+'명 · 1명당 1장'))+' · 흰 바탕·검은 글씨';
+    var sc = p.querySelector('.apscroll');
+    if(sc) sc.scrollTop = 0;
   }
   function openGs(){
     if(!gsCanOpen()) return;               /* 기사님 화면에는 이 창이 없다 */
@@ -5950,6 +6129,12 @@
       '</div>';
   }
   function attPrintOpen(){
+    var one = document.getElementById('attPrintPage');
+    var host = document.getElementById('attPrintPages');
+    if(one) one.style.display = '';
+    if(host) host.innerHTML = '';
+    var bar = document.querySelector('#attPrint .apbar b');
+    if(bar) bar.innerHTML = '<span aria-hidden="true">🖨️</span> 운행일보 인쇄 미리보기';
     var ym = attMonthKey();
     var rows = attRowsFiltered(ym);
     if(!rows.length){ attSay(monthLabel(ym)+'에는 인쇄할 출근 기록이 없습니다.', true); return; }
@@ -13566,6 +13751,7 @@
     if(act==='mypaynext'){ myPayStep(1); return; }
     if(act==='mypaynow'){ myPay.month = myPayCur(); renderMyPay(); return; }
     if(act==='payslip'){ paySlipOpen(el.dataset.i); return; }
+    if(act==='gsa4'){ gsA4Open(); return; }
     if(act==='mypayprint'){ myPayPrintOpenEv(); return; }
     if(act==='mypayprintgo'){ myPayPrintGo(); return; }
     if(act==='mypayprintclose'){ myPayPrintClose(); return; }
