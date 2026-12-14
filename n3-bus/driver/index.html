@@ -2826,6 +2826,19 @@
   .leavetip .lvtipw{display:block;font-size:.875rem;font-weight:900;color:#B45309;margin-bottom:3px}
   .leavetip .lvtiph{display:block;margin-top:4px;font-size:.75rem;font-weight:700;color:#92400E}
   .drvchip .drvlv{font-size:.8125rem;margin-left:2px}
+  /* 🚌 추가배차 기사수당(추가탕) — 2026-12-14 지시 */
+  .xpay{font-size:.6875rem;font-weight:900;color:#6D28D9;background:#F5F3FF;border:1px solid #DDD6FE;border-radius:6px;padding:0 4px;margin-top:2px;display:inline-block}
+  .exhint{font-size:.71875rem;font-weight:700;color:var(--faint);line-height:1.45;align-self:end;background:#F8FAFC;border:1px dashed var(--line);border-radius:10px;padding:7px 9px}
+  .exhint b{color:#6D28D9}
+  .mpex{margin-top:2px;border:1px solid #DDD6FE;border-radius:12px;background:#FAF9FF;padding:9px 11px;display:flex;flex-direction:column;gap:6px}
+  .mpexh{font-size:.875rem;font-weight:900;color:#5B21B6;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .mpexh b{font-size:1rem}
+  .mpexr{display:flex;gap:8px;font-size:.8125rem;font-weight:700;color:var(--ink2);align-items:baseline}
+  .mpexr i{font-style:normal;font-weight:900;color:#6D28D9;margin-left:auto;white-space:nowrap}
+  .mpexd{flex:0 0 auto;color:var(--faint);font-weight:800}
+  .mpexr span{margin-left:2px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pexrow td{color:#5B21B6;font-weight:800}
+  .tlx{color:#6D28D9;font-weight:800}
 </style>
 </head>
 <body>
@@ -3911,7 +3924,7 @@
       driver:String(t.driver||''), customer:String(t.customer||dec.cust||''), customerPhone:String(t.customerPhone||dec.tel||''),
       leader:String(t.leader||dec.leader||''),
       mgrTel:String(t.mgrTel||dec.mgr||''),
-      pay:Number(t.pay)||0, memo:memo,
+      pay:Number(t.pay)||0, extraPay:Number(dec.extra)||0, memo:memo,
       retTime:String(t.retTime||dec.ret||''),   /* 회차지 복귀 시각 — 예: 21:00 (없으면 빈 값) */
       status:st,
       fixed:!!dec.fixed || /^b\d+-\d+$/.test(String(t.id||'')),
@@ -3931,10 +3944,12 @@
         {kind:'return',name:'회차지',done:false}]   ← 왕복일 때만, 편도면 생략 */
   function decodeStops(raw){
     var arr = (raw instanceof Array) ? raw : [];
-    var cust = '', tel = '', mgr = '', leader = '', pts = [], geo = null, al = null, fx = false, fb = '', tm = null, rt = '';
+    var cust = '', tel = '', mgr = '', leader = '', pts = [], geo = null, al = null, fx = false, fb = '', tm = null, rt = '', ex = 0;
     arr.forEach(function(x){
       if(!x) return;
       if(x.fixed) fx = true;
+      /* 🚌 추가배차 기사수당(추가탕) — 시트 열을 늘리지 않고 stops_json 안 한 줄(kind:'pay')로만 오간다. */
+      if(x.kind==='pay'){ var ev = Number(x.extra); if(isFinite(ev) && ev>0) ex = Math.round(ev); return; }
       /* 회차지 복귀 시각 — 사무실이 넣은 「몇 시까지 회차지로 돌아온다」 (2026-12-11 지시)
          시트 열을 늘리지 않고 stops_json 안 한 줄(kind:'ret')로만 오간다. */
       if(x.kind==='ret'){ if(!rt && x.time) rt = normTime(x.time) || String(x.time); return; }
@@ -3986,7 +4001,7 @@
         for(var ei=pts.length-1;ei>=0;ei--){ if(pts[ei].kind!=='return'){ pts[ei].kind='end'; break; } }
       }
     }
-    return {points:pts, cust:cust, tel:tel, mgr:mgr, leader:leader, geo:geo, alert:al, fixed:fx, finBack:fb, times:tm, ret:rt};
+    return {points:pts, cust:cust, tel:tel, mgr:mgr, leader:leader, geo:geo, alert:al, fixed:fx, finBack:fb, times:tm, ret:rt, extra:ex};
   }
   function wireStops(t){
     var arr = [];
@@ -4014,6 +4029,8 @@
     if(tmAny) arr.push(tmOut);
     /* 회차지 복귀 시각 — 있는 배차만 한 줄 */
     if(String(t.retTime||'').trim()) arr.push({kind:'ret', time:String(t.retTime).trim()});
+    /* 🚌 추가배차 기사수당(추가탕) — 있는 배차만 한 줄 */
+    if(Number(t.extraPay) > 0) arr.push({kind:'pay', extra:Math.round(Number(t.extraPay))});
     if(t.alert && t.alert.type){
       var al = {kind:'alert', type:(t.alert.type==='accident'?'accident':'breakdown'), at:String(t.alert.at||'')};
       if(t.alert.back) al.back = String(t.alert.back);
@@ -4029,7 +4046,7 @@
   function wireTrip(t){
     return {id:t.id, date:t.date, time:t.time, route:routeText(t), busNo:t.busNo, busType:t.busType,
             driver:t.driver, status:t.status, startedAt:t.startedAt||'', arrivedAt:t.arrivedAt||'',
-            pay:Number(t.pay)||0, memo:String(t.memo||'').slice(0,MEMO_MAX), stops:wireStops(t)};
+            pay:Number(t.pay)||0, extra:Number(t.extraPay)||0, memo:String(t.memo||'').slice(0,MEMO_MAX), stops:wireStops(t)};
   }
   function originOf(t){
     var pts = (t&&t.stops)||[];
@@ -6716,7 +6733,7 @@
   function myPayCalc(m){
     m = m || myPayMonth();
     var o = { month:m, groups:[], name:'', buses:[], type:'', spare:false, mode:'rate', rate:PAY_RATE,
-      base:0, addon:0, gross:0, cut:0, incTax:0, incLocal:0, cutAll:0, netAll:0,
+      base:0, addon:0, extra:0, extraList:[], gross:0, cut:0, incTax:0, incLocal:0, cutAll:0, netAll:0,
       bank:'', paidDate:'', payDay:'', attDays:0, attMin:0, tripN:0, doneN:0, driveMin:0, workDays:0,
       hasAmount:false, incKnown:false, ourKey:'' };
     var i, days = {};
@@ -6743,6 +6760,7 @@
       if(!o.ourKey) o.ourKey = String(g.key || '');
     });
     /* 내 배차 — 이 달, 본인 것만 */
+    var exList = [], exSum = 0;
     trips.forEach(function(t){
       if(!t || String(t.date || '').slice(0,7) !== m || !tripMine(t)) return;
       o.tripN++;
@@ -6750,7 +6768,17 @@
       var mm = myPayTripMins(t);
       if(mm > 0) o.driveMin += mm;
       if(mm > 0 || t.startedAt) days[String(t.date)] = 1;
+      /* 🚌 추가배차(추가탕) 기사수당 — 사무실이 배차에 넣은 금액을 그대로 더한다 */
+      var ex = Number(t.extraPay) || 0;
+      if(ex > 0){
+        exSum += Math.round(ex);
+        exList.push({ date:String(t.date||''), route:routeText(t)||(t.customer||'배차'), amount:Math.round(ex) });
+      }
     });
+    exList.sort(function(a,b){ return String(a.date).localeCompare(String(b.date)); });
+    o.extra = exSum;
+    o.extraList = exList;
+    o.gross += exSum;                     /* 총 지급액 = 기본급 + 추가수당 + 추가배차 수당 */
     /* 출근·퇴근 일지 — 이 달, 본인 것만 */
     (att || []).forEach(function(a){
       if(!a || !a.in || String(a.d || '').slice(0,7) !== m) return;
@@ -6863,6 +6891,8 @@
       payRows = '<tr><td>기본급</td><td class="amt">' + money(o.base) + '</td><td class="how">월 기본급</td></tr>' +
                 '<tr><td>추가수당</td><td class="amt">' + money(o.addon) + '</td><td class="how">사무실 입력</td></tr>';
     }
+    /* 🚌 추가배차(추가탕) 기사수당 — 사무실이 배차마다 넣은 금액의 이 달 합계 */
+    if(o.extra) payRows += '<tr class="pexrow"><td>추가배차 수당</td><td class="amt">' + money(o.extra) + '</td><td class="how">추가탕 ' + (o.extraList||[]).length + '건</td></tr>';
     var cutRows = myPayParts(o).map(function(p){
       return '<tr><td>' + esc(p.nm) + '</td><td class="amt">' + (p.amt ? ('-' + money(p.amt)) : money(0)) +
         '</td><td class="how">' + esc(p.how) + '</td></tr>';
@@ -6879,6 +6909,17 @@
       '<div class="mptbl"><h4><span>공제 항목</span><em>' + money(o.cutAll) + '원</em></h4><table><tbody>' + cutRows +
         '<tr class="sum"><td>공제 합계</td><td class="amt">' + money(o.cutAll) + '</td><td class="how"></td></tr>' +
       '</tbody></table></div>';
+  }
+  /* 🚌 추가배차 수당 건별 내역 — 「내 급여」 안에서만 (기사 배차 화면에는 금액이 없다) */
+  function myPayExHTML(o){
+    if(!o || !o.extra) return '';
+    var list = o.extraList || [];
+    var rows = list.map(function(x){
+      var md = pad2(+x.date.slice(5,7)) + '/' + pad2(+x.date.slice(8,10));
+      return '<div class="mpexr"><b class="mpexd">'+esc(md)+'</b><span>'+esc(x.route||'배차')+'</span><i>+'+money(x.amount)+'원</i></div>';
+    }).join('');
+    return '<div class="mpex"><div class="mpexh"><span>🚌 추가배차 수당 <em style="font-style:normal;font-size:.75rem;color:#7C3AED">'+
+      esc(list.length+'건')+'</em></span><b>'+money(o.extra)+'원</b></div>'+rows+'</div>';
   }
   function myPayBodyHTML(o){
     var nm = myPayWho(o), cname = myPayCompany();
@@ -6911,6 +6952,7 @@
     }
     var html = who + hl + myPayNoticeHTML(o) + leaveBalHTML(leaves.filter(leaveMine), o.month);
     if(o.hasAmount) html += myPayTablesHTML(o);
+    html += myPayExHTML(o);
     if(!o.groups.length && !o.tripN && !o.attDays){
       return '<div class="mpempty"><b>' + esc(monthLabel(o.month)) + '에 내 배차·출근 기록이 없습니다</b>' +
         '사무실에 기사 등록(차량번호·이름)과 배차를 넣으면 여기에 급여명세서가 나옵니다.</div>' + who + myPayNoticeHTML(o) +
@@ -7014,6 +7056,8 @@
     cutRows = myPayParts(o).map(function(p){
       return '<tr><td class="l">' + esc(p.nm) + '</td><td class="n">' + money(p.amt) + '</td><td class="l">' + esc(p.how) + '</td></tr>';
     }).join('');
+    /* 🚌 추가배차(추가탕) 기사수당 — A4 명세서 지급 항목에도 한 줄 */
+    if(o.extra) payRows += '<tr><td class="l">추가배차 수당</td><td class="n">' + money(o.extra) + '</td><td class="l">추가탕 ' + (o.extraList||[]).length + '건</td></tr>';
     if(o.incKnown){
       cutRows += '<tr><td class="l">근로소득세</td><td class="n">' + money(o.incTax) + '</td><td class="l">국세청 간이세액표</td></tr>' +
                  '<tr><td class="l">지방소득세</td><td class="n">' + money(o.incLocal) + '</td><td class="l">근로소득세의 10%</td></tr>';
@@ -7051,6 +7095,8 @@
       '<div class="mppsum">출근 ' + o.attDays + '일 · 배차 ' + o.tripN + '건(완료 ' + o.doneN + ') · 운행시간 ' + esc(myPayHM(o.driveMin)) +
         ' · 근무시간(출퇴근) ' + esc(myPayHM(o.attMin)) + '</div>' +
       leaveBalSlipHTML(o.month) +
+      (o.extra ? '<div class="mppsum pex">추가배차 수당 ' + money(o.extra) + '원 · ' + (o.extraList||[]).length + '건 — ' +
+        esc((o.extraList||[]).map(function(x){ return String(x.date).slice(5) + ' ' + (x.route||'') + ' ' + money(x.amount); }).join(' / ')) + '</div>' : '') +
       cols + now +
       '<div class="mppnote">※ 산출 근거 — ' + esc(note) +
         (o.incKnown ? ' 근로소득세·지방소득세는 사무실 「세무·신고」에 입력한 값(간이세액표)으로 공제했습니다.'
@@ -9758,9 +9804,16 @@
     if(dup){ lvSay('이미 신청한 휴무와 기간이 겹칩니다. 신청 내역을 확인해 주세요.', true); return; }
     var nm = myNameOf();
     if(!nm){ toast('기사님 이름을 찾지 못했습니다. 사무실 기사등록을 확인해 주세요.'); return; }
+    /* 차량번호 — 본인이 차량번호로 확인했으면 그 값, 이름으로만 했으면 기사등록에서 찾아 채운다 */
+    var myBus = (me && me.bus) ? me.bus : '';
+    if(!myBus && nm){
+      for(var fi=0; fi<fleet.length; fi++){
+        if(fleet[fi] && normName(fleet[fi].driver) === normName(nm) && fleet[fi].bus){ myBus = fleet[fi].bus; break; }
+      }
+    }
     var rec = leaveNorm({
       id:'LEAVE-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase(),
-      driver:nm, bus:(me && me.bus) ? me.bus : '', start:s, end:e,
+      driver:nm, bus:myBus, start:s, end:e,
       leaveKind:leaveDraft.leaveKind, half:leaveDraft.half, reason:leaveDraft.reason,
       status:'pending', at:new Date().toISOString(), pending:true
     });
@@ -10754,11 +10807,12 @@
       g.bank = payFleetBank(g) || g.rec.bank;
       g.count = g.trips.length;
       g.fare = 0;
-      g.trips.forEach(function(t){ g.fare += Number(t.pay)||0; });
+      g.extra = 0;
+      g.trips.forEach(function(t){ g.fare += Number(t.pay)||0; g.extra += Number(t.extraPay)||0; });
       /* 추가수당은 배차 건수와 상관없이 입력한 금액 그대로 더한다(2026-12-08 지시 — 건당 곱셈 없앰) */
       g.addon = g.rec.perTrip;
-      /* 총 지급액 = 기본급 + 추가수당. 기타 추가수당 칸은 없앴다 */
-      g.gross = g.rec.base + g.addon;
+      /* 총 지급액 = 기본급 + 추가수당 + 추가배차(추가탕) 기사수당 (2026-12-14 지시) */
+      g.gross = g.rec.base + g.addon + g.extra;
       /* 스페아 기사 = 소득세 2.2%를 '총 지급액' 전체에서 뗀다.
          정직원 = 4대보험 %를 '기본급'에서만 뗀다(건당 추가수당 제외).
          '원' 직접 모드는 입력한 금액을 그대로 차감한다. */
@@ -10877,9 +10931,10 @@
   }
   /* 카드 아래 계산 근거 — 스페아는 '지급액' 한 칸, 정직원은 기본급+추가수당 */
   function payMetaText(r, g){
+    var ex = (g && g.extra) ? (' + 추가배차 수당 '+money(g.extra)+'원') : '';
     var head = r.spare
-      ? ('스페아 지급액 '+money(r.perTrip)+'원')
-      : ('기본급 '+money(r.base)+'원 + 추가수당 '+money(r.perTrip)+'원');
+      ? ('스페아 지급액 '+money(r.perTrip)+'원'+ex)
+      : ('기본급 '+money(r.base)+'원 + 추가수당 '+money(r.perTrip)+'원'+ex);
     var when = payDateNorm(r && r.paidDate) ? (' · 지급일자 '+payDateShort(r.paidDate)) : '';
     return head+' = 총 지급액 '+money(g.gross)+'원'+payCutNote(r, g)+when;
   }
@@ -11240,22 +11295,24 @@
 
     var s3 = [
       ['n3 버스 · 기사별 급여 ('+monthLabel(m)+')'],
-      ['총 지급액 = 기본급 + 추가수당 · 정직원 4대보험 = 기본급 × 공제율 · 스페아 기사 소득세 = 총 지급액 × 2.2% · 실수령액 = 총 지급액 − 공제. '+xlsxNow()],
-      ['기사명','차량번호','배차 건수','운임 합계 (원)','기본급 (원)','(수작업)추가수당(원)','총 지급액 (원)','공제 방식','공제율 (%)','직접 차감 (원)','공제액 (원)','실수령액 (원)','고용 구분','급여통장','지급일자']
+      ['총 지급액 = 기본급 + 추가수당 + 추가배차 수당 · 정직원 4대보험 = 기본급 × 공제율 · 스페아 기사 소득세 = 총 지급액 × 2.2% · 실수령액 = 총 지급액 − 공제. '+xlsxNow()],
+      ['기사명','차량번호','배차 건수','운임 합계 (원)','기본급 (원)','(수작업)추가수당(원)','추가배차 수당(원)','총 지급액 (원)','공제 방식','공제율 (%)','직접 차감 (원)','공제액 (원)','실수령액 (원)','고용 구분','급여통장','지급일자']
     ];
+    var exTotal = 0;
     o.groups.forEach(function(g){
-      s3.push([g.name||'(이름 없음)', g.buses.join(' · '), g.count, g.fare, g.rec.base, g.rec.perTrip, g.gross,
+      exTotal += Number(g.extra)||0;
+      s3.push([g.name||'(이름 없음)', g.buses.join(' · '), g.count, g.fare, g.rec.base, g.rec.perTrip, (Number(g.extra)||0), g.gross,
         (g.rec.mode==='amount'?'직접 금액':(g.rec.spare?'소득세율':'4대보험율')), (g.rec.mode==='amount'?'':g.rec.rate),
         (g.rec.mode==='amount'?g.rec.deduct:''), g.cut, g.net,
         (g.rec.spare?'스페아 (소득세 2.2%)':'정직원 (4대보험)'), (g.bank||''), payDateNorm(g.rec.paidDate)]);
     });
-    s3.push(['합계','', o.trips.length, o.revenue, '', '', o.payrollGross, '', '', '', o.payrollCut, o.payrollNet, '', '', '']);
+    s3.push(['합계','', o.trips.length, o.revenue, '', '', exTotal, o.payrollGross, '', '', '', o.payrollCut, o.payrollNet, '', '', '']);
     var ws3 = XLSX.utils.aoa_to_sheet(s3);
-    ws3['!cols'] = [{wch:12},{wch:14},{wch:9},{wch:14},{wch:13},{wch:19},{wch:15},{wch:12},{wch:10},{wch:13},{wch:15},{wch:15},{wch:20},{wch:26},{wch:12}];
-    ws3['!merges'] = [{s:{r:0,c:0},e:{r:0,c:14}},{s:{r:1,c:0},e:{r:1,c:14}}];
+    ws3['!cols'] = [{wch:12},{wch:14},{wch:9},{wch:14},{wch:13},{wch:19},{wch:15},{wch:15},{wch:12},{wch:10},{wch:13},{wch:15},{wch:15},{wch:20},{wch:26},{wch:12}];
+    ws3['!merges'] = [{s:{r:0,c:0},e:{r:0,c:15}},{s:{r:1,c:0},e:{r:1,c:15}}];
     for(var k=3;k<s3.length;k++){
-      [3,4,5,6,9,10,11].forEach(function(c){ xlsxSetZ(ws3, k, c, F); });
-      xlsxSetZ(ws3, k, 8, '0.000');
+      [3,4,5,6,7,10,11,12].forEach(function(c){ xlsxSetZ(ws3, k, c, F); });
+      xlsxSetZ(ws3, k, 9, '0.000');
     }
 
     var wb = XLSX.utils.book_new();
@@ -12024,7 +12081,7 @@
       if(fixDupExists(dt, data)){ skipped++; paint(made.length+'/'+plan.days.length+'건 저장 중… '+(skipped?'(이미 있음 '+skipped+')':'')); step(); return; }
     var t = {id:'b'+Date.now()+'-'+idx, date:dt, time:data.time, route:data.route, busNo:data.busNo, busType:data.busType,
         driver:data.driver, customer:data.customer, customerPhone:data.customerPhone, leader:data.leader, mgrTel:data.mgrTel,
-        pay:data.pay, memo:data.memo, stops:data.stops, retTime:data.retTime, status:'none', startedAt:null, arrivedAt:null,
+        pay:data.pay, extraPay:data.extraPay, memo:data.memo, stops:data.stops, retTime:data.retTime, status:'none', startedAt:null, arrivedAt:null,
         fixed:true};   /* ↻ 고정배차 — 기사 APP 단추는 탑승지 출발·운행종료 둘만 */
       trips.push(t);
       paint((made.length+1)+'/'+plan.days.length+'건 저장 중… '+fixDayLabel(dt));
@@ -12098,6 +12155,7 @@
       trips.push({id:newId, date:data.date, time:data.time, route:data.route, busNo:data.busNo, busType:data.busType,
         driver:data.driver, customer:data.customer, customerPhone:data.customerPhone, leader:data.leader, mgrTel:data.mgrTel,
         pay:data.pay, memo:data.memo, stops:data.stops, retTime:data.retTime,
+        extraPay:data.extraPay,
         /* 새 배차는 미선택('none') — 기사님이 기사 APP에서 단계를 누르기 전까지
            관제 현황 어디에도 "탑승중" 같은 상태를 띄우지 않는다. */
         status:'none', startedAt:null, arrivedAt:null});
