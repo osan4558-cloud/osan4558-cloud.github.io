@@ -3306,9 +3306,12 @@
   .lvf{display:flex;flex-direction:column;gap:4px;min-width:0}
   .lvf > span{font-size:.78125rem;font-weight:800;color:var(--sub)}
   .lvf > span em{font-style:normal;font-weight:700;color:var(--faint);font-size:.6875rem}
+  /* 2026-12-14 지시: 「2026. 12. 14」 끝자리가 달력 아이콘에 가려 잘리지 않게 글씨·여백 조정 */
   .lvf input[type="date"]{width:100%;min-width:0;max-width:100%;box-sizing:border-box;min-height:52px;
-                          border:2px solid var(--line);border-radius:12px;padding:8px 10px;
-                          font-size:1rem;font-weight:800;color:var(--ink);background:#fff}
+                          border:2px solid var(--line);border-radius:12px;padding:8px 4px 8px 8px;
+                          font-size:.875rem;font-weight:800;letter-spacing:-.04em;
+                          color:var(--ink);background:#fff}
+  .lvf input[type="date"]::-webkit-calendar-picker-indicator{margin:0 0 0 2px;padding:0;opacity:.75}
   /* 🏖️ 남은 연차·월차 — 기사 내 급여·사무실 휴무 창 */
   .lvbal{border:1px solid #BFDBFE;border-radius:13px;background:linear-gradient(180deg,#F8FBFF 0%,#EFF6FF 100%);padding:10px 11px;display:flex;flex-direction:column;gap:7px}
   .lvbh{font-size:.875rem;font-weight:900;color:#1E3A8A;letter-spacing:-.02em;display:flex;flex-direction:column;gap:1px}
@@ -15931,6 +15934,14 @@
   document.addEventListener('change', function(e){
     var el = e.target;
     if(!el) return;
+    /* 🏖️ 휴무 신청 — 시작일을 고르면 종료일도 그 날짜로 따라온다 (2026-12-14 지시:
+       "시작하는 날짜 선택하면 종료일자도 시작날자로 따라오게"). 나중에 종료일만 따로 늘릴 수 있다 */
+    if(el.id === 'lvStart'){
+      var lvE = document.getElementById('lvEnd');
+      if(lvE && !lvE.disabled) lvE.value = el.value;
+      try{ leaveDraftSync(); }catch(err){}
+      return;
+    }
     /* 💰 회사정보등록 — 급여일을 고르면 지급예정일·입력 마감일 미리보기를 바로 다시 그린다 (2026-12-13 지시) */
     if(el.id === 'corpPayday'){
       var pdPrev = document.getElementById('corpPaydayPrev');
