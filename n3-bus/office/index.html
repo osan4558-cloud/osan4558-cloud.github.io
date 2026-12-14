@@ -2588,12 +2588,17 @@
   html[data-view="driver"] .dvnv .dvtxt b{font-size:.8125rem;line-height:1.25;letter-spacing:-.03em;white-space:nowrap;overflow:hidden}
   html[data-view="driver"] .dvnv .dvtxt span{margin-top:1px;font-size:.65625rem;line-height:1.2;white-space:nowrap}
   /* 날짜 칸 오른쪽 달력 아이콘 — 폰 폭(430px 미만)에서는 숨긴다(아래 @media) */
-  /* 날짜 줄 오른측 — ⛽ 주유일보는 높이 40 · 여백·글씨·모서리 그대로 (날씨 칩은 위 .dvwx 규칙) */
+  /* 날짜 줄 오른측 — ⛽ 주유일보. 2026-12-14 지시: 「약간 크게, 주유소 이미지 색으로」
+     → 날짜·날씨 칩과 같은 높이감에서 한 단계 큰 44px, 헤더 초록과 부딪치지 않게 주유소 오렌지. */
   html[data-view="driver"] .dvbar .fuelbtn{
-    flex:0 0 auto;height:40px;padding:0 11px;border-radius:11px;gap:4px;
-    font-size:.8125rem;font-weight:900;letter-spacing:-.02em;white-space:nowrap;
+    flex:0 0 auto;height:44px;padding:0 12px;border-radius:11px;gap:5px;
+    background:linear-gradient(135deg,#F97316 0%,#EA580C 100%);
+    border:1px solid #C2410C;border-top:2px solid #FED7AA;color:#fff;
+    font-size:.875rem;font-weight:900;letter-spacing:-.02em;white-space:nowrap;
+    box-shadow:0 2px 0 #9A3412, 0 8px 16px -10px rgba(194,65,12,.9);
   }
-  html[data-view="driver"] .dvbar .fuelbtn > span{font-size:1.0625rem;line-height:1}
+  html[data-view="driver"] .dvbar .fuelbtn:active{transform:translateY(1px);box-shadow:0 1px 0 #9A3412}
+  html[data-view="driver"] .dvbar .fuelbtn > span{font-size:1.25rem;line-height:1}
   /* 좁은 폰(360·344px) — 세 칸을 나눠 쓰느라 날짜 글자가 화살표에 바짝 붙지 않게
      화살표·날씨 칩·주유일보 여백을 한 단계씩 줄인다 */
   @media (max-width:379px){
@@ -2602,7 +2607,8 @@
     html[data-view="driver"] .dvbar #wxDrv{padding:2px 7px 3px}
     html[data-view="driver"] .dvbar #wxDrv b{font-size:.8125rem}
     html[data-view="driver"] .dvbar #wxDrv .wxt{font-size:.6875rem}
-    html[data-view="driver"] .dvbar .fuelbtn{padding:0 9px}
+    html[data-view="driver"] .dvbar .fuelbtn{padding:0 10px;font-size:.8125rem}
+    html[data-view="driver"] .dvbar .fuelbtn > span{font-size:1.125rem}
   }
   @media (max-width:344px){
     html[data-view="driver"] .hdrpay{grid-column:2 / -1}
@@ -3666,7 +3672,7 @@
       <span class="dvwx" id="dvWxHost"></span>
       <!-- ⛽ 주유일보 — 2026-12-11 지시로 상단 헤더에서 날짜 줄 오른쪽으로 옮겼다(기존 2/3 크기) -->
       <button type="button" class="fuelbtn" id="fuelBtn" data-act="fuelopen" aria-haspopup="dialog" aria-controls="fuelWrap" hidden>
-        <span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" focusable="false"><path d="M5.4 21V5.2a1.8 1.8 0 0 1 1.8-1.8h5a1.8 1.8 0 0 1 1.8 1.8V21"/><path d="M3.6 21h12.4"/><path d="M14 9.4h2.2a2 2 0 0 1 2 2v5.8a1.9 1.9 0 0 0 3.8 0v-6.4l-2.4-2.4"/><path d="M7.2 7.2h5v3.2h-5z"/></svg></span> 주유일보
+        <span aria-hidden="true">⛽</span> 주유일보
       </button>
     </div>
     <div class="dvwho" id="dvWho" hidden></div>
