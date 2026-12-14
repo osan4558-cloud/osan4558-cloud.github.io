@@ -6294,6 +6294,22 @@
       if(!g.days[d]) g.days[d] = {d:d, trips:[]};
       g.days[d].trips.push(t);
     });
+    /* 고정배차로 등록되지 않은 날이라도 그 기사의 그날 배차가 있으면 배차명·구간을 채운다
+       (2026-12-14 보충: "고정배차 입력한 값 기준" — 입력이 없을 때는 실제 배차 기록을 쓴다) */
+    trips.forEach(function(t){
+      var d = String(t.date||'');
+      if(d.slice(0,7) !== ym) return;
+      var k = normName(t.driver) || ('bus'+busTail(t.busNo));
+      if(whoKey && k !== whoKey) return;
+      var g = map[k];
+      if(!g) return;                       /* 이 달 고정배차·근태가 없는 기사는 표에 올리지 않는다 */
+      var day = g.days[d];
+      if(day && day.trips && day.trips.length) return;
+      if(!day) day = g.days[d] = {d:d, trips:[]};
+      day.trips.push(t);
+      var rt2 = routeText(t);
+      if(rt2 && g.routes.indexOf(rt2) < 0) g.routes.push(rt2);
+    });
     /* 고정배차가 지워진 날이라도 출근·퇴근 기록이 있으면 한 줄 남긴다 */
     att.forEach(function(a){
       if(!a || String(a.d||'').slice(0,7) !== ym) return;
