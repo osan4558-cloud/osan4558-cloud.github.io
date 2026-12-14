@@ -8572,7 +8572,7 @@
 
     /* 🧾 스페아기사(도급·일용)는 주유를 하지 않는다 — 「주유일보」 단추를 내리고
        날짜 칸을 1행 전체로 넓힌다 (2026-12-14 지시). 정기사는 그대로 둔다. */
-    var spareMe = !locked && myIsSpare();
+    var spareMe = isDriverView() && !locked && myIsSpare();
     var fb = document.getElementById('fuelBtn');
     if(fb) fb.hidden = locked || spareMe;
     if(bar) bar.classList.toggle('spare', spareMe);
