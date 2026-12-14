@@ -1030,8 +1030,28 @@
      「실시간 연결」 큰 버튼은 지웠다(10초 자동 동기화는 그대로 돈다). */
   html[data-view="driver"] .topInner{
     display:grid;grid-template-columns:minmax(0,1fr) auto auto;
-    grid-template-areas:"brand clock shift";
-    align-items:center;gap:6px 8px;
+    grid-template-areas:"brand hwx shift";
+    align-items:center;gap:6px;
+  }
+  /* 🌤️ 날씨 + 🕒 오전/오후 시계 — 출근/퇴근 단추 바로 왼쪽, 세로 2단 (2026-12-14 지시) */
+  html[data-view="driver"] .hdrwx{
+    grid-area:hwx;display:flex;flex-direction:column;align-items:stretch;justify-content:center;
+    gap:2px;min-width:0;
+  }
+  html[data-view="driver"] .hdrwx .dvwx{display:flex;min-width:0;justify-content:center}
+  html[data-view="driver"] .hdrwx .dvwx:empty{display:none}
+  html[data-view="driver"] .hdrwx #wxDrv{
+    height:auto;min-height:23px;padding:2px 8px;border-radius:8px;gap:4px;
+    flex-direction:row;align-items:center;justify-content:center;
+    font-size:.8125rem;box-shadow:0 1px 0 #0C4A6E;
+  }
+  html[data-view="driver"] .hdrwx #wxDrv i{font-size:.8125rem;line-height:1}
+  html[data-view="driver"] .hdrwx #wxDrv b{font-size:.8125rem;font-weight:900;line-height:1.1}
+  html[data-view="driver"] .hdrwx #wxDrv .wxat{display:none}   /* 카운트다운은 헤더에서 뺀다(폭 확보) */
+  html[data-view="driver"] .hdrwx #wxDrv .wxt{display:none}
+  html[data-view="driver"] .hdrclk{
+    font-size:.8125rem;font-weight:900;color:#F8FAFC;letter-spacing:-.02em;
+    white-space:nowrap;text-align:center;line-height:1.15;font-variant-numeric:tabular-nums;
   }
   /* 브랜드 한 줄이 좁은 폰에서 길어지면 통째로 다음 줄로 넘긴다 — 글자가 겹치지 않게 */
   html[data-view="driver"] .brand{grid-area:brand;min-width:0;flex-wrap:wrap;gap:5px 6px}
@@ -1042,7 +1062,7 @@
   html[data-view="driver"] .logo{min-width:32px;height:23px;font-size:1.0625rem;border-radius:7px}
   html[data-view="driver"] .clock b{font-size:.9375rem}
   html[data-view="driver"] .clock i{display:none}   /* 2026-12-11 지시: 시계 아래 날짜는 지운다(날짜 줄에 있음) */
-  html[data-view="driver"] .clock{grid-area:clock;margin-left:0;text-align:right}
+  html[data-view="driver"] .clock{display:none !important}   /* 24시간 시계는 헤더 날씨 아래 12시간제로 옮겼다 */
   html[data-view="driver"] .live{display:none !important}   /* 실시간 연결 배지 — 기사님 헤더에서는 감춤 */
   html[data-view="driver"] #liveTxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   html[data-view="driver"] .fuelbtn{grid-column:3;justify-self:end;flex:0 0 auto;align-self:center}
@@ -2265,14 +2285,19 @@
   /* 날짜 줄 오른측 — ⛽ 주유일보. 2026-12-14 지시: 「약간 크게, 주유소 이미지 색으로」
      → 날짜·날씨 칩과 같은 높이감에서 한 단계 큰 44px, 헤더 초록과 부딪치지 않게 주유소 오렌지. */
   html[data-view="driver"] .dvbar .fuelbtn{
-    flex:0 0 auto;height:44px;padding:0 12px;border-radius:11px;gap:5px;
+    flex:0 0 auto;height:54px;padding:0 20px;border-radius:14px;gap:8px;
     background:linear-gradient(135deg,#F97316 0%,#EA580C 100%);
     border:1px solid #C2410C;border-top:2px solid #FED7AA;color:#fff;
-    font-size:.875rem;font-weight:900;letter-spacing:-.02em;white-space:nowrap;
-    box-shadow:0 2px 0 #9A3412, 0 8px 16px -10px rgba(194,65,12,.9);
+    font-size:1.125rem;font-weight:900;letter-spacing:-.02em;white-space:nowrap;
+    box-shadow:0 3px 0 #9A3412, 0 10px 20px -12px rgba(194,65,12,.95);
   }
-  html[data-view="driver"] .dvbar .fuelbtn:active{transform:translateY(1px);box-shadow:0 1px 0 #9A3412}
-  html[data-view="driver"] .dvbar .fuelbtn > span{font-size:1.25rem;line-height:1}
+  html[data-view="driver"] .dvbar .fuelbtn:active{transform:translateY(1px);box-shadow:0 2px 0 #9A3412}
+  html[data-view="driver"] .dvbar .fuelbtn > span{font-size:1.5rem;line-height:1}
+  /* 날짜 칸도 같은 높이로 맞춰 두 칸이 나란히 선다 */
+  html[data-view="driver"] .dvbar .dvnv{height:54px;border-radius:14px}
+  html[data-view="driver"] .dvbar .dvnv .dvtxt b{font-size:.9375rem}
+  html[data-view="driver"] .dvbar .dvnv .dvtxt span{font-size:.6875rem}
+  html[data-view="driver"] .dvnv button[data-delta]{height:38px}
   /* 좁은 폰(360·344px) — 세 칸을 나눠 쓰느라 날짜 글자가 화살표에 바짝 붙지 않게
      화살표·날씨 칩·주유일보 여백을 한 단계씩 줄인다 */
   @media (max-width:379px){
@@ -3011,8 +3036,8 @@
       <!-- 💰 내 급여 — 2026-12-13 지시: "내급여, 날씨 위치 교환 해서 바꿔."
            날씨 배지가 있던 브랜드 아래 줄로 올렸다. 누르면 본인 급여명세서 시트가 열린다. -->
       <span class="hdrpay" id="hdrPay">
-        <button type="button" class="mypaybtn" id="myPayBtn" data-act="mypayopen" aria-haspopup="dialog" aria-controls="myPaySheet" title="내 급여 — 이번 달 내 급여명세서 확인 · 휴무 신청" aria-label="내 급여 명세서 확인 · 휴무 신청" hidden>
-          <span aria-hidden="true">💰</span> 내 급여
+        <button type="button" class="mypaybtn" id="myPayBtn" data-act="mypayopen" aria-haspopup="dialog" aria-controls="myPaySheet" title="급여/휴무 — 이번 달 내 급여명세서 확인 · 휴무 신청" aria-label="급여명세서 확인 · 휴무 신청" hidden>
+          <span aria-hidden="true">💰</span> 급여/휴무
           <b class="lvbadge" data-leavecount hidden>0</b>
         </button>
       </span>
@@ -3021,6 +3046,11 @@
     <div class="clock">
       <b id="clock">--:--</b>
       <i id="clockDate">--</i>
+    </div>
+    <!-- 🌤️ 날씨 + 🕒 시계 — 2026-12-14 지시: 헤더의 출근/퇴근 단추 왼쪽에 세로 2단(위 날씨 · 아래 오전/오후 시계) -->
+    <div class="hdrwx" id="hdrWxBox">
+      <span class="dvwx" id="dvWxHost"></span>
+      <b class="hdrclk" id="hdrClock" aria-live="off">--:--</b>
     </div>
     <!-- 🏁 출근 시동키 — 2026-12-11 최종 지시로 상단 헤더 오른쪽(시계 옆)에 콤팩트하게. 아이콘은 버스 배터리 메인 스위치 실물 마크 SVG 로 그린다(폰에서 네모로 깨지지 않게) -->
     <button type="button" class="finishbtn" id="finishBtn" data-act="drvfinish" aria-disabled="true" title="아침에 집에서 출발할 때 누르면 「출근」 — 근무 중에는 붉은 「근무중」, 일을 마치고 차고지에 세운 뒤 누르면 「퇴근」으로 바뀝니다" hidden>
@@ -3296,9 +3326,7 @@
         <button type="button" class="dvtxt dbtn" id="dvDateBtn" data-act="monthopen" aria-haspopup="dialog" aria-controls="monthSheet" title="누르면 이 달 전체 일정과 예약 현황을 한눈에 봅니다"><b id="dvDate">—</b><span id="dvDateSub"></span><i class="dcal" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" focusable="false"><rect x="3.6" y="5.4" width="16.8" height="15" rx="2.6"/><path d="M3.6 10.4h16.8"/><path d="M8.2 3.4v3.4M15.8 3.4v3.4"/></svg></i></button>
         <button type="button" data-act="date" data-delta="1" aria-label="다음 날">›</button>
       </div>
-      <!-- 🌤️ 날씨 — 2026-12-13 지시: 「내 급여」와 자리를 맞바꿔 날짜 줄 가운데(「주유일보」 왼쪽)로 내렸다.
-           누르면 지금 위치 기준으로 새로고침되는 동작은 그대로다. -->
-      <span class="dvwx" id="dvWxHost"></span>
+      <!-- 🌤️ 날씨는 2026-12-14 지시로 초록 헤더(출근/퇴근 단추 왼쪽)로 올렸다 — 이 줄은 날짜 + 주유일보 두 칸 -->
       <!-- ⛽ 주유일보 — 2026-12-11 지시로 상단 헤더에서 날짜 줄 오른쪽으로 옮겼다(기존 2/3 크기) -->
       <button type="button" class="fuelbtn" id="fuelBtn" data-act="fuelopen" aria-haspopup="dialog" aria-controls="fuelWrap" hidden>
         <span aria-hidden="true">⛽</span> 주유일보
@@ -4612,6 +4640,12 @@
     var c=document.getElementById('clock');
     var cd=document.getElementById('clockDate');
     if(c) c.textContent = pad2(d.getHours())+':'+pad2(d.getMinutes());
+    var hc = document.getElementById('hdrClock');
+    if(hc){
+      var hh = d.getHours(), ap = (hh < 12) ? '오전' : '오후', h12 = hh % 12;
+      if(h12 === 0) h12 = 12;
+      hc.textContent = ap + ' ' + pad2(h12) + ':' + pad2(d.getMinutes());
+    }
     if(cd) cd.textContent = (d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WD[d.getDay()]+')';
     var md=document.getElementById('mbDate'), ms=document.getElementById('mbDateSub');
     if(md){ md.textContent = fmtDate(selectedDate); }
