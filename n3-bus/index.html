@@ -3139,6 +3139,9 @@
   .lvbtbl td b{font-weight:900;color:var(--ink)}
   .lvbtbl td.over{color:#B91C1C;font-weight:900}
   html[data-view="mobile"] .lvbals{padding:8px 12px 0}
+  /* 관리자 폰 — 연차·월차 숫자가 먼저 보이게 '사용 내역' 열은 접기 */
+  html[data-view="mobile"] .lvbtbl th:nth-child(4),html[data-view="mobile"] .lvbtbl td:nth-child(4){display:none}
+  html[data-view="mobile"] .lvbtbl th,html[data-view="mobile"] .lvbtbl td{padding:6px 6px;font-size:.78125rem}
   .lvetc{min-height:48px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.9375rem;font-weight:700;width:100%}
   .lvgo{min-height:60px;border-radius:14px;background:linear-gradient(180deg,#F59E0B 0%,#B45309 100%);color:#fff;
         font-size:1.125rem;font-weight:900;letter-spacing:-.02em;box-shadow:0 3px 0 #92400E}
