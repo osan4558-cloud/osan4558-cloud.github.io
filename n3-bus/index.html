@@ -10963,7 +10963,8 @@
   function myPayLeaveHTML(){
     var nm = myNameOf();
     var mine = leaves.filter(leaveMine);
-    var h = '<div class="lvwho">'+esc(nm ? (nm+' 기사님') : meLabel())+' · 내 휴무만 보입니다</div>';
+    /* 2026-12-14 지시: "이재명 기사님 · 내 휴무만 보입니다" → "이재명 기사님 휴무 신청" */
+    var h = '<div class="lvwho">'+esc(nm ? (nm+' 기사님 휴무 신청') : (meLabel()+' 휴무 신청'))+'</div>';
     h += '<div id="lvBalHost">'+leaveBalHTML(mine, myPayMonth())+'</div>';
     h += '<div id="lvPendHost">'+leavePendInner(mine)+'</div>';
     h += leaveFormHTML();
