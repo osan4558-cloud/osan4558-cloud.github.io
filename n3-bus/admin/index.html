@@ -10118,8 +10118,8 @@
   /* 휴무 구분 — 2026-12-14 지시: 월차·연차·반차(오전/오후)·경조 네 가지.
      급여·세무·출근일지와 이어 붙일 수 있게 leaveKind 를 그대로 남긴다. (일반휴무는 빼기로 했다) */
   var LEAVE_KINDS = [
-    {k:'monthly', nm:'월차',     pay:'유급', hint:'입사 1년 미만 · 월 1일'},
-    {k:'annual',  nm:'연차',     pay:'유급', hint:'1년 이상 · 15~25일'},
+    {k:'monthly', nm:'월차',     pay:'유급', hint:'1년 미만 (월 1일)'},
+    {k:'annual',  nm:'연차',     pay:'유급', hint:'1년 이상 (15~25일)'},
     {k:'half',    nm:'반차',     pay:'유급', hint:'오전·오후 반나절'},
     {k:'congrats',nm:'경조',     pay:'유급', hint:'결혼·상·출산'}
   ];
@@ -10450,7 +10450,7 @@
     if(b.spare) sub += ' · 스페아(도급)';
     var aSpan, mSpan;
     if(b.monthlyMode){ aSpan = '1년 미만 · 월차로 부여'; mSpan = '부여 '+leaveNum(b.mAllow)+' · 사용 '+leaveNum(b.mUse); }
-    else { aSpan = '부여 '+leaveNum(b.aAllow)+' · 사용 '+leaveNum(b.aUse); mSpan = '1년 이상 · 연차로 통합'; }
+    else { aSpan = '부여 '+leaveNum(b.aAllow)+' · 사용 '+leaveNum(b.aUse); mSpan = '해당 없음'; }
     var aVal = leaveNum(b.aLeft)+'일', mVal = leaveNum(b.mLeft)+'일';
     return '<div class="lvbal">'+
       '<div class="lvbh">🏖️ '+(b.monthlyMode?'남은 월차':'남은 연차·월차')+' · '+esc(head)+'<em>'+esc(sub)+'</em></div>'+
@@ -10469,7 +10469,7 @@
     var b = leaveBalOf(leaves.filter(leaveMine), month, hi.hire, hi.spare);
     var aCell = '남은 ' + leaveNum(b.aLeft) + '일 / 부여 ' + leaveNum(b.aAllow) + '일 (사용 ' + leaveNum(b.aUse) + ')';
     var mCell = b.monthlyMode ? ('남은 ' + leaveNum(b.mLeft) + '일 / 부여 ' + leaveNum(b.mAllow) + '일 (사용 ' + leaveNum(b.mUse) + ')')
-                              : '없음 · 연차로 통합';
+                              : '없음';
     return '<table class="mppmeta" style="margin-top:5px"><tr>'+
       '<th>연차</th><td>' + aCell + '</td>'+
       '<th>월차</th><td>' + mCell + '</td>'+
@@ -10524,7 +10524,7 @@
         '<td>'+esc(use.join(' · ')||'—')+'</td></tr>';
     }).join('');
     h += '</tbody></table></div>';
-    h += '<p class="lvbn">'+esc(LEAVE_LAW_NOTE)+'. 입사 1년 미만은 연차 0일·월차만, 1년 이상은 연차 15일부터 3년 이상부터 매 2년마다 1일씩 늘어 최대 25일입니다(월차는 연차로 통합). 반차는 연차에서 0.5일.<br>스페아(도급) 기사도 같은 기준으로 표시하며, 근로기준법 적용 대상은 정직원(근로자)입니다. 이 표가 연말·퇴직 시 미사용 연차수당 정산의 기초가 됩니다.</p>';
+    h += '<p class="lvbn">'+esc(LEAVE_LAW_NOTE)+'. 입사 1년 미만은 연차 0일·월차만, 1년 이상은 연차 15일부터 3년 이상부터 매 2년마다 1일씩 늘어 최대 25일입니다. 반차는 연차에서 0.5일.<br>스페아(도급) 기사도 같은 기준으로 표시하며, 근로기준법 적용 대상은 정직원(근로자)입니다. 이 표가 연말·퇴직 시 미사용 연차수당 정산의 기초가 됩니다.</p>';
     return h;
   }
 
