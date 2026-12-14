@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#312E81">
 <meta name="apple-mobile-web-app-title" content="N3 버스">
 <title>N3 버스 · 사무실·관리자·기사님 관제</title>
-<meta name="description" content="N3 버스 사무실 배차 입력·관제판, 관리자 스마트폰 관제, 기사님 폰 배차 화면 — 구글 시트 공용 장부와 실시간 연동 · 노무·세무 2027년 기준(최저임금 10,700원·4대보험·원천세 2.2%)">
+<meta name="description" content="N3 버스 사무실 배차 입력·관제판, 관리자 스마트폰 관제, 기사님 폰 배차 화면 — 구글 시트 공용 장부와 실시간 연동 · 노무·세무 2027년 기준(최저임금 10,700원·4대보험·원천세 3.3%)">
 <meta name="robots" content="noindex">
 <!-- 🎨 앱 아이콘 — 딥 네이비·인디고 → 일렉트릭 블루·시안 AI 그라데이션 (icons/ 폴더에서 고른다)
      홈 화면 아이콘은 이 태그를 읽어 가므로, 아이콘을 바꾸면 홈 화면 바로가기를 지우고 다시 추가한다. -->
@@ -601,16 +601,17 @@
   .appage table.aptbl td{text-align:center;vertical-align:middle;word-break:keep-all}
   .appage table.aptbl td.rt{text-align:left}
   .appage table.aptbl tr:nth-child(even) td{background:#FAFAFA}
-  .appage table.g4t th,.appage table.g4t td{padding:0.78mm 1.2mm;font-size:6.9pt;line-height:1.2}
-  .appage table.g4t tbody tr{height:5.4mm}
+  .appage table.g4t th,.appage table.g4t td{padding:0.55mm 1.1mm;font-size:6.6pt;line-height:1.15}
+  .appage table.g4t tbody tr{height:4.85mm}
   .appage table.g4t th{font-size:6.8pt}
   .appage table.g4t td.rt{font-size:6.8pt}
   .appage table.g4m th{width:13mm;font-size:7.4pt;padding:1mm 1.6mm}
   .appage table.g4m td{font-size:7.8pt;padding:1mm 1.6mm}
   .appage .apnote{margin-top:8px;font-size:7.6pt;color:#333;line-height:1.5}
-  .appage .apsign{display:flex;justify-content:flex-end;gap:18px;margin-top:5mm;font-size:9pt;font-weight:800}
+  .appage .apsign{display:flex;justify-content:flex-end;gap:12mm;margin-top:3mm;font-size:8.6pt;font-weight:800}
+  .appage .apsign .sig{height:13mm}
   .appage .apsign .sig{border:1px solid #444;width:52mm;height:17mm;display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px;font-size:8pt;color:#555}
-  .appage .lawbox,.mpppage .lawbox{border:1px solid #444;background:#fff;border-radius:0;padding:1.6mm 2.4mm;gap:3mm;margin-top:2.6mm}
+  .appage .lawbox,.mpppage .lawbox{border:1px solid #444;background:#fff;border-radius:0;padding:1.2mm 2mm;gap:2.5mm;margin-top:1.8mm}
   .appage .lawbox b,.mpppage .lawbox b{font-size:7.2pt;color:#000}
   .appage .lawbox p,.mpppage .lawbox p{font-size:6.6pt;color:#000;line-height:1.4}
   @media print{
@@ -1901,7 +1902,12 @@
   .fltgrid .wide{grid-column:1 / -1}
   .fltmain .fltbank{color:#0F766E;font-variant-numeric:tabular-nums}
   .fltmain .flthire{color:#6D28D9;font-variant-numeric:tabular-nums}
-  /* 기사등록 — 스페아 기사(소득세 2.2%) 체크와 목록 배지 */
+  /* 기사등록 — 스페아 기사(소득세 3.3%) 체크와 목록 배지 */
+  .fltspare2.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .fltspare2.three .fltspare{padding:0 8px;gap:4px}
+  .fltspare2.three .fltspare .tx{font-size:.75rem;line-height:1.25;white-space:normal}
+  .fltspare2.three .fltspare .tx em{display:block;font-size:.6875rem}
+  @media(max-width:560px){ .fltspare2.three{grid-template-columns:1fr} }
   .fltspare2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 2px}
   .fltspare{position:relative;display:flex;align-items:center;gap:8px;margin:0;padding:9px 11px;border:1px solid #CBD5E1;border-radius:11px;background:#F8FAFC;font-size:.8125rem;font-weight:800;color:#475569;cursor:pointer;line-height:1.25}
   .fltspare input{position:absolute;left:0;top:0;opacity:0;width:1px;height:1px;margin:0}
@@ -2270,7 +2276,7 @@
   .pcch b{font-size:1rem;font-weight:800;letter-spacing:-.02em}
   .pcch span{font-size:.75rem;font-weight:700;color:var(--sub)}
   .pcch em{margin-left:auto;font-style:normal;font-size:.65625rem;font-weight:800;color:#92400E;background:#FEFCE8;border:1px solid #FCD34D;border-radius:999px;padding:2px 8px;white-space:nowrap}
-  /* 스페아 기사(소득세 2.2%) 체크 — 기사 카드 머리 아래 */
+  /* 스페아 기사(소득세 3.3%) 체크 — 기사 카드 머리 아래 */
   .pcspare{display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0 0 9px;padding:5px 9px;border:1px solid #CBD5E1;border-radius:9px;background:#F8FAFC;font-size:.75rem;font-weight:800;color:#475569;line-height:1.2}
   .pcspare:hover{background:#F1F5F9}
   .pcspare input{position:absolute;opacity:0;width:1px;height:1px}
@@ -3514,7 +3520,7 @@
     </button>
     <!-- /HDRPAY -->
     <!-- ⛔ TAXBTN -->
-    <button type="button" class="taxtop" id="taxBtn" data-act="taxopen" aria-haspopup="dialog" aria-controls="taxModal" title="세무·노무 — 월별 근태·운행시간, 급여대장(4대보험·2.2%), 급여명세서, 부가세·원천세, 결산 엑셀">
+    <button type="button" class="taxtop" id="taxBtn" data-act="taxopen" aria-haspopup="dialog" aria-controls="taxModal" title="세무·노무 — 월별 근태·운행시간, 급여대장(4대보험·3.3%), 급여명세서, 부가세·원천세, 결산 엑셀">
       <span aria-hidden="true">🧾</span> 세무·노무
     </button>
     <!-- /TAXBTN -->
@@ -7786,7 +7792,7 @@
   /* 이 달 본인 급여 한 벌 — 여기서 나오는 값은 전부 내 것만 더한 값이다 */
   function myPayCalc(m){
     m = m || myPayMonth();
-    var o = { month:m, groups:[], name:'', buses:[], type:'', spare:false, mode:'rate', rate:PAY_RATE,
+    var o = { month:m, groups:[], name:'', buses:[], type:'', spare:false, daily:false, mode:'rate', rate:PAY_RATE,
       base:0, addon:0, extra:0, extraList:[], gross:0, cut:0, incTax:0, incLocal:0, cutAll:0, netAll:0,
       bank:'', paidDate:'', payDay:'', attDays:0, attMin:0, tripN:0, doneN:0, driveMin:0, workDays:0,
       hasAmount:false, incKnown:false, ourKey:'' };
@@ -7807,6 +7813,7 @@
       o.gross += Math.max(0, payRound(g.gross));
       o.cut   += Math.max(0, payRound(g.cut));
       o.spare = o.spare || !!rec.spare;
+      o.daily = o.daily || !!rec.daily;
       if(rec.mode) o.mode = rec.mode;
       if(rec.rate != null && rec.rate !== '') o.rate = payRateNum(rec.rate);
       if(!o.bank && g.bank) o.bank = String(g.bank);
@@ -7860,14 +7867,18 @@
     }
     return o;
   }
-  /* 공제 항목 — 스페아: 소득세 2% + 지방소득세 0.2%(2027년) / 정직원: 4대보험 10.0947%(기본급 기준) */
+  /* 공제 항목 — 일용직: 하루 15만 원 초과분 2.97% / 스페아 도급: 사업소득 3% + 지방소득세 0.3% = 3.3% / 정직원: 4대보험 10.0947% */
   function myPayParts(o){
     var parts = [];
     if(!o.groups.length) return parts;
+    if(o.daily){
+      parts.push({nm:'일용소득세 (15만 원 초과분)', amt:o.cut, how:'(하루 지급액 − 150,000) × 2.97% × 근무일수'});
+      return parts;
+    }
     if(o.spare){
-      var s1 = Math.round(o.gross * 2 / 100);
-      parts.push({nm:'소득세 (사업소득 2%)', amt:s1, how:'총 지급액 × 2%'});
-      parts.push({nm:'지방소득세 (0.2%)', amt:Math.max(0, o.cut - s1), how:'총 지급액 × 0.2%'});
+      var s1 = Math.round(o.gross * 3 / 100);
+      parts.push({nm:'소득세 (사업소득 3%)', amt:s1, how:'총 지급액 × 3%'});
+      parts.push({nm:'지방소득세 (0.3%)', amt:Math.max(0, o.cut - s1), how:'총 지급액 × 0.3%'});
       return parts;
     }
     if(o.mode === 'amount'){
@@ -7978,7 +7989,7 @@
   function myPayBodyHTML(o){
     var nm = myPayWho(o), cname = myPayCompany();
     var veh = o.buses.length ? o.buses.join(' · ') : '미등록';
-    var kind = o.spare ? '스페아 기사 (사업소득 2.2%)' : '정직원 (4대보험)';
+    var kind = o.spare ? '스페아 기사 (사업소득 3.3%)' : '정직원 (4대보험)';
     var bank = o.bank || '미등록 — 사무실 기사등록에 넣으면 여기에 나옵니다';
     /* 지급예정일은 날짜만, 급여일은 회사정보등록에서 고른 '매월 ○일' 을 따로 한 칸에 —
        한 칸에 몰아 넣으면 좁은 폰 화면에서 '매월 15 / 일' 처럼 쪼개져 보인다 (2026-12-13) */
@@ -8010,7 +8021,7 @@
     if(!o.groups.length && !o.tripN && !o.attDays){
       return '<div class="mpempty"><b>' + esc(monthLabel(o.month)) + '에 내 배차·출근 기록이 없습니다</b>' +
         '사무실에 기사 등록(차량번호·이름)과 배차를 넣으면 여기에 급여명세서가 나옵니다.</div>' + who + myPayNoticeHTML(o) +
-        leaveBalHTML(leaves.filter(leaveMine), o.month);
+        leaveBalHTML(leaves.filter(leaveMine), o.month) + lawNoteHTML('slip');
     }
     /* 기록 숫자 카드 — 금액이 들어오면 크게 보여 준다.
        미입력(준비 중)일 때는 바로 위 안내문이 같은 숫자를 이미 한 줄로 적으므로 겹치지 않게 뺀다 (2026-12-13 수정) */
@@ -8024,7 +8035,7 @@
     html += '<div class="mpsmall">산출 근거 — ' + esc(monthLabel(o.month)) + ' 출근·퇴근 시각과 배차 단계별 시각으로 계산했습니다.' +
       (o.spare ? '' : (o.incKnown ? '' : ' 근로소득세·지방소득세는 사무실에서 산정합니다.')) +
       ' 다른 기사님 급여와 회사 전체 매출은 이 화면에 나오지 않습니다.</div>';
-    return html;
+    return html + lawNoteHTML('slip');
   }
   function renderMyPay(){
     var top = document.getElementById('myPayTop'), body = document.getElementById('myPayBody');
@@ -8104,7 +8115,7 @@
     var veh = o.buses.length ? o.buses.join(' · ') : '—';
     if(o.type) veh += ' · ' + o.type;
     var first = o.month + '-01', last = payLastDay(o.month) || (o.month + '-28');
-    var kind = o.spare ? '스페아 기사 (2.2%)' : '정직원 (4대보험)';
+    var kind = o.spare ? '스페아 기사 (3.3%)' : '정직원 (4대보험)';
     var payRows, cutRows;
     if(o.spare){
       payRows = '<tr><td class="l">스페아 지급액</td><td class="n">' + money(o.addon) + '</td><td class="l">사무실에서 입력한 지급액</td></tr>';
@@ -8139,7 +8150,7 @@
         '</div>'
       : '<div class="mppsum" style="margin-top:8px">※ 이 달 급여 기준(기본급·지급액)을 사무실에서 아직 넣지 않았습니다. 아래 근태·운행 기록만 확정된 값입니다.</div>';
     var note = o.spare
-      ? '스페아 기사는 4대보험이 없고, 총 지급액에서 사업소득세 2% + 지방소득세 0.2% = 2.2%를 뗍니다.'
+      ? '스페아 기사는 4대보험이 없고, 총 지급액에서 사업소득세 3% + 지방소득세 0.3% = 3.3%를 뗍니다.'
       : '정직원은 기본급의 10.0947%(국민연금 5.0 + 건강보험 3.595 + 장기요양 0.4997 + 고용보험 1.0)를 근로자 부담으로 뗍니다. 사업주는 별도로 기본급의 10.3447%(고용보험 사업주 1.25 포함 · 산재 제외)를 냅니다.';
     /* 입사일·근속 — 연차 계산과 같은 기사등록 값 */
     var hi2 = (function(){
@@ -9987,6 +9998,13 @@
   var fleet = [], fleetRemote = [], fleetOpen = false, fleetEditId = '', fleetDelArm = null, fleetHist = false;
   var fleetTab = 'corp';     /* 'corp' 🏢 회사정보등록(기본) / 'manage' 🚌 기사등록 / 'driver' 기사님 한 사람 배차 */
 
+  /* 고용구분 이름표 — 정직원 / 스페아 도급 3.3% / 스페아 일용직 15만 원 비과세 */
+  function fleetKindTag(r){
+    if(!r) return '';
+    if(r.daily) return ' (스페아 일용직 · 하루 15만 원 비과세)';
+    if(r.spare) return ' (스페아 도급 · 사업소득 3.3%)';
+    return ' (정직원 · 4대보험 10.0947%)';
+  }
   function fleetNorm(r){
     if(!r) return null;
     var bus = busTail(r.bus!=null ? r.bus : (r.busNo!=null ? r.busNo : ''));
@@ -9999,7 +10017,8 @@
       tel: String(r.tel!=null ? r.tel : (r.phone||'')).trim().slice(0,20),
       bank: String(r.bank!=null ? r.bank : (r.account||'')).trim().slice(0,40),
       hire: hireNorm(r.hire!=null ? r.hire : (r.hireDate||r.joinDate||r.joinedAt||'')),   /* 입사일 — 법정 연차·월차 기준 */
-      spare: !!r.spare,              /* 스페아(지입·프리랜서) 기사 — 소득세 2.2% */
+      spare: !!(r.spare || r.daily),  /* 스페아(도급·일용) — 4대보험 없음 */
+      daily: !!(r.daily || r.daywork),/* 일용직(일용근로소득) — 하루 15만 원 비과세 */
       at: String(r.at||''), pending: !!r.pending
     };
   }
@@ -10043,7 +10062,7 @@
     }
     if(!rec) rec = {bus:t.busNo, type:t.busType, driver:t.driver};
     return fleetNorm({ id:t.id, bus:(rec.bus||t.busNo), type:(rec.type!=null?rec.type:t.busType),
-                       driver:(rec.driver||t.driver), tel:(rec.tel||''), bank:(rec.bank||''),
+                       driver:(rec.driver||t.driver), tel:(rec.tel||''), bank:(rec.bank||''), daily:(rec.daily||''),
                        hire:(rec.hire||rec.hireDate||''), spare:!!rec.spare, at:(rec.at||t.startedAt), pending:false });
   }
   /* 시트에서 받은 목록 + 아직 못 올린 이 기기 기록 */
@@ -10104,13 +10123,13 @@
   }
   function fleetWire(r){
     var memo = '차량 '+r.bus+(r.type?' · '+r.type:'')+(r.driver?' · '+r.driver:'')+(r.tel?' · '+r.tel:'')+
-               (r.bank?' · 급여통장 '+r.bank:'')+(r.hire?' · 입사 '+r.hire:'')+(r.spare?' · 스페아 기사(소득세 2.2%)':'');
+               (r.bank?' · 급여통장 '+r.bank:'')+(r.hire?' · 입사 '+r.hire:'')+fleetKindTag(r);
     return {
       id:r.id, date:'VEHICLE', time:'', route:FLEET_TAG,
       busNo:r.bus, busType:r.type||'', driver:r.driver||'', status:'vehicle', pay:0,
       memo:memo, startedAt:r.at||'', arrivedAt:'',
       stops:[{kind:'vehicle', bus:r.bus, type:r.type||'', driver:r.driver||'', tel:r.tel||'', bank:r.bank||'',
-              hire:r.hire||'', spare:!!r.spare, at:r.at||''}]
+              hire:r.hire||'', spare:!!r.spare, daily:!!r.daily, at:r.at||''}]
     };
   }
   function fleetSync(action, payload, quiet){
@@ -10146,19 +10165,21 @@
       '<div class="fltgrid">'+
         '<label class="f wide"><span>급여통장 (은행 · 계좌번호) <em>선택</em></span><input type="text" id="fleetBank" value="'+esc(r?r.bank:'')+'" placeholder="예: 농협 352-1234-5678-00" autocomplete="off" maxlength="40"></label>'+
       '</div>'+
-      /* 기사 구분 — 고정기사(4대보험) / 스페아기사(소득세 2.2%). 둘 중 하나만 켜진다 (기본 고정기사) */
-      '<div class="fltspare2" role="group" aria-label="기사 구분">'+
-        '<label class="fltspare'+((r&&r.spare)?'':' on')+'"><input type="checkbox" id="fleetFixed"'+((r&&r.spare)?'':' checked')+'>'+
-          '<span class="bx" aria-hidden="true">✓</span><span class="tx">고정기사 <em>4대보험</em></span></label>'+
-        '<label class="fltspare'+((r&&r.spare)?' on':'')+'"><input type="checkbox" id="fleetSpare"'+((r&&r.spare)?' checked':'')+'>'+
-          '<span class="bx" aria-hidden="true">✓</span><span class="tx">스페아기사 <em>소득세 2.2%</em></span></label>'+
+      /* 고용구분 — 정직원(4대보험) / 스페아 도급(3.3%) / 스페아 일용직(하루 15만 원 비과세). 하나만 골라진다 */
+      '<div class="fltspare2 three" role="radiogroup" aria-label="고용구분">'+
+        '<label class="fltspare'+((!r||!r.spare)?' on':'')+'"><input type="radio" name="fleetKind" id="fleetFixed" value="staff"' + ((!r||!r.spare)?' checked':'')+'>'+
+          '<span class="bx" aria-hidden="true">✓</span><span class="tx">정직원 <em>4대보험</em></span></label>'+
+        '<label class="fltspare'+((r&&r.spare&&!r.daily)?' on':'')+'"><input type="radio" name="fleetKind" id="fleetSpare" value="spare"' + ((r&&r.spare&&!r.daily)?' checked':'')+'>'+
+          '<span class="bx" aria-hidden="true">✓</span><span class="tx">스페아 도급 <em>사업소득 3.3%</em></span></label>'+
+        '<label class="fltspare'+((r&&r.daily)?' on':'')+'"><input type="radio" name="fleetKind" id="fleetDaily" value="daily"' + ((r&&r.daily)?' checked':'')+'>'+
+          '<span class="bx" aria-hidden="true">✓</span><span class="tx">스페아 일용직 <em>하루 15만 원 비과세</em></span></label>'+
       '</div>'+
-      '<p class="fltsparehint"><b>고정기사</b>는 기본급·4대보험·추가수당으로, <b>스페아기사</b>는 지급액에서 소득세 2.2%만 차감해 실수령액을 계산합니다.</p>'+
+      '<p class="fltsparehint"><b>정직원</b>은 기본급·4대보험·추가수당으로, <b>스페아 도급</b>은 지급액에서 사업소득 3.3%를, <b>스페아 일용직</b>은 하루 15만 원까지 세금 0원(넘는 금액의 2.97%)으로 실수령액을 계산합니다.</p>'+
       '<div class="fltacts2">'+
         '<button type="button" class="btn primary" data-act="fleetsave">'+(r?'수정 저장':'등록')+'</button>'+
         (r?'<button type="button" class="btn" data-act="fleeteditcancel">취소</button>':'')+
       '</div>'+
-      '<p class="formnote">차량번호 뒤 4자리와 기사님 이름만 있으면 됩니다. 등록해 두면 사무실·관리자 배차입력에서 <b>4자리를 치는 순간 차종·기사님 이름이 저절로</b> 채워집니다.<br>급여통장은 <b>선택</b>이고, 넣어 두면 <b>📊 매출현황 · 기사별 급여</b> 카드와 엑셀에 자동으로 나옵니다.<br><b>입사일</b>을 넣으면 <b>🏖️ 휴무</b>의 연차·월차가 <b>근로기준법 제60조</b>대로 계산됩니다(1년 미만 월차 월 1일·최대 11일, 1년 이상 연차 15~25일). 비워 두면 1년 이상(15일)으로 봅니다.<br><b>스페아 기사</b>는 여기서 체크해 두면 급여 카드가 <b>소득세 2.2%</b>로 자동 계산합니다.</p>'+
+      '<p class="formnote">차량번호 뒤 4자리와 기사님 이름만 있으면 됩니다. 등록해 두면 사무실·관리자 배차입력에서 <b>4자리를 치는 순간 차종·기사님 이름이 저절로</b> 채워집니다.<br>급여통장은 <b>선택</b>이고, 넣어 두면 <b>📊 매출현황 · 기사별 급여</b> 카드와 엑셀에 자동으로 나옵니다.<br><b>입사일</b>을 넣으면 <b>🏖️ 휴무</b>의 연차·월차가 <b>근로기준법 제60조</b>대로 계산됩니다(1년 미만 월차 월 1일·최대 11일, 1년 이상 연차 15~25일). 비워 두면 1년 이상(15일)으로 봅니다.<br><b>스페아 기사</b>는 여기서 체크해 두면 급여 카드가 <b>소득세 3.3%</b>로 자동 계산합니다.</p>'+
     '</div>';
   }
   function fleetListHTML(){
@@ -10173,7 +10194,7 @@
         '<div class="fltno">'+esc(r.bus)+'</div>'+
         '<div class="fltmain" data-act="fleetdrv" data-bus="'+esc(r.bus)+'" data-driver="'+esc(r.driver||'')+'" title="'+esc((r.driver||'기사님')+' 배차 내역 보기')+'"><b class="fltname">'+esc(r.driver || '기사님 미지정')+' 기사님</b>'+
           '<span>'+esc(r.type || '차종 미지정')+(r.tel?' · '+esc(r.tel):'')+'</span>'+
-          (r.spare?'<span class="fltspareb">스페아 · 2.2%</span>':'')+
+          (r.spare?'<span class="fltspareb">스페아 · 3.3%</span>':'')+
           (r.hire?'<span class="flthire">입사 '+esc(r.hire)+'</span>':'')+
           (r.bank?'<span class="fltbank">급여통장 '+esc(r.bank)+'</span>':'')+'</div>'+
         '<div class="fltacts">'+
@@ -10306,7 +10327,7 @@
     var drvEl = document.getElementById('fleetDriver'), telEl = document.getElementById('fleetTel');
     var bankEl = document.getElementById('fleetBank');
     var hireEl = document.getElementById('fleetHire');
-    var spareEl = document.getElementById('fleetSpare');
+    var kindEl = document.querySelector('input[name="fleetKind"]:checked');
     var bus = busEl ? String(busEl.value||'').replace(/[^0-9]/g,'').slice(-4) : '';
     var type = typeEl ? String(typeEl.value||'').trim().slice(0,20) : '';
     var driver = drvEl ? String(drvEl.value||'').trim().slice(0,20) : '';
@@ -10332,8 +10353,10 @@
     }
     var isEdit = !!fleetEditId;
     var id = fleetEditId || ('VEH-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase());
+    var kind = kindEl ? String(kindEl.value||'staff') : 'staff';
     var rec = fleetNorm({ id:id, bus:bus, type:type, driver:driver, tel:tel, bank:bank, hire:hire,
-                          spare:!!(spareEl && spareEl.checked), at:new Date().toISOString(), pending:true });
+                          spare:(kind !== 'staff'), daily:(kind === 'daily'),
+                          at:new Date().toISOString(), pending:true });
     if(!rec) return;
     var idx = -1;
     for(var i=0;i<fleet.length;i++){ if(fleet[i].id===id){ idx=i; break; } }
@@ -10341,7 +10364,7 @@
     fleetEditId = '';
     fleetSaveLocal();
     renderFleet();
-    toast(isEdit ? ('차량 '+bus+' · '+driver+' 기사님으로 고쳤습니다.'+(rec.spare?' (스페아 기사 · 소득세 2.2%)':'')) : ('차량 '+bus+' · '+driver+' 기사님을 등록했습니다.'+(rec.spare?' (스페아 기사 · 소득세 2.2%)':'')+' 배차입력에서 '+bus+' 네 자리를 치면 저절로 채워집니다.'));
+    toast(isEdit ? ('차량 '+bus+' · '+driver+' 기사님으로 고쳤습니다.'+fleetKindTag(rec)) : ('차량 '+bus+' · '+driver+' 기사님을 등록했습니다.'+fleetKindTag(rec)+' 배차입력에서 '+bus+' 네 자리를 치면 저절로 채워집니다.'));
     fleetSync('add', {trip:fleetWire(rec)});
   }
   function fleetDelete(id){
@@ -10398,8 +10421,8 @@
   var LEAVE_TAG = '🏖️ 휴무';
   /* ⚖️ 법적 기준 표시 — 2026-12-14 지시: "모든 법적 기준이 되는 것에는 반드시 … 노무기준과 세무기준도 명시해주고"
      화면·A4 출력물 하단에 [노무 기준]·[세무 기준]을 조문과 함께 나란히 적는다. */
-  var LAW_LABOR = '근로기준법 제60조(연차 유급휴가 — 1년 미만 월 1일, 1년 이상 15~25일) · 제48조(임금명세서 교부 의무) · 제42조(임금대장 3년 보존). 스페아(도급) 기사는 민법상 도급계약으로 근로기준법 적용 제외.';
-  var LAW_TAX = '소득세법 제127조·제129조(근로소득·사업소득 원천징수) · 지방세법 제103조의13(지방소득세 특별징수) · 국민연금법·국민건강보험법·고용보험법(4대보험 근로자 부담분 공제).';
+  var LAW_LABOR = '근로기준법 제42조(임금대장 3년 보존) · 제48조(임금명세서 교부 의무) · 제50조·제59조(근로·휴게시간, 운수업 근로시간 특례) · 제60조(연차 유급휴가 — 1년 미만 월 1일, 1년 이상 15~25일) · 여객자동차 운수사업법 제21조·제24조(운수종사자 준수사항). 정직원은 근로자로 적용되고, 스페아 도급·일용직은 민법상 도급·일용계약이라 근로기준법 적용 제외(일용직도 월 8일 이상 계속 근무하면 4대보험 대상).';
+  var LAW_TAX = '소득세법 제127조·제129조(근로소득·사업소득 원천징수 — ① 정직원 근로소득 원천징수 ② 스페아 도급 사업소득 3% + 지방소득세 0.3% = 3.3% ③ 스페아 일용직은 하루 15만 원까지 비과세, 초과분만 실효 2.7% + 지방소득세 0.27% = 2.97%) · 소득세법 제47조(일용근로소득공제 15만 원) · 제70조(종합소득세) · 지방세법 제103조의13(지방소득세 특별징수) · 부가가치세법 제49조(부가세 신고·납부) · 법인세법 제60조(법인세 신고) · 국민연금법·국민건강보험법·고용보험법(4대보험 근로자 부담분, 일용직 월 8일 이상 근무 시 대상).';
   var LAW_ROAD = '여객자동차 운수사업법 제21조·제24조(운송사업자·운수종사자 준수사항) · 근로기준법 제50조·제59조(근로·휴게시간, 근로시간 특례) · 위치정보의 보호 및 이용 등에 관한 법률(운행 관제 동의·기록).';
   var LAW_TAXFILING = '소득세법 제127조·제129조(매월 10일 원천세 신고·납부) · 부가가치세법 제49조(분기·반기 익월 25일 부가세 신고·납부) · 법인세법 제60조(3월 결산·신고) · 소득세법 제70조(5월 종합소득세). 근로기준법 제42조(급여대장·임금명세서 3년 보존).';
   function lawNoteHTML(where){
@@ -11883,10 +11906,14 @@
   var FIN_TAG = '🧾 월 고정비';
   /* 2027년 기준 (2026-12-13 개편) — 근로자 국민연금 5.0 + 건강 3.595 + 장기요양 0.4997 + 고용 1.0 = 10.0947% */
   var PAY_RATE = 10.0947;
-  /* 스페아(지입·프리랜서) 기사 — 2027년 1월 지급분부터 사업소득 2% + 지방소득세 0.2% = 2.2% */
-  var SPARE_RATE = 2.2;
+  /* 스페아(도급·프리랜서) 기사 — 사업소득세 3% + 지방소득세 0.3% = 3.3%
+     (소득세법 제129조·지방세법 제103조의13 — 2026-12-14 지시로 3.3% → 3.3% 정정) */
+  var SPARE_RATE = 3.3;
+  /* 일용직(일용근로소득) — 하루 15만 원까지 비과세, 넘는 금액의 2.97%(소득세 2.7% + 지방소득세 0.27%)
+     (소득세법 제47조 일용근로소득공제 · 제129조 6% 세율 − 근로소득세액공제 55% = 실효 2.7%) */
+  var DAILY_FREE = 150000, DAILY_RATE = 0.0297;
   /* 예전 앱 기본값으로 저장된 율 — 사람이 고른 값이 아니므로 2027년 기준으로 옮긴다 */
-  var PAY_RATE_OLD = [9.404, 9.4674], SPARE_RATE_OLD = [3.3];
+  var PAY_RATE_OLD = [9.404, 9.4674], SPARE_RATE_OLD = [2.2];
   var PAY_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1oLGsHT9TWwA9qWPE23bkT7FLza9KZKcC2w3_TJdl1w4/edit';
   var pay = {}, payRemote = {}, payFixed = 0, payFixedRemote = null, payFixedPending = false, payFixedDraft = null;
   /* 월 고정매출 — 통근·셔틀처럼 매달 같은 금액으로 들어오는 계약 매출. 고정비와 같은 'FINANCE-FIXED' 행에
@@ -11938,7 +11965,8 @@
       mode:(r.mode==='amount') ? 'amount' : 'rate',
       rate:(r.rate==null || r.rate==='') ? PAY_RATE : payRateNum(r.rate),
       deduct:Math.max(0, payRound(r.deduct)),
-      spare:!!r.spare,
+      spare:!!(r.spare || r.daily),
+      daily:!!r.daily,
       bank:String(r.bank||'').trim().slice(0,40),
       paidDate:payDateNorm(r.paidDate),
       at:String(r.at||''), pending:!!r.pending };
@@ -12157,7 +12185,7 @@
     if(k.slice(0,2) === 'b:') return fleetLookup(k.slice(2));
     return null;
   }
-  /* 스페아 기사 — '지급액' 한 칸(perTrip)만 쓴다. 기본급은 0, 소득세는 늘 2.2%(총 지급액 기준).
+  /* 스페아 기사 — '지급액' 한 칸(perTrip)만 쓴다. 기본급은 0, 소득세는 늘 3.3%(총 지급액 기준).
      예전 기타 추가수당(extra)에만 금액이 있던 기록은 그 금액을 지급액 칸으로 옮겨 준다. */
   function paySpareFix(r){
     if(!r) return r;
@@ -12168,7 +12196,7 @@
     r.rate = SPARE_RATE;
     return r;
   }
-  /* 스페아면 소득세 2.2%, 정직원이면 4대보험 10.0947% — 사람이 직접 넣은 다른 율은 그대로 둔다 */
+  /* 스페아면 소득세 3.3%, 정직원이면 4대보험 10.0947% — 사람이 직접 넣은 다른 율은 그대로 둔다 */
   function payRateFor(spare, rate){
     var r = (rate==null || rate==='') ? null : payRateNum(rate);
     if(r == null) return spare ? SPARE_RATE : PAY_RATE;
@@ -12238,7 +12266,8 @@
     var p = payBankSplit(g.bank);
     var hire = String(fr.hire || '');
     var ms = hire ? leaveServiceMonths(hire, todayISO()) : 0;
-    var kind = r.spare ? '스페아(도급 · 사업소득세 2.2%)' : '정직원 (4대보험 근로자 부담)';
+    var kind = r.daily ? '스페아 일용직 (일용근로소득 · 하루 15만 원 비과세)'
+             : (r.spare ? '스페아 도급 (사업소득세 3.3%)' : '정직원 (4대보험 근로자 부담)');
     var buses = (g.buses && g.buses.length) ? g.buses.join(' · ') : '차량 미등록';
     var mineList = leaves.filter(function(l){ return normName(l.driver) === normName(g.name); });
     var b = leaveBalOf(mineList, o.month, hire, !!r.spare);
@@ -12248,10 +12277,17 @@
     var payRows = '<tr><td class="l">' + (r.spare ? '지급액(도급)' : '기본급') + '</td><td class="n">' + money(r.base) + '</td><td class="l">기사등록·기사별 급여 기준</td></tr>';
     if(g.addon) payRows += '<tr><td class="l">추가수당</td><td class="n">' + money(g.addon) + '</td><td class="l">기사별 급여 입력값</td></tr>';
     if(g.extra) payRows += '<tr><td class="l">추가배차 수당</td><td class="n">' + money(g.extra) + '</td><td class="l">추가탕 ' + (g.trips||[]).length + '건 포함</td></tr>';
-    var cutTxt = (r.mode === 'amount')
-      ? ((r.spare ? '소득세' : '4대보험') + ' 직접 ' + money(r.deduct) + '원')
-      : ((r.spare ? '사업소득세 2% + 지방소득세 0.2% = ' + r.rate + '% (총 지급액 기준)'
-                  : '4대보험 ' + r.rate + '% (기본급 기준)'));
+    var cutTxt;
+    if(r.daily){
+      var dd = Math.max(1, Number(g.workDays || g.count || 1));
+      var per = Math.round((g.gross||0)/dd);
+      cutTxt = '일용근로소득 — 하루 ' + money(per) + '원 × ' + dd + '일 · 15만 원 초과분에만 2.97%(소득세 2.7% + 지방소득세 0.27%)';
+    }else if(r.mode === 'amount'){
+      cutTxt = (r.spare ? '소득세' : '4대보험') + ' 직접 ' + money(r.deduct) + '원';
+    }else{
+      cutTxt = r.spare ? '사업소득세 3% + 지방소득세 0.3% = 3.3% (총 지급액 기준)'
+                       : '4대보험 ' + r.rate + '% (기본급 기준)';
+    }
     return '<h1>급 여 명 세 서</h1>' +
       '<p class="mppsub">' + esc(o.month.slice(0,4)) + '년 ' + (+o.month.slice(5,7)) + '월분 &nbsp;·&nbsp; 지급일 ' +
         esc(payDateText(r.paidDate)) + ' &nbsp;·&nbsp; N3 버스</p>' +
@@ -12274,14 +12310,15 @@
           '<tr class="sum"><td class="l">지급 합계</td><td class="n">' + money(g.gross) + '</td><td class="l"></td></tr>' +
         '</tbody></table>' +
         '<table class="mpptbl"><thead><tr><th>공제 항목</th><th style="width:22mm">금액 (원)</th><th>산출 근거</th></tr></thead><tbody>' +
-          '<tr><td class="l">' + (r.spare ? '소득세' : '4대보험') + '</td><td class="n">' + money(g.cut) + '</td><td class="l">' + esc(cutTxt) + '</td></tr>' +
+          '<tr><td class="l">' + (r.daily ? '일용소득세' : (r.spare ? '사업소득세' : '4대보험')) + '</td><td class="n">' + money(g.cut) + '</td><td class="l">' + esc(cutTxt) + '</td></tr>' +
           '<tr class="sum"><td class="l">공제 합계</td><td class="n">' + money(g.cut) + '</td><td class="l"></td></tr>' +
         '</tbody></table>' +
       '</div>' +
       '<div class="mppnet"><span>실수령액 (이체금액)</span><b>' + money(g.net) + ' 원</b></div>' +
-      '<div class="mppnote">※ ' + esc(r.spare
-        ? '스페아 기사는 4대보험이 없고, 총 지급액에서 사업소득세 2% + 지방소득세 0.2% = 2.2%를 뗍니다.'
-        : '정직원 4대보험 근로자 부담은 기본급의 10.0947%(국민연금 5.0 + 건강 3.595 + 장기요양 0.4997 + 고용 1.0)입니다.') +
+      '<div class="mppnote">※ ' + esc(r.daily
+        ? '일용직은 하루 15만 원까지 세금이 없고, 넘는 금액에만 2.97%(소득세 2.7% + 지방소득세 0.27%)를 뗍니다. 한 달 8일 이상 계속 근무하면 4대보험 가입 대상이 될 수 있습니다.'
+        : (r.spare ? '스페아 기사는 4대보험이 없고, 총 지급액에서 사업소득세 3% + 지방소득세 0.3% = 3.3%를 뗍니다.'
+                   : '정직원 4대보험 근로자 부담은 기본급의 10.0947%(국민연금 5.0 + 건강 3.595 + 장기요양 0.4997 + 고용 1.0)입니다.')) +
         ' 근로소득세·지방소득세는 사무실 「세무·신고」에 넣은 값으로 반영합니다.' +
         ' 이 명세서는 사무실 「📊 매출현황 · 기사별 급여」에서 ' + esc(monthLabel(o.month)) + ' 기준으로 만들었습니다.</div>' +
       lawNoteHTML('slip') +
@@ -12310,10 +12347,26 @@
       payDraft[key] = payNorm({ key:key, name:(s?s.name:''), bus:(s?s.bus:''),
         base:(s?s.base:0), perTrip:(s?s.perTrip:0), extra:(s?s.extra:0),
         mode:(s?s.mode:'rate'), rate:payRateFor(sp, s?s.rate:null), deduct:(s?s.deduct:0),
-        spare:sp, bank:(s?String(s.bank||''):''), at:(s?s.at:''), paidDate:(s?s.paidDate:'') });
+        spare:sp, daily:(fr ? !!fr.daily : !!(s && s.daily)),
+        bank:(s?String(s.bank||''):''), at:(s?s.at:''), paidDate:(s?s.paidDate:'') });
       if(sp) paySpareFix(payDraft[key]);
     }
     return payDraft[key];
+  }
+  /* 그 달 그 기사의 근무일수 — 출근기록이 있으면 그 날 수, 없으면 배차일수, 최소 1일 */
+  function payWorkDaysOf(g, m){
+    var nm = normName(g && g.name), b = busTail((g && g.buses && g.buses[0]) || ''), days = {}, n = 0, k;
+    (att || []).forEach(function(a){
+      if(!a || String(a.d||'').slice(0,7) !== m) return;
+      if(nm && normName(a.driver) === nm){ days[a.d] = 1; return; }
+      if(b && busTail(a.bus) === b) days[a.d] = 1;
+    });
+    for(k in days) if(Object.prototype.hasOwnProperty.call(days,k)) n++;
+    if(n) return n;
+    var td = {};
+    ((g && g.trips) || []).forEach(function(t){ if(t && t.date) td[String(t.date)] = 1; });
+    n = 0; for(k in td) if(Object.prototype.hasOwnProperty.call(td,k)) n++;
+    return Math.max(1, n);
   }
   function payGroupsOf(m, useDraft){
     var map = {}, order = [];
@@ -12345,12 +12398,14 @@
          그 값을 쓰고, 기사등록에 없는 기사만 예전 급여 기준(PAYROLL) 값을 따른다. */
       var fr = payFleetRec(g);
       var sp = fr ? !!fr.spare : !!(s && s.spare);
+      var dly = fr ? !!fr.daily : !!(s && s.daily);
       g.fleet = fr;
       g.rec = { base:(s?s.base:0), perTrip:(s?s.perTrip:0), extra:(s?s.extra:0),
                 mode:((s&&s.mode==='amount')?'amount':'rate'),
                 rate:payRateFor(sp, (s && s.rate!=null) ? s.rate : null), deduct:(s?s.deduct:0),
-                spare:sp, bank:String(s && s.bank || ''), paidDate:payDateNorm(s && s.paidDate) };
-      if(sp) paySpareFix(g.rec);
+                spare:(sp || dly), daily:dly,
+                bank:String(s && s.bank || ''), paidDate:payDateNorm(s && s.paidDate) };
+      if(sp || dly) paySpareFix(g.rec);
       /* 급여통장도 기사등록(VEHICLE)의 값을 먼저 보고, 없으면 급여 기준(PAYROLL) 값으로 */
       g.bank = payFleetBank(g) || g.rec.bank;
       g.count = g.trips.length;
@@ -12361,12 +12416,24 @@
       g.addon = g.rec.perTrip;
       /* 총 지급액 = 기본급 + 추가수당 + 추가배차(추가탕) 기사수당 (2026-12-14 지시) */
       g.gross = g.rec.base + g.addon + g.extra;
-      /* 스페아 기사 = 소득세 2.2%를 '총 지급액' 전체에서 뗀다.
+      /* 스페아 기사 = 소득세 3.3%를 '총 지급액' 전체에서 뗀다.
          정직원 = 4대보험 %를 '기본급'에서만 뗀다(건당 추가수당 제외).
          '원' 직접 모드는 입력한 금액을 그대로 차감한다. */
-      g.cut = (g.rec.mode === 'amount') ? g.rec.deduct
-            : (g.rec.spare ? Math.round(g.gross * g.rec.rate / 100)
-                           : Math.round(g.rec.base * g.rec.rate / 100));
+      if(g.rec.daily){
+        /* 일용직 — 일평균 지급액이 15만 원을 넘는 초과분에만 2.97%(소득세 2.7% + 지방소득세 0.27%)
+           일수 = 그 달 출근일수(없으면 배차일수), 최소 1일 */
+        var dDays = payWorkDaysOf(g, m);
+        var perDay = Math.round(g.gross / dDays);
+        var over = Math.max(0, perDay - DAILY_FREE);
+        g.workDays = dDays;
+        g.cut = Math.round(over * DAILY_RATE) * dDays;
+      }else if(g.rec.mode === 'amount'){
+        g.cut = g.rec.deduct;
+      }else if(g.rec.spare){
+        g.cut = Math.round(g.gross * g.rec.rate / 100);
+      }else{
+        g.cut = Math.round(g.rec.base * g.rec.rate / 100);
+      }
       g.net = g.gross - g.cut;
     });
     list.sort(function(a,b){ return String(a.name||a.buses[0]||'').localeCompare(String(b.name||b.buses[0]||''),'ko'); });
@@ -12435,7 +12502,7 @@
     var spareN = 0;
     o.groups.forEach(function(g){ if(g.rec && g.rec.spare) spareN++; });
     return '<div class="payk rev"><i>운송매출 (월 매출)</i><b>'+money(o.revenue)+'원</b><span>배차 '+o.trips.length+'건'+(o.fixedRev ? ' · 고정매출 포함' : '')+'</span></div>'+
-      '<div class="payk lab"><i>급여·수당 + 보험료·공제'+(spareN ? '·소득세' : '')+'</i><b>'+money(o.payrollGross)+'원</b><span>기사 '+o.groups.length+'명'+(spareN ? (' (스페아 '+spareN+'명 · 소득세 2.2%)') : '')+' · 실수령 '+money(o.payrollNet)+'</span></div>'+
+      '<div class="payk lab"><i>급여·수당 + 보험료·공제'+(spareN ? '·소득세' : '')+'</i><b>'+money(o.payrollGross)+'원</b><span>기사 '+o.groups.length+'명'+(spareN ? (' (스페아 '+spareN+'명 · 소득세 3.3%)') : '')+' · 실수령 '+money(o.payrollNet)+'</span></div>'+
       '<div class="payk cost"><i>차량유지비 (주유)</i><b>'+money(o.fuelCost)+'원</b><span>주유 '+o.fuel.length+'건</span></div>'+
       '<div class="payk net'+(o.net<0?' neg':'')+'"><i>당기순이익</i><b class="'+(o.net<0?'neg':'pos')+'">'+(o.net<0?'-':'')+money(Math.abs(o.net))+'원</b><span>운송매출 − 총 지출</span></div>';
   }
@@ -12471,8 +12538,15 @@
         '<tr class="net"><td colspan="4">당기순이익 (운송매출 − 총 지출)</td><td class="n '+(o.net<0?'neg':'pos')+'">'+(o.net<0?'-':'')+money(Math.abs(o.net))+'</td></tr>'+
       '</tfoot></table></div>';
   }
-  /* 기사 카드 아래 계산 근거 — 스페아는 '총 지급액 × 2.2%', 정직원은 '기본급 × 10.0947%' */
+  /* 기사 카드 아래 계산 근거 — 스페아는 '총 지급액 × 3.3%', 정직원은 '기본급 × 10.0947%' */
   function payCutNote(r, g){
+    if(r.daily){
+      var dd = Math.max(1, Number(g.workDays || g.count || 1));
+      var per = Math.round((g.gross||0)/dd);
+      var over = Math.max(0, per - DAILY_FREE);
+      if(!over) return ' · 일용직 — 하루 평균 '+money(per)+'원(15만 원 이하)은 세금 0원';
+      return ' · 일용소득세 = (하루 평균 '+money(per)+' − 150,000) × 2.97% × '+dd+'일 = '+money(g.cut)+'원';
+    }
     if(r.mode === 'amount') return ' · '+(r.spare?'소득세':'4대보험')+'은 직접 '+money(r.deduct)+'원 차감';
     if(r.spare) return ' · 소득세 = 총 지급액 '+money(g.gross)+'원 × '+r.rate+'% = '+money(Math.round(g.gross*r.rate/100))+'원';
     return ' · 4대보험 = 기본급 '+money(r.base)+'원 × '+r.rate+'% = '+money(Math.round(r.base*r.rate/100))+'원';
@@ -12481,7 +12555,7 @@
   function payMetaText(r, g){
     var ex = (g && g.extra) ? (' + 추가배차 수당 '+money(g.extra)+'원') : '';
     var head = r.spare
-      ? ('스페아 지급액 '+money(r.perTrip)+'원'+ex)
+      ? ((r.daily?'일용 지급액 ':'스페아 지급액 ')+money(r.perTrip)+'원'+ex)
       : ('기본급 '+money(r.base)+'원 + 추가수당 '+money(r.perTrip)+'원'+ex);
     var when = payDateNorm(r && r.paidDate) ? (' · 지급일자 '+payDateShort(r.paidDate)) : '';
     return head+' = 총 지급액 '+money(g.gross)+'원'+payCutNote(r, g)+when;
@@ -12492,7 +12566,7 @@
     var ddMiss = o.groups.filter(function(g){ return !(g.gross > 0); })
       .map(function(g){ return g.name || ('차량 '+((g.buses||[]).join('·')||'미등록')); });
     var top = payDeadlineBadge(o.month, ddMiss) + '<div class="paynote">'+(ed
-      ? '기사별 <b>기본급 · 추가수당</b>과 <b>공제</b>를 넣습니다. 기본 <b>'+PAY_RATE+'%</b> = 국민연금 5.0 + 건강 3.595 + 장기요양 0.4997 + 고용 1.0 — 정직원은 <b>4대보험을 기본급에서만</b> 떼고(추가수당 제외), <b>스페아 기사</b>는 <b>총 지급액 전체에서 소득세 2.2%</b>(사업소득세 2% + 지방소득세 0.2%)를 뺍니다. <b>스페아 여부는 🚌 회사·차량 입력 → 기사등록</b>에서 정합니다. <b>스페아 기사</b>는 <b>지급액 한 칸</b>만 넣으면 총 지급액의 2.2%를 소득세로 빼고 실수령액을 계산하고, 정직원만 공제를 % 또는 직접 금액(원)으로 바꿀 수 있습니다.'
+      ? '기사별 <b>기본급 · 추가수당</b>과 <b>공제</b>를 넣습니다. 기본 <b>'+PAY_RATE+'%</b> = 국민연금 5.0 + 건강 3.595 + 장기요양 0.4997 + 고용 1.0 — 정직원은 <b>4대보험을 기본급에서만</b> 떼고(추가수당 제외), <b>스페아 기사</b>는 <b>총 지급액 전체에서 소득세 3.3%</b>(사업소득세 2% + 지방소득세 0.2%)를 뺍니다. <b>스페아 여부는 🚌 회사·차량 입력 → 기사등록</b>에서 정합니다. <b>스페아 기사</b>는 <b>지급액 한 칸</b>만 넣으면 총 지급액의 3.3%를 소득세로 빼고 실수령액을 계산하고, 정직원만 공제를 % 또는 직접 금액(원)으로 바꿀 수 있습니다.'
       : '관리자 앱은 <b>읽기 전용</b>입니다. 사무실 관제판에서 저장한 급여 기준이 그대로 보입니다.')+'</div>';
     if(!o.groups.length){
       return top+'<div class="fltempty">이 달에 등록된 기사·배차가 없습니다.<span>사무실 <b>🚌 회사·차량 입력</b>에서 기사를 등록하거나 배차를 넣으면 여기에 나옵니다.</span></div>';
@@ -12505,7 +12579,7 @@
         '<em>배차 '+g.count+'건 · 운임 '+money(g.fare)+'원</em></div>'+
         /* 스페아 여부는 🚌 기사등록에서 체크한다 — 여기서는 읽기만 한다 */
         (r.spare
-          ? '<div class="pcspare ro" title="🚌 회사·차량 입력 → 기사등록에서 지정합니다"><span class="tx">스페아 기사 · 소득세 2.2%</span>'+(ed?'<em>기사등록에서 지정</em>':'')+'</div>'
+          ? '<div class="pcspare ro" title="🚌 회사·차량 입력 → 기사등록에서 지정합니다"><span class="tx">'+(r.daily?'스페아 일용직 · 하루 15만 원 비과세':'스페아 도급 · 사업소득 3.3%')+'</span>'+(ed?'<em>기사등록에서 지정</em>':'')+'</div>'
           : '');
       var fields;
       if(ed){
@@ -12513,7 +12587,7 @@
            금액은 기존 (수작업)추가수당과 같은 칸(perTrip)에 담아 예전 값도 그대로 이어진다. */
         fields = (r.spare
           ? '<div class="pcg two">'+
-              '<label><em>스페아 지급액 (원)</em><input type="text" inputmode="numeric" data-payf="perTrip" data-won="1" data-i="'+i+'" value="'+money(r.perTrip)+'" aria-label="'+esc(g.name||'기사')+' 스페아 지급액"></label>'+
+              '<label><em>'+(r.daily?'일용 지급액 (원)':'스페아 지급액 (원)')+'</em><input type="text" inputmode="numeric" data-payf="perTrip" data-won="1" data-i="'+i+'" value="'+money(r.perTrip)+'" aria-label="'+esc(g.name||'기사')+' 스페아 지급액"></label>'+
               '<label><em>지급일자</em><input type="date" class="pcdate" data-payf="paidDate" data-i="'+i+'" value="'+esc(payDateNorm(r.paidDate))+'" aria-label="'+esc(g.name||'기사')+' 지급일자 (달력에서 고르세요)" title="달력에서 지급일자를 고르세요"></label>'+
             '</div>'
           : '<div class="pcg">'+
@@ -12527,7 +12601,7 @@
       } else {
         fields = (r.spare
           ? '<div class="pcg ro two">'+
-              '<div><em>스페아 지급액</em><b>'+money(r.perTrip)+'원</b></div>'+
+              '<div><em>'+(r.daily?'일용 지급액':'스페아 지급액')+'</em><b>'+money(r.perTrip)+'원</b></div>'+
               '<div><em>지급일자</em><b'+(payDateNorm(r.paidDate)?'':' class="miss"')+'>'+esc(payDateText(r.paidDate))+'</b></div>'+
             '</div>'
           : '<div class="pcg ro">'+
@@ -12540,7 +12614,7 @@
       }
       var lines = '<div class="pcl">'+
         '<div><i>총 지급액</i><b data-out="gross">'+money(g.gross)+'원</b></div>'+
-        '<div><i>'+(r.spare?'소득세 차감 (2.2%)':'4대보험 차감')+'</i><b class="cut" data-out="cut">'+(g.cut ? ('-'+money(g.cut)) : money(0))+'원</b></div>'+
+        '<div><i>'+(r.daily?'일용소득세 (15만원 초과분 2.97%)':(r.spare?'사업소득세 차감 (3.3%)':'4대보험 차감'))+'</i><b class="cut" data-out="cut">'+(g.cut ? ('-'+money(g.cut)) : money(0))+'원</b></div>'+
         '<div><i>실수령액</i><b class="net" data-out="net">'+money(g.net)+'원</b></div>'+
       '</div>';
       /* 🖨️ 한 기사 · 한 달 A4 1장 급여명세서 — 사무실에서 출력해 보관 (2026-12-14 지시) */
@@ -12549,7 +12623,7 @@
                    : '<div class="pcact">'+printBtn+'</div>';
       return '<div class="paycard'+(ed?'':' ro')+'" data-i="'+i+'">'+head+fields+lines+act+'</div>';
     }).join('');
-    return top + cards;
+    return top + cards + lawNoteHTML('pay');
   }
   function payShort(n){
     var v = Math.abs(Number(n)||0), sign = (Number(n) < 0 ? '-' : '');
@@ -12803,7 +12877,7 @@
        정기 급여 지급일(회사정보등록의 급여일)도 표에 함께 적는다. */
     var s1 = [
       ['n3 버스 · 매출현황 · 기사별 급여 ('+monthLabel(m)+')'],
-      ['내려받은 시각 '+xlsxNow()+' · 구글 시트 「n3 버스 실시간 배차 장부」 기준 · 정기 급여 지급일: '+paydayLabel(corpPayday())+' · 급여 입력 마감 권장일: '+payDeadlineOf(m)+' · 정직원 4대보험 '+PAY_RATE+'% (국민연금 5.0 + 건강 3.595 + 장기요양 0.4997 + 고용 1.0) · 스페아 소득세 2.2%'],
+      ['내려받은 시각 '+xlsxNow()+' · 구글 시트 「n3 버스 실시간 배차 장부」 기준 · 정기 급여 지급일: '+paydayLabel(corpPayday())+' · 급여 입력 마감 권장일: '+payDeadlineOf(m)+' · 정직원 4대보험 '+PAY_RATE+'% (국민연금 5.0 + 건강 3.595 + 장기요양 0.4997 + 고용 1.0) · 스페아 소득세 3.3%'],
       [],
       ['계정과목','금액 (원)','비고']
     ];
@@ -12820,7 +12894,7 @@
     line('   · 월 고정매출', o.fixedRev, '통근·셔틀·계약 정액 — 배차 건수와 별도로 매달 들어오는 매출');
     line('■ 지불합계', o.expense, '급여·수당 + 공제(보험료·소득세) + 차량유지비(주유비)', true);
     line('   · 급여·수당', o.payrollNet, '기사 실수령 합계 · 기사 '+o.groups.length+'명');
-    line('   · 공제 (보험료·소득세)', o.payrollCut, '정직원 4대보험(기본급 기준) + 스페아 소득세 2.2%(총 지급액 기준) — 급여·수당과 합치면 총지급 '+money(o.payrollGross)+'원');
+    line('   · 공제 (보험료·소득세)', o.payrollCut, '정직원 4대보험(기본급 기준) + 스페아 소득세 3.3%(총 지급액 기준) — 급여·수당과 합치면 총지급 '+money(o.payrollGross)+'원');
     line('   · 차량유지비 (주유비)', o.fuelCost, '주유 '+o.fuel.length+'건');
     line('■ 당기순이익', o.net, '월매출합계 − 지불합계', true);
     s1.push([]);
@@ -12846,7 +12920,7 @@
 
     var s3 = [
       ['n3 버스 · 기사별 급여 ('+monthLabel(m)+')'],
-      ['총 지급액 = 기본급 + 추가수당 + 추가배차 수당 · 정직원 4대보험 = 기본급 × 공제율 · 스페아 기사 소득세 = 총 지급액 × 2.2% · 실수령액 = 총 지급액 − 공제. '+xlsxNow()],
+      ['총 지급액 = 기본급 + 추가수당 + 추가배차 수당 · 정직원 4대보험 = 기본급 × 공제율 · 스페아 기사 소득세 = 총 지급액 × 3.3% · 실수령액 = 총 지급액 − 공제. '+xlsxNow()],
       ['기사명','차량번호','배차 건수','운임 합계 (원)','기본급 (원)','(수작업)추가수당(원)','추가배차 수당(원)','총 지급액 (원)','공제 방식','공제율 (%)','직접 차감 (원)','공제액 (원)','실수령액 (원)','고용 구분','급여통장','지급일자']
     ];
     var exTotal = 0;
@@ -12855,7 +12929,7 @@
       s3.push([g.name||'(이름 없음)', g.buses.join(' · '), g.count, g.fare, g.rec.base, g.rec.perTrip, (Number(g.extra)||0), g.gross,
         (g.rec.mode==='amount'?'직접 금액':(g.rec.spare?'소득세율':'4대보험율')), (g.rec.mode==='amount'?'':g.rec.rate),
         (g.rec.mode==='amount'?g.rec.deduct:''), g.cut, g.net,
-        (g.rec.spare?'스페아 (소득세 2.2%)':'정직원 (4대보험)'), (g.bank||''), payDateNorm(g.rec.paidDate)]);
+        (g.rec.spare?'스페아 (소득세 3.3%)':'정직원 (4대보험)'), (g.bank||''), payDateNorm(g.rec.paidDate)]);
     });
     s3.push(['합계','', o.trips.length, o.revenue, '', '', exTotal, o.payrollGross, '', '', '', o.payrollCut, o.payrollNet, '', '', '']);
     var ws3 = XLSX.utils.aoa_to_sheet(s3);
@@ -12879,7 +12953,7 @@
      대변 금액이 같아서 차변 합계와 대변 합계는 언제나 일치한다.
        운송매출      차변 보통예금(매출채권) / 대변 운송매출
        정직원 급여   차변 급여 / 대변 보통예금(급여지급) + 대변 예수금(4대보험)
-       스페아 급여   차변 외주용역비(스페아) / 대변 보통예금(급여지급) + 대변 예수금(원천세 2.2%)
+       스페아 급여   차변 외주용역비(스페아) / 대변 보통예금(급여지급) + 대변 예수금(원천세 3.3%)
        주유          차변 차량유지비(주유비) / 대변 보통예금(카드·미지급)
      · 급여 분개 일자 = 정기 급여 지급일(회사정보등록의 급여일). 스페아 기사만 지급일자가 있으면 그 날.
      · 차변/대변 합계 아래에 월매출합계 · 지불합계 · 당기순이익 3줄을 굵게 더한다. */
@@ -12907,14 +12981,14 @@
       var nm = g.name || ('차량 '+g.buses.join('·'));
       var sp = !!(g.rec && g.rec.spare);
       var acct = sp ? '외주용역비(스페아)' : '급여';
-      var taxAcct = sp ? '예수금(원천세 2.2%)' : '예수금(4대보험)';
+      var taxAcct = sp ? '예수금(원천세 3.3%)' : '예수금(4대보험)';
       var bank = g.bank ? (' · 급여통장 '+g.bank) : '';
       /* 정직원은 회사 급여일, 스페아 기사는 지급일자가 있으면 그 날(없으면 급여일) */
       var own = payDateNorm(g.rec && g.rec.paidDate);
       var pd = sp ? (own || payDay) : payDay;
       put(pd, '급여 지급 · '+nm+' 실수령', acct, g.net, '보통예금(급여지급)', nm+' · '+(sp?'스페아':'정직원')+bank+' · 지급일 '+pd);
-      put(pd, (sp ? '원천세 2.2% 예수금 · ' : '4대보험 예수금 · ')+nm, acct, g.cut, taxAcct,
-          nm+' · '+(sp ? '소득세 2.2%'
+      put(pd, (sp ? '원천세 3.3% 예수금 · ' : '4대보험 예수금 · ')+nm, acct, g.cut, taxAcct,
+          nm+' · '+(sp ? '소득세 3.3%'
                      : ('4대보험 '+(g.rec.mode==='amount' ? ('직접 '+money(g.rec.deduct)+'원') : (g.rec.rate+'%')))));
     });
     o.fuel.forEach(function(r){
@@ -13035,7 +13109,7 @@
   /* ⛔ TAXJS */
   /* ══════════ 🧾 세무·노무 (사무실 관제판 · 관리자 조회 전용 / 기사님 화면에는 없음) ══════════
      2026-12-12 지시: "세무,노무 다 하자" — 새 회계장부를 만드는 것이 아니라,
-     이미 쌓이는 기록(배차 매출 · 출근/퇴근 · 단계별 시각 · 고정배차 · 주유일보 · 기사등록 급여/2.2%)을
+     이미 쌓이는 기록(배차 매출 · 출근/퇴근 · 단계별 시각 · 고정배차 · 주유일보 · 기사등록 급여/3.3%)을
      그대로 불러 노무 관리와 세무 신고·정산 서류(엑셀·A4)로 뽑는다.
        · 구글 시트의 탭·열은 그대로 둔다 — 읽기만 한다(앱스 스크립트 수정 없음).
        · 정직원 근로소득세만 홈택스 간이세액표 값을 사람이 넣는다(이 PC에만 저장 · 시트에 안 올림).
@@ -13268,7 +13342,7 @@
     return { month:m, list:list };
   }
 
-  /* ── 급여대장 — 정직원 4대보험 / 스페아 2.2% 를 항목별로 나눔 ── */
+  /* ── 급여대장 — 정직원 4대보험 / 스페아 3.3% 를 항목별로 나눔 ── */
   function taxPayrollRows(m){
     var groups = payGroupsOf(m, false);
     var rows = groups.map(function(g){
@@ -13294,7 +13368,7 @@
     /* 2027년 최저임금(월 2,236,300원)보다 낮은 정직원 기본급 — 참고 표시만 한다(막지 않는다) */
     var minLow = !spare && Math.max(0, rec.base||0) > 0 && Math.max(0, rec.base||0) < TAX_MIN_WAGE_MONTH;
       /* 정직원 근로소득세 — 「세무·신고」 탭에서 사람이 넣은 값(홈택스 간이세액표). 넣었을 때만 공제에 더한다.
-         스페아 기사는 2.2%(사업소득)가 이미 parts 에 들어 있어 더하지 않는다. */
+         스페아 기사는 3.3%(사업소득)가 이미 parts 에 들어 있어 더하지 않는다. */
       var incTax = spare ? 0 : Math.max(0, payRound(taxIncome[g.key] || 0));
       var incLocal = spare ? 0 : Math.round(incTax * 0.1);
       var cutAll = cut + incTax + incLocal;
@@ -13428,7 +13502,7 @@
     h += '</tbody></table></div>';
 
     /* 급여대장 */
-    h += '<div class="tlsec"><div class="tlsech"><h3>💰 급여대장 · 4대보험 / 스페아 2.2%</h3><div class="tlacts">'+
+    h += '<div class="tlsec"><div class="tlsech"><h3>💰 급여대장 · 4대보험 / 스페아 3.3%</h3><div class="tlacts">'+
       (ROLE === 'admin' ? '' : '<button type="button" class="tlbtn" data-act="taxpayxlsx" title="이 달 급여대장과 4대보험·원천세 명세를 엑셀(.xlsx)로 내려받습니다"><span aria-hidden="true">📥</span> 급여대장 엑셀</button>')+
       '<span class="tlhint">'+(ROLE === 'admin' ? '관리자 앱은 읽기 전용입니다' : '기사 행 오른쪽 🖨️ 로 급여명세서를 인쇄합니다')+'</span>'+
       '</div></div>';
@@ -13467,8 +13541,8 @@
       h += '<tfoot><tr><td colspan="3">합계 — 기사 '+P.length+'명</td><td class="tlnum">'+money(T.gross)+'</td><td class="tlcut">합계 '+money(T.cut)+'</td><td class="tlnum">'+money(T.net)+'</td><td class="tlnum">'+money(T.own)+'</td><td colspan="'+(ROLE === 'admin' ? '2' : '3')+'"></td></tr></tfoot>';
     }
     h += '</table></div>';
-    h += '<div class="tlnote">📌 <b>2027년 1월부터 적용되는 요율</b>로 계산합니다. 정직원은 <b>기본급 × 10.0947%</b>(국민연금 5.0 + 건강 3.595 + 장기요양 0.4997 + 고용 1.0)를 근로자 부담으로 떼고, 사업주는 <b>기본급 × 10.3447%</b>(고용보험 사업주 1.25 — 실업급여 1.0 + 고용안정 0.25 포함)를 따로 냅니다. 스페아 기사는 <b>총 지급액 × 2.2%</b>(소득세 2% + 지방소득세 0.2%)만 떼고 4대보험은 없습니다. 정직원 <b>근로소득세</b>는 「세무·신고」 탭에 넣은 값(간이세액표)이 공제에 더해집니다 — 넣지 않으면 4대보험만 뺍니다.</div>'+
-      '<div class="tlnote">근거 — 국민연금 10%(근로자 5.0)는 국민연금법 부칙(법률 제20903호) 확정, 건강보험 7.19%(근로자 3.595)는 건정심 의결(2026. 9. 8.) 동결, 장기요양 소득 대비 0.9994%(건강보험료의 13.90% → 근로자 0.4997)는 장기요양위원회 의결(2026. 10. 30.), 사업소득 원천징수 2%(지방소득세 0.2%)는 소득세법 개정(2026. 12. 2. 국회 통과). <b>고용보험 2.0%(근로자·사업주 각 1.0)</b>는 시행령 개정안(2026. 9. 22. 입법예고) 기준으로 넣었고 <b>공포 전</b>이라 확정되면 달라질 수 있습니다. <b>산재보험은 업종별 요율</b>이라 넣지 않았습니다(2027년 요율 미고시).</div>' + lawNoteHTML('tax');
+    h += '<div class="tlnote">📌 <b>2027년 1월부터 적용되는 요율</b>로 계산합니다. 정직원은 <b>기본급 × 10.0947%</b>(국민연금 5.0 + 건강 3.595 + 장기요양 0.4997 + 고용 1.0)를 근로자 부담으로 떼고, 사업주는 <b>기본급 × 10.3447%</b>(고용보험 사업주 1.25 — 실업급여 1.0 + 고용안정 0.25 포함)를 따로 냅니다. 스페아 기사는 <b>총 지급액 × 3.3%</b>(소득세 2% + 지방소득세 0.2%)만 떼고 4대보험은 없습니다. 정직원 <b>근로소득세</b>는 「세무·신고」 탭에 넣은 값(간이세액표)이 공제에 더해집니다 — 넣지 않으면 4대보험만 뺍니다.</div>'+
+      '<div class="tlnote">근거 — 국민연금 10%(근로자 5.0)는 국민연금법 부칙(법률 제20903호) 확정, 건강보험 7.19%(근로자 3.595)는 건정심 의결(2026. 9. 8.) 동결, 장기요양 소득 대비 0.9994%(건강보험료의 13.90% → 근로자 0.4997)는 장기요양위원회 의결(2026. 10. 30.), 사업소득 원천징수 3%(지방소득세 0.3%)는 소득세법 개정(2026. 12. 2. 국회 통과). <b>고용보험 2.0%(근로자·사업주 각 1.0)</b>는 시행령 개정안(2026. 9. 22. 입법예고) 기준으로 넣었고 <b>공포 전</b>이라 확정되면 달라질 수 있습니다. <b>산재보험은 업종별 요율</b>이라 넣지 않았습니다(2027년 요율 미고시).</div>' + lawNoteHTML('tax');
     return h;
   }
 
@@ -13527,7 +13601,7 @@
     var spare = P.filter(function(r){ return r.spare; });
     var busInc = {n:spare.length, gross:0, tax:0, local:0};
     spare.forEach(function(r){
-      var t = Math.round(r.gross * 2 / 100), l = Math.max(0, r.cut - t);
+      var t = Math.round(r.gross * 3 / 100), l = Math.max(0, r.cut - t);
       busInc.gross += r.gross; busInc.tax += t; busInc.local += l;
     });
     var jobInc = {n:staff.length, gross:0, tax:0, local:0};
@@ -13539,7 +13613,7 @@
 
     h += '<div class="tlsec"><div class="tlsech"><h3>🎯 매달 10일 원천세 · 간이지급명세서</h3><span class="tlhint">'+esc(monthLabel(m))+' 급여 기준 · 홈택스에 그대로 옮겨 적는 값</span></div>';
     h += '<div class="tlscroll"><table class="tltbl"><thead><tr><th>구분</th><th>대상</th><th>인원</th><th>소득금액 (원)</th><th>소득세</th><th>지방소득세</th><th>합계</th></tr></thead><tbody>'+
-      '<tr><td>사업소득 2.2%</td><td>스페아 기사</td><td class="tlnum">'+busInc.n+'명</td><td class="tlnum">'+money(busInc.gross)+'</td><td class="tlnum">'+money(busInc.tax)+'</td><td class="tlnum">'+money(busInc.local)+'</td><td class="tlnum strong">'+money(busInc.tax + busInc.local)+'</td></tr>'+
+      '<tr><td>사업소득 3.3%</td><td>스페아 기사</td><td class="tlnum">'+busInc.n+'명</td><td class="tlnum">'+money(busInc.gross)+'</td><td class="tlnum">'+money(busInc.tax)+'</td><td class="tlnum">'+money(busInc.local)+'</td><td class="tlnum strong">'+money(busInc.tax + busInc.local)+'</td></tr>'+
       '<tr><td>근로소득</td><td>정직원</td><td class="tlnum">'+jobInc.n+'명</td><td class="tlnum">'+money(jobInc.gross)+'</td><td class="tlnum">'+money(jobInc.tax)+'</td><td class="tlnum">'+money(jobInc.local)+'</td><td class="tlnum strong">'+money(jobInc.tax + jobInc.local)+'</td></tr>'+
       '<tr class="sum"><td colspan="6">납부할 원천세 합계</td><td class="tlnum">'+money(withTotal)+'</td></tr>'+
       '</tbody></table></div>';
@@ -13572,7 +13646,7 @@
       '<li><b>사업소득(스페아)</b> — 인원 '+busInc.n+'명 · 지급액 '+money(busInc.gross)+'원 → 소득세 '+money(busInc.tax)+'원 · 지방소득세 '+money(busInc.local)+'원</li>'+
       '<li><b>근로소득(정직원)</b> — 인원 '+jobInc.n+'명 · 급여 '+money(jobInc.gross)+'원 → 소득세 '+money(jobInc.tax)+'원 · 지방소득세 '+money(jobInc.local)+'원'+(jobInc.n && !jobInc.tax ? ' <b class="tlem">(소득세를 넣으면 합계가 채워집니다)</b>' : '')+'</li>'+
       '<li><b>납부</b> — 원천세 합계 '+money(withTotal)+'원 · 기한 <b>매월 10일</b>(반기납부 승인 사업자는 1월·7월 10일). 4대보험은 이 화면이 아니라 <b>4대보험 정보연계센터</b>에서 신고·납부합니다.</li></ol>'+
-      '<div class="tlnote">간이지급명세서(근로·사업소득)는 지급일이 속한 달의 <b>다음 달 10일</b>까지 홈택스 「간이지급명세서」에서 제출합니다. 스페아 기사는 사업소득 간이지급명세서 대상입니다. 📌 <b>2027. 1. 1. 이후 지급분</b>부터 사업소득 원천징수세율이 3% → <b>2%</b>(지방소득세 포함 3.3% → <b>2.2%</b>)로 내려갑니다(소득세법 개정, 2026. 12. 2. 국회 통과 · 공포 전).</div>'+
+      '<div class="tlnote">간이지급명세서(근로·사업소득)는 지급일이 속한 달의 <b>다음 달 10일</b>까지 홈택스 「간이지급명세서」에서 제출합니다. 스페아 기사는 사업소득 간이지급명세서 대상입니다. 📌 <b>2027. 1. 1. 이후 지급분</b>부터 사업소득 원천징수세율이 3% → <b>2%</b>(지방소득세 포함 3.3% → <b>3.3%</b>)로 내려갑니다(소득세법 개정, 2026. 12. 2. 국회 통과 · 공포 전).</div>'+
       '</div>';
 
     /* 연 1회 결산 */
@@ -13821,17 +13895,22 @@
     var c = corp || {};
     l = l || {days:0, tripN:0, doneN:0, driveMin:0, attMin:0};
     var first = m+'-01', last = payLastDay(m) || (m+'-28');
-    var kind = r.spare ? '스페아 기사 (사업소득 2.2%)' : '정직원 (4대보험)';
+    var kind = r.daily ? '스페아 일용직 (일용근로소득 · 하루 15만 원 비과세)'
+             : (r.spare ? '스페아 기사 (사업소득세 3.3%)' : '정직원 (4대보험)');
     var payRows = '', cutRows = '';
     function partAmt(nm){
       for(var i=0;i<r.parts.length;i++){ if(r.parts[i].nm === nm) return r.parts[i].amt; }
       return 0;
     }
-    if(r.spare){
+    if(r.daily){
+      payRows = '<tr><td class="rt">일용 지급액</td><td>'+money(r.perTrip)+'</td><td class="rt">기사등록·급여 기준에 입력한 지급액</td></tr>'+
+                (r.extra ? '<tr><td class="rt">추가배차 수당</td><td>'+money(r.extra)+'</td><td class="rt">배차별 추가탕 합계</td></tr>' : '');
+      cutRows = '<tr><td class="rt">일용소득세</td><td>'+money(r.cut)+'</td><td class="rt">(하루 지급액 − 150,000) × 2.97% × 근무일수</td></tr>';
+    } else if(r.spare){
       payRows = '<tr><td class="rt">스페아 지급액</td><td>'+money(r.perTrip)+'</td><td class="rt">기사등록·급여 기준에 입력한 지급액</td></tr>'+
                 (r.extra ? '<tr><td class="rt">추가배차 수당</td><td>'+money(r.extra)+'</td><td class="rt">배차별 추가탕 합계</td></tr>' : '');
-      cutRows = '<tr><td class="rt">소득세 (2%)</td><td>'+money(partAmt('소득세'))+'</td><td class="rt">총 지급액 '+money(r.gross)+' × 2%</td></tr>'+
-                '<tr><td class="rt">지방소득세 (0.2%)</td><td>'+money(partAmt('지방소득세'))+'</td><td class="rt">총 지급액 '+money(r.gross)+' × 0.2%</td></tr>';
+      cutRows = '<tr><td class="rt">소득세 (3%)</td><td>'+money(partAmt('소득세'))+'</td><td class="rt">총 지급액 '+money(r.gross)+' × 3%</td></tr>'+
+                '<tr><td class="rt">지방소득세 (0.3%)</td><td>'+money(partAmt('지방소득세'))+'</td><td class="rt">총 지급액 '+money(r.gross)+' × 0.3%</td></tr>';
     } else {
       payRows = '<tr><td class="rt">기본급</td><td>'+money(r.base)+'</td><td class="rt">월 기본급</td></tr>'+
                 '<tr><td class="rt">추가수당</td><td>'+money(r.perTrip)+'</td><td class="rt">(수작업) 추가수당</td></tr>'+
@@ -13867,7 +13946,7 @@
       '</div>'+
       '<div class="apnet"><span>실수령액</span><b>'+money(r.net)+' 원</b></div>'+
       '<div class="apnote">※ 산출 근거 — '+(r.spare
-        ? '스페아 기사는 총 지급액에서 사업소득세 2% + 지방소득세 0.2% = 2.2%를 뗍니다. 4대보험은 가입하지 않습니다.'
+        ? '스페아 기사는 총 지급액에서 사업소득세 3% + 지방소득세 0.3% = 3.3%를 뗍니다. 4대보험은 가입하지 않습니다.'
         : '정직원은 기본급의 10.0947%(국민연금 5.0 + 건강보험 3.595 + 장기요양 0.4997 + 고용보험 1.0)를 근로자 부담으로 뗍니다. 사업주는 별도로 기본급의 10.3447%(고용보험 사업주 1.25 포함 · 산재 제외)를 냅니다.')+
         (r.spare ? '' : (r.incTax ? ' 근로소득세·지방소득세는 「세무·신고」 탭에 입력한 값(국세청 간이세액표 기준)으로 공제했습니다.'
                   : ' 근로소득세는 아직 넣지 않았습니다 — 「세무·신고」 탭에서 간이세액표 값으로 넣으면 이 명세서와 원천세 합계에 함께 반영됩니다.'))+
@@ -13929,7 +14008,7 @@
       var pTax = r.spare ? amtOf(r,'소득세') : (r.incTax || '');
       var pLoc = r.spare ? amtOf(r,'지방소득세') : (r.incLocal || '');
       if(!r.spare && r.incTax){ D['소득세'] += r.incTax; D['지방소득세'] += r.incLocal; }
-      s1.push([r.name, r.bus, (r.spare ? '스페아 (사업소득 2.2%)' : '정직원 (4대보험)'), r.base, r.perTrip, r.gross,
+      s1.push([r.name, r.bus, (r.spare ? '스페아 (사업소득 3.3%)' : '정직원 (4대보험)'), r.base, r.perTrip, r.gross,
         amtOf(r,'국민연금'), amtOf(r,'건강보험'), amtOf(r,'장기요양보험'), amtOf(r,'고용보험'),
         pTax, pLoc, r.cutAll, r.net, r.own, r.payDay, r.bank, (l.days || 0), (l.tripN || 0)+' ('+(l.doneN || 0)+')']);
     });
@@ -15872,11 +15951,9 @@
       return;
     }
     /* 🚌 기사등록 — 고정기사 / 스페아기사 중 하나만 켜진다. 켜고 끄는 순간 라벨 색도 따라 바뀐다 */
-    if(el.id === 'fleetSpare' || el.id === 'fleetFixed'){
-      var fOther = document.getElementById(el.id === 'fleetSpare' ? 'fleetFixed' : 'fleetSpare');
-      if(el.checked && fOther) fOther.checked = false;
-      if(!el.checked && !(fOther && fOther.checked)) el.checked = true;   /* 둘 다 꺼지지 않게 */
-      ['fleetFixed','fleetSpare'].forEach(function(fid){
+    if(el.name === 'fleetKind' || el.id === 'fleetSpare' || el.id === 'fleetFixed' || el.id === 'fleetDaily'){
+      /* 라디오 하나만 켜진다 — 켜고 끄는 순간 라벨 색도 따라 바뀐다 */
+      ['fleetFixed','fleetSpare','fleetDaily'].forEach(function(fid){
         var inp = document.getElementById(fid);
         var lab = inp && inp.closest ? inp.closest('.fltspare') : null;
         if(lab) lab.classList.toggle('on', !!(inp && inp.checked));
