@@ -610,6 +610,9 @@
   .appage .apnote{margin-top:8px;font-size:7.6pt;color:#333;line-height:1.5}
   .appage .apsign{display:flex;justify-content:flex-end;gap:18px;margin-top:5mm;font-size:9pt;font-weight:800}
   .appage .apsign .sig{border:1px solid #444;width:52mm;height:17mm;display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px;font-size:8pt;color:#555}
+  .appage .lawbox,.mpppage .lawbox{border:1px solid #444;background:#fff;border-radius:0;padding:1.6mm 2.4mm;gap:3mm;margin-top:2.6mm}
+  .appage .lawbox b,.mpppage .lawbox b{font-size:7.2pt;color:#000}
+  .appage .lawbox p,.mpppage .lawbox p{font-size:6.6pt;color:#000;line-height:1.4}
   @media print{
     @page{size:A4 portrait;margin:12mm 10mm}
     html,body{background:#fff !important}
@@ -2880,6 +2883,13 @@
   .lvmysec .lvmyh i{font-style:normal;font-size:.75rem;font-weight:900;padding:2px 8px;border-radius:999px;
                     background:#E2E8F0;color:#334155}
   .lvnocancel{font-size:.75rem;font-weight:700;color:#64748B;line-height:1.35}
+  /* ⚖️ [노무 기준] · [세무 기준] — 화면·출력물 공통 */
+  .lawbox{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px;padding:9px 10px;
+          border:1px solid var(--line);border-radius:11px;background:#F8FAFC}
+  .lawbox > div{min-width:0}
+  .lawbox b{display:block;margin-bottom:3px;font-size:.75rem;font-weight:900;color:#1E3A8A;letter-spacing:-.01em}
+  .lawbox p{margin:0;font-size:.6875rem;font-weight:700;color:#475569;line-height:1.45;word-break:keep-all}
+  @media(max-width:560px){ .lawbox{grid-template-columns:1fr} }
   .lvmy{display:flex;flex-direction:column;gap:7px}
   .lvmyrow{border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:#fff;display:flex;flex-direction:column;gap:4px}
   .lvmyrow.pending{border-color:#FCD34D;background:#FFFBEB}
@@ -3410,6 +3420,8 @@
     <div class="lvtoday" id="lvToday" hidden></div>
     <div class="lvbals" id="lvBals" hidden></div>
     <div class="lvlist" id="lvList"></div>
+    <!-- ⚖️ [노무 기준] · [세무 기준] — 사무실 휴무 관리 하단 (2026-12-14 지시) -->
+    <div class="lvlaw" id="lvLawNote"></div>
   </div>
 </div>
 
@@ -5858,6 +5870,7 @@
       '</table>'+
       '<div class="apnote">※ 출근·퇴근시각은 기사 APP 시동키 기록, 출발/운행 위치는 기사 앱이 10초마다 보낸 마지막 좌표(위도, 경도)입니다. '+
         '운행상태 「정상」은 배차에 따른 출근 기록이 있는 날, 「대체」는 배차는 있으나 본인 출근 기록이 없어 대체 기사 운행 확인이 필요한 날, 「휴무」는 주말·승인 휴무일입니다.</div>'+
+      lawNoteHTML('gps') +
       '<div class="apsign">'+
         '<div class="sig">작성자(배차관리자) 서명</div>'+
         '<div class="sig" style="width:46mm">'+esc(cname)+' 대표자(운송사업자) 직인</div>'+
@@ -9802,6 +9815,29 @@
      isLeaveRow 로 걸러 배차 목록·달력·주유일보·엑셀에는 절대 섞이지 않는다. */
   var LEAVE_KEY = 'n3bus:leave:v1';
   var LEAVE_TAG = '🏖️ 휴무';
+  /* ⚖️ 법적 기준 표시 — 2026-12-14 지시: "모든 법적 기준이 되는 것에는 반드시 … 노무기준과 세무기준도 명시해주고"
+     화면·A4 출력물 하단에 [노무 기준]·[세무 기준]을 조문과 함께 나란히 적는다. */
+  var LAW_LABOR = '근로기준법 제60조(연차 유급휴가 — 1년 미만 월 1일, 1년 이상 15~25일) · 제48조(임금명세서 교부 의무) · 제42조(임금대장 3년 보존). 스페아(도급) 기사는 민법상 도급계약으로 근로기준법 적용 제외.';
+  var LAW_TAX = '소득세법 제127조·제129조(근로소득·사업소득 원천징수) · 지방세법 제103조의13(지방소득세 특별징수) · 국민연금법·국민건강보험법·고용보험법(4대보험 근로자 부담분 공제).';
+  var LAW_ROAD = '여객자동차 운수사업법 제21조·제24조(운송사업자·운수종사자 준수사항) · 근로기준법 제50조·제59조(근로·휴게시간, 근로시간 특례) · 위치정보의 보호 및 이용 등에 관한 법률(운행 관제 동의·기록).';
+  var LAW_TAXFILING = '소득세법 제127조·제129조(매월 10일 원천세 신고·납부) · 부가가치세법 제49조(분기·반기 익월 25일 부가세 신고·납부) · 법인세법 제60조(3월 결산·신고) · 소득세법 제70조(5월 종합소득세). 근로기준법 제42조(급여대장·임금명세서 3년 보존).';
+  function lawNoteHTML(where){
+    var labor, tax, ltitle = '[노무 기준]', ttitle = '[세무 기준]';
+    if(where === 'gps'){
+      ltitle = '[노무·운수 기준]'; labor = LAW_ROAD;
+      tax = '법인세법·소득세법·부가가치세법상 운송용역 이행 및 원청 정산·경비 증빙 보관 기준(5년).';
+    }else if(where === 'tax'){
+      ltitle = '[노무 기준]'; labor = '근로기준법 제42조(급여대장·임금명세서 3년 보존 의무) · 제48조(임금명세서 교부) · 제60조(연차 유급휴가). 스페아(도급) 기사는 민법상 도급계약으로 근로기준법 적용 제외.';
+      tax = LAW_TAXFILING;
+    }else{
+      labor = LAW_LABOR; tax = LAW_TAX;
+    }
+    return '<div class="lawbox">'+
+      '<div><b>⚖️ '+ltitle+'</b><p>'+esc(labor)+'</p></div>'+
+      '<div><b>⚖️ '+ttitle+'</b><p>'+esc(tax)+'</p></div>'+
+    '</div>';
+  }
+
   var LEAVE_ST = {pending:'대기중', approved:'승인됨', rejected:'반려됨'};
   /* 기사님 「내 휴무 신청 내역」 카드의 상태 배지 — 2026-12-14 지시: ⏳ 승인대기(노랑) · ✅ 승인됨(초록) · ❌ 반려(빨강) */
   var LEAVE_ST_ICON = {pending:'⏳ 승인대기', approved:'✅ 승인됨', rejected:'❌ 반려'};
@@ -10305,6 +10341,7 @@
     h += '<div id="lvPendHost">'+leavePendInner(mine)+'</div>';
     h += leaveFormHTML();
     h += '<div id="lvMineHost">'+leaveMineHTML()+'</div>';
+    h += lawNoteHTML('leave');
     return h;
   }
   function lvSay(msg, bad){
@@ -10367,6 +10404,8 @@
   function renderLeave(){
     renderLeaveBadges();
     if(!leaveOpen) return;
+    var lawHost = document.getElementById('lvLawNote');
+    if(lawHost && !lawHost.__h){ lawHost.innerHTML = lawNoteHTML('leave'); lawHost.__h = 1; }
     var ttl = document.getElementById('lvMTitleTxt');
     if(ttl) ttl.textContent = (ROLE === 'admin') ? '휴무 현황' : '휴무 관리';
     var chips = document.getElementById('lvChips');
@@ -11664,6 +11703,7 @@
         : '정직원 4대보험 근로자 부담은 기본급의 10.0947%(국민연금 5.0 + 건강 3.595 + 장기요양 0.4997 + 고용 1.0)입니다.') +
         ' 근로소득세·지방소득세는 사무실 「세무·신고」에 넣은 값으로 반영합니다.' +
         ' 이 명세서는 사무실 「📊 매출현황 · 기사별 급여」에서 ' + esc(monthLabel(o.month)) + ' 기준으로 만들었습니다.</div>' +
+      lawNoteHTML('slip') +
       '<div class="mppsign"><div>근로자 (서명)</div><div>사업주 (서명·직인)</div></div>';
   }
   function paySlipOpen(i){
