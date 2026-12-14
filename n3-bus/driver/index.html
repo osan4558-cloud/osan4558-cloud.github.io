@@ -2924,7 +2924,11 @@
   .lawbox p{margin:0;font-size:.6875rem;font-weight:700;color:#475569;line-height:1.45;word-break:keep-all}
   .lawpc{margin:12px 0 0}
   .lawboard{max-width:1440px;margin:16px auto 0;padding:0 20px}
+  /* 안쪽 판(pcmain·mbmain)에 넣었으므로 그 판의 좌우 여백을 그대로 쓴다 — 두 번 겹치지 않게 */
+  .pcmain .lawboard, .mbmain .lawboard{max-width:none;margin:16px 0 0;padding:0}
   html[data-view="driver"] .lawboard,html[data-view="driver"] .lawpc{display:none}
+  /* 2026-12-14 지시: "아니다 빼라 삭제해" — 관리자 폰(/admin/) 관제 화면에서는 노무·세무 기준 판을 아예 넣지 않는다 */
+  html[data-view="mobile"] .lawboard{display:none !important}
   html[data-view="mobile"] .lawboard,html[data-view="mobile"] .lawpc{padding:0 12px}
   @media(max-width:560px){ .lawbox{grid-template-columns:1fr} }
   .lvmy{display:flex;flex-direction:column;gap:7px}
@@ -3070,8 +3074,6 @@
 <div class="n3gate" id="n3gate" hidden></div>
 
 <div class="notice">구글 시트 공용 장부와 실시간으로 연결됩니다. 10초마다 자동으로 새로고침되고, 폰을 다시 열면 바로 반영되며, 바꾸면 바로 저장됩니다.</div>
-<!-- ⚖️ [노무 기준] · [세무 기준] — 사무실 관제판(상황판) 하단 -->
-<div class="lawboard" id="lawBoard"></div>
 <div class="copybar" role="contentinfo">© N3 · 상표출원 제40-2026-0263428호 · 무단 복제·배포 금지</div>
 
 <header class="top">
@@ -3217,6 +3219,10 @@
       <div class="bfoot" id="schedFoot"></div>
     </section>
   </div>
+  <!-- ⚖️ [노무 기준] · [세무 기준] — 관제판 **맨 아래**.
+       2026-12-14 지시: "관리자 앱에 노무,세무기준을 맨아래 넣어죠" → "아니다 빼라 삭제해".
+       이 판은 **사무실 관제판(.pcmain) 맨 끝에서만** 보이고, 관리자 폰(/admin/)·기사님 앱에서는 CSS 로 완전히 숨긴다. -->
+  <div class="lawboard" id="lawBoard"></div>
 </main>
 
 <!-- ══════════ 관리자 폰 관제 ══════════ -->
@@ -7449,7 +7455,7 @@
   function myPayBodyHTML(o){
     var nm = myPayWho(o), cname = myPayCompany();
     var veh = o.buses.length ? o.buses.join(' · ') : '미등록';
-    var kind = o.spare ? '스페아 기사 (사업소득 3.3%)' : '정직원 (4대보험)';
+    var kind = o.daily ? '스페아 기사 (일용직 · 하루 15만 원 비과세)' : (o.spare ? '스페아 기사 (사업소득 3.3%)' : '정직원 (4대보험)');
     var bank = o.bank || '미등록 — 사무실 기사등록에 넣으면 여기에 나옵니다';
     /* 지급예정일은 날짜만, 급여일은 회사정보등록에서 고른 '매월 ○일' 을 따로 한 칸에 —
        한 칸에 몰아 넣으면 좁은 폰 화면에서 '매월 15 / 일' 처럼 쪼개져 보인다 (2026-12-13) */
@@ -7482,7 +7488,7 @@
     if(!o.groups.length && !o.tripN && !o.attDays){
       return '<div class="mpempty"><b>' + esc(monthLabel(o.month)) + '에 내 배차·출근 기록이 없습니다</b>' +
         '사무실에 기사 등록(차량번호·이름)과 배차를 넣으면 여기에 급여명세서가 나옵니다.</div>' + who + myPayNoticeHTML(o) +
-        (myIsSpare() ? '' : leaveBalHTML(leaves.filter(leaveMine), o.month)) + lawNoteHTML('slip');
+        (myIsSpare() ? '' : leaveBalHTML(leaves.filter(leaveMine), o.month)) + lawNoteHTML('slip', empKindOf(o));
     }
     /* 기록 숫자 카드 — 금액이 들어오면 크게 보여 준다.
        미입력(준비 중)일 때는 바로 위 안내문이 같은 숫자를 이미 한 줄로 적으므로 겹치지 않게 뺀다 (2026-12-13 수정) */
@@ -7496,7 +7502,7 @@
     html += '<div class="mpsmall">산출 근거 — ' + esc(monthLabel(o.month)) + ' 출근·퇴근 시각과 배차 단계별 시각으로 계산했습니다.' +
       (o.spare ? '' : (o.incKnown ? '' : ' 근로소득세·지방소득세는 사무실에서 산정합니다.')) +
       ' 다른 기사님 급여와 회사 전체 매출은 이 화면에 나오지 않습니다.</div>';
-    return html + lawNoteHTML('slip');
+    return html + lawNoteHTML('slip', empKindOf(o));
   }
   function renderMyPay(){
     var top = document.getElementById('myPayTop'), body = document.getElementById('myPayBody');
@@ -7577,7 +7583,7 @@
     var veh = o.buses.length ? o.buses.join(' · ') : '—';
     if(o.type) veh += ' · ' + o.type;
     var first = o.month + '-01', last = payLastDay(o.month) || (o.month + '-28');
-    var kind = o.spare ? '스페아 기사 (3.3%)' : '정직원 (4대보험)';
+    var kind = o.daily ? '스페아 기사 (일용직 · 15만 원 비과세)' : (o.spare ? '스페아 기사 (3.3%)' : '정직원 (4대보험)');
     var payRows, cutRows;
     if(o.spare){
       payRows = '<tr><td class="l">스페아 지급액</td><td class="n">' + money(o.addon) + '</td><td class="l">사무실에서 입력한 지급액</td></tr>';
@@ -9905,7 +9911,18 @@
   var LAW_TAX = '소득세법 제127조·제129조(근로소득·사업소득 원천징수 — ① 정기사(정직원) 근로소득 원천징수 ② 스페아기사(도급) 사업소득 3% + 지방소득세 0.3% = 3.3% ③ 스페아기사(일용직)은 하루 15만 원까지 비과세, 초과분만 실효 2.7% + 지방소득세 0.27% = 2.97%) · 소득세법 제47조(일용근로소득공제 15만 원) · 제70조(종합소득세) · 지방세법 제103조의13(지방소득세 특별징수) · 부가가치세법 제49조(부가세 신고·납부) · 법인세법 제60조(법인세 신고) · 국민연금법·국민건강보험법·고용보험법(4대보험 근로자 부담분, 일용직 월 8일 이상 근무 시 대상).';
   var LAW_ROAD = '여객자동차 운수사업법 제21조·제24조(운송사업자·운수종사자 준수사항) · 근로기준법 제50조·제59조(근로·휴게시간, 근로시간 특례) · 위치정보의 보호 및 이용 등에 관한 법률(운행 관제 동의·기록).';
   var LAW_TAXFILING = '소득세법 제127조·제129조(매월 10일 원천세 신고·납부) · 부가가치세법 제49조(분기·반기 익월 25일 부가세 신고·납부) · 법인세법 제60조(3월 결산·신고) · 소득세법 제70조(5월 종합소득세). 근로기준법 제42조(급여대장·임금명세서 3년 보존).';
-  function lawNoteHTML(where){
+  /* 고용구분별 기준 — 기사님 화면(급여명세서·일용급여·휴무)과 기사별 A4 명세서에는
+     「그 기사의 구분에 맞는 조문만」 적는다 (2026-12-14 지시: "스페아기사에 맞는 노무,세무기준만 넣어죠.").
+     사무실 관제판·배차입력·세무·노무 탭은 예전처럼 정기사+스페아+법인세·부가세 통합 기준을 그대로 쓴다. */
+  var LAW_LABOR_SPARE = '민법상 도급계약으로 근로기준법(연차·월차·4대보험) 적용 제외 · 여객자동차 운수사업법 제21조·제24조(운수종사자 준수사항) · 지급명세 3년 보존.';
+  var LAW_TAX_SPARE = '소득세법 제127조·제129조(사업소득 원천징수 3%) · 지방세법 제103조의13(지방소득세 0.3%, 합계 3.3%) · 소득세법 제70조(5월 종합소득세 신고 대상).';
+  var LAW_LABOR_DAILY = '1일 단위 일용근로계약 · 여객자동차 운수사업법 제21조·제24조(운수종사자 준수사항) · 근로기준법 제42조·제48조(지급명세 교부·3년 보존) · 월 8일 이상 계속 근무 시 4대보험 대상.';
+  var LAW_TAX_DAILY = '소득세법 제47조·제127조·제129조(일용근로소득 — 하루 15만 원까지 비과세, 초과분만 실효 2.7%) · 지방세법 제103조의13(지방소득세 0.27%, 합계 초과분 2.97% 분리과세).';
+  var LAW_LABOR_FIXED = '근로기준법 제42조(임금대장 3년 보존)·제48조(임금명세서 교부)·제50조·제59조(운수업 근로시간 특례)·제60조(연차 유급휴가) · 여객자동차 운수사업법 제21조·제24조.';
+  var LAW_TAX_FIXED = '소득세법 제127조·제129조(근로소득 원천징수) · 지방세법 제103조의13(지방소득세) · 국민연금법·국민건강보험법·고용보험법(4대보험 근로자 부담분 10.0947%).';
+  /* 기사등록(rec)·급여 한 벌(o) 어느 쪽이든 고용구분 키로 바꾼다 — daily 가 spare 를 포함하므로 먼저 본다 */
+  function empKindOf(r){ return (r && r.daily) ? 'daily' : ((r && r.spare) ? 'spare' : 'fixed'); }
+  function lawNoteHTML(where, emp){
     var labor, tax, ltitle = '[노무 기준]', ttitle = '[세무 기준]';
     if(where === 'gps'){
       ltitle = '[노무·운수 기준]'; labor = LAW_ROAD;
@@ -9913,6 +9930,12 @@
     }else if(where === 'tax'){
       ltitle = '[노무 기준]'; labor = '근로기준법 제42조(급여대장·임금명세서 3년 보존 의무) · 제48조(임금명세서 교부) · 제60조(연차 유급휴가). 스페아(도급) 기사는 민법상 도급계약으로 근로기준법 적용 제외.';
       tax = LAW_TAXFILING;
+    }else if(emp === 'daily'){
+      labor = LAW_LABOR_DAILY; tax = LAW_TAX_DAILY;
+    }else if(emp === 'spare'){
+      labor = LAW_LABOR_SPARE; tax = LAW_TAX_SPARE;
+    }else if(emp === 'fixed'){
+      labor = LAW_LABOR_FIXED; tax = LAW_TAX_FIXED;
     }else{
       labor = LAW_LABOR; tax = LAW_TAX;
     }
@@ -10438,7 +10461,7 @@
     h += '<div id="lvPendHost">'+leavePendInner(mine)+'</div>';
     h += leaveFormHTML();
     h += '<div id="lvMineHost">'+leaveMineHTML()+'</div>';
-    h += lawNoteHTML('leave');
+    h += lawNoteHTML('leave', empKindOf(myHireInfo()));   /* 기사님 휴무 탭은 정기사만 들어온다 */
     return h;
   }
   function lvSay(msg, bad){
@@ -11764,10 +11787,11 @@
     var buses = (g.buses && g.buses.length) ? g.buses.join(' · ') : '차량 미등록';
     var mineList = leaves.filter(function(l){ return normName(l.driver) === normName(g.name); });
     var b = leaveBalOf(mineList, o.month, hire, !!r.spare);
-    var leaveTxt = b.monthlyMode
+    var leaveTxt = r.spare ? '연차·월차 해당 없음(도급·일용)'
+      : (b.monthlyMode
       ? ('월차 ' + leaveNum(b.mLeft) + '일 / 부여 ' + leaveNum(b.mAllow) + '일 (사용 ' + leaveNum(b.mUse) + '일) · 연차 없음(1년 미만)')
-      : ('연차 ' + leaveNum(b.aLeft) + '일 / 부여 ' + leaveNum(b.aAllow) + '일 (사용 ' + leaveNum(b.aUse) + '일) · 월차 해당 없음');
-    var payRows = '<tr><td class="l">' + (r.spare ? '지급액(도급)' : '기본급') + '</td><td class="n">' + money(r.base) + '</td><td class="l">기사등록·기사별 급여 기준</td></tr>';
+      : ('연차 ' + leaveNum(b.aLeft) + '일 / 부여 ' + leaveNum(b.aAllow) + '일 (사용 ' + leaveNum(b.aUse) + '일) · 월차 해당 없음'));
+    var payRows = '<tr><td class="l">' + (r.daily ? '일용 지급액' : (r.spare ? '지급액(도급)' : '기본급')) + '</td><td class="n">' + money(r.base) + '</td><td class="l">기사등록·기사별 급여 기준</td></tr>';
     if(g.addon) payRows += '<tr><td class="l">추가수당</td><td class="n">' + money(g.addon) + '</td><td class="l">기사별 급여 입력값</td></tr>';
     if(g.extra) payRows += '<tr><td class="l">추가배차 수당</td><td class="n">' + money(g.extra) + '</td><td class="l">추가탕 ' + (g.trips||[]).length + '건 포함</td></tr>';
     var cutTxt;
@@ -11788,7 +11812,7 @@
         '<tr><th>사업장명</th><td>' + esc(cname) + '</td><th>사업자번호</th><td>' + esc(c.bizno || '—') + '</td></tr>' +
         '<tr><th>대표자</th><td>' + esc(c.owner || '—') + '</td><th>연락처</th><td>' + esc(c.tel || '—') + '</td></tr>' +
         '<tr><th>성명</th><td>' + esc(g.name || '—') + '</td><th>차량번호</th><td>' + esc(buses) + '</td></tr>' +
-        '<tr><th>고용구분</th><td>' + esc(r.spare ? '스페아(도급)' : '정직원') + '</td><th>배차</th><td>' + g.count + '건 · 운임 ' + money(g.fare) + '원</td></tr>' +
+        '<tr><th>고용구분</th><td>' + esc(r.daily ? '스페아(일용직)' : (r.spare ? '스페아(도급)' : '정직원')) + '</td><th>배차</th><td>' + g.count + '건 · 운임 ' + money(g.fare) + '원</td></tr>' +
         '<tr><th>입사일</th><td>' + esc(hire || '—') + '</td><th>근속</th><td>' + esc(hire ? (ms/12|0) + '년 ' + (ms%12) + '개월' : '—') + '</td></tr>' +
       '</table>' +
       /* 이체 담당자용 — 종이 위에서도 한눈에 */
@@ -11814,7 +11838,7 @@
                    : '정직원 4대보험 근로자 부담은 기본급의 10.0947%(국민연금 5.0 + 건강 3.595 + 장기요양 0.4997 + 고용 1.0)입니다.')) +
         ' 근로소득세·지방소득세는 사무실 「세무·신고」에 넣은 값으로 반영합니다.' +
         ' 이 명세서는 사무실 「📊 매출현황 · 기사별 급여」에서 ' + esc(monthLabel(o.month)) + ' 기준으로 만들었습니다.</div>' +
-      lawNoteHTML('slip') +
+      lawNoteHTML('slip', empKindOf(r)) +
       '<div class="mppsign"><div>근로자 (서명)</div><div>사업주 (서명·직인)</div></div>';
   }
   function paySlipOpen(i){
@@ -13850,6 +13874,14 @@
     if(bd) bd.setAttribute('aria-pressed', v==='driver' ? 'true':'false');
     var lbl = document.getElementById('viewLabel');
     if(lbl) lbl.textContent = v==='pc' ? '사무실 관제판' : (v==='mobile' ? '관리자 폰 관제' : '기사 APP');
+    /* ⚖️ 노무·세무 기준 판은 사무실 관제판 맨 아래에만 — 관리자 폰(/admin/) 화면에는 두지 않는다
+       (2026-12-14 지시: "아니다 빼라 삭제해") */
+    (function(){
+      var lb = document.getElementById('lawBoard');
+      if(!lb) return;
+      var host = document.querySelector('.pcmain');
+      if(host && lb.parentNode !== host) host.appendChild(lb);
+    })();
     if(manual) manualView = true;
     if(v==='driver' && gsOpen) closeGs();   /* 기사님 화면으로 돌리면 위치현황 창은 닫는다 */
     if(v==='driver'){ geoBoot(); renderDriver(); }
