@@ -7422,10 +7422,33 @@
     var lv = (myPay.tab === 'leave');
     var sheet = document.getElementById('myPaySheet');
     if(sheet) sheet.classList.toggle('lvt', lv);
-    /* 휴무 탭 — 다시 그리는 순간에 입력하던 날짜·사유를 초안으로 기억한다(10초마다 새로 받아도 안 날아가게) */
-    if(lv) leaveDraftSync();
-    var h1 = myPayTopHTML(o), h2 = lv ? myPayLeaveHTML() : myPayBodyHTML(o);
+    var h1 = myPayTopHTML(o);
     if(top.__h !== h1){ top.innerHTML = h1; top.__h = h1; }
+    if(lv){
+      /* 이미 휴무 화면을 보는 중이면 입력칸(날짜·사유)은 건드리지 않고,
+         달라진 잔여 일수와 신청 내역만 다시 그린다 — 10초마다 새로 받아도 타이핑이 날아가지 않게. */
+      var mh = document.getElementById('lvMineHost');
+      if(mh && body.querySelector('.lvform') && !leaveForceForm){
+        body.__h = null;
+        var mhtml = leaveMineHTML();
+        if(mh.__h !== mhtml){ mh.innerHTML = mhtml; mh.__h = mhtml; }
+        var bh = document.getElementById('lvBalHost');
+        var bhtml = leaveBalHTML(leaves.filter(leaveMine), myPayMonth());
+        if(bh && bh.__h !== bhtml){ bh.innerHTML = bhtml; bh.__h = bhtml; }
+        return;
+      }
+      var hl = myPayLeaveHTML();
+      leaveForceForm = false;
+      body.innerHTML = hl;
+      body.__h = null;
+      body.scrollTop = 0;
+      var mh2 = document.getElementById('lvMineHost');
+      if(mh2) mh2.__h = leaveMineHTML();
+      var bh2 = document.getElementById('lvBalHost');
+      if(bh2) bh2.__h = leaveBalHTML(leaves.filter(leaveMine), myPayMonth());
+      return;
+    }
+    var h2 = myPayBodyHTML(o);
     if(body.__h !== h2){
       var keep = body.scrollTop;
       body.innerHTML = h2;
@@ -7443,6 +7466,7 @@
     if(!me) return;
     myPay.month = myPayCur();
     myPay.open = true;
+    leaveForceForm = true;
     renderMyPay();
     syncMyPay();
   }
@@ -9744,7 +9768,7 @@
     {k:'congrats',nm:'경조',     pay:'유급', hint:'결혼·상·출산'}
   ];
   var leaves = [], leavesRemote = [], leaveOpen = false, leaveTab = 'pending';
-  var leaveDelArm = null, leaveRetryAt = {};
+  var leaveDelArm = null, leaveRetryAt = {}, leaveForceForm = false;
   var leaveDraft = {start:'', end:'', leaveKind:'annual', half:'am', reason:''};
 
   function leaveKindOf(k){
@@ -10088,7 +10112,7 @@
     var nm = myNameOf();
     var mine = leaves.filter(leaveMine);
     var h = '<div class="lvwho">'+esc(nm ? (nm+' 기사님') : meLabel())+' · 내 휴무만 보입니다</div>';
-    h += leaveBalHTML(mine, myPayMonth());
+    h += '<div id="lvBalHost">'+leaveBalHTML(mine, myPayMonth())+'</div>';
     h += leaveFormHTML();
     h += '<div id="lvMineHost">'+leaveMineHTML()+'</div>';
     return h;
@@ -14103,12 +14127,14 @@
       leaveDraftSync();
       leaveDraft.leaveKind = el.dataset.k || 'annual';
       if(leaveDraft.leaveKind==='half') leaveDraft.end = leaveDraft.start || leaveDefStart();
+      leaveForceForm = true;
       renderMyPay();
       return;
     }
     if(act==='lvhalf'){
       leaveDraft.half = (el.dataset.h==='am') ? 'am' : 'pm';
       leaveDraftSync();
+      leaveForceForm = true;
       renderMyPay();
       return;
     }
