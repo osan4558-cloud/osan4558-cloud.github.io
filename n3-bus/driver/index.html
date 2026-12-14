@@ -9378,7 +9378,7 @@
     var m = document.getElementById('fleetModal');
     if(!m) return;
     if(fuelOpen) closeFuel(true);
-    fleetOpen = true; fleetEditId = ''; fleetDelArm = null;
+    fleetOpen = true; fleetEditId = ''; fleetDelArm = null; corpBizForce = false;
     fleetTab = 'corp';   /* 열면 늘 1번 탭(🏢 회사정보등록)부터 */
     m.classList.add('open');
     m.setAttribute('aria-hidden','false');
@@ -10297,10 +10297,21 @@
   }
   function corpFormHTML(){
     var c = corp || {};
+    var bizD = String(c.bizno||'').replace(/[^0-9]/g,'');
     return '<div class="fltcard">'+
       '<h3 class="fltsech">우리 버스회사 정보</h3>'+
       '<label class="f"><span>상호 (회사명) <em class="req">필수</em></span><input type="text" id="corpName" value="'+esc(c.name||'')+'" placeholder="예: ○○관광(주)" autocomplete="off" maxlength="40"></label>'+
       '<label class="f"><span>사업자번호 <em class="req">필수</em></span><input type="text" id="corpBiz" value="'+esc(c.bizno||'')+'" placeholder="123-45-67890" inputmode="numeric" autocomplete="off" maxlength="20"></label>'+
+      '<div class="bizhint'+(bizD ? (bizD.length === 10 ? (taxBizOk(bizD) ? ' ok' : ' bad') : ' wait') : '')+'" id="corpBizHint">'+
+        (!bizD ? '사업자등록번호 10자리 — 숫자만 치면 000-00-00000 으로 하이픈이 들어갑니다.'
+          : (bizD.length < 10 ? ('숫자 '+bizD.length+'/10자리') : (taxBizOk(bizD) ? '✅ 검증 통과 — 국세청 사업자번호 검증식과 맞습니다.' : '⚠ 검증 실패 — 번호를 다시 확인하세요. (그래도 저장하려면 [회사 정보 저장]을 한 번 더 누르세요)')))+
+      '</div>'+
+      '<label class="f"><span>과 세 유 형 <em>신고 일정·부가세 계산에 쓰입니다</em></span>'+
+        '<select id="corpTaxType" aria-label="과세유형 선택">'+
+          '<option value="general"'+(taxType === 'general' ? ' selected' : '')+'>일반과세자 — 부가세 1·4·7·10월 25일</option>'+
+          '<option value="simple"'+(taxType === 'simple' ? ' selected' : '')+'>간이과세자 — 부가세 1월 25일 1회</option>'+
+          '<option value="corp"'+(taxType === 'corp' ? ' selected' : '')+'>법인사업자 — 3월 31일 법인세</option>'+
+        '</select></label>'+
       '<div class="fltgrid">'+
         '<label class="f"><span>대표자 <em>선택</em></span><input type="text" id="corpOwner" value="'+esc(c.owner||'')+'" placeholder="예: 홍길동" autocomplete="off" maxlength="30"></label>'+
         '<label class="f"><span>연락처 <em>선택</em></span><input type="tel" id="corpTel" data-tel="1" value="'+esc(telFmt(c.tel||''))+'" placeholder="031-000-0000" inputmode="tel" autocomplete="off" maxlength="20"></label>'+
@@ -10351,6 +10362,14 @@
       toast('사업자번호 10자리를 넣어 주세요. (예: 123-45-67890)');
       return;
     }
+    /* 🧾 사업자등록번호 검증식(체크섬) — 안 맞으면 한 번 더 눌러야 저장된다 (2026-12-14 지시) */
+    if(!taxBizOk(biz) && !corpBizForce){
+      corpBizForce = true;
+      if(bizEl){ bizEl.classList.add('bad'); bizEl.focus(); }
+      toast('사업자등록번호 검증(체크섬)에 실패했습니다. 번호를 다시 확인해 주세요. 그래도 저장하려면 [회사 정보 저장]을 한 번 더 누르세요.');
+      return;
+    }
+    corpBizForce = false;
     if(phone && String(phone).replace(/[^0-9]/g,'').length < 9){
       if(phoneEl){ phoneEl.classList.add('bad'); phoneEl.focus(); }
       toast('복구용 연락처(휴대폰)를 010-0000-0000 처럼 넣어 주세요.');
@@ -13438,6 +13457,15 @@
       if(pdPrev) pdPrev.innerHTML = paydayPreviewHTML(el.value);
       return;
     }
+    /* 🧾 회사정보등록 — 과세유형(일반·간이·법인)은 이 PC에 저장하고 신고 일정·결산에 반영한다 (2026-12-14 지시) */
+    if(el.id === 'corpTaxType'){
+      var tt = String(el.value||'');
+      taxType = TAX_TYPES[tt] ? tt : 'general';
+      taxSaveLocal();
+      toast('과세유형을 「'+TAX_TYPES[taxType]+'」로 저장했습니다. 「세무·신고」의 신고 일정이 이 유형으로 바뀝니다.');
+      return;
+    }
+    
     /* ↻ 고정배차 — 토글을 켜면 기간 칸이 열리고, 기간을 바꾸면 미리보기를 다시 그린다 */
     if(el.classList && el.classList.contains('fixon')){
       var fbForm = el.closest ? el.closest('form') : null;
@@ -13572,10 +13600,24 @@
         if(atEnd){ try{ e.target.setSelectionRange(zFmt.length, zFmt.length); }catch(err){} }
       }
       if(e.target.classList) e.target.classList.remove('bad');
+      /* 사업자번호 10자리 체크섬 — 치는 대로 맞는지 바로 보여 준다 */
+      var hEl = document.getElementById('corpBizHint');
+      if(hEl){
+        var hd = String(e.target.value||'').replace(/[^0-9]/g,'');
+        hEl.className = 'bizhint' + (!hd ? '' : (hd.length === 10 ? (taxBizOk(hd) ? ' ok' : ' bad') : ' wait'));
+        hEl.innerHTML = !hd ? '사업자등록번호 10자리 — 숫자만 치면 000-00-00000 으로 하이픈이 들어갑니다.'
+          : (hd.length < 10 ? ('숫자 '+hd.length+'/10자리') : (taxBizOk(hd) ? '✅ 검증 통과 — 국세청 사업자번호 검증식과 맞습니다.' : '⚠ 검증 실패 — 번호를 다시 확인하세요. (그래도 저장하려면 [회사 정보 저장]을 한 번 더 누르세요)'));
+      }
       return;
     }
     /* ☎ 전화번호 칸 — 010-2123-4558 처럼 하이픈이 저절로 들어간다 (기사님 연락처·인솔자 연락처·회사 연락처) */
     if(e.target && e.target.dataset && e.target.dataset.tel){ telInput(e.target); return; }
+    /* 🧾 세무·신고 — 경비 입력칸(구분·부가세·차량 등) 고른 값을 초안에 적어 둔다 */
+    if(e.target && e.target.dataset && e.target.dataset.taxf === 'exp'){
+      if(e.target.dataset.won) wonInput(e.target);
+      taxExDraftSync();
+      return;
+    }
     /* 💰 단위가 원인 칸 — 입력하는 동안 천단위 콤마가 붙는다(%·L·km 칸은 그대로) */
     if(e.target && e.target.dataset && e.target.dataset.won){ wonInput(e.target); }
     /* 📊 매출현황 — 급여·월 고정매출 입력칸 */
