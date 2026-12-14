@@ -7620,9 +7620,11 @@
           '</tbody></table>' +
         '</div>'
       : '<div class="mppsum" style="margin-top:8px">※ 이 달 급여 기준(기본급·지급액)을 사무실에서 아직 넣지 않았습니다. 아래 근태·운행 기록만 확정된 값입니다.</div>';
-    var note = o.spare
+    var note = o.daily
+      ? '일용직은 하루 15만 원까지 세금이 없고, 넘는 금액에만 2.97%(소득세 2.7% + 지방소득세 0.27%)를 뗍니다. 한 달 8일 이상 계속 근무하면 4대보험 가입 대상이 될 수 있습니다.'
+      : (o.spare
       ? '스페아 기사는 4대보험이 없고, 총 지급액에서 사업소득세 3% + 지방소득세 0.3% = 3.3%를 뗍니다.'
-      : '정직원은 기본급의 10.0947%(국민연금 5.0 + 건강보험 3.595 + 장기요양 0.4997 + 고용보험 1.0)를 근로자 부담으로 뗍니다. 사업주는 별도로 기본급의 10.3447%(고용보험 사업주 1.25 포함 · 산재 제외)를 냅니다.';
+      : '정직원은 기본급의 10.0947%(국민연금 5.0 + 건강보험 3.595 + 장기요양 0.4997 + 고용보험 1.0)를 근로자 부담으로 뗍니다. 사업주는 별도로 기본급의 10.3447%(고용보험 사업주 1.25 포함 · 산재 제외)를 냅니다.');
     /* 입사일·근속 — 연차 계산과 같은 기사등록 값 */
     var hi2 = (function(){
       var reg = null, bus = (me && me.bus) ? busTail(me.bus) : '';
@@ -7646,7 +7648,7 @@
       myPayNoticeHTML(o) +
       '<div class="mppsum">출근 ' + o.attDays + '일 · 배차 ' + o.tripN + '건(완료 ' + o.doneN + ') · 운행시간 ' + esc(myPayHM(o.driveMin)) +
         ' · 근무시간(출퇴근) ' + esc(myPayHM(o.attMin)) + '</div>' +
-      leaveBalSlipHTML(o.month) +
+      (o.spare ? '' : leaveBalSlipHTML(o.month)) +
       (o.extra ? '<div class="mppsum pex">추가배차 수당 ' + money(o.extra) + '원 · ' + (o.extraList||[]).length + '건 — ' +
         esc((o.extraList||[]).map(function(x){ return String(x.date).slice(5) + ' ' + (x.route||'') + ' ' + money(x.amount); }).join(' / ')) + '</div>' : '') +
       cols + now +
@@ -7654,6 +7656,7 @@
         (o.incKnown ? ' 근로소득세·지방소득세는 사무실 「세무·신고」에 입력한 값(간이세액표)으로 공제했습니다.'
                     : (o.spare ? '' : ' 근로소득세·지방소득세는 사무실에서 산정해 반영합니다.')) +
         ' 이 명세서는 N3 버스 기사 앱에서 본인 기록만으로 만들었습니다.</div>' +
+      lawNoteHTML('slip', empKindOf(o)) +
       '<div class="mppsign"><div>근로자 (서명)</div><div>사업주 (서명·직인)</div></div>';
   }
   function myPayPrintIsOpen(){
