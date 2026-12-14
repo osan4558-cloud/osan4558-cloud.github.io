@@ -1811,6 +1811,7 @@
   .fltgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
   .fltgrid .wide{grid-column:1 / -1}
   .fltmain .fltbank{color:#0F766E;font-variant-numeric:tabular-nums}
+  .fltmain .flthire{color:#6D28D9;font-variant-numeric:tabular-nums}
   /* 기사등록 — 스페아 기사(소득세 2.2%) 체크와 목록 배지 */
   .fltspare2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 2px}
   .fltspare{position:relative;display:flex;align-items:center;gap:8px;margin:0;padding:9px 11px;border:1px solid #CBD5E1;border-radius:11px;background:#F8FAFC;font-size:.8125rem;font-weight:800;color:#475569;cursor:pointer;line-height:1.25}
@@ -3127,6 +3128,7 @@
   .lvbi{border:1px solid #BFDBFE;border-radius:11px;background:#fff;padding:7px 9px;display:flex;flex-direction:column;gap:1px}
   .lvbi i{font-style:normal;font-size:.6875rem;font-weight:800;color:var(--faint)}
   .lvbi b{font-size:1.125rem;font-weight:900;color:#1E40AF;letter-spacing:-.02em}
+  .lvbi b.over{color:#B91C1C}
   .lvbi.m b{color:#065F46}
   .lvbi span{font-size:.6875rem;font-weight:700;color:var(--sub)}
   .lvbn{font-size:.6875rem;font-weight:700;color:var(--faint);line-height:1.45}
@@ -3138,6 +3140,7 @@
   .lvbtbl td{padding:6px 8px;border-bottom:1px solid var(--line2);font-weight:700;color:var(--ink2);white-space:nowrap}
   .lvbtbl td b{font-weight:900;color:var(--ink)}
   .lvbtbl td.over{color:#B91C1C;font-weight:900}
+  .lvbtbl .lvsm{display:block;margin-top:2px;font-size:.6875rem;font-weight:700;color:#64748B;letter-spacing:-.01em}
   html[data-view="mobile"] .lvbals{padding:8px 12px 0}
   /* 관리자 폰 — 연차·월차 숫자가 먼저 보이게 '사용 내역' 열은 접기 */
   html[data-view="mobile"] .lvbtbl th:nth-child(4),html[data-view="mobile"] .lvbtbl td:nth-child(4){display:none}
@@ -3853,6 +3856,17 @@
   function dateObj(s){ var p=String(s).split('-'); return new Date(+p[0], (+p[1])-1, +p[2]); }
   function addDays(s,n){ var d=dateObj(s); d.setDate(d.getDate()+n); return isoOf(d); }
   function fmtDate(s){ var d=dateObj(s); return (d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WD[d.getDay()]+')'; }
+  /* 입사일 정규화 — 'YYYY-MM-DD' 하나만 남긴다.
+     🚌 기사등록의 입사일 칸과 ⚖️ 법정 연차·월차 계산이 같은 값을 쓴다. */
+  function hireNorm(v){
+    var s = String(v==null?'':v).trim().slice(0,10);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(s)) return '';
+    var p = s.split('-'), y = +p[0], m = +p[1], d = +p[2];
+    if(y < 1950 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return '';
+    var t = new Date(y, m-1, d);
+    if(t.getFullYear() !== y || t.getMonth() !== m-1 || t.getDate() !== d) return '';
+    return s;
+  }
   function fmtBoardTitle(s){ var d=dateObj(s); return pad2(d.getMonth()+1)+'월 '+pad2(d.getDate())+'일 차량 관제 현황'; }
   function relDay(s){
     var diff = Math.round((dateObj(s)-dateObj(todayISO()))/86400000);
@@ -7589,6 +7603,15 @@
     var note = o.spare
       ? '스페아 기사는 4대보험이 없고, 총 지급액에서 사업소득세 2% + 지방소득세 0.2% = 2.2%를 뗍니다.'
       : '정직원은 기본급의 10.0947%(국민연금 5.0 + 건강보험 3.595 + 장기요양 0.4997 + 고용보험 1.0)를 근로자 부담으로 뗍니다. 사업주는 별도로 기본급의 10.3447%(고용보험 사업주 1.25 포함 · 산재 제외)를 냅니다.';
+    /* 입사일·근속 — 연차 계산과 같은 기사등록 값 */
+    var hi2 = (function(){
+      var reg = null, bus = (me && me.bus) ? busTail(me.bus) : '';
+      if(bus) reg = fleetLookup(bus);
+      if(!reg && nm){ for(var i=0;i<fleet.length;i++){ if(fleet[i] && normName(fleet[i].driver) === normName(nm)){ reg = fleet[i]; break; } } }
+      var hire = reg ? (reg.hire||'') : '';
+      var ms = hire ? leaveServiceMonths(hire, todayISO()) : 0;
+      return { hire:hire, years: Math.floor(ms/12), months: ms };
+    })();
     return '<h1>급 여 명 세 서</h1>' +
       '<p class="mppsub">' + esc(o.month.slice(0,4)) + '년 ' + (+o.month.slice(5,7)) + '월분 &nbsp;·&nbsp; 지급예정일 ' + esc(myPayDayText(o)) + ' &nbsp;·&nbsp; N3 버스</p>' +
       '<table class="mppmeta">' +
@@ -7596,6 +7619,8 @@
         '<tr><th>대표자</th><td>' + esc(c.owner || '—') + '</td><th>연락처</th><td>' + esc(c.tel || '—') + '</td></tr>' +
         '<tr><th>성명</th><td>' + esc(nm || '—') + '</td><th>차량번호</th><td>' + esc(veh) + '</td></tr>' +
         '<tr><th>고용구분</th><td>' + esc(kind) + '</td><th>근무기간</th><td>' + esc(first) + ' ~ ' + esc(last) + '</td></tr>' +
+        '<tr><th>입사일</th><td>' + esc(hi2.hire || '—') + '</td><th>근속</th><td>' +
+          esc(hi2.hire ? (hi2.years + '년 ' + (hi2.months % 12) + '개월') : '—') + '</td></tr>' +
         '<tr><th>급여통장</th><td colspan="3">' + esc(o.bank || '미등록') + '</td></tr>' +
       '</table>' +
       myPayNoticeHTML(o) +
@@ -9435,6 +9460,7 @@
       driver: String(r.driver||'').trim().slice(0,20),
       tel: String(r.tel!=null ? r.tel : (r.phone||'')).trim().slice(0,20),
       bank: String(r.bank!=null ? r.bank : (r.account||'')).trim().slice(0,40),
+      hire: hireNorm(r.hire!=null ? r.hire : (r.hireDate||r.joinDate||r.joinedAt||'')),   /* 입사일 — 법정 연차·월차 기준 */
       spare: !!r.spare,              /* 스페아(지입·프리랜서) 기사 — 소득세 2.2% */
       at: String(r.at||''), pending: !!r.pending
     };
@@ -9480,7 +9506,7 @@
     if(!rec) rec = {bus:t.busNo, type:t.busType, driver:t.driver};
     return fleetNorm({ id:t.id, bus:(rec.bus||t.busNo), type:(rec.type!=null?rec.type:t.busType),
                        driver:(rec.driver||t.driver), tel:(rec.tel||''), bank:(rec.bank||''),
-                       spare:!!rec.spare, at:(rec.at||t.startedAt), pending:false });
+                       hire:(rec.hire||rec.hireDate||''), spare:!!rec.spare, at:(rec.at||t.startedAt), pending:false });
   }
   /* 시트에서 받은 목록 + 아직 못 올린 이 기기 기록 */
   function fleetMerge(){
@@ -9540,13 +9566,13 @@
   }
   function fleetWire(r){
     var memo = '차량 '+r.bus+(r.type?' · '+r.type:'')+(r.driver?' · '+r.driver:'')+(r.tel?' · '+r.tel:'')+
-               (r.bank?' · 급여통장 '+r.bank:'')+(r.spare?' · 스페아 기사(소득세 2.2%)':'');
+               (r.bank?' · 급여통장 '+r.bank:'')+(r.hire?' · 입사 '+r.hire:'')+(r.spare?' · 스페아 기사(소득세 2.2%)':'');
     return {
       id:r.id, date:'VEHICLE', time:'', route:FLEET_TAG,
       busNo:r.bus, busType:r.type||'', driver:r.driver||'', status:'vehicle', pay:0,
       memo:memo, startedAt:r.at||'', arrivedAt:'',
       stops:[{kind:'vehicle', bus:r.bus, type:r.type||'', driver:r.driver||'', tel:r.tel||'', bank:r.bank||'',
-              spare:!!r.spare, at:r.at||''}]
+              hire:r.hire||'', spare:!!r.spare, at:r.at||''}]
     };
   }
   function fleetSync(action, payload, quiet){
@@ -9577,6 +9603,9 @@
         '<label class="f"><span>기사님 연락처 <em>선택</em></span><input type="tel" id="fleetTel" data-tel="1" value="'+esc(telFmt(r?r.tel:''))+'" placeholder="010-1234-5678" inputmode="tel" autocomplete="off" maxlength="20"></label>'+
       '</div>'+
       '<div class="fltgrid">'+
+        '<label class="f wide"><span>입사일 <em>선택 · 근로기준법 연차·월차 계산 기준</em></span><input type="date" id="fleetHire" value="'+esc(r?r.hire:'')+'" max="'+todayISO()+'"></label>'+
+      '</div>'+
+      '<div class="fltgrid">'+
         '<label class="f wide"><span>급여통장 (은행 · 계좌번호) <em>선택</em></span><input type="text" id="fleetBank" value="'+esc(r?r.bank:'')+'" placeholder="예: 농협 352-1234-5678-00" autocomplete="off" maxlength="40"></label>'+
       '</div>'+
       /* 기사 구분 — 고정기사(4대보험) / 스페아기사(소득세 2.2%). 둘 중 하나만 켜진다 (기본 고정기사) */
@@ -9591,7 +9620,7 @@
         '<button type="button" class="btn primary" data-act="fleetsave">'+(r?'수정 저장':'등록')+'</button>'+
         (r?'<button type="button" class="btn" data-act="fleeteditcancel">취소</button>':'')+
       '</div>'+
-      '<p class="formnote">차량번호 뒤 4자리와 기사님 이름만 있으면 됩니다. 등록해 두면 사무실·관리자 배차입력에서 <b>4자리를 치는 순간 차종·기사님 이름이 저절로</b> 채워집니다.<br>급여통장은 <b>선택</b>이고, 넣어 두면 <b>📊 매출현황 · 기사별 급여</b> 카드와 엑셀에 자동으로 나옵니다.<br><b>스페아 기사</b>는 여기서 체크해 두면 급여 카드가 <b>소득세 2.2%</b>로 자동 계산합니다.</p>'+
+      '<p class="formnote">차량번호 뒤 4자리와 기사님 이름만 있으면 됩니다. 등록해 두면 사무실·관리자 배차입력에서 <b>4자리를 치는 순간 차종·기사님 이름이 저절로</b> 채워집니다.<br>급여통장은 <b>선택</b>이고, 넣어 두면 <b>📊 매출현황 · 기사별 급여</b> 카드와 엑셀에 자동으로 나옵니다.<br><b>입사일</b>을 넣으면 <b>🏖️ 휴무</b>의 연차·월차가 <b>근로기준법 제60조</b>대로 계산됩니다(1년 미만 월차 월 1일·최대 11일, 1년 이상 연차 15~25일). 비워 두면 1년 이상(15일)으로 봅니다.<br><b>스페아 기사</b>는 여기서 체크해 두면 급여 카드가 <b>소득세 2.2%</b>로 자동 계산합니다.</p>'+
     '</div>';
   }
   function fleetListHTML(){
@@ -9607,6 +9636,7 @@
         '<div class="fltmain" data-act="fleetdrv" data-bus="'+esc(r.bus)+'" data-driver="'+esc(r.driver||'')+'" title="'+esc((r.driver||'기사님')+' 배차 내역 보기')+'"><b class="fltname">'+esc(r.driver || '기사님 미지정')+' 기사님</b>'+
           '<span>'+esc(r.type || '차종 미지정')+(r.tel?' · '+esc(r.tel):'')+'</span>'+
           (r.spare?'<span class="fltspareb">스페아 · 2.2%</span>':'')+
+          (r.hire?'<span class="flthire">입사 '+esc(r.hire)+'</span>':'')+
           (r.bank?'<span class="fltbank">급여통장 '+esc(r.bank)+'</span>':'')+'</div>'+
         '<div class="fltacts">'+
           (tel?'<a class="fltbtn" href="tel:'+esc(tel)+'" aria-label="'+esc(r.driver||r.bus)+' 기사님께 전화">☎</a>':'')+
@@ -9737,12 +9767,14 @@
     var busEl = document.getElementById('fleetBus'), typeEl = document.getElementById('fleetType');
     var drvEl = document.getElementById('fleetDriver'), telEl = document.getElementById('fleetTel');
     var bankEl = document.getElementById('fleetBank');
+    var hireEl = document.getElementById('fleetHire');
     var spareEl = document.getElementById('fleetSpare');
     var bus = busEl ? String(busEl.value||'').replace(/[^0-9]/g,'').slice(-4) : '';
     var type = typeEl ? String(typeEl.value||'').trim().slice(0,20) : '';
     var driver = drvEl ? String(drvEl.value||'').trim().slice(0,20) : '';
     var tel = telEl ? String(telEl.value||'').trim().slice(0,20) : '';
     var bank = bankEl ? String(bankEl.value||'').trim().slice(0,40) : '';
+    var hire = hireEl ? hireNorm(hireEl.value) : '';
     if(bus.length !== 4){
       if(busEl){ busEl.classList.add('bad'); busEl.focus(); }
       toast('차량번호 뒤 4자리를 숫자 4개로 넣어 주세요. (예: 8433)');
@@ -9762,7 +9794,7 @@
     }
     var isEdit = !!fleetEditId;
     var id = fleetEditId || ('VEH-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase());
-    var rec = fleetNorm({ id:id, bus:bus, type:type, driver:driver, tel:tel, bank:bank,
+    var rec = fleetNorm({ id:id, bus:bus, type:type, driver:driver, tel:tel, bank:bank, hire:hire,
                           spare:!!(spareEl && spareEl.checked), at:new Date().toISOString(), pending:true });
     if(!rec) return;
     var idx = -1;
@@ -9830,8 +9862,8 @@
   /* 휴무 구분 — 2026-12-14 지시: 월차·연차·반차(오전/오후)·경조 네 가지.
      급여·세무·출근일지와 이어 붙일 수 있게 leaveKind 를 그대로 남긴다. (일반휴무는 빼기로 했다) */
   var LEAVE_KINDS = [
-    {k:'monthly', nm:'월차',     pay:'유급', hint:'한 달에 한 번'},
-    {k:'annual',  nm:'연차',     pay:'유급', hint:'1년에 15일'},
+    {k:'monthly', nm:'월차',     pay:'유급', hint:'입사 1년 미만 · 월 1일'},
+    {k:'annual',  nm:'연차',     pay:'유급', hint:'1년 이상 · 15~25일'},
     {k:'half',    nm:'반차',     pay:'유급', hint:'오전·오후 반나절'},
     {k:'congrats',nm:'경조',     pay:'유급', hint:'결혼·상·출산'}
   ];
@@ -10022,25 +10054,84 @@
     return '';
   }
 
-  /* ── 🏖️ 연차·월차 잔여 일수 ───────────────────────────────────────
-     회사 기본값(연차 15일 · 월차 월 1일)으로 부여 일수를 세고, 승인된 휴무만 사용으로 뺀다.
-     반차는 연차에서 0.5일. 경조·일반휴무은 연차·월차에서 빼지 않는다.
-     기사 내 급여·명세서와 사무실 노무·급여가 같이 보는 숫자이며,
+  /* ── ⚖️ 법정 연차·월차 — 근로기준법 제60조 ───────────────────────────
+     · 입사일이 비어 있으면 1년 이상으로 보고 연차 15일 (지금까지의 회사 기본값 그대로)
+     · 입사 1년 미만 → 매월 만근 1일씩 월차 (경과 개월 수, 최대 11일) · 연차 0일 (중복 부여 없음)
+     · 입사 1년 이상 → 연차 15일 + 3년 이상부터 최초 1년을 초과하는 매 2년마다 1일 가산 (최대 25일)
+     · 사용은 '휴가 연도'(입사일 기념일 ~ 다음 기념일 전날) 안에서 센다. 입사일이 없으면 1/1~12/31.
+     · 반차는 연차에서 0.5일, 경조는 차감 없음(별도). 스페아(도급) 기사는 연차·월차 대상 아님.
+     승인된 휴무만 사용으로 세며, 기사 내 급여·명세서와 사무실 노무·급여가 같이 보는 숫자다.
      연말·퇴직 때 미사용 연차수당(통상임금) 정산의 기초 자료가 된다. */
-  var LEAVE_ALLOW = {annual:15, monthlyPerMonth:1};
-  function leaveAllowance(month){
-    var y = String(month||todayISO()).slice(0,4);
-    var t = todayISO(), curY = t.slice(0,4);
-    var months = (y < curY) ? 12 : (y > curY ? 0 : (+t.slice(5,7)));
-    return {year:y, annual:LEAVE_ALLOW.annual, monthly:months * LEAVE_ALLOW.monthlyPerMonth};
+  var LEAVE_ANNUAL_BASE = 15, LEAVE_ANNUAL_CAP = 25, LEAVE_MONTHLY_CAP = 11;
+  var LEAVE_LAW_NOTE = '근로기준법 제60조 기준 (1년 미만 월 최대 11일 / 1년 이상 15~25일)';
+
+  /* 입사일 + n년 — 2월 29일 입사는 그해 2월 말일로 본다 */
+  function leaveAnniv(hire, n){
+    var p = String(hire).split('-'), y = (+p[0]) + n, m = +p[1], d = +p[2];
+    var t = new Date(y, m-1, d);
+    if(t.getMonth() !== m-1) t = new Date(y, m, 0);
+    return isoOf(t);
   }
-  function leaveUsedOf(list, y){
+  function leaveMonthEndOf(d){
+    var t = dateObj(d);
+    return isoOf(new Date(t.getFullYear(), t.getMonth()+1, 0));
+  }
+  /* 경과 개월 수 — 입사일 같은 날을 한 달로 채운다 (1/31 입사 → 2/28 에 한 달) */
+  function leaveServiceMonths(hire, ref){
+    var hd = dateObj(hire), rd = dateObj(ref);
+    if(!hd || !rd || rd < hd) return 0;
+    var m = (rd.getFullYear()-hd.getFullYear())*12 + (rd.getMonth()-hd.getMonth());
+    if(rd.getDate() < hd.getDate() && rd.getDate() !== dateObj(leaveMonthEndOf(ref)).getDate()) m -= 1;
+    return Math.max(0, m);
+  }
+  /* 1년 이상 연차 — 15일, 3년 이상부터 매 2년마다 1일 가산, 최대 25일 */
+  function leaveAnnualDays(years){
+    if(!(years >= 1)) return 0;
+    var add = (years >= 3) ? Math.floor((years-1)/2) : 0;
+    return Math.min(LEAVE_ANNUAL_CAP, LEAVE_ANNUAL_BASE + add);
+  }
+  /* 그 기준일(ref)에 적용되는 부여 일수와 휴가 연도 */
+  function leaveAccrual(hire, ref, spare){
+    var r = String(ref||todayISO()).slice(0,10), h = hireNorm(hire);
+    var out = { hasHire:!!h, hire:h, ref:r, spare:!!spare, monthlyMode:false,
+                years:0, months:0, aAllow:LEAVE_ANNUAL_BASE, mAllow:0, bonus:0,
+                from:r.slice(0,4)+'-01-01', to:r.slice(0,4)+'-12-31', basis:'입사일 미등록 — 1년 이상(15일) 기준' };
+    if(!h || h > r){ if(out.spare){ out.aAllow = 0; out.basis = '스페아 기사 — 연차·월차 대상 아님'; } return out; }
+    var months = leaveServiceMonths(h, r), years = Math.floor(months/12);
+    out.months = months; out.years = years;
+    if(spare){
+      out.aAllow = 0; out.mAllow = 0;
+      out.from = (years >= 1) ? leaveAnniv(h, years) : h;
+      out.to = addDays(leaveAnniv(h, Math.max(1, years)+1), -1);
+      out.basis = '스페아 기사(도급) — 연차·월차 대상 아님';
+      return out;
+    }
+    if(months < 12){
+      /* 1년 미만 — 월차만. 1년을 채우면 월차는 끝나고 연차 15일이 시작된다 (중복 부여 없음) */
+      out.monthlyMode = true;
+      out.aAllow = 0;
+      out.mAllow = Math.min(LEAVE_MONTHLY_CAP, months);
+      out.from = h;
+      out.to = addDays(leaveAnniv(h, 1), -1);
+      out.basis = '입사 1년 미만 — 만근한 달마다 월차 1일(최대 11일) · 연차는 1년을 채운 뒤 15일';
+      return out;
+    }
+    out.aAllow = leaveAnnualDays(years);
+    out.bonus = out.aAllow - LEAVE_ANNUAL_BASE;
+    out.from = leaveAnniv(h, years);
+    out.to = addDays(leaveAnniv(h, years+1), -1);
+    out.basis = '입사 '+h+' · '+years+'년차 — 연차 '+LEAVE_ANNUAL_BASE+'일'+
+                (out.bonus > 0 ? (' + 가산 '+out.bonus+'일') : '');
+    return out;
+  }
+  /* 승인된 휴무만 사용으로 — [from, to] 휴가 연도 안에서만 센다 */
+  function leaveUsedOf(list, from, to){
     var u = {annual:0, monthly:0, half:0, congrats:0};
     (list||[]).forEach(function(l){
       if(!l || l.status !== 'approved') return;
-      if(String(l.start).slice(0,4) > y || String(l.end).slice(0,4) < y) return;
-      var a = (String(l.start).slice(0,4) === y) ? l.start : (y+'-01-01');
-      var b = (String(l.end).slice(0,4) === y) ? l.end : (y+'-12-31');
+      var a = (String(l.start) > String(from)) ? String(l.start) : String(from);
+      var b = (String(l.end) < String(to)) ? String(l.end) : String(to);
+      if(String(b) < String(a)) return;
       var n = Math.round((dateObj(b)-dateObj(a))/86400000) + 1;
       var k = leaveKindKey(l);
       if(k === 'half') u.half += 0.5;
@@ -10050,46 +10141,105 @@
     });
     return u;
   }
-  function leaveBalOf(list, month){
-    var al = leaveAllowance(month), u = leaveUsedOf(list, al.year);
-    var aUse = u.annual + u.half;
-    return { year:al.year, aAllow:al.annual, aUse:aUse, aLeft:al.annual - aUse,
-             mAllow:al.monthly, mUse:u.monthly, mLeft:al.monthly - u.monthly,
-             halfN:u.half, congrats:u.congrats };
+  /* 기준일 — 그 달의 마지막 날(지난 달) 또는 오늘. 앞으로의 날짜를 미리 세지 않는다 */
+  function leaveRefOf(month){
+    var t = todayISO();
+    if(!/^\d{4}-\d{2}$/.test(String(month||''))) return t;
+    var end = addDays(monthAdd(month, 1)+'-01', -1);
+    return (end < t) ? end : t;
+  }
+  function leaveBalOf(list, month, hire, spare){
+    var al = leaveAccrual(hire, leaveRefOf(month), spare), u = leaveUsedOf(list, al.from, al.to);
+    var aUse, mUse, aLeft, mLeft;
+    if(al.spare){
+      aUse = 0; mUse = 0; aLeft = 0; mLeft = 0;
+    } else if(al.monthlyMode){
+      /* 1년 미만 — 연차가 없으니 연차로 적은 휴무도 월차에서 뺀다 */
+      aUse = 0;
+      mUse = u.monthly + u.annual + u.half;
+      aLeft = 0; mLeft = al.mAllow - mUse;
+    } else {
+      /* 1년 이상 — 월차는 따로 두지 않고 연차로 통합 (월차로 적은 휴무도 연차에서 뺀다) */
+      aUse = u.annual + u.half + u.monthly;
+      mUse = 0;
+      aLeft = al.aAllow - aUse; mLeft = 0;
+    }
+    return { year:al.ref.slice(0,4), ref:al.ref, hasHire:al.hasHire, hire:al.hire, spare:al.spare,
+             monthlyMode:al.monthlyMode, years:al.years, months:al.months, bonus:al.bonus,
+             basis:al.basis, from:al.from, to:al.to,
+             aAllow:al.aAllow, aUse:aUse, aLeft:aLeft,
+             mAllow:al.mAllow, mUse:mUse, mLeft:mLeft,
+             usedMonthly:u.monthly, halfN:u.half, congrats:u.congrats };
   }
   function leaveNum(n){
     var v = Math.round((Number(n)||0) * 10) / 10;
     return (v % 1 === 0 ? String(v) : v.toFixed(1));
   }
-  function leaveBalHTML(list, month){
-    var b = leaveBalOf(list||leaves, month);
+  /* 내(로그인한 기사님) 기사등록 값 — 입사일·스페아 여부 */
+  function myHireInfo(){
+    var bus = (me && me.bus) ? busTail(me.bus) : '';
+    var nm = normName(myNameOf());
+    var reg = bus ? fleetLookup(bus) : null;
+    if(!reg && nm){
+      for(var i=0;i<fleet.length;i++){
+        if(fleet[i] && normName(fleet[i].driver) === nm){ reg = fleet[i]; break; }
+      }
+    }
+    return { hire: reg ? (reg.hire||'') : '', spare: !!(reg && reg.spare) };
+  }
+  function leaveDot(s){ return String(s||'').replace(/-/g,'.'); }
+  function leaveBalHTML(list, month, hire, spare){
+    var hi = myHireInfo();
+    var b = leaveBalOf(list||leaves, month, (hire!=null?hire:hi.hire), (spare!=null?spare:hi.spare));
+    var head, sub;
+    if(b.spare){ head = '스페아 기사'; sub = b.basis; }
+    else if(!b.hasHire){ head = b.year+'년'; sub = b.basis + ' · 기사등록에 입사일을 넣으면 법정 기준으로 바뀝니다'; }
+    else if(b.monthlyMode){ head = '입사 '+leaveDot(b.hire)+' · 1년 미만'; sub = b.basis; }
+    else { head = '입사 '+leaveDot(b.hire)+' · '+b.years+'년차'; sub = b.basis; }
+    var aSpan, mSpan;
+    if(b.spare){ aSpan = '대상 아님'; mSpan = '대상 아님'; }
+    else if(b.monthlyMode){ aSpan = '1년 미만 · 월차로 부여'; mSpan = '부여 '+leaveNum(b.mAllow)+' · 사용 '+leaveNum(b.mUse); }
+    else { aSpan = '부여 '+leaveNum(b.aAllow)+' · 사용 '+leaveNum(b.aUse); mSpan = '1년 이상 · 연차로 통합'; }
+    var aVal = b.spare ? '—' : (leaveNum(b.aLeft)+'일');
+    var mVal = b.spare ? '—' : (leaveNum(b.mLeft)+'일');
     return '<div class="lvbal">'+
-      '<div class="lvbh">🏖️ '+esc(b.year)+'년 남은 연차·월차<em>연말·퇴직 때 통상임금으로 정산합니다</em></div>'+
+      '<div class="lvbh">🏖️ '+(b.monthlyMode?'남은 월차':'남은 연차·월차')+' · '+esc(head)+'<em>'+esc(sub)+'</em></div>'+
       '<div class="lvbrow">'+
-        '<div class="lvbi a"><i>연차</i><b>'+leaveNum(b.aLeft)+'일</b><span>부여 '+leaveNum(b.aAllow)+' · 사용 '+leaveNum(b.aUse)+'</span></div>'+
-        '<div class="lvbi m"><i>월차</i><b>'+leaveNum(b.mLeft)+'일</b><span>부여 '+leaveNum(b.mAllow)+' · 사용 '+leaveNum(b.mUse)+'</span></div>'+
+        '<div class="lvbi a"><i>연차</i><b'+(b.aLeft<0?' class="over"':'')+'>'+aVal+'</b><span>'+esc(aSpan)+'</span></div>'+
+        '<div class="lvbi m"><i>월차</i><b'+(b.mLeft<0?' class="over"':'')+'>'+mVal+'</b><span>'+esc(mSpan)+'</span></div>'+
       '</div>'+
-      '<p class="lvbn">기본 부여 — 연차 15일 · 월차 월 1일. 반차는 연차에서 0.5일, 경조는 차감 없음(별도).<br>승인된 휴무만 셉니다(대기중·반려는 사용에 넣지 않음).</p>'+
+      '<p class="lvbn">'+esc(LEAVE_LAW_NOTE)+'. 반차는 연차에서 0.5일, 경조는 차감 없음(별도).<br>'+
+        '휴가 연도 '+esc(leaveDot(b.from))+' ~ '+esc(leaveDot(b.to))+' · 승인된 휴무만 셉니다(대기중·반려는 사용에 넣지 않음).</p>'+
     '</div>';
   }
   /* A4 급여명세서의 한 줄 — 남은 연차·월차 */
   function leaveBalSlipHTML(month){
-    var b = leaveBalOf(leaves.filter(leaveMine), month);
+    var hi = myHireInfo();
+    var b = leaveBalOf(leaves.filter(leaveMine), month, hi.hire, hi.spare);
+    var aCell = b.spare ? '대상 아님' : ('남은 ' + leaveNum(b.aLeft) + '일 / 부여 ' + leaveNum(b.aAllow) + '일 (사용 ' + leaveNum(b.aUse) + ')');
+    var mCell = b.spare ? '대상 아님'
+              : (b.monthlyMode ? ('남은 ' + leaveNum(b.mLeft) + '일 / 부여 ' + leaveNum(b.mAllow) + '일 (사용 ' + leaveNum(b.mUse) + ')')
+                               : '없음 · 연차로 통합');
     return '<table class="mppmeta" style="margin-top:5px"><tr>'+
-      '<th>연차</th><td>남은 ' + leaveNum(b.aLeft) + '일 / 부여 ' + leaveNum(b.aAllow) + '일 (사용 ' + leaveNum(b.aUse) + ')</td>'+
-      '<th>월차</th><td>남은 ' + leaveNum(b.mLeft) + '일 / 부여 ' + leaveNum(b.mAllow) + '일 (사용 ' + leaveNum(b.mUse) + ')</td>'+
-    '</tr></table>';
+      '<th>연차</th><td>' + aCell + '</td>'+
+      '<th>월차</th><td>' + mCell + '</td>'+
+    '</tr></table>'+
+    '<div class="mppsum" style="font-size:8pt">' + esc(LEAVE_LAW_NOTE) + ' · 입사 ' +
+      esc(b.hasHire ? b.hire : '미등록') + (b.hasHire ? (' · '+b.years+'년차') : ' · 1년 이상으로 봄') +
+      ' · 휴가 연도 ' + esc(b.from) + ' ~ ' + esc(b.to) + '</div>';
   }
   /* 사무실·관리자 — 기사별 연차·월차 잔여 (연말 미사용 연차수당 정산의 기초) */
   function leaveBalRowsHTML(){
     var groups = {}, order = [];
-    function put(key, name, bus){
+    function put(key, name, bus, hire, spare){
       if(!key) return;
-      if(!groups[key]){ groups[key] = {key:key, name:name||'', bus:bus||'', list:[]}; order.push(key); }
+      if(!groups[key]){ groups[key] = {key:key, name:name||'', bus:bus||'', hire:hire||'', spare:!!spare, list:[]}; order.push(key); }
       if(name && !groups[key].name) groups[key].name = name;
       if(bus && !groups[key].bus) groups[key].bus = bus;
+      if(hire && !groups[key].hire) groups[key].hire = hire;
+      if(spare) groups[key].spare = true;
     }
-    fleetSorted().forEach(function(r){ put(r.bus ? ('b'+r.bus) : ('n'+normName(r.driver)), r.driver, r.bus); });
+    fleetSorted().forEach(function(r){ put(r.bus ? ('b'+r.bus) : ('n'+normName(r.driver)), r.driver, r.bus, r.hire, r.spare); });
     /* 이름만 적힌 휴무(차량번호 없음)는 기사등록의 차량번호 칸으로 모아 한 줄로 보이게 */
     var nameKey = {};
     fleetSorted().forEach(function(r){ if(r.bus && r.driver) nameKey[normName(r.driver)] = 'b'+r.bus; });
@@ -10101,24 +10251,30 @@
     var rows = order.map(function(k){ return groups[k]; });
     rows.sort(function(a,b){ return String(a.name||a.bus).localeCompare(String(b.name||b.bus)); });
     if(!rows.length) return '';
-    var y = todayISO().slice(0,4);
-    var h = '<div class="lvbh">🏖️ '+esc(y)+'년 기사별 연차·월차 <em>남은 일수 · 승인된 휴무만 사용으로 셈</em></div>';
+    var h = '<div class="lvbh">🏖️ 기사별 연차·월차 <em>법정 부여 · 승인된 휴무만 사용으로 셈 · 남음/부여</em></div>';
     h += '<div class="lvbtblw"><table class="lvbtbl"><thead><tr><th>기사님</th><th>연차 (남음/부여)</th><th>월차 (남음/부여)</th><th>사용 내역</th></tr></thead><tbody>';
     h += rows.map(function(g){
-      var b = leaveBalOf(g.list, y);
+      var b = leaveBalOf(g.list, null, g.hire, g.spare);
       var nm = g.name || (g.bus ? ('차량 '+g.bus) : '기사 미지정');
+      var sub;
+      if(g.spare) sub = '스페아(도급) · 연차·월차 대상 아님';
+      else if(!b.hasHire) sub = '입사일 미등록 · 1년 이상 15일 기준';
+      else if(b.monthlyMode) sub = '입사 '+leaveDot(b.hire)+' · 1년 미만 월차('+b.months+'개월)';
+      else sub = '입사 '+leaveDot(b.hire)+' · '+b.years+'년차'+(b.bonus>0?(' · 가산 +'+b.bonus+'일'):'');
       var use = [];
       if(b.aUse) use.push('연차 '+leaveNum(b.aUse)+'일');
       if(b.mUse) use.push('월차 '+leaveNum(b.mUse)+'일');
       if(b.halfN) use.push('반차 '+leaveNum(b.halfN)+'회');
       if(b.congrats) use.push('경조 '+leaveNum(b.congrats)+'일');
-      return '<tr><td><b>'+esc(nm)+'</b>'+(g.bus?(' · '+esc(g.bus)):'')+'</td>'+
-        '<td'+(b.aLeft<0?' class="over"':'')+'>'+leaveNum(b.aLeft)+' / '+leaveNum(b.aAllow)+'</td>'+
-        '<td'+(b.mLeft<0?' class="over"':'')+'>'+leaveNum(b.mLeft)+' / '+leaveNum(b.mAllow)+'</td>'+
+      var aCell = b.spare ? '—' : (leaveNum(b.aLeft)+' / '+leaveNum(b.aAllow));
+      var mCell = b.spare ? '—' : (leaveNum(b.mLeft)+' / '+leaveNum(b.mAllow));
+      return '<tr><td><b>'+esc(nm)+'</b>'+(g.bus?(' · '+esc(g.bus)):'')+'<span class="lvsm">'+esc(sub)+'</span></td>'+
+        '<td'+(b.aLeft<0?' class="over"':'')+'>'+aCell+'</td>'+
+        '<td'+(b.mLeft<0?' class="over"':'')+'>'+mCell+'</td>'+
         '<td>'+esc(use.join(' · ')||'—')+'</td></tr>';
     }).join('');
     h += '</tbody></table></div>';
-    h += '<p class="lvbn">기본 부여 — 연차 15일 · 월차 월 1일(회사 규정에 맞게 조정). 반차는 연차에서 0.5일. 이 표가 연말·퇴직 시 미사용 연차수당 정산의 기초가 됩니다.</p>';
+    h += '<p class="lvbn">'+esc(LEAVE_LAW_NOTE)+'. 입사 1년 미만은 연차 0일·월차만, 1년 이상은 연차 15일부터 3년 이상부터 매 2년마다 1일씩 늘어 최대 25일입니다(월차는 연차로 통합). 반차는 연차에서 0.5일.<br>이 표가 연말·퇴직 시 미사용 연차수당 정산의 기초가 됩니다.</p>';
     return h;
   }
 
