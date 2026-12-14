@@ -5720,8 +5720,7 @@
       if(d.slice(0,7) !== ym) return;
       var k = normName(t.driver) || ('bus'+busTail(t.busNo));
       if(whoKey && k !== whoKey) return;
-      var g = map[k];
-      if(!g) return;                       /* 이 달 고정배차·근태가 없는 기사는 표에 올리지 않는다 */
+      var g = ensure(k, t.driver, busTail(t.busNo));   /* 고정배차 등록이 없어도 그달 배차가 있으면 한 장 만든다 */
       var day = g.days[d];
       if(day && day.trips && day.trips.length) return;
       if(!day) day = g.days[d] = {d:d, trips:[]};
