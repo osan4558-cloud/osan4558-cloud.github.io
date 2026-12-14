@@ -3259,6 +3259,12 @@
   .lvmsg.bad{color:#B91C1C}
   .lvhint{font-size:.71875rem;font-weight:700;color:var(--faint);line-height:1.4}
   .lvmyh{margin-top:3px;font-size:.875rem;font-weight:900;color:#0F172A;letter-spacing:-.02em}
+  /* 📋 내 휴무 신청 내역 — 서식 아래에 붙는 별도 구역(제목·건수·빈 목록 문구) */
+  .lvmysec{display:flex;flex-direction:column;gap:7px;margin-top:4px;padding-top:10px;border-top:2px dashed #E2E8F0}
+  .lvmysec .lvmyh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0;font-size:.9375rem}
+  .lvmysec .lvmyh i{font-style:normal;font-size:.75rem;font-weight:900;padding:2px 8px;border-radius:999px;
+                    background:#E2E8F0;color:#334155}
+  .lvnocancel{font-size:.75rem;font-weight:700;color:#64748B;line-height:1.35}
   .lvmy{display:flex;flex-direction:column;gap:7px}
   .lvmyrow{border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:#fff;display:flex;flex-direction:column;gap:4px}
   .lvmyrow.pending{border-color:#FCD34D;background:#FFFBEB}
@@ -10053,6 +10059,8 @@
   var LEAVE_KEY = 'n3bus:leave:v1';
   var LEAVE_TAG = '🏖️ 휴무';
   var LEAVE_ST = {pending:'대기중', approved:'승인됨', rejected:'반려됨'};
+  /* 기사님 「내 휴무 신청 내역」 카드의 상태 배지 — 2026-12-14 지시: ⏳ 승인대기(노랑) · ✅ 승인됨(초록) · ❌ 반려(빨강) */
+  var LEAVE_ST_ICON = {pending:'⏳ 승인대기', approved:'✅ 승인됨', rejected:'❌ 반려'};
   /* 휴무 구분 — 2026-12-14 지시: 월차·연차·반차(오전/오후)·경조 네 가지.
      급여·세무·출근일지와 이어 붙일 수 있게 leaveKind 를 그대로 남긴다. (일반휴무는 빼기로 했다) */
   var LEAVE_KINDS = [
@@ -10191,8 +10199,10 @@
   }
   function leaveDays(l){ return Math.round((dateObj(l.end)-dateObj(l.start))/86400000) + 1; }
   function leaveRangeText(l){
-    if(l.start === l.end) return fmtDate(l.start);
-    return fmtDate(l.start) + ' ~ ' + fmtDate(l.end) + ' · ' + leaveDays(l) + '일';
+    var d = leaveDays(l);
+    if(l.leaveKind === 'half' && d === 1) d = 0.5;      /* 반차는 반나절 */
+    if(l.start === l.end) return fmtDate(l.start) + ' · ' + d + '일';
+    return fmtDate(l.start) + ' ~ ' + fmtDate(l.end) + ' · ' + d + '일';
   }
   function leaveShortText(l){
     function sm(d){ return (+d.slice(5,7)) + '.' + (+d.slice(8,10)); }
@@ -10499,21 +10509,30 @@
     h += '</div>';
     return h;
   }
+  /* 📋 내 휴무 신청 내역 — 구분·기간(며칠)·사유·상태 배지, 승인대기건에는 「신청 취소」
+     2026-12-14 지시: "휴무신청 내역도 어디서 확인하지 확인이없어" — 제목과 빈 목록 문구를 분명히 */
   function leaveMineHTML(){
     var mine = leaves.filter(leaveMine).slice().sort(leaveSortCmp);
-    var h = '<div class="lvmyh">내 휴무 신청 내역</div>';
-    if(!mine.length) return h + '<div class="lvnone">아직 신청한 휴무가 없습니다.</div>';
+    var pend = mine.filter(function(l){ return l.status === 'pending'; }).length;
+    var h = '<div class="lvmysec">'+
+      '<div class="lvmyh"><span aria-hidden="true">📋</span> 내 휴무 신청 내역'+
+        '<i>'+mine.length+'건'+(pend ? (' · 대기 '+pend) : '')+'</i></div>';
+    if(!mine.length){
+      return h + '<div class="lvnone">아직 신청한 휴무 내역이 없습니다.</div></div>';
+    }
     h += '<div class="lvmy">' + mine.map(function(l){
       var armed = (leaveDelArm === l.id);
       return '<div class="lvmyrow '+l.status+'">'+
         '<div class="lvmytop">'+leaveBadgeHTML(l)+'<b>'+esc(leaveRangeText(l))+'</b>'+
-          '<span class="lvst '+l.status+'">'+esc(LEAVE_ST[l.status])+'</span></div>'+
-        '<div class="lvd">'+esc(leavePayNote(l))+(l.reason ? (' · '+esc(l.reason)) : '')+'</div>'+
+          '<span class="lvst '+l.status+'">'+esc(LEAVE_ST_ICON[l.status] || LEAVE_ST[l.status])+'</span></div>'+
+        '<div class="lvd">'+esc(leavePayNote(l))+(l.reason ? (' · 사유: '+esc(l.reason)) : ' · 사유 없음')+'</div>'+
         (l.status==='pending'
           ? '<button type="button" class="lvcancel'+(armed?' armed':'')+'" data-act="lvcancel" data-id="'+esc(l.id)+'">'+(armed?'한 번 더 누르면 취소':'신청 취소')+'</button>'
-          : '')+
+          : (l.status==='approved'
+              ? '<div class="lvnocancel">이미 승인된 휴무입니다. 취소는 사무실에 말씀해 주세요.</div>'
+              : ''))+
       '</div>';
-    }).join('') + '</div>';
+    }).join('') + '</div></div>';
     return h;
   }
   /* 맨 위 「승인 대기」 띠 — 기사가 방금 보낸 신청을 바로 취소할 수 있게 한다 */
