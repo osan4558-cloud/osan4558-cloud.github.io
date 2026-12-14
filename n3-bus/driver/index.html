@@ -1516,6 +1516,10 @@
   .mpppage .mppnet{display:flex;align-items:baseline;justify-content:space-between;gap:6mm;margin:7mm 0 3mm;padding:4mm 5mm;border:2px solid #000}
   .mpppage .mppnet span{font-size:11pt;font-weight:900;letter-spacing:.04em}
   .mpppage .mppnet b{font-size:16pt;font-weight:900;font-variant-numeric:tabular-nums}
+  .mpppage table.mpptf{margin:0 0 7px;border:2px solid #000}
+  .mpppage table.mpptf th{background:#E2E8F0;font-weight:900}
+  .mpppage table.mpptf td{font-weight:900}
+  .mpppage table.mpptf td.net{font-size:11pt;font-variant-numeric:tabular-nums;text-align:right}
   .mpppage .mppnote{margin-top:3mm;font-size:7.6pt;color:#333;line-height:1.55}
   /* 💰 급여 확인 공지 — A4 명세서에도 같이 찍는다 (2026-12-13 지시) */
   .mpppage .mpnotice{margin:0 0 6px;padding:3px 6px;border:1px solid #444;background:#F8FAFC;font-size:7.4pt;font-weight:800;color:#000;line-height:1.45;letter-spacing:-.01em}
@@ -11335,6 +11339,98 @@
     if(b) return '<div class="pcbank ro"><em>급여통장</em><b>'+esc(b)+'</b></div>';
     return '<div class="pcbank ro miss"><em>급여통장</em><b>급여통장 미등록 (회사·차량 입력에서 등록)</b></div>';
   }
+  /* 💸 급여이체 담당자용 — 은행명 · 계좌번호 · 예금주 · 이체금액(실수령)을 한 칸에 모아 보여 준다.
+     2026-12-14 지시: "급여이체시킬때 담당자가 혼선없이 깔끔하게 할려해." */
+  function payBankSplit(s){
+    var t = String(s||'').trim().replace(/\s+/g,' ');
+    if(!t) return { bank:'', acct:'' };
+    var m = t.match(/^(\S*(?:은행|뱅크|금고|조합|우체국))\s+(.+)$/);
+    if(m) return { bank:m[1], acct:m[2].trim() };
+    var sp = t.split(' ');
+    if(sp.length > 1 && /[가-힣A-Za-z]/.test(sp[0])) return { bank:sp[0], acct:sp.slice(1).join(' ') };
+    return { bank:'', acct:t };
+  }
+  function payTransferHTML(g){
+    var p = payBankSplit(g && g.bank), miss = !(g && g.bank);
+    return '<div class="pctf'+(miss?' miss':'')+'">'+
+      '<div class="pctfh"><b>💸 급여이체</b><em>'+(miss ? '계좌 미등록 — 회사·차량 입력 → 기사등록「급여통장」에 넣어 주세요' : '이체 담당자 확인용')+'</em></div>'+
+      '<div class="pctfg">'+
+        '<div><i>은행</i><b>'+esc(p.bank || '—')+'</b></div>'+
+        '<div><i>계좌번호</i><b>'+esc(p.acct || '—')+'</b></div>'+
+        '<div><i>예금주</i><b>'+esc((g && g.name) || '—')+'</b></div>'+
+        '<div class="net"><i>이체금액 (실수령)</i><b>'+money(g ? g.net : 0)+'<small>원</small></b></div>'+
+      '</div></div>';
+  }
+  /* 🖨️ 사무실 기사별 급여 — 한 기사 · 한 달 A4 세로 1장 급여명세서 */
+  function paySlipHTML(g, o){
+    var c = corp || {}, cname = c.name || myPayCompany();
+    var r = g.rec || {}, fr = g.fleet || {};
+    var p = payBankSplit(g.bank);
+    var hire = String(fr.hire || '');
+    var ms = hire ? leaveServiceMonths(hire, todayISO()) : 0;
+    var kind = r.spare ? '스페아(도급 · 사업소득세 2.2%)' : '정직원 (4대보험 근로자 부담)';
+    var buses = (g.buses && g.buses.length) ? g.buses.join(' · ') : '차량 미등록';
+    var mineList = leaves.filter(function(l){ return normName(l.driver) === normName(g.name); });
+    var b = leaveBalOf(mineList, o.month, hire, !!r.spare);
+    var leaveTxt = b.monthlyMode
+      ? ('월차 ' + leaveNum(b.mLeft) + '일 / 부여 ' + leaveNum(b.mAllow) + '일 (사용 ' + leaveNum(b.mUse) + '일) · 연차 없음(1년 미만)')
+      : ('연차 ' + leaveNum(b.aLeft) + '일 / 부여 ' + leaveNum(b.aAllow) + '일 (사용 ' + leaveNum(b.aUse) + '일) · 월차 해당 없음');
+    var payRows = '<tr><td class="l">' + (r.spare ? '지급액(도급)' : '기본급') + '</td><td class="n">' + money(r.base) + '</td><td class="l">기사등록·기사별 급여 기준</td></tr>';
+    if(g.addon) payRows += '<tr><td class="l">추가수당</td><td class="n">' + money(g.addon) + '</td><td class="l">기사별 급여 입력값</td></tr>';
+    if(g.extra) payRows += '<tr><td class="l">추가배차 수당</td><td class="n">' + money(g.extra) + '</td><td class="l">추가탕 ' + (g.trips||[]).length + '건 포함</td></tr>';
+    var cutTxt = (r.mode === 'amount')
+      ? ((r.spare ? '소득세' : '4대보험') + ' 직접 ' + money(r.deduct) + '원')
+      : ((r.spare ? '사업소득세 2% + 지방소득세 0.2% = ' + r.rate + '% (총 지급액 기준)'
+                  : '4대보험 ' + r.rate + '% (기본급 기준)'));
+    return '<h1>급 여 명 세 서</h1>' +
+      '<p class="mppsub">' + esc(o.month.slice(0,4)) + '년 ' + (+o.month.slice(5,7)) + '월분 &nbsp;·&nbsp; 지급일 ' +
+        esc(payDateText(r.paidDate)) + ' &nbsp;·&nbsp; N3 버스</p>' +
+      '<table class="mppmeta">' +
+        '<tr><th>사업장명</th><td>' + esc(cname) + '</td><th>사업자번호</th><td>' + esc(c.bizno || '—') + '</td></tr>' +
+        '<tr><th>대표자</th><td>' + esc(c.owner || '—') + '</td><th>연락처</th><td>' + esc(c.tel || '—') + '</td></tr>' +
+        '<tr><th>성명</th><td>' + esc(g.name || '—') + '</td><th>차량번호</th><td>' + esc(buses) + '</td></tr>' +
+        '<tr><th>고용구분</th><td>' + esc(r.spare ? '스페아(도급)' : '정직원') + '</td><th>배차</th><td>' + g.count + '건 · 운임 ' + money(g.fare) + '원</td></tr>' +
+        '<tr><th>입사일</th><td>' + esc(hire || '—') + '</td><th>근속</th><td>' + esc(hire ? (ms/12|0) + '년 ' + (ms%12) + '개월' : '—') + '</td></tr>' +
+      '</table>' +
+      /* 이체 담당자용 — 종이 위에서도 한눈에 */
+      '<table class="mppmeta mpptf">' +
+        '<tr><th>은행</th><td>' + esc(p.bank || '계좌 미등록') + '</td><th>계좌번호</th><td>' + esc(p.acct || '—') + '</td></tr>' +
+        '<tr><th>예금주</th><td>' + esc(g.name || '—') + '</td><th>이체금액</th><td class="net">' + money(g.net) + ' 원</td></tr>' +
+      '</table>' +
+      '<div class="mppsum">' + esc(kind) + ' · 배차 ' + g.count + '건 · 운임 ' + money(g.fare) + '원 · ' + esc(leaveTxt) + '</div>' +
+      '<div class="mppcols">' +
+        '<table class="mpptbl"><thead><tr><th>지급 항목</th><th style="width:22mm">금액 (원)</th><th>산출 근거</th></tr></thead><tbody>' +
+          payRows +
+          '<tr class="sum"><td class="l">지급 합계</td><td class="n">' + money(g.gross) + '</td><td class="l"></td></tr>' +
+        '</tbody></table>' +
+        '<table class="mpptbl"><thead><tr><th>공제 항목</th><th style="width:22mm">금액 (원)</th><th>산출 근거</th></tr></thead><tbody>' +
+          '<tr><td class="l">' + (r.spare ? '소득세' : '4대보험') + '</td><td class="n">' + money(g.cut) + '</td><td class="l">' + esc(cutTxt) + '</td></tr>' +
+          '<tr class="sum"><td class="l">공제 합계</td><td class="n">' + money(g.cut) + '</td><td class="l"></td></tr>' +
+        '</tbody></table>' +
+      '</div>' +
+      '<div class="mppnet"><span>실수령액 (이체금액)</span><b>' + money(g.net) + ' 원</b></div>' +
+      '<div class="mppnote">※ ' + esc(r.spare
+        ? '스페아 기사는 4대보험이 없고, 총 지급액에서 사업소득세 2% + 지방소득세 0.2% = 2.2%를 뗍니다.'
+        : '정직원 4대보험 근로자 부담은 기본급의 10.0947%(국민연금 5.0 + 건강 3.595 + 장기요양 0.4997 + 고용 1.0)입니다.') +
+        ' 근로소득세·지방소득세는 사무실 「세무·신고」에 넣은 값으로 반영합니다.' +
+        ' 이 명세서는 사무실 「📊 매출현황 · 기사별 급여」에서 ' + esc(monthLabel(o.month)) + ' 기준으로 만들었습니다.</div>' +
+      '<div class="mppsign"><div>근로자 (서명)</div><div>사업주 (서명·직인)</div></div>';
+  }
+  function paySlipOpen(i){
+    var o = payCalc(payMonthKey(), true);
+    var g = o.groups[Number(i) || 0];
+    if(!g){ toast('기사 급여를 찾지 못했습니다.'); return; }
+    var page = document.getElementById('myPayPrintPage');
+    if(page) page.innerHTML = paySlipHTML(g, o);
+    var w = document.getElementById('myPayPrint');
+    if(!w) return;
+    w.classList.add('open');
+    w.setAttribute('aria-hidden', 'false');
+    var info = document.getElementById('myPayPrintInfo');
+    if(info) info.textContent = 'A4 세로 1장 · ' + (g.name || '기사') + ' · ' + monthLabel(o.month) + ' · 흰 바탕·검은 글씨';
+    var sc = w.querySelector('.mppscroll');
+    if(sc) sc.scrollTop = 0;
+  }
   function payDraftFor(key){
     if(!payDraft[key]){
       var s = payDraft[key] || pay[key] || null;
@@ -11555,7 +11651,7 @@
                 '<input type="text" inputmode="'+(r.mode==='amount'?'numeric':'decimal')+'"'+(r.mode==='amount'?' data-won="1"':'')+' data-payf="'+(r.mode==='amount'?'deduct':'rate')+'" data-i="'+i+'" value="'+(r.mode==='amount'? money(r.deduct) : r.rate)+'" aria-label="'+esc(g.name||'기사')+' 공제 값"></span></label>'+
               '<label><em>(수작업)추가수당(원)</em><input type="text" inputmode="numeric" data-payf="perTrip" data-won="1" data-i="'+i+'" value="'+money(r.perTrip)+'" aria-label="'+esc(g.name||'기사')+' 추가수당"></label>'+
             '</div>') +
-        payBankHTML(g) +
+        payTransferHTML(g) +
         '<div class="pcmeta">'+payMetaText(r, g)+'</div>';
       } else {
         fields = (r.spare
@@ -11568,7 +11664,7 @@
               '<div><em>4대보험 공제</em><b>'+(r.mode==='amount' ? (money(r.deduct)+'원 직접') : (r.rate+'%'))+'</b></div>'+
               '<div><em>(수작업)추가수당(원)</em><b>'+money(r.perTrip)+'원</b></div>'+
             '</div>') +
-        payBankHTML(g) +
+        payTransferHTML(g) +
         '<div class="pcmeta">'+payMetaText(r, g)+'</div>';
       }
       var lines = '<div class="pcl">'+
@@ -11576,7 +11672,10 @@
         '<div><i>'+(r.spare?'소득세 차감 (2.2%)':'4대보험 차감')+'</i><b class="cut" data-out="cut">'+(g.cut ? ('-'+money(g.cut)) : money(0))+'원</b></div>'+
         '<div><i>실수령액</i><b class="net" data-out="net">'+money(g.net)+'원</b></div>'+
       '</div>';
-      var act = ed ? '<div class="pcact"><button type="button" data-act="paysave" data-i="'+i+'">이 기사 급여 저장</button></div>' : '';
+      /* 🖨️ 한 기사 · 한 달 A4 1장 급여명세서 — 사무실에서 출력해 보관 (2026-12-14 지시) */
+      var printBtn = '<button type="button" class="pcslipprint" data-act="payslip" data-i="'+i+'">🖨️ 명세서 인쇄</button>';
+      var act = ed ? '<div class="pcact"><button type="button" data-act="paysave" data-i="'+i+'">이 기사 급여 저장</button>'+printBtn+'</div>'
+                   : '<div class="pcact">'+printBtn+'</div>';
       return '<div class="paycard'+(ed?'':' ro')+'" data-i="'+i+'">'+head+fields+lines+act+'</div>';
     }).join('');
     return top + cards;
@@ -13466,6 +13565,7 @@
     if(act==='mypayprev'){ myPayStep(-1); return; }
     if(act==='mypaynext'){ myPayStep(1); return; }
     if(act==='mypaynow'){ myPay.month = myPayCur(); renderMyPay(); return; }
+    if(act==='payslip'){ paySlipOpen(el.dataset.i); return; }
     if(act==='mypayprint'){ myPayPrintOpenEv(); return; }
     if(act==='mypayprintgo'){ myPayPrintGo(); return; }
     if(act==='mypayprintclose'){ myPayPrintClose(); return; }
