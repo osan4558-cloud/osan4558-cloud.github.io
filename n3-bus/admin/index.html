@@ -268,12 +268,17 @@
   .drvpick .f > span{color:#1E3A8A}
   .drvbox{position:relative}
   .drvpick .drvinput{width:100%;height:40px;border:1px solid #93C5FD;border-radius:10px;background:#fff;
-    padding:0 38px 0 11px;font-size:.9375rem;font-weight:800;color:#172554;cursor:pointer;text-align:left}
+    padding:0 70px 0 11px;font-size:.9375rem;font-weight:800;color:#172554;cursor:pointer;text-align:left}
   .drvpick .drvinput::placeholder{color:#94A3B8;font-weight:600;cursor:pointer}
   .drvpick .drvinput.has{background:#F0FDF4;border-color:#86EFAC}
   .drvbtn{position:absolute;right:4px;top:4px;width:32px;height:32px;border:0;border-radius:8px;background:#EFF6FF;color:#1E3A8A;
     font-size:.8125rem;font-weight:900;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
   .drvbtn:hover{background:#DBEAFE}
+  /* ✕ — 잘못 고른 기사명·차량을 한 번에 지우는 단추 (2026-12-15 지시) */
+  .drvclr{position:absolute;right:38px;top:5px;width:30px;height:30px;border:1px solid #FECACA;border-radius:8px;background:#FEF2F2;
+    color:#B91C1C;font-size:.8125rem;font-weight:900;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+  .drvclr:hover{background:#FEE2E2;border-color:#FCA5A5}
+  .drvclr[hidden]{display:none}
   .drvbadge{display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:3px 8px;border-radius:999px;
     background:#ECFDF5;border:1px solid #A7F3D0;color:#047857;font-size:.71875rem;font-weight:800;letter-spacing:-.01em}
   .drvbadge[hidden]{display:none}
@@ -16401,11 +16406,30 @@
     var nm = dEl ? String(dEl.value||'').trim() : '';
     var bd = box.querySelector('[data-drvbadge]');
     var inEl = box.querySelector('.drvinput');
+    var clr = box.querySelector('.drvclr');
     if(inEl) inEl.classList.toggle('has', !!(nm && (bus || tp)));
+    /* ✕ 는 지울 것이 있을 때만 보인다 */
+    if(clr) clr.hidden = !(nm || bus || tp);
     if(!bd) return;
     var txt = bus ? (bus + (tp ? ' · '+tp : '')) : tp;
     bd.hidden = !txt;
     bd.textContent = txt;
+  }
+  /* ✕ — 잘못 고른 기사명·차량번호·차종을 한 번에 지운다 (2026-12-15 지시) */
+  function drvPickClear(form){
+    var box = drvPickBox(form);
+    if(!box) return;
+    var inEl = box.querySelector('.drvinput'), dEl = box.querySelector('[name="driver"]');
+    var bEl = box.querySelector('[name="busNo"]'), tEl = box.querySelector('[name="busType"]');
+    if(inEl) inEl.value = '';
+    if(dEl) dEl.value = '';
+    if(bEl) bEl.value = '';
+    if(tEl) tEl.value = '';
+    drvPickBadge(form);
+    var listEl = box.querySelector('[data-drvlist]');
+    if(listEl && !listEl.hidden){ listEl.innerHTML = drvPickItemsHTML(form); drvPickFilter(form); }
+    fleetTip(form, '기사명·차량을 지웠습니다. 목록에서 다시 골라 주세요.', '');
+    leaveTip(form);
   }
   function drvPickFill(form, name, bus, type){
     var box = drvPickBox(form);
@@ -16492,6 +16516,10 @@
       if(tEl) tEl.value = rec.type || '';
       fleetTip(form, '🚌 '+rec.bus+(rec.type?' · '+rec.type:'')+' — '+rec.driver+' 기사님 차량으로 채웠습니다.', 'ok');
     } else if(!name){
+      /* 이름을 다 지우면 차량번호·차종·배지도 함께 지운다 — 배지만 남는 일이 없게 (2026-12-15 지시) */
+      var bE0 = box.querySelector('[name="busNo"]'), tE0 = box.querySelector('[name="busType"]');
+      if(bE0) bE0.value = '';
+      if(tE0) tE0.value = '';
       fleetTip(form, '');
     } else {
       var bEl2 = box.querySelector('[name="busNo"]'), tEl2 = box.querySelector('[name="busType"]');
@@ -16526,6 +16554,7 @@
       '<div class="f"><span>기사명 <em>기사등록 목록에서 클릭 · 이름만 쳐도 됩니다</em></span>'+
         '<div class="drvbox">'+
           '<input type="text" class="drvinput'+(nm && badge?' has':'')+'" name="driverPick" value="'+esc(nm)+'" placeholder="누르면 등록된 기사 목록이 열립니다" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-label="기사명">'+
+          '<button type="button" class="drvclr" data-act="drvclear" aria-label="기사명·차량 지우기" title="기사명·차량 지우기"'+(nm||badge?'':' hidden')+'>✕</button>'+
           '<button type="button" class="drvbtn" data-act="drvopen" aria-label="등록된 기사 목록 열기" title="등록된 기사 목록">▾</button>'+
           '<div class="drvlist" data-drvlist hidden></div>'+
         '</div>'+
@@ -17871,6 +17900,11 @@
       return;
     }
     if(act==='drvpick'){ drvPickChoose(el); return; }
+    if(act==='drvclear'){
+      var clrForm = el.closest ? el.closest('form') : null;
+      drvPickClear(clrForm);
+      return;
+    }
     if(act==='addvia'){
       var vf = el.closest('form');
       var vbox = vf ? vf.querySelector('[data-vias]') : null;
