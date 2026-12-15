@@ -2370,7 +2370,7 @@
   .rnochk:has(input:checked){border-color:#93C5FD;background:#EFF6FF;color:#1E3A8A}
   .rnochk:has(input:checked) .bx{background:#1D4ED8;border-color:#1D4ED8;color:#fff}
   .rnochk em{font-style:normal;font-weight:700;font-size:.6875rem;color:#64748B}
-  .rnonav .rnofield{flex:0 0 220px;min-width:0;margin:0}
+  .rnonav .rnofield{flex:1 1 250px;min-width:0;margin:0}
   .rnonav .rnofield[hidden]{display:none}
   /* 📈 매출현황 — 다섯 칸 요약 · 표 */
   .paysum.revsum{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -2867,6 +2867,29 @@
     .txdn b{font-size:.875rem}
   }
   /* /TAXCss */
+
+  /* ⛔ TAGOCSS */
+  /* 🌐 노선번호 줄 — 입력칸 + [조회] 단추, 그 아래 조회 상태 문구와 지역 선택 칩 (2026-12-15 지시) */
+  .rnoline{display:flex;align-items:center;gap:6px;min-width:0}
+  .f .rnoline input[type="text"]{flex:1 1 auto;width:auto;min-width:0}
+  .rnogo{flex:0 0 auto;height:40px;padding:0 13px;border:1px solid #1D4ED8;border-radius:10px;background:#1D4ED8;color:#fff;font-size:.8125rem;font-weight:800;white-space:nowrap}
+  .rnogo:hover{background:#1E40AF}
+  .rnogo:active{background:#1E3A8A}
+  .rnogo:disabled{background:#93C5FD;border-color:#93C5FD;cursor:progress}
+  .f .rnoline input.wait{background:#F8FAFC;color:#475569}
+  .rnostat{margin-top:6px;font-size:.75rem;font-weight:700;line-height:1.45;color:#475569;letter-spacing:-.005em}
+  .rnostat.busy{color:#1D4ED8}
+  .rnostat.ok{color:#0F766E}
+  .rnostat.bad{color:#B91C1C}
+  .rnostat[hidden]{display:none}
+  .rnocand{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:7px}
+  .rnocand[hidden]{display:none}
+  .rnocand .cnclb{font-size:.6875rem;font-weight:800;color:#64748B}
+  .candchip{height:28px;padding:0 10px;border:1px solid #CBD5E1;border-radius:999px;background:#fff;font-size:.75rem;font-weight:800;color:#334155;white-space:nowrap}
+  .candchip:hover{border-color:#93C5FD;background:#EFF6FF;color:#1E3A8A}
+  .candchip.on{border-color:#1D4ED8;background:#1D4ED8;color:#fff}
+  .candchip[disabled]{opacity:.55;cursor:progress}
+  /* /TAGOCSS */
 
   /* ─────────── 🔐 사무실 관제판 로그인(/office/ 전용) ─────────── */
   html.n3locked{overflow:hidden}
@@ -16364,6 +16387,187 @@
     try{ leaveTip(form); }catch(e){}
     return true;
   }
+  /* ══════════ 🌐 전국 노선 자동조회 (국토교통부 TAGO · 2026-12-15 지시) ══════════
+     「☑ 노선번호」에 4403·M4130 밖의 번호(예: 1311)를 넣어도 실제 기점·주요 경유지(최대 7곳)·
+     종점·회차지가 채워지게 한다.
+       ① 이 기기 기억(n3bus:tago:v1) → ② 로컬 이력·배차 기록·기본 탑재(BUILTIN_ROUTES)
+       ③ 그래도 없으면 Apps Script API_URL 의 ?action=tagoRoute 로 국토교통부 전국 노선정보 조회
+     조회 결과는 이 기기에 기억해 두어 다음에 같은 번호를 넣으면 바로 채운다.
+     같은 번호가 여러 지자체에 있으면(예: 수원시 100 vs 대구 100) 지역 선택 칩을 띄워
+     &cityCode= 를 붙여 다시 조회하게 한다.
+     통신이 막히거나 서버 권한 승인 전(Exception HTML)이어도 폼은 그대로 두고 안내만 한다. */
+  var TAGO_KEY = 'n3bus:tago:v1';
+  var tagoTpl = {};
+  try{ var tagoRaw = DISK && DISK.getItem(TAGO_KEY); tagoTpl = tagoRaw ? (JSON.parse(tagoRaw) || {}) : {}; }catch(e){ tagoTpl = {}; }
+  function tagoSave(){ try{ if(DISK) DISK.setItem(TAGO_KEY, JSON.stringify(tagoTpl||{})); }catch(e){} }
+  function tagoNoOf(no){ return routeNoOf(no).toUpperCase(); }
+  function tagoFind(no, city){
+    var k = tagoNoOf(no); if(!k) return null;
+    if(city && tagoTpl[k+'@'+city]) return tagoTpl[k+'@'+city];
+    if(tagoTpl[k]) return tagoTpl[k];
+    return null;
+  }
+  /* 응답(res) → 폼에 넣을 노선 템플릿 */
+  function tagoToTpl(res, no, city){
+    if(!res || res.ok !== true) return null;
+    var rn = tagoNoOf(res.routeNo || no) || tagoNoOf(no);
+    var stops = (res.stops instanceof Array ? res.stops : []).map(function(s){ return String(s==null?'':s).trim(); }).filter(Boolean);
+    if(stops.length > 7) stops = stops.slice(0, 7);
+    var origin = String(res.origin||''), dest = String(res.dest||'');
+    if(!origin && !dest && !stops.length) return null;
+    var tpl = {
+      routeNo: rn, name: rn + (res.cityName ? (' · '+res.cityName) : '') + (res.routeTp ? (' · '+res.routeTp) : ''),
+      origin: origin, originAddr: '', vias: stops, dest: dest, destAddr: '',
+      ret: String(res.turn||''), retTime: '', time: '', at: new Date().toISOString(),
+      tago:true, cityCode:String(res.cityCode||city||''), cityName:String(res.cityName||''),
+      routeTp:String(res.routeTp||''), allStops:Number(res.allStopsCount||0)||0,
+      cands:[]
+    };
+    var cs = (res.candidates instanceof Array ? res.candidates : []).filter(function(c){ return c && c.cityCode; });
+    tpl.cands = cs.slice(0, 8).map(function(c){
+      return { cityCode:String(c.cityCode), cityName:String(c.cityName||''), routeNo:String(c.routeNo||''),
+               routeTp:String(c.routeTp||''), start:String(c.start||''), end:String(c.end||'') };
+    });
+    return tpl;
+  }
+  /* 지역 후보(같은 노선번호가 있는 지자체) — 2곳 이상일 때만 칩을 띄운다 */
+  function tagoCities(tpl){
+    var seen = {}, out = [];
+    var list = (tpl && tpl.cands instanceof Array) ? tpl.cands : [];
+    list.forEach(function(c){
+      if(!c || !c.cityCode || seen[c.cityCode]) return;
+      seen[c.cityCode] = 1; out.push(c);
+    });
+    return out;
+  }
+  function tagoStat(form, msg, kind){
+    var el = form && form.querySelector ? form.querySelector('.rnostat') : null;
+    if(!el) return;
+    if(!msg){ el.hidden = true; el.textContent = ''; el.className = 'rnostat'; return; }
+    el.hidden = false;
+    el.className = 'rnostat' + (kind ? ' '+kind : '');
+    el.textContent = msg;
+  }
+  function tagoChips(form, tpl, no){
+    var box = form && form.querySelector ? form.querySelector('.rnocand') : null;
+    if(!box) return;
+    var cs = tagoCities(tpl);
+    if(cs.length < 2){ box.hidden = true; box.innerHTML = ''; return; }
+    var cur = String((tpl && tpl.cityCode) || '');
+    box.hidden = false;
+    box.innerHTML = '<span class="cnclb">지역 선택</span>' + cs.map(function(c){
+      var on = String(c.cityCode) === cur;
+      var lb = String(c.cityName||('지역 '+c.cityCode));
+      return '<button type="button" class="candchip'+(on?' on':'')+'" data-act="tagocity" data-rno="'+esc(tagoNoOf(no))+'" data-city="'+esc(String(c.cityCode))+'"'+(on?' aria-current="true"':'')+' title="'+esc(lb+' '+String(c.routeNo||'')+(c.start?(' · '+c.start+'→'+c.end):''))+'">'+esc(lb)+'</button>';
+    }).join('');
+  }
+  /* 조회 단추 잠금 + 상태 표시 */
+  function tagoBusy(form, on){
+    if(!form || !form.querySelector) return;
+    var bt = form.querySelector('.rnogo');
+    if(bt){ bt.disabled = !!on; bt.textContent = on ? '조회중' : '조회'; }
+    var inp = form.querySelector('[name="routeNo"]');
+    if(inp && inp.classList) inp.classList.toggle('wait', !!on);
+    var chips = form.querySelectorAll ? form.querySelectorAll('.candchip') : [];
+    [].forEach.call(chips, function(c){ c.disabled = !!on; });
+  }
+  /* Apps Script 호출 — 쿠키 없이 fetch(JSON). HTML(권한 승인 전 Exception)이 오면 곧바로 실패 처리 */
+  function tagoGet(params, cb){
+    var qs = [];
+    for(var k in params){ if(Object.prototype.hasOwnProperty.call(params,k)) qs.push(encodeURIComponent(k)+'='+encodeURIComponent(params[k])); }
+    var url = API_URL + (API_URL.indexOf('?')<0?'?':'&') + qs.join('&') + '&t=' + Date.now();
+    var done = false, tm = null;
+    function end(err, d){ if(done) return; done = true; if(tm) clearTimeout(tm); cb(err, d); }
+    if(typeof fetch !== 'function'){ end(new Error('no-fetch')); return; }
+    var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+    tm = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} end(new Error('timeout')); }, 12000);
+    var opt = {credentials:'omit', cache:'no-store', redirect:'follow', mode:'cors'};
+    if(ctrl) opt.signal = ctrl.signal;
+    fetch(url, opt)
+      .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.text(); })
+      .then(function(txt){
+        var d = null;
+        try{ d = JSON.parse(txt); }catch(e){ throw new Error('bad-json'); }
+        if(!d || typeof d !== 'object'){ throw new Error('bad-json'); }
+        end(null, d);
+      })
+      .catch(function(e){ end(e || new Error('network')); });
+  }
+  var tagoSeq = 0;
+  /* 전국 노선정보 조회 → 폼 채우기 */
+  function tagoLookup(form, no, city){
+    if(!form || !form.querySelector) return;
+    var rn = tagoNoOf(no);
+    if(!rn) return;
+    var seq = ++tagoSeq;
+    tagoBusy(form, true);
+    tagoStat(form, '전국 노선정보 조회 중...', 'busy');
+    toast('전국 노선정보 조회 중...');
+    tagoGet({action:'tagoRoute', routeNo:rn, cityCode:String(city||'')}, function(err, res){
+      var alive = form.isConnected !== false && (!document.body || document.body.contains(form));
+      var tpl = null;
+      if(!err && res && res.ok === true && alive) tpl = tagoToTpl(res, rn, city);
+      /* 기기에 기억 — 폼이 닫혔어도 조회해 온 결과는 남긴다 */
+      if(tpl){
+        tagoTpl[rn] = tpl;
+        if(tpl.cityCode) tagoTpl[rn+'@'+tpl.cityCode] = tpl;
+        tagoSave();
+        routeTpl[rn] = { origin:tpl.origin, originAddr:'', vias:(tpl.vias||[]).slice(), dest:tpl.dest, destAddr:'',
+                         ret:tpl.ret, retTime:'', time:'', at:tpl.at };
+        routeSave();
+      }
+      if(seq !== tagoSeq || !alive) return;
+      tagoBusy(form, false);
+      if(tpl){
+        applyRouteTpl(form, tpl, rn);
+        tagoChips(form, tpl, rn);
+        var nv = (tpl.vias||[]).length;
+        tagoStat(form, '노선 '+rn+(tpl.cityName?(' · '+tpl.cityName):'')+(tpl.routeTp?(' · '+tpl.routeTp):'')+
+          ' — 기점·주요 '+nv+'곳·종점·회차지를 채웠습니다'+
+          (tpl.allStops? (' (전체 정류장 '+tpl.allStops+'개 중)') : '')+
+          (tagoCities(tpl).length>1 ? ' · 다른 지역 같은 번호는 아래 지역을 누르세요.' : ''), 'ok');
+        toast('노선 '+rn+' 전국 노선정보를 불러와 경로를 채웠습니다.');
+        return;
+      }
+      /* 실패 — 폼은 그대로 두고 안내만 한다 */
+      var why = '';
+      if(err && err.message === 'timeout') why = ' 조회가 늦어지고 있습니다. 잠시 뒤 [조회]를 다시 눌러 주세요.';
+      else if(res && res.ok === false && res.error === 'not_found') why = ' (전국 노선정보에서 이 번호를 찾지 못했습니다)';
+      else if(res && res.ok === false && res.error === 'no_key') why = ' (노선정보 열쇠가 아직 설정되지 않았습니다)';
+      else if(!res || !res.ok) why = ' (조회 서버가 아직 준비 중일 수 있습니다)';
+      tagoStat(form, '노선 정보를 불러오지 못했습니다. 직접 입력해 주세요.' + why, 'bad');
+      toast('노선 정보를 불러오지 못했습니다. 직접 입력해 주세요.');
+    });
+  }
+  /* 노선번호를 넣었을 때 — 기기에 있으면 바로, 없으면 전국 조회 */
+  function routeNoApply(form, no, city){
+    if(!form || form.querySelector === undefined) return false;
+    var rn = tagoNoOf(no);
+    if(!rn) return false;
+    var local = tagoFind(rn, city);
+    var rtpl = local || routeTplOf(rn);
+    if(rtpl && applyRouteTpl(form, rtpl, rn)){
+      var cs = tagoCities(local);
+      if(cs.length > 1){
+        tagoChips(form, local, rn);
+        tagoStat(form, '노선 '+rn+(local.cityName?(' · '+local.cityName):'')+' 경로를 기기에 기억해 둔 대로 채웠습니다 · 다른 지역 같은 번호는 아래 지역을 누르세요.', 'ok');
+      }else{
+        tagoStat(form, '', '');
+        tagoChips(form, null, rn);
+      }
+      toast(local
+        ? ('노선 '+rn+(local.cityName?(' · '+local.cityName):'')+' 전국 노선정보를 기억해 둔 대로 채웠습니다.')
+        : (rtpl.builtin
+          ? '노선 '+rn+' 기본 경로를 불러왔습니다 — 실제 기점·주요 정류장·종점·회차지를 채웠습니다.'
+          : '노선 '+rn+' 경로를 불러왔습니다 — 출발지·경유지·도착지·회차지를 채웠습니다.'));
+      return true;
+    }
+    /* 처음 넣는 번호 — 지금 폼에 적어 둔 경로는 먼저 기억해 두고(덮어쓰지 않게), 전국 조회를 건다 */
+    var mine = readForm(form);
+    if(mine && (mine.origin || mine.dest)) routeTplLearn(mine);
+    tagoLookup(form, rn, city||'');
+    return true;
+  }
   /* 등록할 때 그 노선 경로를 기억해 둔다 */
   function routeTplLearn(data){
     if(!data) return;
@@ -16616,12 +16820,22 @@
        차량번호 뒤 4자리·차종·기사님 이름 3칸은 없앴다(이름을 고르면 차량이 저절로 채워진다).
        고정배차 창에서만 「☑ 노선번호」 한 줄을 기사명 바로 아래에 둔다. */
     var fixMode = (!isEdit && !!opts.fixblock);
+    /* 2026-12-15 지시(두 번째): 4403·M4130 만이 아니라 전국 어떤 노선번호를 넣어도
+       국토교통부 TAGO 노선정보(Apps Script ?action=tagoRoute)에서 실제 기점·주요 정류장·
+       종점·회차지를 찾아 채운다. 그래서 노선번호 칸 옆에 [조회] 단추를 두고,
+       그 아래에 조회 상태 문구와 (같은 번호가 여러 지자체에 있을 때) 지역 선택 칩을 붙인다. */
     var rnoBlock = fixMode ? ('<div class="rnonav">'+
         '<label class="rnochk"><input type="checkbox" class="rnoon">'+
           '<span class="bx" aria-hidden="true">✓</span><span class="tx">☑ 노선번호</span>'+
-          '<em>체크하면 노선번호로 경로를 자동으로 채웁니다 · 4403·M4130은 실제 정류장이 들어 있고, 통근처럼 노선번호가 없으면 그냥 경유지를 넣으세요</em></label>'+
-        '<label class="f rnofield" hidden><span>노선번호 <em>예: 4403 · M4130</em></span>'+
-          '<input type="text" name="routeNo" value="'+esc(t.routeNo||'')+'" placeholder="예: 4403 · M4130" autocomplete="off" maxlength="12" title="노선번호를 넣고 다른 칸으로 넘어가면 그 노선의 출발지·경유지·도착지·회차지가 자동으로 채워집니다"></label>'+
+          '<em>체크하면 노선번호로 경로를 자동으로 채웁니다 · 4403·M4130은 실제 정류장이 바로 들어 있고, 그 밖의 번호는 국토교통부 전국 노선정보에서 찾아옵니다 · 통근처럼 노선번호가 없으면 그냥 경유지를 넣으세요</em></label>'+
+        '<div class="f rnofield" hidden><span>노선번호 <em>예: 4403 · M4130 · 1311</em></span>'+
+          '<div class="rnoline">'+
+            '<input type="text" name="routeNo" value="'+esc(t.routeNo||'')+'" placeholder="예: 4403 · M4130 · 1311" autocomplete="off" maxlength="12" enterkeyhint="search" title="노선번호를 넣고 다른 칸으로 넘어가거나 [조회]를 누르면 그 노선의 출발지·경유지·도착지·회차지가 자동으로 채워집니다">'+
+            '<button type="button" class="rnogo" data-act="tagolookup" aria-label="노선번호로 전국 노선 조회">조회</button>'+
+          '</div>'+
+          '<div class="rnostat" hidden role="status" aria-live="polite"></div>'+
+          '<div class="rnocand" hidden></div>'+
+        '</div>'+
       '</div>') : '';
     /* ↻ 고정배차 등록 창에서는 단체·금액·기사수당·인솔자·배차비고를 넣지 않는다 (2026-12-15 지시).
        차량 → 기간·출발시각 → 경로 → 등록 단추만 남긴다. */
@@ -17936,6 +18150,27 @@
       drvPickClear(clrForm);
       return;
     }
+    /* 🌐 노선번호 [조회] — 지금 칸에 있는 번호로 전국 노선정보를 다시 조회 (2026-12-15 지시) */
+    if(act==='tagolookup'){
+      var tf = el.closest ? el.closest('form') : null;
+      var tin = tf ? tf.querySelector('[name="routeNo"]') : null;
+      var tno = routeNoOf(tin ? tin.value : '');
+      if(tin && String(tin.value||'') !== tno) tin.value = tno;
+      if(!tf || !tno){ toast('노선번호를 먼저 넣어 주세요.'); if(tin) try{ tin.focus(); }catch(err){} return; }
+      tagoLookup(tf, tno, (tin && tin.dataset && tin.dataset.city) || '');
+      return;
+    }
+    /* 🌐 지역 선택 칩 — 같은 노선번호가 여러 지자체에 있을 때 그 지역으로 다시 조회 (2026-12-15 지시) */
+    if(act==='tagocity'){
+      var cf = el.closest ? el.closest('form') : null;
+      var cno = routeNoOf(el.dataset ? el.dataset.rno : '');
+      var ccity = String((el.dataset && el.dataset.city) || '');
+      if(!cf || !cno || !ccity) return;
+      var cin = cf.querySelector('[name="routeNo"]');
+      if(cin){ cin.value = cno; if(cin.dataset) cin.dataset.city = ccity; }
+      tagoLookup(cf, cno, ccity);
+      return;
+    }
     if(act==='addvia'){
       var vf = el.closest('form');
       var vbox = vf ? vf.querySelector('[data-vias]') : null;
@@ -18143,27 +18378,18 @@
       else if(rin){ rin.value = ''; }
       return;
     }
-    /* 🚌 노선번호 — 넣고 다른 칸으로 넘어가면 그 노선의 출발지·경유지·도착지·회차지를 채운다 (2026-12-15 지시) */
+    /* 🚌 노선번호 — 넣고 다른 칸으로 넘어가면 그 노선의 출발지·경유지·도착지·회차지를 채운다 (2026-12-15 지시)
+       기기에 기억한 노선·배차 기록·기본 탑재(4403·M4130)에 없으면 국토교통부 전국 노선정보에서 찾는다. */
     if(el.name === 'routeNo'){
       var rform = el.closest ? el.closest('form') : null;
       var rno = routeNoOf(el.value);
       if(String(el.value||'') !== rno) el.value = rno;
-      if(!rno || !rform) return;
-      var rtpl = routeTplOf(rno);
-      if(rtpl && applyRouteTpl(rform, rtpl, rno)){
-        toast(rtpl.builtin
-          ? '노선 '+rno+' 기본 경로를 불러왔습니다 — 실제 기점·주요 정류장·종점·회차지를 채웠습니다.'
-          : '노선 '+rno+' 경로를 불러왔습니다 — 출발지·경유지·도착지·회차지를 채웠습니다.');
-        return;
-      }
-      /* 처음 넣는 노선번호 — 지금 폼에 적어 둔 경로가 있으면 그대로 기억해 둔다 */
-      var nowData = readForm(rform);
-      if(nowData.origin || nowData.dest){
-        routeTplLearn(nowData);
-        toast('노선 '+rno+' 경로를 기억했습니다 — 다음에 이 번호를 넣으면 출발지·경유지·도착지·회차지가 저절로 채워집니다.');
-      }else{
-        toast('노선 '+rno+'은 아직 기억된 경로가 없습니다. 경로를 넣고 등록하면 다음부터 자동으로 채워집니다.');
-      }
+      if(!rno){ if(el.dataset) el.dataset.seen = ''; return; }
+      if(!rform) return;
+      /* 엔터로 이미 조회한 번호면 blur 때 change 가 또 와도 두 번 조회하지 않는다 */
+      if(el.dataset && el.dataset.seen === rno) return;
+      if(el.dataset) el.dataset.seen = rno;
+      routeNoApply(rform, rno, (el.dataset && el.dataset.city) || '');
       return;
     }
     if(el.name==='fixEnd'){
@@ -18392,6 +18618,20 @@
       drvPickType(e.target.closest ? e.target.closest('form') : null);
     }
   });
+  /* 🚌 노선번호 칸에서 엔터 — 폼을 제출하지 않고 그 자리에서 전국 노선 조회 (2026-12-15 지시) */
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Enter') return;
+    var rEl = e.target;
+    if(!rEl || rEl.name !== 'routeNo') return;
+    e.preventDefault();
+    var rF = rEl.closest ? rEl.closest('form') : null;
+    var rN = routeNoOf(rEl.value);
+    if(String(rEl.value||'') !== rN) rEl.value = rN;
+    if(!rN || !rF) return;
+    if(rEl.dataset) rEl.dataset.seen = rN;
+    routeNoApply(rF, rN, (rEl.dataset && rEl.dataset.city) || '');
+  }, true);
+
   document.addEventListener('keydown', function(e){
     var inEl = e.target;
     if(!inEl || !inEl.classList || !inEl.classList.contains('drvinput')) return;
