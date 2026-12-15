@@ -3471,6 +3471,10 @@
   .lvbadge{min-width:22px;padding:1px 6px;border-radius:999px;background:#FDE68A;color:#78350F;
            font-size:.75rem;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:0;line-height:1.3;text-align:center}
 
+  /* 🏖️ 휴무 창 — 목록 아래 닫기 단추 (2026-12-15 지시) */
+  .lvclose2wrap{padding:10px 12px 12px;display:flex}
+  .lvclose2{flex:1 1 auto;height:46px;border-radius:12px;border:1px solid #CBD5E1;background:#F8FAFC;color:#334155;font-size:.9375rem;font-weight:900;letter-spacing:-.01em}
+  .lvclose2:active{transform:translateY(1px)}
   /* 관리자 폰 — 📍 위치현황 줄 아래 「🏖️ 휴무 현황」 큰 단추 */
   .mbleave{display:flex;padding:0 12px 9px}
   html[data-view="pc"] .mbleave{display:none}
@@ -4429,12 +4433,13 @@
     <div class="fxhead">
       <h2 id="lvMTitle"><span aria-hidden="true">🏖️</span> <span id="lvMTitleTxt">휴무 관리</span></h2>
       <div class="lvchips" id="lvChips" role="group" aria-label="휴무 보기 범위"></div>
-      <button type="button" class="fxclose" data-act="lvmanageclose" aria-label="휴무 창 닫기">닫기 ✕</button>
     </div>
     <div class="lvsum" id="lvSum"></div>
     <div class="lvtoday" id="lvToday" hidden></div>
     <div class="lvbals" id="lvBals" hidden></div>
     <div class="lvlist" id="lvList"></div>
+    <!-- 닫기 — 목록 아래 · [노무 기준] 바로 위 (2026-12-15 지시) -->
+    <div class="lvclose2wrap"><button type="button" class="lvclose2" data-act="lvmanageclose" aria-label="휴무 창 닫기">닫기 ✕</button></div>
     <!-- ⚖️ [노무 기준] · [세무 기준] — 사무실 휴무 관리 하단 (2026-12-14 지시) -->
     <div class="lvlaw" id="lvLawNote"></div>
   </div>
@@ -11227,7 +11232,7 @@
   var LEAVE_TAG = '🏖️ 휴무';
   /* ⚖️ 법적 기준 표시 — 2026-12-14 지시: "모든 법적 기준이 되는 것에는 반드시 … 노무기준과 세무기준도 명시해주고"
      화면·A4 출력물 하단에 [노무 기준]·[세무 기준]을 조문과 함께 나란히 적는다. */
-  var LAW_LABOR = '근로기준법 제42조(임금대장 3년 보존) · 제48조(임금명세서 교부 의무) · 제50조·제59조(근로·휴게시간, 운수업 근로시간 특례) · 제60조(연차 유급휴가 — 1년 미만 월 1일, 1년 이상 15~25일) · 여객자동차 운수사업법 제21조·제24조(운수종사자 준수사항). 정기사(정직원)는 근로자로 적용되고, 스페아기사(도급·일용직)는 민법상 도급·일용계약이라 근로기준법 적용 제외(일용직도 월 8일 이상 계속 근무하면 4대보험 대상).';
+  var LAW_LABOR = '근로기준법 제42조(임금대장 3년 보존) · 제48조(임금명세서 교부 의무) · 제50조·제59조(근로·휴게시간, 운수업 근로시간 특례) · 제60조(연차 유급휴가 — 1년 미만 월 1일, 1년 이상 15~25일) · 여객자동차 운수사업법 제21조·제24조(운수종사자 준수사항). 정기사(정직원)는 근로자로 적용되고, 스페아기사(도급)는 민법상 도급·일용계약이라 근로기준법 적용 제외(일용직도 월 8일 이상 계속 근무하면 4대보험 대상).';
   var LAW_TAX = '소득세법 제127조·제129조(근로소득·사업소득 원천징수 — ① 정기사(정직원) 근로소득 원천징수 ② 스페아기사(도급) 사업소득 3% + 지방소득세 0.3% = 3.3% ③ 스페아기사(일용직)은 하루 15만 원까지 비과세, 초과분만 실효 2.7% + 지방소득세 0.27% = 2.97%) · 소득세법 제47조(일용근로소득공제 15만 원) · 제70조(종합소득세) · 지방세법 제103조의13(지방소득세 특별징수) · 부가가치세법 제49조(부가세 신고·납부) · 법인세법 제60조(법인세 신고) · 국민연금법·국민건강보험법·고용보험법(4대보험 근로자 부담분, 일용직 월 8일 이상 근무 시 대상).';
   var LAW_ROAD = '여객자동차 운수사업법 제21조·제24조(운송사업자·운수종사자 준수사항) · 근로기준법 제50조·제59조(근로·휴게시간, 근로시간 특례) · 위치정보의 보호 및 이용 등에 관한 법률(운행 관제 동의·기록).';
   var LAW_TAXFILING = '소득세법 제127조·제129조(매월 10일 원천세 신고·납부) · 부가가치세법 제49조(분기·반기 익월 25일 부가세 신고·납부) · 법인세법 제60조(3월 결산·신고) · 소득세법 제70조(5월 종합소득세). 근로기준법 제42조(급여대장·임금명세서 3년 보존).';
@@ -11684,7 +11689,7 @@
        표에는 정기사(정직원: empKindOf === 'fixed')만 남는다. */
   function leaveBalRowsHTML(){
     var groups = {}, order = [], skip = {};
-    /* 스페아기사(도급·일용직)의 차량·이름 — 기사등록(empKindOf)으로 확인해 표에서 제외 */
+    /* 스페아기사(도급)의 차량·이름 — 기사등록(empKindOf)으로 확인해 표에서 제외 */
     fleetSorted().forEach(function(r){
       if(empKindOf(r) === 'fixed') return;
       if(r.bus) skip['b'+busTail(r.bus)] = 1;
@@ -11712,7 +11717,7 @@
     var h = '<div class="lvbh">🏖️ 기사별 연차·월차 <em>법정 부여 · 승인된 휴무만 사용으로 셈 · 남음/부여</em></div>';
     if(!rows.length){
       h += '<div class="lvnoreg">등록된 정기사가 없습니다. (스페아기사·지입기사는 연차·월차 대상 제외)</div>';
-      h += '<p class="lvbn">'+esc(LEAVE_LAW_NOTE)+'. 정기사(정직원)만 표시되며, 스페아기사(도급·일용직)와 지입기사는 근로기준법 연차·월차 적용 제외 대상이라 표에서 빠집니다.</p>';
+      h += '<p class="lvbn">'+esc(LEAVE_LAW_NOTE)+'. 정기사(정직원)만 표시되며, 스페아기사(도급)와 지입기사는 근로기준법 연차·월차 적용 제외 대상이라 표에서 빠집니다.</p>';
       return h;
     }
     h += '<div class="lvbtblw"><table class="lvbtbl"><thead><tr><th>기사님</th><th>연차 (남음/부여)</th><th>월차 (남음/부여)</th><th>사용 내역</th></tr></thead><tbody>';
@@ -11737,7 +11742,7 @@
         '<td>'+esc(use.join(' · ')||'—')+'</td></tr>';
     }).join('');
     h += '</tbody></table></div>';
-    h += '<p class="lvbn">'+esc(LEAVE_LAW_NOTE)+'. 입사 1년 미만은 연차 0일·월차만, 1년 이상은 연차 15일부터 3년 이상부터 매 2년마다 1일씩 늘어 최대 25일입니다. 반차는 연차에서 0.5일.<br>정기사(정직원)만 표시되며, 스페아기사(도급·일용직)와 지입기사는 근로기준법 연차·월차 적용 제외 대상이라 표에서 빠집니다. 이 표가 연말·퇴직 시 미사용 연차수당 정산의 기초가 됩니다.</p>';
+    h += '<p class="lvbn">'+esc(LEAVE_LAW_NOTE)+'. 입사 1년 미만은 연차 0일·월차만, 1년 이상은 연차 15일부터 3년 이상부터 매 2년마다 1일씩 늘어 최대 25일입니다. 반차는 연차에서 0.5일.<br>정기사(정직원)만 표시되며, 스페아기사(도급)와 지입기사는 근로기준법 연차·월차 적용 제외 대상이라 표에서 빠집니다. 이 표가 연말·퇴직 시 미사용 연차수당 정산의 기초가 됩니다.</p>';
     return h;
   }
 
@@ -16908,7 +16913,7 @@
   }
 
   /* ── ① 고정外 배차일지 엑셀 (지금 보고 있는 달만 · 2026-12-15 지시) ──
-     통근·셔틀 고정배차는 빼고 일반 배차만 담는다. 기사 구분(정기사 · 스페아기사(도급·일용직) · 지입기사)으로
+     통근·셔틀 고정배차는 빼고 일반 배차만 담는다. 기사 구분(정기사 · 스페아기사(도급) · 지입기사)으로
      기사별 집계 시트(기사별 소계 · 구분별 소계 · 전체 총계)와 상세 시트 두 장으로 만든다. */
   function consultKindOf(t){
     var fr = fleetLookup(busTail(t.busNo||''));
@@ -17709,7 +17714,7 @@
       leaveTip(feForm);
       return;
     }
-    /* 🚌 기사등록 — 정기사 / 스페아기사(도급·일용직) 중 하나만 켜진다. 켜고 끄는 순간 라벨 색도 따라 바뀐다 */
+    /* 🚌 기사등록 — 정기사 / 스페아기사(도급) 중 하나만 켜진다. 켜고 끄는 순간 라벨 색도 따라 바뀐다 */
     if(el.name === 'fleetKind' || el.id === 'fleetSpare' || el.id === 'fleetFixed' || el.id === 'fleetDaily' || el.id === 'fleetJiip'){
       /* 라디오 하나만 켜진다 — 켜고 끄는 순간 라벨 색도 따라 바뀐다 */
       ['fleetFixed','fleetSpare','fleetDaily','fleetJiip'].forEach(function(fid){
