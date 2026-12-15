@@ -1934,6 +1934,7 @@
   .fixreg .fxhead h2 .fxsub{font-style:normal;font-size:.6875rem;font-weight:800;color:#BFDBFE;margin-left:6px}
   .fixreg .fixbox{background:#F8FAFC;border:1px solid var(--line);border-radius:12px;padding:10px 11px;margin-top:10px}
   .fixreg .fixchk{display:none}
+  .fixreg .fixdivide{display:none}   /* 까만 실선 — 전용 창에서는 뺀다 (2026-12-15 지시) */
   .fleetopen.headfleet{
     display:none;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 14px;border-radius:11px;
     background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;
@@ -2011,6 +2012,10 @@
   .fltjip input,.fltjip select{width:100%;height:38px;border:1px solid #FCD34D;border-radius:9px;background:#fff;padding:0 9px;font-size:.875rem;font-weight:800;font-variant-numeric:tabular-nums}
   .fltjip select{text-align:left;font-weight:700;padding:0 6px}
   .fltjip p{margin:7px 0 0;font-size:.65625rem;font-weight:700;color:#92400E;line-height:1.5}
+  .fltjip .fltjinv{border-top:1px dashed #FCD34D;padding-top:8px}
+  .fltjip .fltjinv label span{color:#1E3A8A}
+  .fltjip .fltjinv input{border-color:#93C5FD}
+  .jipacts button.tax{background:#1E3A8A;border-color:#1E3A8A;color:#fff}
   /* [지입] 배지 — 기사 목록·상황판·기사명 칩 */
   .fltmain .fltjiipb{display:inline-flex;align-items:center;font-size:.6875rem;font-weight:900;color:#92400E;background:#FEF3C7;border:1px solid #FCD34D;border-radius:999px;padding:1px 7px;margin-top:3px;white-space:nowrap}
   .drvchip .jib{display:inline-flex;align-items:center;font-size:.59375rem;font-weight:900;color:#92400E;background:#FEF3C7;border:1px solid #FCD34D;border-radius:999px;padding:0 4px;margin-left:2px;letter-spacing:-.02em}
@@ -9947,6 +9952,8 @@
     var r = fleetLookup(b);
     return !!(r && r.jiip);
   }
+  /* 🧾 세금계산서 — 공급가액(정산금 세전) × 부가세 10% (2026-12-15 지시) */
+  function jipVatOf(o){ return Math.round(Math.max(0, (o && o.beforeTax) || 0) * 10 / 100); }
   /* 이 배차의 기사가 지입기사인가 — 차량번호 우선, 없으면 이름 */
   function jiipOf(t){
     if(!t) return null;
@@ -9990,6 +9997,13 @@
       jcomm: jipRate(r.jcomm != null ? r.jcomm : r.jipComm), /* 배차 수수료율(%) */
       jtax: jipTaxNorm(r.jtax != null ? r.jtax : r.jipTax),  /* '3.3' | 'invoice' */
       jded: jipNum(r.jded != null ? r.jded : r.jipDed),      /* 기타 월 공제(원) */
+      /* 🧾 세금계산서 발행 지입기사의 사업자 정보 (2026-12-15 지시) */
+      jbiz: String(r.jbiz != null ? r.jbiz : (r.jipBiz || '')).replace(/[^0-9]/g, '').slice(0, 10),
+      jcorp: String(r.jcorp != null ? r.jcorp : (r.jipCorp || '')).trim().slice(0, 30),
+      jowner: String(r.jowner != null ? r.jowner : (r.jipOwner || '')).trim().slice(0, 20),
+      jkind: String(r.jkind != null ? r.jkind : (r.jipKind || '')).trim().slice(0, 20),   /* 업태 */
+      jitem: String(r.jitem != null ? r.jitem : (r.jipItem || '')).trim().slice(0, 20),   /* 종목 */
+      jemail: String(r.jemail != null ? r.jemail : (r.jipEmail || '')).trim().slice(0, 60),
       spare: !!(r.spare || r.daily) && !(r.jiip || r.jip),  /* 스페아(도급·일용) — 4대보험 없음 */
       daily: !!(r.daily || r.daywork) && !(r.jiip || r.jip),/* 일용직(일용근로소득) — 하루 15만 원 비과세 */
       at: String(r.at||''), pending: !!r.pending
@@ -10039,7 +10053,11 @@
                        hire:(rec.hire||rec.hireDate||''), spare:!!rec.spare, at:(rec.at||t.startedAt),
                        jiip:!!(rec.jiip||t.jiip), jfee:(rec.jfee!=null?rec.jfee:t.jfee),
                        jcomm:(rec.jcomm!=null?rec.jcomm:t.jcomm), jtax:(rec.jtax!=null?rec.jtax:t.jtax),
-                       jded:(rec.jded!=null?rec.jded:t.jded), pending:false });
+                       jded:(rec.jded!=null?rec.jded:t.jded),
+                       jbiz:(rec.jbiz!=null?rec.jbiz:t.jbiz), jcorp:(rec.jcorp!=null?rec.jcorp:t.jcorp),
+                       jowner:(rec.jowner!=null?rec.jowner:t.jowner), jkind:(rec.jkind!=null?rec.jkind:t.jkind),
+                       jitem:(rec.jitem!=null?rec.jitem:t.jitem), jemail:(rec.jemail!=null?rec.jemail:t.jemail),
+                       pending:false });
   }
   /* 시트에서 받은 목록 + 아직 못 올린 이 기기 기록 */
   function fleetMerge(){
@@ -10108,6 +10126,7 @@
       stops:[{kind:'vehicle', bus:r.bus, type:r.type||'', driver:r.driver||'', tel:r.tel||'', bank:r.bank||'',
               hire:r.hire||'', spare:!!r.spare, daily:!!r.daily,
               jiip:!!r.jiip, jfee:jipNum(r.jfee), jcomm:jipRate(r.jcomm), jtax:jipTaxNorm(r.jtax), jded:jipNum(r.jded),
+              jbiz:r.jbiz||'', jcorp:r.jcorp||'', jowner:r.jowner||'', jkind:r.jkind||'', jitem:r.jitem||'', jemail:r.jemail||'',
               at:r.at||''}]
     };
   }
@@ -10170,7 +10189,16 @@
           '</select></label>'+
           '<label><span>기타 월 공제 (원) <em>선택</em></span><input type="text" id="fleetJDed" inputmode="numeric" value="'+esc(r?money(jipNum(r.jded)):'')+'" placeholder="예: 보험·할부 200,000" aria-label="기타 월 공제"></label>'+
         '</div>'+
-        '<p>정산 = <b>운행 매출(운임 합계) − 지입료 − 배차 수수료(%) − 기타 공제</b>. 유류비·정비·보험은 지입기사 본인 부담이라 회사 주유일보·유류비 집계에서 빠집니다.</p>'+
+        /* 🧾 세금계산서 발행 지입기사의 사업자 정보 — 정산 방식이 「세금계산서」일 때만 (2026-12-15 지시) */
+        '<div class="fltjipg fltjinv" id="fleetJInvBox" style="margin-top:8px"'+(jipTaxNorm(r&&r.jtax)==='invoice'?'':' hidden')+'>'+
+          '<label><span>사업자등록번호</span><input type="text" id="fleetJBiz" inputmode="numeric" value="'+esc(r&&r.jbiz?r.jbiz:'')+'" placeholder="000-00-00000" maxlength="12" autocomplete="off"></label>'+
+          '<label><span>상호 (법인명)</span><input type="text" id="fleetJCorp" value="'+esc(r&&r.jcorp?r.jcorp:'')+'" placeholder="예: 홍길동운수" maxlength="30" autocomplete="off"></label>'+
+          '<label><span>대표자명</span><input type="text" id="fleetJOwner" value="'+esc(r&&r.jowner?r.jowner:'')+'" placeholder="예: 홍길동" maxlength="20" autocomplete="off"></label>'+
+          '<label><span>업태</span><input type="text" id="fleetJKind" value="'+esc(r&&r.jkind?r.jkind:'')+'" placeholder="예: 운수업" maxlength="20" autocomplete="off"></label>'+
+          '<label><span>종목</span><input type="text" id="fleetJItem" value="'+esc(r&&r.jitem?r.jitem:'')+'" placeholder="예: 전세버스" maxlength="20" autocomplete="off"></label>'+
+          '<label><span>세금계산서 수신 이메일</span><input type="email" id="fleetJEmail" value="'+esc(r&&r.jemail?r.jemail:'')+'" placeholder="name@company.com" maxlength="60" autocomplete="off"></label>'+
+        '</div>'+
+        '<p>정산 = <b>운행 매출(운임 합계) − 지입료 − 배차 수수료(%) − 기타 공제</b>. 유류비·정비·보험은 지입기사 본인 부담이라 회사 주유일보·유류비 집계에서 빠집니다. 세금계산서 정산은 지입기사가 회사로 <b>세금계산서(공급가액 + 부가세 10%)</b>를 발행합니다.</p>'+
       '</div>'+
       '<p class="fltsparehint"><b>정기사(정직원)</b>는 기본급·4대보험·추가수당으로, <b>스페아기사(도급)</b>는 지급액에서 사업소득 3.3%를, <b>스페아기사(일용직)</b>은 하루 15만 원까지 세금 0원(넘는 금액의 2.97%)으로 실수령액을 계산합니다. <b>지입기사</b>는 운임에서 지입료·수수료를 빼 정산하고 3.3% 원천징수 또는 세금계산서로 지급합니다.</p>'+
       '<div class="fltacts2">'+
@@ -10356,14 +10384,28 @@
     var jfeeEl = document.getElementById('fleetJFee'), jcommEl = document.getElementById('fleetJComm');
     var jtaxEl = document.getElementById('fleetJTax'), jdedEl = document.getElementById('fleetJDed');
     var isJiip = (kind === 'jiip');
+    var jtaxVal = (isJiip && jtaxEl) ? jtaxEl.value : '3.3';
     var rec = fleetNorm({ id:id, bus:bus, type:type, driver:driver, tel:tel, bank:bank, hire:hire,
                           spare:(kind === 'spare' || kind === 'daily'), daily:(kind === 'daily'),
                           jiip:isJiip,
                           jfee:(isJiip && jfeeEl) ? jfeeEl.value : 0,
                           jcomm:(isJiip && jcommEl) ? jcommEl.value : 0,
-                          jtax:(isJiip && jtaxEl) ? jtaxEl.value : '3.3',
+                          jtax:jtaxVal,
                           jded:(isJiip && jdedEl) ? jdedEl.value : 0,
+                          jbiz:(isJiip && jtaxVal === 'invoice') ? String(document.getElementById('fleetJBiz') ? document.getElementById('fleetJBiz').value : '') : '',
+                          jcorp:(isJiip && jtaxVal === 'invoice') ? String(document.getElementById('fleetJCorp') ? document.getElementById('fleetJCorp').value : '') : '',
+                          jowner:(isJiip && jtaxVal === 'invoice') ? String(document.getElementById('fleetJOwner') ? document.getElementById('fleetJOwner').value : '') : '',
+                          jkind:(isJiip && jtaxVal === 'invoice') ? String(document.getElementById('fleetJKind') ? document.getElementById('fleetJKind').value : '') : '',
+                          jitem:(isJiip && jtaxVal === 'invoice') ? String(document.getElementById('fleetJItem') ? document.getElementById('fleetJItem').value : '') : '',
+                          jemail:(isJiip && jtaxVal === 'invoice') ? String(document.getElementById('fleetJEmail') ? document.getElementById('fleetJEmail').value : '') : '',
                           at:new Date().toISOString(), pending:true });
+    /* 세금계산서 정산인데 사업자번호·상호가 비면 나중에 명세서가 비어 보인다 — 여기서 한 번 알려 준다 */
+    if(isJiip && jtaxVal === 'invoice' && (!rec.jbiz || rec.jbiz.length !== 10)){
+      toast('사업자등록번호 10자리를 넣어 주세요. (예: 000-00-00000) — 세금계산서 발행에 쓰입니다.');
+      var bz = document.getElementById('fleetJBiz');
+      if(bz){ bz.classList.add('bad'); try{ bz.focus(); }catch(e){} }
+      return;
+    }
     if(!rec) return;
     var idx = -1;
     for(var i=0;i<fleet.length;i++){ if(fleet[i].id===id){ idx=i; break; } }
@@ -10959,8 +11001,11 @@
     if(panel) panel.hidden = false;
     var chk = form.querySelector('.fixchk');
     if(chk) chk.hidden = true;                    /* 전용 창이라 체크박스는 숨긴다 */
+    /* 2026-12-15 지시: 가운데 파란 「일괄 등록」 단추는 빼고, 맨 아래 제출 단추 하나로 일괄 등록 */
+    var midGo = form.querySelector('[data-act="fixbulk"]');
+    if(midGo) midGo.hidden = true;
     var sub2 = form.querySelector('button[type="submit"]');
-    if(sub2) sub2.hidden = true;                  /* 한 건 등록 대신 「일괄 등록」만 */
+    if(sub2){ sub2.textContent = '↻ 고정배차 일괄 등록'; sub2.classList.add('fixreggo'); }
     fixPreview(form);
     leaveTip(form);
     fixRegOpen = true;
@@ -11034,12 +11079,21 @@
         '<div><i>월 지입료</i><b>'+money(o.fee)+'원</b></div>'+
         '<div><i>배차 수수료 '+o.commRate+'%</i><b>'+money(o.comm)+'원</b></div>'+
         '<div><i>기타 공제</i><b>'+money(o.ded)+'원</b></div>'+
-        '<div><i>'+(o.settle==='3.3'?'원천징수 3.3%':'세금계산서(부가세 별도)')+'</i><b>'+(o.settle==='3.3'?('-'+money(o.withTax)+'원'):'0원')+'</b></div>'+
-        '<div class="net"><i>실지급 정산액</i><b>'+money(o.net)+'원</b></div>'+
+        (o.settle === 'invoice'
+          ? '<div><i>공급가액 (정산금)</i><b>'+money(o.beforeTax)+'원</b></div>'+
+            '<div><i>부가세 10%</i><b>'+money(jipVatOf(o))+'원</b></div>'+
+            '<div><i>세금계산서 합계</i><b>'+money(o.beforeTax + jipVatOf(o))+'원</b></div>'+
+            '<div class="net"><i>지급액 (공급가액 기준)</i><b>'+money(o.beforeTax)+'원</b></div>'
+          : '<div><i>원천징수 3.3%</i><b>-'+money(o.withTax)+'원</b></div>'+
+            '<div class="net"><i>실지급 정산액</i><b>'+money(o.net)+'원</b></div>')+
       '</div>'+
       '<div class="jipacts">'+
         '<button type="button" data-act="jipdrv" data-bus="'+esc(r.bus||'')+'">🚌 이 기사 배차 보기</button>'+
         '<button type="button" class="a4" data-act="jipslip" data-bus="'+esc(r.bus||'')+'">🖨️ A4 정산명세서</button>'+
+        (o.settle === 'invoice'
+          ? '<button type="button" class="a4" data-act="jiptaxslip" data-bus="'+esc(r.bus||'')+'">🧾 세금계산서 A4</button>'+
+            '<button type="button" data-act="jiptaxxlsx" data-bus="'+esc(r.bus||'')+'">📥 홈택스 일괄발행 엑셀</button>'
+          : '')+
       '</div></div>';
   }
   function jipBodyHTML(){
@@ -11084,6 +11138,13 @@
     var m = document.getElementById('jipModal');
     if(!m) return;
     renderJip();
+    var htx = document.getElementById('jipHtx');
+    if(htx) htx.hidden = false;
+    if(htx && !htx.__h){
+      htx.innerHTML = '🧾 <b>세금계산서 정산</b> 지입기사는 위 단추로 <b>A4 세금계산서</b>를 인쇄하고 <b>📥 홈택스 일괄발행 엑셀</b>을 내려받아 '+
+        '<a href="https://www.hometax.go.kr/websquare/main.html?mainSys=tex" target="_blank" rel="noopener">홈택스 전자(세금)계산서 발급 ↗</a>에서 일괄 발행하면 됩니다. 부가세 10%는 공급가액에 더해 발행합니다.';
+      htx.__h = 1;
+    }
     m.classList.add('open');
     m.setAttribute('aria-hidden', 'false');
     var sc = m.querySelector('.fxbody');
@@ -11158,6 +11219,95 @@
   function myPrintTitle(txt){
     var t = document.getElementById('myPayPrintTitle');
     if(t) t.innerHTML = '<span aria-hidden="true">🖨️</span> ' + txt;
+  }
+  /* 🧾 A4 전자세금계산서(거래명세) — 지입기사(공급자) → 회사(공급받는 자) (2026-12-15 지시) */
+  function jipTaxSlipHTML(rec, month, o){
+    rec = rec || {};
+    o = o || jipCalc(rec, month || jipMonth());
+    var c = corp || {};
+    var vat = jipVatOf(o);
+    var tot = Math.max(0, o.beforeTax) + vat;
+    var biz = String(rec.jbiz || '');
+    var bizTxt = biz.length === 10 ? (biz.slice(0,3)+'-'+biz.slice(3,5)+'-'+biz.slice(5)) : (biz || '—');
+    var cbiz = String(c.bizno || '');
+    var cbizTxt = cbiz.replace(/[^0-9]/g, '');
+    cbizTxt = cbizTxt.length === 10 ? (cbizTxt.slice(0,3)+'-'+cbizTxt.slice(3,5)+'-'+cbizTxt.slice(5)) : (c.bizno || '—');
+    var writeDate = todayISO();
+    var itemTxt = '전세버스 지입 운송용역 · ' + monthLabel(o.month) + ' 정산 (운행 ' + o.count + '건)';
+    return '<h1>전 자 세 금 계 산 서</h1>' +
+      '<p class="mppsub">' + esc(writeDate.slice(0,4)) + '년 ' + (+writeDate.slice(5,7)) + '월 ' + (+writeDate.slice(8,10)) + '일 작성 &nbsp;·&nbsp; (거래명세) &nbsp;·&nbsp; N3 버스</p>' +
+      '<table class="mppmeta">' +
+        '<tr><th>공급자 (지입기사)</th><td>' + esc(rec.jcorp || rec.driver || '—') + '</td><th>사업자등록번호</th><td>' + esc(bizTxt) + '</td></tr>' +
+        '<tr><th>대표자</th><td>' + esc(rec.jowner || rec.driver || '—') + '</td><th>업태 / 종목</th><td>' + esc((rec.jkind || '운수업') + ' / ' + (rec.jitem || '전세버스')) + '</td></tr>' +
+        '<tr><th>공급받는 자 (회사)</th><td>' + esc(c.name || '—') + '</td><th>사업자등록번호</th><td>' + esc(cbizTxt) + '</td></tr>' +
+        '<tr><th>대표자</th><td>' + esc(c.owner || '—') + '</td><th>이메일 (수신)</th><td>' + esc(rec.jemail || '—') + '</td></tr>' +
+      '</table>' +
+      '<table class="mpptbl" style="margin-top:8px"><thead><tr><th>작성일자</th><th>품목</th><th style="width:26mm">공급가액 (원)</th><th style="width:22mm">세액 (원)</th><th style="width:26mm">합계금액 (원)</th></tr></thead><tbody>' +
+        '<tr><td class="l">' + esc(writeDate) + '</td><td class="l">' + esc(itemTxt) + '</td><td class="n">' + money(Math.max(0, o.beforeTax)) + '</td><td class="n">' + money(vat) + '</td><td class="n">' + money(tot) + '</td></tr>' +
+        '<tr class="sum"><td class="l" colspan="2">합계</td><td class="n">' + money(Math.max(0, o.beforeTax)) + '</td><td class="n">' + money(vat) + '</td><td class="n">' + money(tot) + '</td></tr>' +
+      '</tbody></table>' +
+      '<div class="mppsum">정산 근거 — 운행 매출 ' + money(o.gross) + '원 − 지입료 ' + money(o.fee) + '원 − 배차 수수료 ' + o.commRate + '%(' + money(o.comm) + '원) − 기타 공제 ' + money(o.ded) + '원 = 공급가액 ' + money(Math.max(0, o.beforeTax)) + '원 · ⛽ 유류비 개인 부담(회사 지출 제외)</div>' +
+      '<div class="mppnote">※ 이 양식은 홈택스 전자세금계산서 발행 내용과 같은 값입니다. 지입기사가 홈택스에서 발행한 전자세금계산서가 원본이며, 이 종이는 보관용 거래명세입니다. 부가가치세 10%는 공급가액에 더해 발행합니다(전세버스 여객운송용역 과세).</div>' +
+      lawNoteHTML('jiip', 'jiip') +
+      '<div class="mppsign"><div>공급자 (지입기사 서명·직인)</div><div>공급받는 자 (회사 확인)</div></div>';
+  }
+  function jipTaxPrintOpen(bus){
+    var rec = fleetLookup(busTail(bus || ''));
+    if(!rec || !rec.jiip){ toast('지입기사로 등록된 차량이 아닙니다.'); return; }
+    if(jipTaxNorm(rec.jtax) !== 'invoice'){ toast('이 지입기사는 3.3% 원천징수 정산이라 세금계산서를 발행하지 않습니다.'); return; }
+    var m = jipMonth(), o = jipCalc(rec, m);
+    var page = document.getElementById('myPayPrintPage');
+    if(page) page.innerHTML = jipTaxSlipHTML(rec, m, o);
+    var w = document.getElementById('myPayPrint');
+    if(!w) return;
+    myPrintTitle('전자세금계산서(거래명세) 인쇄 미리보기');
+    var info = document.getElementById('myPayPrintInfo');
+    if(info) info.textContent = 'A4 세로 1장 · ' + (rec.jcorp || rec.driver || '지입기사') + ' · ' + monthLabel(m) + ' · 흰 바탕·검은 글씨';
+    w.classList.add('open');
+    w.setAttribute('aria-hidden', 'false');
+    var sc = w.querySelector('.mppscroll');
+    if(sc) sc.scrollTop = 0;
+  }
+  /* 📥 홈택스 전자세금계산서 일괄발행 업로드용 엑셀 (2026-12-15 지시) */
+  function jipTaxXlsx(bus){
+    var m = jipMonth();
+    var list = jipList(m).filter(function(o){ return o.settle === 'invoice'; });
+    if(bus){
+      var rec0 = fleetLookup(busTail(bus));
+      list = list.filter(function(o){ return rec0 && o.rec && o.rec.id === rec0.id; });
+    }
+    if(!list.length){ toast('이 달에 세금계산서 정산(세금계산서 발행) 지입기사가 없습니다.'); return; }
+    var c = corp || {};
+    var cbiz = String(c.bizno || '').replace(/[^0-9]/g, '');
+    var rows = list.map(function(o){
+      var r = o.rec || {};
+      var vat = jipVatOf(o), tot = Math.max(0, o.beforeTax) + vat;
+      return [ todayISO(), (r.jbiz || ''), (r.jcorp || r.driver || ''), (r.jowner || r.driver || ''),
+               (r.jkind || '운수업'), (r.jitem || '전세버스'), (r.jemail || ''),
+               cbiz, (c.name || ''), (c.owner || ''),
+               Math.max(0, o.beforeTax), vat, tot,
+               '전세버스 지입 운송용역', monthLabel(m) + ' 정산 (운행 ' + o.count + '건 · 지입료 ' + money(o.fee) + '원 · 수수료 ' + o.commRate + '%)' ];
+    });
+    var head = ['작성일자','공급자 사업자등록번호','공급자 상호','공급자 대표자','공급자 업태','공급자 종목','공급자 이메일',
+                '공급받는자 사업자등록번호','공급받는자 상호','공급받는자 대표자',
+                '공급가액 (원)','세액 (원)','합계금액 (원)','품목','비고'];
+    var s0 = [
+      ['n3 버스 · ' + monthLabel(m) + ' 지입기사 세금계산서 — 홈택스 일괄발행 업로드용'],
+      ['세금계산서 정산 지입기사 ' + list.length + '명 · 공급가액 합계 ' + list.reduce(function(a,o){ return a + Math.max(0, o.beforeTax); }, 0).toLocaleString('ko-KR') + '원 · 내려받은 시각 ' + xlsxNow()],
+      ['홈택스 전자(세금)계산서 → 대량(일괄)발행 양식에 맞춘 값입니다. 회사(공급받는 자) 정보는 회사정보등록 값이 채워집니다. 발행 후에는 전자세금계산서가 원본입니다.'],
+      head
+    ].concat(rows);
+    var ws = XLSX.utils.aoa_to_sheet(s0);
+    ws['!cols'] = [{wch:11},{wch:16},{wch:14},{wch:10},{wch:9},{wch:10},{wch:24},{wch:16},{wch:16},{wch:10},{wch:14},{wch:10},{wch:14},{wch:24},{wch:40}];
+    ws['!merges'] = [{s:{r:0,c:0},e:{r:0,c:14}},{s:{r:1,c:0},e:{r:1,c:14}},{s:{r:2,c:0},e:{r:2,c:14}}];
+    rows.forEach(function(_, i){
+      var row = 3 + i;
+      xlsxSetZ(ws, row, 10, '#,##0'); xlsxSetZ(ws, row, 11, '#,##0'); xlsxSetZ(ws, row, 12, '#,##0');
+    });
+    var wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, '세금계산서 일괄발행');
+    xlsxSave(wb, 'N3버스_' + monthLabel(m) + '_지입기사_세금계산서_일괄발행_' + xlsxStamp() + '.xlsx');
+    toast('홈택스 일괄발행 엑셀을 내려받았습니다. 홈택스 전자(세금)계산서에서 업로드해 발행하세요.');
   }
   function jipPrintOpen(bus){
     var rec = fleetLookup(busTail(bus || ''));
@@ -14135,8 +14285,13 @@
   function onSubmit(e){
     var f = e.target;
     if(!f || !f.classList || !f.classList.contains('tripform')) return;
-    /* ↻ 고정배차 등록 창에서는 Enter 제출로 한 건이 겹쳐 등록되지 않게 막는다 — 「일괄 등록」 단추만 */
-    if(f.closest && f.closest('#fixRegModal')){ e.preventDefault(); return; }
+    /* ↻ 고정배차 등록 창 — 맨 아래 제출 단추 하나로 일괄 등록한다(한 건 등록은 없다) */
+    if(f.closest && f.closest('#fixRegModal')){
+      e.preventDefault();
+      var go = f.querySelector('button[type="submit"]');
+      fixBulk(go || f);
+      return;
+    }
     e.preventDefault();
     var data = readForm(f);
     var labels = {date:'날짜', time:'출발시각', origin:'출발지', dest:'도착지'};
@@ -15001,6 +15156,11 @@
     if(act==='jipnext'){ jipStep(1); return; }
     if(act==='jipnow'){ jipMonthSel = jipCurMonth(); renderJip(); renderJipStrip(); return; }
     if(act==='jipslip'){ jipPrintOpen(el.dataset.bus); return; }
+    if(act==='jiptaxslip'){ jipTaxPrintOpen(el.dataset.bus); return; }
+    if(act==='jiptaxxlsx'){
+      withXlsx(function(){ try{ jipTaxXlsx(el.dataset.bus); }catch(err){ toast('엑셀 파일을 만들지 못했습니다.'); } });
+      return;
+    }
     if(act==='jipdrv'){
       driverFilter = busTail(el.dataset.bus||'');
       closeJip();
@@ -15301,6 +15461,12 @@
       /* 지입기사일 때만 지입료·수수료·정산방식 입력란을 연다 */
       var jb = document.getElementById('fleetJipBox');
       if(jb) jb.hidden = !(el.id === 'fleetJiip' ? el.checked : (document.getElementById('fleetJiip') || {}).checked);
+      return;
+    }
+    /* 🧾 지입기사 정산 방식 — 「세금계산서」를 고르면 사업자 정보 입력란이 열린다 (2026-12-15 지시) */
+    if(el.id === 'fleetJTax'){
+      var ivb = document.getElementById('fleetJInvBox');
+      if(ivb) ivb.hidden = (el.value !== 'invoice');
       return;
     }
     /* 📊 매출현황 — 4대보험 공제 방식(% ↔ 원) */
