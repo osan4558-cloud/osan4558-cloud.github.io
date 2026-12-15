@@ -295,13 +295,26 @@
   .brow1 h2::before{content:"";width:4px;height:17px;border-radius:3px;background:var(--brand);flex:0 0 auto}
   .cnt{font-size:.75rem;font-weight:800;color:#1E40AF;background:var(--brand-soft);border:1px solid #BFDBFE;border-radius:999px;padding:2px 9px;letter-spacing:0}
   .bspace{flex:0 0 0;width:0}   /* 2026-12-15 지시: 날짜 선택기를 제목 옆으로 — 밀기 칸은 더 이상 쓰지 않는다 */
-  .bhead .datenav{margin-left:18px;height:36px;padding:2px;flex:0 0 auto}
-  .bhead .datenav > button[data-delta]{height:32px;width:30px}
+  .bhead .datenav{margin-left:14px;height:34px;padding:2px;flex:0 0 auto}
+  .bhead .datenav > button[data-delta]{height:30px;width:26px}
   /* 2026-12-15 지시: 제목 · 날짜 선택기 · 🗺️ 위치현황 · 엑셀 파일로 받기를 한 줄에, 높이를 같게 */
-  .bhead .brow1{flex-wrap:nowrap}
+  .bhead .brow1{flex-wrap:nowrap;min-width:0}
   .bhead .brow1btns{margin-left:auto;flex:0 1 auto;min-width:0}
   .bhead .brow1 .brow1btns{flex-wrap:nowrap}   /* base rule(flex-wrap:wrap)보다 나중이라도 이기게 특이성 상향 */
-  .bhead .xbtn{height:36px;border-radius:10px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;white-space:nowrap}
+  .bhead .xbtn{height:34px;border-radius:10px;display:inline-flex;align-items:center;gap:5px;padding:0 10px;white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden}
+  .bhead .xbtn > span{flex:0 0 auto}
+  /* 2026-12-15 지시: 노트북(1280~1366px)에서도 네 요소가 카드 안에 온전히 — 콤팩트 폭 */
+  @media (max-width:1420px){
+    .bhead .brow1{gap:8px;padding-left:12px;padding-right:12px}
+    .bhead .brow1 h2{font-size:.9375rem}
+    .bhead .brow1 .cnt{padding:2px 7px;font-size:.6875rem}
+    .bhead .datenav{margin-left:8px;gap:1px}
+    .bhead .datenav .dtext{min-width:88px;padding:0 2px}
+    .bhead .datenav .dtext b{font-size:.71875rem}
+    .bhead .datenav .dtext span{font-size:.5625rem}
+    .bhead .datenav > button[data-delta]{width:22px;height:28px;font-size:.9375rem}
+    .bhead .xbtn{height:32px;padding:0 8px;font-size:.6875rem;gap:4px;border-radius:9px}
+  }
   .datenav{display:flex;align-items:center;gap:2px;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:10px;padding:2px}
   .datenav > button[data-delta]{width:28px;height:30px;border-radius:8px;color:#475569;font-size:1.0625rem;line-height:1;display:inline-flex;align-items:center;justify-content:center}
   .datenav > button[data-delta]:hover{background:#E2E8F0;color:var(--ink)}
