@@ -14130,22 +14130,30 @@
   /* 종료일 max 속성과 「최장 3개월」 안내 — 시작일이 바뀔 때마다 다시 맞춘다 */
   function fixLimit(form, start){
     var e = fixFormEls(form);
+    var f = form;
     var ok = /^\d{4}-\d{2}-\d{2}$/.test(String(start||''));
     var maxEnd = ok ? fixMaxEnd(start) : '';
     if(e.endEl) e.endEl.max = maxEnd;
     if(e.limEl){
       e.limEl.classList.remove('clamp');
-      e.limEl.innerHTML = '최장 '+FIX_MAX_MONTHS+'개월까지 등록 가능'+(ok ? (' · 종료일은 <b>'+esc(fmtDate(maxEnd))+'</b>까지') : '');
+      /* 2026-12-15 지시: ↻ 고정배차 등록 전용 창에서는 「최장 3개월까지 등록 가능」 한 줄만 */
+      e.limEl.innerHTML = (f.closest && f.closest('#fixRegModal'))
+        ? '최장 '+FIX_MAX_MONTHS+'개월까지 등록 가능'
+        : ('최장 '+FIX_MAX_MONTHS+'개월까지 등록 가능'+(ok ? (' · 종료일은 <b>'+esc(fmtDate(maxEnd))+'</b>까지') : ''));
     }
     return maxEnd;
   }
   function fixPreview(form){
     var e = fixFormEls(form);
     if(!e.box) return null;
+    /* 2026-12-15 지시: ↻ 고정배차 등록 전용 창에서는 미리보기 문장을 그리지 않는다 —
+       등록 결과(✅ N일 등록)만 제출 후 이 칸에 나온다 */
+    var quiet = !!(form.closest && form.closest('#fixRegModal'));
+    if(quiet) e.box.hidden = true;
     var s = e.startEl ? String(e.startEl.value||'') : '';
     var ok = /^\d{4}-\d{2}-\d{2}$/.test(s);
     if(e.sEl) e.sEl.textContent = ok ? fmtDate(s) : '날짜 먼저';
-    if(!ok){ fixLimit(form, ''); e.box.innerHTML = '<span class="bad">배차 날짜(시작일)를 먼저 골라 주세요.</span>'; return null; }
+    if(!ok){ fixLimit(form, ''); if(!quiet) e.box.innerHTML = '<span class="bad">배차 날짜(시작일)를 먼저 골라 주세요.</span>'; return null; }
     var maxEnd = fixLimit(form, s);
     var end = e.endEl ? String(e.endEl.value||'') : '';
     if(!/^\d{4}-\d{2}-\d{2}$/.test(end) || end < s){
@@ -14158,19 +14166,22 @@
       if(e.endEl) e.endEl.value = end;
       if(e.limEl){
         e.limEl.classList.add('clamp');
-        e.limEl.innerHTML = '최장 '+FIX_MAX_MONTHS+'개월까지만 등록할 수 있어 종료일을 <b>'+esc(fmtDate(maxEnd))+'</b>로 맞췄습니다.';
+        e.limEl.innerHTML = (form.closest && form.closest('#fixRegModal'))
+          ? '최장 '+FIX_MAX_MONTHS+'개월까지 등록 가능'
+          : '최장 '+FIX_MAX_MONTHS+'개월까지만 등록할 수 있어 종료일을 <b>'+esc(fmtDate(maxEnd))+'</b>로 맞췄습니다.';
       }
     }
     var p = fixPlan(s, end);
     if(!p){
-      e.box.innerHTML = '<span class="bad">기간을 확인해 주세요. 시작일이 종료일보다 뒤거나 최장 '+FIX_MAX_MONTHS+'개월을 넘었습니다.</span>';
+      if(!quiet) e.box.innerHTML = '<span class="bad">기간을 확인해 주세요. 시작일이 종료일보다 뒤거나 최장 '+FIX_MAX_MONTHS+'개월을 넘었습니다.</span>';
       return null;
     }
     if(!p.days.length){
-      e.box.innerHTML = '<span class="bad">등록될 평일이 없습니다.</span><span class="row">'+esc(fmtDate(p.start))+' ~ '+esc(fmtDate(p.end))+' · 전부 주말·공휴일입니다.</span>';
+      if(!quiet) e.box.innerHTML = '<span class="bad">등록될 평일이 없습니다.</span><span class="row">'+esc(fmtDate(p.start))+' ~ '+esc(fmtDate(p.end))+' · 전부 주말·공휴일입니다.</span>';
       return p;
     }
     var late = Number(String(p.end).slice(0,4)) > 2030;
+    if(quiet){ e.box.innerHTML = ''; return p; }   /* 전용 창 — 미리보기 문장 없음 */
     e.box.innerHTML =
       '<b>'+p.days.length+'일</b> 등록 · '+p.off.length+'일 휴무 제외'+
       '<span class="row"><i>등록</i> '+esc(fixDaysText(p.days))+'</span>'+
