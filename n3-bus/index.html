@@ -2891,6 +2891,40 @@
   .candchip[disabled]{opacity:.55;cursor:progress}
   /* /TAGOCSS */
 
+  /* ⛔ VOICECSS */
+  /* 🔊 정류장 GPS 자동 음성안내 — 기사님 운행 카드 안 (2026-12-15 지시) */
+  .dvvoice{margin-top:9px;border:1px solid #DBEAFE;border-radius:14px;background:linear-gradient(180deg,#F8FBFF 0%,#EFF6FF 100%);padding:10px 11px 11px}
+  .dvvoice.off{border-color:#E2E8F0;background:#F8FAFC}
+  .dvvhd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .dvvhd b{font-size:.8125rem;font-weight:900;color:#1E3A8A;letter-spacing:-.01em}
+  .dvvoice.off .dvvhd b{color:#475569}
+  .dvvon{flex:0 0 auto;height:28px;min-width:52px;padding:0 11px;border:1px solid #1D4ED8;border-radius:999px;background:#1D4ED8;color:#fff;font-size:.75rem;font-weight:900;letter-spacing:.02em}
+  .dvvon.off{border-color:#CBD5E1;background:#fff;color:#64748B}
+  .dvvbody{margin-top:7px}
+  .dvvrow{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin-top:4px}
+  .dvvk{flex:0 0 auto;font-size:.6875rem;font-weight:800;color:#64748B}
+  .dvvrow b{font-size:.9375rem;font-weight:900;color:#0F172A;letter-spacing:-.01em}
+  .dvvrow.next b{font-weight:800;color:#334155}
+  .dvvd{font-style:normal;font-size:.75rem;font-weight:900;color:#1D4ED8;font-variant-numeric:tabular-nums}
+  .dvvfoot{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:.6875rem;font-weight:700;color:#64748B}
+  .dvvsad{margin-top:4px;font-size:.71875rem;font-weight:700;line-height:1.45;color:#B45309}
+  .dvvmute{margin-top:4px;font-size:.71875rem;font-weight:700;line-height:1.45;color:#64748B}
+  .dvvbtns{display:flex;gap:6px;margin-top:9px}
+  .dvvbtns button{flex:1 1 0;min-height:38px;padding:0 8px;border:1px solid #BFDBFE;border-radius:11px;background:#fff;color:#1E3A8A;font-size:.75rem;font-weight:800;white-space:nowrap}
+  .dvvbtns button:hover{background:#EFF6FF}
+  .dvvhint{margin-top:7px;font-size:.65625rem;font-weight:600;line-height:1.4;color:#7C8CA3}
+  /* 🚌 고정배차 등록 — 경유지 오른쪽 도착 체크박스는 등록할 때 혼란을 줘서 숨긴다(2026-12-15 지시).
+     칸(.vdone)은 그대로 두어 readForm()·수정 저장 동작은 예전과 같다. */
+  #fixRegModal .rpt.via .vd{display:none}
+  /* ☑ 노선번호 안내 박스 — 연한 노랑으로 눈에 띄게 (2026-12-15 지시) */
+  #fixRegModal .rnochk{background:#FEF9C3;border-color:#FDE68A;color:#78350F}
+  #fixRegModal .rnochk:hover{background:#FEF08A}
+  #fixRegModal .rnochk .bx{border-color:#CA8A04;background:#FFFBEB}
+  #fixRegModal .rnochk em{color:#A16207}
+  #fixRegModal .rnochk:has(input:checked){background:#FEF08A;border-color:#FCD34D;color:#713F12}
+  #fixRegModal .rnochk:has(input:checked) .bx{background:#CA8A04;border-color:#CA8A04;color:#fff}
+  /* /VOICECSS */
+
   /* ─────────── 🔐 사무실 관제판 로그인(/office/ 전용) ─────────── */
   html.n3locked{overflow:hidden}
   html.n3locked body>*:not(#n3gate){display:none !important}
@@ -5329,7 +5363,11 @@
       var name = String(x.name||'').trim();
       var kind = (x.kind==='start'||x.kind==='end'||x.kind==='via'||x.kind==='return') ? x.kind : '';
       if(!name) return;
-      pts.push({kind:kind, name:name, done:!!x.done, addr:String(x.addr||''), at:String(x.at||'')});
+      /* 🔊 정류장 좌표 — 있으면 함께 살린다(음성안내의 기준점) */
+      var pla = Number(x.lat), pln = Number(x.lng);
+      var hasC = (x.lat!=null && x.lat!=='' && x.lng!=null && x.lng!=='' && isFinite(pla) && isFinite(pln) && (pla||pln));
+      pts.push({kind:kind, name:name, done:!!x.done, addr:String(x.addr||''), at:String(x.at||''),
+                lat:(hasC?pla:null), lng:(hasC?pln:null)});
     });
     if(pts.length){
       var hasKind = false;
@@ -5362,6 +5400,11 @@
       var item = {kind:p.kind||'via', name:String(p.name).trim(), done:(p.kind==='via'||p.kind==='return')?!!p.done:false};
       if(p.addr && String(p.addr).trim()) item.addr = String(p.addr).trim();
       if(p.at && String(p.at).trim()) item.at = String(p.at).trim();   /* 경유지·회차지 도착 누른 시각 */
+      /* 🔊 정류장 좌표 — 음성안내가 쓰는 자리(사무실 PC·기사님 폰이 같이 본다) */
+      var qla = Number(p.lat), qln = Number(p.lng);
+      if(p.lat!=null && p.lat!=='' && p.lng!=null && p.lng!=='' && isFinite(qla) && isFinite(qln) && (qla||qln)){
+        item.lat = Math.round(qla*1e6)/1e6; item.lng = Math.round(qln*1e6)/1e6;
+      }
       arr.push(item);
     });
     /* 단계별로 누른 시각 — 하나라도 있으면 한 줄 남긴다 */
@@ -9478,6 +9521,284 @@
     return '<div class="dvsrmemo'+(m ? '' : ' none')+'"><b>배차비고</b>'+
       (m ? esc(m) : '<span class="nov">없음</span>')+'</div>';
   }
+  /* ══════════ 🔊 정류장 GPS 자동 음성안내 (2026-12-15 지시) ══════════
+     기사님 폰이 정류장에 가까워지면 브라우저 음성(speechSynthesis)으로 미리 안내한다.
+       · 일반 시내·마을·통근 — 정류장 180m 안으로 들어오면 한 번
+       · 광역·고속(직행좌석·광역급행·M… 노선) 또는 지금 속도 55km/h 이상 — 280m 안에서 한 번
+       · 멘트: 「이번 정류장은 OO입니다. 다음 정류장은 OO입니다.」
+                마지막 정류장: 「이번 정류장은 종점 OO입니다. 이용해 주셔서 감사합니다.」
+       · 같은 정류장은 한 번만, 이미 지난 정류장은 건너뛴다.
+     정류장 좌표는 ① 배차에 저장된 좌표 ② TAGO 노선 조회로 기억해 둔 좌표(pts)
+     ③ 기사님이 그 정류장에서 [도착]을 누를 때 찍히는 GPS — 먼저 있는 것을 쓴다.
+     차량 블루투스·AUX 로 연결하면 버스 스피커로 나가고, 웹브라우저라 화면이 켜져 있어야 한다. */
+  var VOICE_KEY = 'n3bus:voice:v1';
+  var vc = {on:true, tId:'', wId:null, last:null, list:[], spoken:{}, idx:0, tried:{}, msg:''};
+  try{ if(DISK && DISK.getItem(VOICE_KEY) === '0') vc.on = false; }catch(e){}
+  var vcReady = false;
+  function vcNum(v){ if(v==null || v==='') return NaN; var n = Number(v); return isFinite(n) ? n : NaN; }
+  function vcDist(a,b,c,d){
+    var R=6371000, rad=Math.PI/180;
+    var dla=(c-a)*rad, dln=(d-b)*rad;
+    var s = Math.sin(dla/2)*Math.sin(dla/2) + Math.cos(a*rad)*Math.cos(c*rad)*Math.sin(dln/2)*Math.sin(dln/2);
+    return 2*R*Math.asin(Math.min(1, Math.sqrt(s)));
+  }
+  function vcNorm(s){ return String(s||'').replace(/\s+/g,'').replace(/[()\[\]{}·.,'"-]/g,'').toUpperCase(); }
+  /* 그 배차의 노선번호 — t.routeNo 가 없으면 stops 의 {kind:'route'} 줄에서 찾는다 */
+  function vcRouteNoOf(t){
+    var no = routeNoOf(t && t.routeNo);
+    if(no) return no;
+    var pts = (t && t.stops) || [];
+    for(var i=0;i<pts.length;i++){ if(pts[i] && pts[i].kind==='route' && pts[i].no) return routeNoOf(pts[i].no); }
+    return '';
+  }
+  function vcPtsOf(no){
+    var k = tagoNoOf(no); if(!k) return null;
+    var tpl = tagoFind(k);
+    return (tpl && tpl.pts instanceof Array && tpl.pts.length) ? tpl.pts : null;
+  }
+  function vcCoordOf(t, name){
+    var pts = vcPtsOf(vcRouteNoOf(t)); if(!pts) return null;
+    var q = vcNorm(name), i, nq;
+    if(!q) return null;
+    for(i=0;i<pts.length;i++){ if(vcNorm(pts[i].n) === q) return pts[i]; }
+    for(i=0;i<pts.length;i++){ nq = vcNorm(pts[i].n); if(nq && (nq.indexOf(q)>=0 || q.indexOf(nq)>=0)) return pts[i]; }
+    return null;
+  }
+  function vcListOf(t){
+    var out = [];
+    if(!t) return out;
+    orderedPoints(t).forEach(function(o){
+      var p = o.p, la = vcNum(p.lat), ln = vcNum(p.lng), c = null;
+      if(isFinite(la) && isFinite(ln) && (la || ln)) c = {lat:la, lng:ln};
+      else { var q = vcCoordOf(t, p.name); if(q) c = {lat:q.lat, lng:q.lng}; }
+      if(!c) return;
+      out.push({i:o.i, kind:p.kind, name:String(p.name||'').trim(), lat:c.lat, lng:c.lng, d:null});
+    });
+    return out;
+  }
+  function vcWide(t){
+    var no = vcRouteNoOf(t);
+    var k = tagoNoOf(no), tp = '';
+    var tpl = k ? tagoFind(k) : null;
+    if(tpl && tpl.routeTp) tp = String(tpl.routeTp);
+    var bt = BUILTIN_ROUTES[String(k||'').toUpperCase()];
+    if(!tp && bt && bt.routeTp) tp = String(bt.routeTp);
+    if(/직행좌석|광역급행|광역버스|시외|고속/.test(tp)) return true;
+    return /^M\d/i.test(String(no||''));
+  }
+  function vcRadius(t){
+    var kmh = (vc.last && isFinite(vc.last.kmh)) ? vc.last.kmh : 0;
+    return (vcWide(t) || kmh >= 55) ? 280 : 180;
+  }
+  function vcTarget(){
+    if(!isDriverView() || !me) return null;
+    var id = String(geo.tripId || geoCarrier() || '');
+    var t = id ? byId(id) : null;
+    if(!t){
+      var list = sorted(dayTrips(todayISO())).filter(tripMine);
+      for(var i=0;i<list.length;i++){ if(stKey(list[i].status)==='run'){ t = list[i]; break; } }
+    }
+    return t || null;
+  }
+  function vcRebuild(t){
+    vc.list = vcListOf(t);
+    vc.spoken = {};
+    vc.idx = 0;
+    var pts = (t && t.stops) || [];
+    vc.list.forEach(function(s, i){
+      var p = pts[s.i];
+      if(p && (p.kind==='via' || p.kind==='return') && p.done) vc.spoken[i] = 1;
+    });
+    var n = 0;
+    while(vc.spoken[n]) n++;
+    vc.idx = n;
+  }
+  function vcSpeak(txt){
+    try{
+      var SS = window.speechSynthesis, U = window.SpeechSynthesisUtterance;
+      if(!SS || !U) return false;
+      var u = new U(String(txt||''));
+      u.lang = 'ko-KR'; u.rate = 0.98; u.pitch = 1;
+      SS.speak(u);
+      return true;
+    }catch(e){ return false; }
+  }
+  /* 첫 손가락질 때 소리 잠금을 풀어 둔다 — 그래야 나중에 저절로 나가는 방송이 막히지 않는다 */
+  function vcUnlock(){
+    if(vcReady) return;
+    try{
+      var SS = window.speechSynthesis, U = window.SpeechSynthesisUtterance;
+      if(!SS || !U) return;
+      var u = new U(' ');
+      u.volume = 0; u.lang = 'ko-KR';
+      SS.speak(u);
+      vcReady = true;
+    }catch(e){}
+  }
+  try{ document.addEventListener('click', vcUnlock, true); }catch(e){}
+  function vcSayStop(j){
+    var L = vc.list || [];
+    if(!L[j]) return '';
+    var cur = L[j].name, nxt = L[j+1] ? L[j+1].name : '';
+    return nxt ? ('이번 정류장은 ' + cur + '입니다. 다음 정류장은 ' + nxt + '입니다.')
+               : ('이번 정류장은 종점 ' + cur + '입니다. 이용해 주셔서 감사합니다.');
+  }
+  function vcAnnounce(j){
+    var txt = vcSayStop(j);
+    if(!txt) return;
+    vc.spoken[j] = 1;
+    vc.idx = j + 1;
+    vc.msg = txt;
+    vcSpeak(txt);
+    vcPaint();
+  }
+  function vcFix(pos){
+    var c = pos && pos.coords;
+    if(!c) return;
+    var la = vcNum(c.latitude), ln = vcNum(c.longitude);
+    if(!isFinite(la) || !isFinite(ln)) return;
+    var sp = vcNum(c.speed);
+    vc.last = {lat:la, lng:ln, kmh:(isFinite(sp) ? sp*3.6 : null), acc:vcNum(c.accuracy), at:Date.now()};
+    var t = vc.tId ? byId(vc.tId) : vcTarget();
+    if(!t){ vcPaint(); return; }
+    if(!vc.list.length) vcRebuild(t);
+    var R = vcRadius(t), best = -1, bd = 1e9, i, d;
+    for(i=0;i<vc.list.length;i++){
+      d = vcDist(la, ln, vc.list[i].lat, vc.list[i].lng);
+      vc.list[i].d = Math.round(d);
+      if(d < bd){ bd = d; best = i; }
+    }
+    var acc = isFinite(vc.last.acc) ? vc.last.acc : 0;
+    if(vc.on && best >= 0 && bd <= R && !vc.spoken[best] && acc <= 300) vcAnnounce(best);
+    else vcPaint();
+  }
+  function vcWatch(){
+    if(vc.wId != null) return;
+    if(!navigator.geolocation || !navigator.geolocation.watchPosition) return;
+    try{
+      vc.wId = navigator.geolocation.watchPosition(vcFix, function(err){
+        if(err && err.code === 1){ vc.msg = '위치 권한이 꺼져 있어 음성안내를 할 수 없습니다.'; vcPaint(); }
+      }, {enableHighAccuracy:true, timeout:20000, maximumAge:3000});
+    }catch(e){ vc.wId = null; }
+  }
+  function vcUnwatch(){
+    if(vc.wId == null) return;
+    try{ navigator.geolocation.clearWatch(vc.wId); }catch(e){}
+    vc.wId = null;
+  }
+  /* 노선번호가 있는데 좌표가 아직 없으면 한 번만 조회해 기억한다 */
+  function vcEnsurePts(t){
+    if(!t || vc.list.length) return;
+    var no = vcRouteNoOf(t); if(!no) return;
+    if(vc.tried[no]) return;
+    vc.tried[no] = 1;
+    if(typeof tagoGet !== 'function') return;
+    tagoGet({action:'tagoRoute', routeNo:tagoNoOf(no), cityCode:''}, function(err, res){
+      if(err || !res || res.ok !== true) return;
+      var tpl = tagoToTpl(res, no, '');
+      if(!tpl || !tpl.pts || !tpl.pts.length) return;
+      tagoTpl[tagoNoOf(no)] = tpl;
+      if(tpl.cityCode) tagoTpl[tagoNoOf(no)+'@'+tpl.cityCode] = tpl;
+      tagoSave();
+      var tr = (vc.tId ? byId(vc.tId) : null) || t;
+      if(tr){ vcRebuild(tr); vcPaint(); }
+    });
+  }
+  function vcFollow(){
+    if(!isDriverView()){ vcUnwatch(); return; }
+    var t = vcTarget();
+    if(!t || !vc.on){ vcUnwatch(); return; }
+    if(String(t.id) !== vc.tId){ vc.tId = String(t.id); vcRebuild(t); }
+    else if(!vc.list.length){ vcRebuild(t); }
+    vcEnsurePts(t);
+    /* 위치는 「출근」을 눌러 이미 흐르고 있을 때만 따라간다 — 처음 여는 화면에서 권한 창을 띄우지 않는다 */
+    if(!shiftOn() && !geo.tripId){ vcUnwatch(); return; }
+    vcWatch();
+  }
+  function vcToggle(){
+    vc.on = !vc.on;
+    try{ if(DISK) DISK.setItem(VOICE_KEY, vc.on ? '1' : '0'); }catch(e){}
+    if(vc.on){ vcUnlock(); vcFollow(); }
+    else{
+      try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
+      vcUnwatch();
+    }
+    vcPaint();
+    toast(vc.on ? '정류장 음성안내를 켰습니다.' : '정류장 음성안내를 껐습니다.');
+  }
+  function vcTrial(){
+    vcUnlock();
+    var t = vcTarget();
+    if(!t){ toast('운행 중인 배차가 없어 시험방송을 할 수 없습니다.'); return; }
+    if(!vc.list.length) vcRebuild(t);
+    var j = Math.min(vc.idx, Math.max(0, vc.list.length - 1));
+    var txt = vc.list.length ? ('시험방송입니다. ' + vcSayStop(j))
+                             : '시험방송입니다. 정류장 좌표가 아직 없어 실제 방송은 좌표가 들어온 뒤 나갑니다.';
+    try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
+    vcSpeak(txt);
+    toast(txt);
+  }
+  function vcNextManual(){
+    vcUnlock();
+    var t = vcTarget();
+    if(!t){ toast('운행 중인 배차가 없습니다.'); return; }
+    if(!vc.list.length) vcRebuild(t);
+    if(!vc.list.length){ toast('정류장 좌표가 없습니다. 노선번호로 조회하거나 정류장에서 [도착]을 눌러 주세요.'); return; }
+    vcAnnounce(Math.min(vc.idx, vc.list.length - 1));
+  }
+  function vcBodyHTML(t){
+    if(!vc.on) return '<div class="dvvmute">음성안내가 꺼져 있습니다. 위 ON을 누르면 다시 켜집니다.</div>';
+    if(!vc.list.length){
+      var no = vcRouteNoOf(t);
+      return '<div class="dvvsad">정류장 좌표가 아직 없습니다.' +
+        (no ? (' 노선 ' + esc(no) + ' 좌표를 불러오면 자동으로 시작합니다.')
+            : ' 노선번호를 넣거나, 정류장에서 [도착]을 누르면 그 자리 좌표를 기억합니다.') + '</div>';
+    }
+    var j = Math.min(vc.idx, vc.list.length - 1);
+    var cur = vc.list[j], nxt = vc.list[j+1] || null;
+    var d = (cur && isFinite(cur.d)) ? cur.d : null;
+    var dtx = (d == null) ? '' : (d >= 1000 ? ((Math.round(d/100)/10) + 'km') : (d + 'm'));
+    var gpsx = vc.last
+      ? ('<span>GPS ' + (vc.last.kmh != null ? Math.round(vc.last.kmh) + 'km/h' : '수신 중') + '</span>')
+      : (vc.wId != null ? '<span>GPS 기다리는 중…</span>' : '<span>「출근」을 누르면 시작됩니다</span>');
+    return '<div class="dvvrow"><span class="dvvk">이번 정류장</span><b>' + esc(cur ? cur.name : '') + '</b>' +
+        (dtx ? '<em class="dvvd">' + dtx + '</em>' : '') + '</div>' +
+      '<div class="dvvrow next"><span class="dvvk">다음 정류장</span><b>' + esc(nxt ? nxt.name : '종점입니다') + '</b></div>' +
+      '<div class="dvvfoot"><span>' + (j+1) + ' / ' + vc.list.length + '번째 정류장</span>' + gpsx + '</div>';
+  }
+  function vcPanel(t){
+    return '<div class="dvvoice' + (vc.on ? '' : ' off') + '" data-vcp="panel" role="group" aria-label="정류장 음성안내">' +
+      '<div class="dvvhd"><b>🔊 정류장 음성안내</b>' +
+        '<button type="button" class="dvvon' + (vc.on ? '' : ' off') + '" data-act="vcon" data-vcp="on" aria-pressed="' + (vc.on ? 'true' : 'false') + '" title="' + (vc.on ? '누르면 음성안내를 끕니다' : '누르면 음성안내를 켭니다') + '">' + (vc.on ? 'ON' : 'OFF') + '</button></div>' +
+      '<div class="dvvbody" data-vcp="body">' + vcBodyHTML(t) + '</div>' +
+      '<div class="dvvbtns">' +
+        '<button type="button" data-act="vctrial" title="지금 이 자리에서 시험 삼아 방송해 봅니다">🔊 시험방송</button>' +
+        '<button type="button" data-act="vcnext" title="다음 정류장 안내를 바로 방송합니다">⏭ 다음 정류장 수동방송</button>' +
+      '</div>' +
+      '<div class="dvvhint">차량 블루투스·AUX로 연결하면 버스 스피커로 나옵니다 · 화면이 켜져 있어야 방송됩니다</div>' +
+    '</div>';
+  }
+  function dvVoiceHTML(t){
+    if(!isDriverView() || !t) return '';
+    var tg = vcTarget();
+    if(!tg || String(tg.id) !== String(t.id)) return '';
+    return vcPanel(t);
+  }
+  function vcPaint(){
+    var tg = vcTarget();
+    var host = document.querySelector('[data-vcp="body"]');
+    if(!host || !tg) return;
+    host.innerHTML = vcBodyHTML(tg);
+    var onb = document.querySelector('[data-vcp="on"]');
+    if(onb){
+      onb.textContent = vc.on ? 'ON' : 'OFF';
+      onb.className = 'dvvon' + (vc.on ? '' : ' off');
+      onb.setAttribute('aria-pressed', vc.on ? 'true' : 'false');
+    }
+    var pn = document.querySelector('[data-vcp="panel"]');
+    if(pn && pn.classList) pn.classList.toggle('off', !vc.on);
+  }
+
   function driverCard(t, seq, nextId){
     var pts = orderedPoints(t);
     var pg = progOf(t);
@@ -9538,6 +9859,8 @@
       /* 위치 공유는 운행 단계(탑승지 출발·탑승중·운행중)를 누를 때 자동으로 켜진다.
          2026-12-11 지시: 「경로 복사 (아틀란에 붙여넣기)」 단추는 삭제 — 위 「다음 목적지」 내비 단추 하나로 일원화. */
       dvNavHTML(t, seq)+
+      /* 🔊 정류장 GPS 자동 음성안내 — 지금 타고 있는(운행 중) 배차 카드에만 */
+      dvVoiceHTML(t)+
       ((geo.tripId===t.id)
         ? '<div class="dvgeoState">'+ICO.pin+' 위치 공유 중 · '+(geo.lastAt ? hmOf(new Date(geo.lastAt))+' 갱신' : '위치 받는 중')+'</div>'
         : (shiftOn() ? '' : (stKey(t.status)==='run' ? '<div class="dvgeoState off">'+ICO.pin+' 운행 중 · 위치 공유가 켜지지 않았습니다. 「출근」을 누르면 자동으로 켜집니다.</div>' : '')))+
@@ -9914,6 +10237,8 @@
     if(myPay.open) renderMyPay();
     /* ⏰ 출발 30분·10분 전 알림 — 화면을 다시 그릴 때마다 한 번 확인(같은 구간은 두 번 울리지 않는다) */
     depCheck();
+    /* 🔊 정류장 음성안내 — 운행 중 배차를 따라 켜고, 패널의 거리·정류장 글씨를 맞춘다 */
+    try{ vcFollow(); vcPaint(); }catch(e){}
   }
   /* ══════════ 📅 월간 일정·예약 현황 ══════════
      날짜 바 가운데(12월 7일 (월))를 누르면 그 달 전체를 7열 달력으로 본다.
@@ -16319,14 +16644,14 @@
      사용자가 직접 등록·저장한 이력(routeTpl · 배차 기록)이 있으면 그쪽이 먼저다. */
   var BUILTIN_ROUTES = {
     '4403': {
-      routeNo:'4403', name:'4403 · 동탄2 나루마을.월드반도 ↔ 강남역',
+      routeNo:'4403', name:'4403 · 동탄2 나루마을.월드반도 ↔ 강남역', routeTp:'직행좌석버스',
       origin:'나루마을.월드반도',
       vias:['솔빛마을.화성동탄중앙도서관','다은마을(중)','메타폴리스(중)','한빛마을(중)','예당마을.롯데캐슬(중)','KCC사옥','신논현역.주류성빌딩'],
       dest:'강남역5번출구',
       ret:'나루마을.월드반도', retTime:'', time:'', at:'', builtin:true
     },
     'M4130': {
-      routeNo:'M4130', name:'M4130 · 동탄2 호수자이.아이원 ↔ 서울역',
+      routeNo:'M4130', name:'M4130 · 동탄2 호수자이.아이원 ↔ 서울역', routeTp:'광역급행버스',
       origin:'호수자이파밀리에.아이원',
       vias:['호수부영3차.우미린2차','반도3차.금강1차','의료시설부지','한화.린스트라우스','포스코더샵.롯데캐슬','상록.테크노밸리.GS자이','현대트랜시스(중)'],
       dest:'서울역버스환승센터(6번승강장)',
@@ -16423,6 +16748,14 @@
       routeTp:String(res.routeTp||''), allStops:Number(res.allStopsCount||0)||0,
       cands:[]
     };
+    /* 🔊 정류장 전체 좌표(TAGO stopPoints) — 음성안내·자동 안내방송의 기준점 */
+    var sps = (res.stopPoints instanceof Array ? res.stopPoints : []).map(function(q){
+      if(!q) return null;
+      var la = Number(q.lat), ln = Number(q.lng);
+      if(!isFinite(la) || !isFinite(ln) || (!la && !ln)) return null;
+      return {n:String(q.n||'').trim(), lat:la, lng:ln};
+    }).filter(function(q){ return !!(q && q.n); });
+    if(sps.length) tpl.pts = sps;
     var cs = (res.candidates instanceof Array ? res.candidates : []).filter(function(c){ return c && c.cityCode; });
     tpl.cands = cs.slice(0, 8).map(function(c){
       return { cityCode:String(c.cityCode), cityName:String(c.cityName||''), routeNo:String(c.routeNo||''),
@@ -18012,6 +18345,10 @@
     if(act==='dvgatecancel'){ cancelGate(); return; }
     if(act==='dvstatus'){ setStatus(el.dataset.id, el.dataset.st); return; }
     if(act==='drvfinish'){ driverFinishNow(); return; }
+    /* 🔊 정류장 음성안내 — 켜기/끄기 · 시험방송 · 다음 정류장 수동방송 */
+    if(act==='vcon'){ vcToggle(); return; }
+    if(act==='vctrial'){ vcTrial(); return; }
+    if(act==='vcnext'){ vcNextManual(); return; }
     if(act==='dvstop'){
       var dvid = el.dataset.id, dvix = Number(el.dataset.idx);
       var dvt = byId(dvid);
@@ -18019,6 +18356,13 @@
         dvt.stops[dvix].done = !dvt.stops[dvix].done;
         /* 경유지·회차지 도착을 누른 시각도 함께 남긴다 — 취소하면 지운다 */
         dvt.stops[dvix].at = dvt.stops[dvix].done ? new Date().toISOString() : '';
+        /* 🔊 그 정류장에 도착해 누른 것이니, 지금 GPS를 그 정류장 좌표로 기억해 둔다
+           — 노선번호가 없거나 좌표를 못 받아온 노선도 다음부터 자동 방송이 된다 */
+        if(dvt.stops[dvix].done && vc.last && isFinite(vc.last.lat) && isFinite(vc.last.lng)){
+          dvt.stops[dvix].lat = Math.round(vc.last.lat*1e6)/1e6;
+          dvt.stops[dvix].lng = Math.round(vc.last.lng*1e6)/1e6;
+          if(vc.tId && String(vc.tId) === String(dvid)){ try{ vcRebuild(dvt); }catch(e){} }
+        }
         save(); renderAll();
         remoteWrite('stop', {id:dvid, stops:wireStops(dvt)});
       }
