@@ -11849,8 +11849,9 @@
     m.classList.add('open');
     m.setAttribute('aria-hidden', 'false');
     body.scrollTop = 0;
-    var bf = form.querySelector('[name="busNo"]');
-    if(bf){ try{ bf.focus(); }catch(e){} }
+    /* 2026-12-15 지시: 모달을 열면 「기사명」 칸에 바로 커서가 간다(누르면 기사등록 목록이 펼쳐진다) */
+    var di = form.querySelector('.drvinput');
+    if(di){ try{ di.focus(); }catch(e){} }
   }
   function closeFixReg(){
     fixRegOpen = false;
@@ -16286,6 +16287,38 @@
     try{ if(DISK) DISK.setItem(ROUTE_KEY, JSON.stringify(routeTpl||{})); }catch(e){}
   }
   function routeNoOf(v){ return String(v==null?'':v).replace(/[^0-9A-Za-z가-힣\-]/g,'').trim().slice(0,12); }
+  /* ══════════ 🚌 실제 광역버스 노선 기본값 (2026-12-15 지시) ══════════
+     사용자가 4403 · M4130 을 넣어도 이 기기에 저장된 이력이 없어 경로가 비어 있던 문제 —
+     실제 운행 노선의 기점·주요 정류장·종점·회차지를 기본값으로 넣어 둔다.
+     · 4403  화성여객 직행좌석 — 동탄2 나루마을.월드반도 ↔ 강남역5번출구 (M4403과 같은 노선)
+     · M4130 화성여객 광역급행 — 동탄2 호수자이.아이원 ↔ 서울역버스환승센터(6번승강장)
+     정류장 이름은 경기도버스정보(GBIS)·국가대중교통정보(TAGO) 정류소 이름 그대로다.
+     사용자가 직접 등록·저장한 이력(routeTpl · 배차 기록)이 있으면 그쪽이 먼저다. */
+  var BUILTIN_ROUTES = {
+    '4403': {
+      routeNo:'4403', name:'4403 · 동탄2 나루마을.월드반도 ↔ 강남역',
+      origin:'나루마을.월드반도',
+      vias:['솔빛마을.화성동탄중앙도서관','다은마을(중)','메타폴리스(중)','한빛마을(중)','예당마을.롯데캐슬(중)','KCC사옥','신논현역.주류성빌딩'],
+      dest:'강남역5번출구',
+      ret:'나루마을.월드반도', retTime:'', time:'', at:'', builtin:true
+    },
+    'M4130': {
+      routeNo:'M4130', name:'M4130 · 동탄2 호수자이.아이원 ↔ 서울역',
+      origin:'호수자이파밀리에.아이원',
+      vias:['호수부영3차.우미린2차','반도3차.금강1차','의료시설부지','한화.린스트라우스','포스코더샵.롯데캐슬','상록.테크노밸리.GS자이','현대트랜시스(중)'],
+      dest:'서울역버스환승센터(6번승강장)',
+      ret:'호수자이파밀리에.아이원', retTime:'', time:'', at:'', builtin:true
+    }
+  };
+  function builtinRouteOf(no){
+    var k = routeNoOf(no).toUpperCase();
+    var tpl = BUILTIN_ROUTES[k];
+    return tpl ? {
+      routeNo:k, name:tpl.name, origin:tpl.origin, originAddr:'', vias:(tpl.vias||[]).slice(),
+      dest:tpl.dest, destAddr:'', ret:tpl.ret, retTime:tpl.retTime||'', time:tpl.time||'',
+      at:'', builtin:true
+    } : null;
+  }
   function routeTplOf(no){
     var k = routeNoOf(no);
     if(!k) return null;
@@ -16308,6 +16341,9 @@
       routeTpl[k] = tpl; routeSave();
       return tpl;
     }
+    /* 이 기기에도, 배차 기록에도 없으면 실제 광역버스 노선 기본값(4403 · M4130) */
+    var bt = builtinRouteOf(k);
+    if(bt) return bt;
     return null;
   }
   /* 폼에 노선 경로를 채운다 — 비어 있는 칸만이 아니라 통째로 노선 경로로 맞춘다 */
@@ -16368,11 +16404,11 @@
     }).join('');
     return '<datalist id="'+prefix+'FleetNos">'+opts+'</datalist>';
   }
-  /* ══════════ 🚌 배차입력 상단 「기사명」 클릭 선택 (2026-12-15 지시) ══════════
+  /* ══════════ 🚌 배차입력·고정배차 등록 상단 「기사명」 클릭 선택 (2026-12-15 지시) ══════════
      왼쪽 배차입력에서 「차량번호 뒤 4자리 · 차종 · 기사님 이름」 3칸을 없애고,
      날짜 바로 위 「기사명」을 눌러 🚌 회사·차량 입력 → 기사등록(fleet)에 등록된 기사
      이름만 고르면 driver·busNo·busType 이 숨김 칸에 저절로 들어간다.
-     (↻ 고정배차 등록 창은 예전처럼 차량 4자리 입력 그대로 — fixblock 에서만 쓴다) */
+     ↻ 고정배차 등록 창(#fixRegModal)도 같은 위젯을 쓴다 — 2026-12-15 두 번째 지시. */
   function drvPickNames(){
     return fleetSorted().filter(function(r){ return !!(r && String(r.driver||'').trim()); })
       .sort(function(a,b){ return normName(a? a.driver:'').localeCompare(normName(b? b.driver:'')) || String(a.bus).localeCompare(String(b.bus)); });
@@ -16576,22 +16612,17 @@
     var vias = viasOf(t);
     var viaRows = vias.map(viaRowHTML).join('');
     var mlen = String(t.memo||'').length;
-    /* 2026-12-15 지시: ↻ 고정배차 등록 창에서는 「차량번호 · 차종 · 기사님 이름」을 맨 위에 둔다
-       (모달을 열자마자 차량 4자리부터 치고 아래로 날짜·시간·경로를 채우게) */
+    /* 2026-12-15 지시: ↻ 고정배차 등록 창 맨 위도 왼쪽 배차입력과 똑같은 「기사명」 클릭 선택으로 —
+       차량번호 뒤 4자리·차종·기사님 이름 3칸은 없앴다(이름을 고르면 차량이 저절로 채워진다).
+       고정배차 창에서만 「☑ 노선번호」 한 줄을 기사명 바로 아래에 둔다. */
     var fixMode = (!isEdit && !!opts.fixblock);
-    var busBlock = '<div class="fgrid '+(fixMode ? 'four' : 'three')+'">'+
-        '<label class="f"><span>차량번호 <em>뒤 4자리</em></span><input type="text" name="busNo" value="'+esc(t.busNo||'')+'" placeholder="예: 1234" autocomplete="off" inputmode="numeric" maxlength="4" list="'+prefix+'FleetNos"></label>'+
-        '<label class="f"><span>차종</span><input type="text" name="busType" value="'+esc(t.busType||'')+'" placeholder="예: 45인승 우등" autocomplete="off"></label>'+
-        '<label class="f"><span>기사님 이름</span><input type="text" name="driver" value="'+esc(t.driver||'')+'" placeholder="예: 김성호" autocomplete="off"></label>'+
-      '</div>'+
-      (fixMode ? ('<div class="rnonav">'+
+    var rnoBlock = fixMode ? ('<div class="rnonav">'+
         '<label class="rnochk"><input type="checkbox" class="rnoon">'+
           '<span class="bx" aria-hidden="true">✓</span><span class="tx">☑ 노선번호</span>'+
-          '<em>체크하면 노선번호로 경로를 자동으로 채웁니다 · 통근처럼 노선번호가 없으면 그냥 경유지를 넣으세요</em></label>'+
-        '<label class="f rnofield" hidden><span>노선번호 <em>예: 4403</em></span>'+
-          '<input type="text" name="routeNo" value="'+esc(t.routeNo||'')+'" placeholder="예: 4403" autocomplete="off" maxlength="12" title="노선번호를 넣고 다른 칸으로 넘어가면 그 노선의 출발지·경유지·도착지·회차지가 자동으로 채워집니다"></label>'+
-      '</div>') : '')+
-      '<div class="fleettip" data-fleettip aria-live="polite"></div>';
+          '<em>체크하면 노선번호로 경로를 자동으로 채웁니다 · 4403·M4130은 실제 정류장이 들어 있고, 통근처럼 노선번호가 없으면 그냥 경유지를 넣으세요</em></label>'+
+        '<label class="f rnofield" hidden><span>노선번호 <em>예: 4403 · M4130</em></span>'+
+          '<input type="text" name="routeNo" value="'+esc(t.routeNo||'')+'" placeholder="예: 4403 · M4130" autocomplete="off" maxlength="12" title="노선번호를 넣고 다른 칸으로 넘어가면 그 노선의 출발지·경유지·도착지·회차지가 자동으로 채워집니다"></label>'+
+      '</div>') : '';
     /* ↻ 고정배차 등록 창에서는 단체·금액·기사수당·인솔자·배차비고를 넣지 않는다 (2026-12-15 지시).
        차량 → 기간·출발시각 → 경로 → 등록 단추만 남긴다. */
     var extraBlocks = (!isEdit && opts.fixblock) ? '' : (
@@ -16617,10 +16648,10 @@
     );
 
     return '<form class="tripform'+(isEdit?' editing':'')+'" id="'+prefix+'Form" data-edit="'+(t.id||'')+'" novalidate>'+
-      /* 2026-12-15 지시: 왼쪽 배차입력은 날짜 위 「기사명」 클릭 선택 한 칸으로 —
+      /* 2026-12-15 지시: 왼쪽 배차입력과 ↻ 고정배차 등록 창 모두 날짜 위 「기사명」 클릭 선택 한 칸으로 —
          이름을 고르면 차량번호 뒤 4자리·차종이 숨김 칸에 저절로 들어간다.
-         ↻ 고정배차 등록 창(fixblock)은 예전처럼 맨 위 차량 4자리 입력 그대로 둔다. */
-      (fixMode ? busBlock : drvPickHTML(prefix, t))+
+         고정배차 창에서만 그 아래에 「☑ 노선번호」 칸(rnoBlock)이 붙는다. */
+      drvPickHTML(prefix, t) + rnoBlock+
       '<div class="fgrid">'+
         /* 날짜 기본값 — 새 배차는 언제나 오늘(todayISO()). 오른쪽 표에서 보던 날짜(selectedDate)를
            따라가지 않는다(2026-12-08 사용자 요청). 수정 모드에서는 그 배차의 date 를 그대로 쓴다.
@@ -18120,7 +18151,9 @@
       if(!rno || !rform) return;
       var rtpl = routeTplOf(rno);
       if(rtpl && applyRouteTpl(rform, rtpl, rno)){
-        toast('노선 '+rno+' 경로를 불러왔습니다 — 출발지·경유지·도착지·회차지를 채웠습니다.');
+        toast(rtpl.builtin
+          ? '노선 '+rno+' 기본 경로를 불러왔습니다 — 실제 기점·주요 정류장·종점·회차지를 채웠습니다.'
+          : '노선 '+rno+' 경로를 불러왔습니다 — 출발지·경유지·도착지·회차지를 채웠습니다.');
         return;
       }
       /* 처음 넣는 노선번호 — 지금 폼에 적어 둔 경로가 있으면 그대로 기억해 둔다 */
