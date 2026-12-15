@@ -1152,7 +1152,7 @@
      「실시간 연결」 큰 버튼은 지웠다(10초 자동 동기화는 그대로 돈다). */
   html[data-view="driver"] .topInner{
     display:grid;grid-template-columns:minmax(0,1fr) auto auto;
-    grid-template-areas:"brand hwx shift";
+    grid-template-areas:"brand hwx shift" "payrow payrow payrow";
     align-items:center;gap:6px;
   }
   /* 🌤️ 날씨 + 🕒 오전/오후 시계 — 출근/퇴근 단추 바로 왼쪽, 세로 2단 (2026-12-14 지시) */
@@ -1598,7 +1598,7 @@
      다른 기사님 이름·급여·통장, 회사 전체 매출·순이익은 DOM에도 만들지 않는다.
      _build.py 의 STRIP_FOR_DRIVER 목록에 MYPY… 마커를 넣지 않았으므로 기사 앱(/driver/)에도 그대로 남는다. */
   /* 「내 급여」 칸은 2026-12-13 지시로 헤더 브랜드 아래 줄(날씨 배지 자리)로 올라갔다 —
-     스타일은 위 기사님 폰 헤더 묶음(html[data-view="driver"] .brand .mypaybtn)에 있다.
+     스타일은 위 기사님 폰 헤더 묶음(html[data-view="driver"] .hdrpay .mypaybtn)에 있다.
      내 급여 시트 — 「내 배차」 상세 시트와 같은 바텀시트 결, 머리·아래 단추는 고정이고 가운데만 굴러간다 */
   #myPaySheet .nvshpanel{overflow:hidden;gap:8px;max-height:93vh}
   .mphead{display:flex;flex-direction:column;gap:2px}
@@ -2892,27 +2892,38 @@
   /* /TAGOCSS */
 
   /* ⛔ VOICECSS */
-  /* 🔊 정류장 GPS 자동 음성안내 — 기사님 운행 카드 안 (2026-12-15 지시) */
-  .dvvoice{margin-top:9px;border:1px solid #DBEAFE;border-radius:14px;background:linear-gradient(180deg,#F8FBFF 0%,#EFF6FF 100%);padding:10px 11px 11px}
-  .dvvoice.off{border-color:#E2E8F0;background:#F8FAFC}
-  .dvvhd{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .dvvhd b{font-size:.8125rem;font-weight:900;color:#1E3A8A;letter-spacing:-.01em}
-  .dvvoice.off .dvvhd b{color:#475569}
-  .dvvon{flex:0 0 auto;height:28px;min-width:52px;padding:0 11px;border:1px solid #1D4ED8;border-radius:999px;background:#1D4ED8;color:#fff;font-size:.75rem;font-weight:900;letter-spacing:.02em}
-  .dvvon.off{border-color:#CBD5E1;background:#fff;color:#64748B}
-  .dvvbody{margin-top:7px}
-  .dvvrow{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin-top:4px}
-  .dvvk{flex:0 0 auto;font-size:.6875rem;font-weight:800;color:#64748B}
-  .dvvrow b{font-size:.9375rem;font-weight:900;color:#0F172A;letter-spacing:-.01em}
-  .dvvrow.next b{font-weight:800;color:#334155}
-  .dvvd{font-style:normal;font-size:.75rem;font-weight:900;color:#1D4ED8;font-variant-numeric:tabular-nums}
-  .dvvfoot{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:.6875rem;font-weight:700;color:#64748B}
-  .dvvsad{margin-top:4px;font-size:.71875rem;font-weight:700;line-height:1.45;color:#B45309}
-  .dvvmute{margin-top:4px;font-size:.71875rem;font-weight:700;line-height:1.45;color:#64748B}
-  .dvvbtns{display:flex;gap:6px;margin-top:9px}
-  .dvvbtns button{flex:1 1 0;min-height:38px;padding:0 8px;border:1px solid #BFDBFE;border-radius:11px;background:#fff;color:#1E3A8A;font-size:.75rem;font-weight:800;white-space:nowrap}
-  .dvvbtns button:hover{background:#EFF6FF}
-  .dvvhint{margin-top:7px;font-size:.65625rem;font-weight:600;line-height:1.4;color:#7C8CA3}
+  /* 🔊 정류장 안내방송 — 2026-12-15 21:32 지시: "정류장 음성안내 ON/OFF 기능 하나만 하자.
+     OFF상태(회색) ON(움직이는 진한 노란색) 이것만 만들어서 급여/휴무 바로 오른쪽에 만들어죠."
+     기사님 헤더의 💰 급여/휴무 바로 오른쪽에 알약 단추 하나. 배차 카드 안 상자(🔊 시험방송·⏭ 다음 정류장
+     수동방송·거리/속도 패널)는 화면에서 없앴다 — 정류장 좌표가 들어오면 180m(광역·고속 280m)에서 저절로 방송한다.
+       · OFF — 차분한 회색 바탕·회색 글씨, 움직이지 않는다
+       · ON  — 진한 노란색/골드 바탕에 은은하게 숨 쉬는 맥박(빛이 번지고 스피커가 살짝 들썩인다) */
+  .hdrvox{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    height:30px;padding:0 11px;border-radius:999px;cursor:pointer;
+    border:1px solid #CBD5E1;background:#E2E8F0;color:#475569;
+    font-size:.8125rem;font-weight:900;letter-spacing:-.02em;white-space:nowrap;box-shadow:none;
+    transition:background .18s,color .18s,border-color .18s,box-shadow .18s,transform .1s}
+  .hdrvox .dvoxico{font-size:.9375rem;line-height:1}
+  .hdrvox .dvoxlbl{line-height:1}
+  .hdrvox .dvoxst{font-size:.6875rem;font-weight:900;letter-spacing:.02em;line-height:1;
+    padding:2px 5px;border-radius:6px;background:#CBD5E1;color:#475569}
+  .hdrvox.on{border-color:#B45309;background:linear-gradient(135deg,#FDE047 0%,#FBBF24 45%,#F59E0B 100%);
+    color:#3B2406;box-shadow:0 2px 0 #B45309;animation:n3voxPulse 2.2s ease-in-out infinite}
+  .hdrvox.on .dvoxst{background:#3B2406;color:#FDE68A}
+  .hdrvox.on .dvoxico{animation:n3voxSound 1.7s ease-in-out infinite}
+  .hdrvox:active{transform:translateY(1px)}
+  .hdrvox[hidden]{display:none !important}
+  /* 💰 내 급여 · 🔊 안내방송 줄은 기사님 화면(/driver/) 전용 — 사무실(/office/)·관리자(/admin/) 화면에서는
+     자리도 차지하지 않게 통째로 감춘다(헤더 단추 사이 간격이 벌어지지 않도록). */
+  html[data-view="pc"] .hdrpay, html[data-view="mobile"] .hdrpay{display:none !important}
+  @keyframes n3voxPulse{
+    0%,100%{box-shadow:0 2px 0 #B45309,0 0 0 0 rgba(245,158,11,.55)}
+    50%{box-shadow:0 2px 0 #B45309,0 0 0 5px rgba(245,158,11,0)}
+  }
+  @keyframes n3voxSound{
+    0%,100%{transform:scale(1);opacity:1}
+    50%{transform:scale(1.14);opacity:.92}
+  }
   /* 🚌 고정배차 등록 — 경유지 오른쪽 도착 체크박스는 등록할 때 혼란을 줘서 숨긴다(2026-12-15 지시).
      칸(.vdone)은 그대로 두어 readForm()·수정 저장 동작은 예전과 같다. */
   #fixRegModal .rpt.via .vd{display:none}
@@ -3043,12 +3054,15 @@
   html[data-view="driver"] .brand > .bcorp{flex:0 0 auto}
   html[data-view="driver"] .brand > .bdiv{display:none}   /* 기사님 헤더에서는 「버스 ·」 구분선을 쓰지 않는다 */
   html[data-view="driver"] .brand > .bview{flex:0 1 auto;min-width:0;max-width:100%}
+  /* 2026-12-15 21:32 지시: 💰 급여/휴무 바로 오른쪽에 🔊 안내방송 알약 단추를 나란히.
+     두 단추가 브랜드 칸(390px 에서 214px)에는 다 들어가지 않으므로 이 줄은 헤더 폭 전체를 쓰는 둘째 줄
+     (grid-area:payrow)이다 — 그래서 390px 에서도 두 단추가 한 줄에 나란히 서고 날씨·시계와 겹치지 않는다. */
   html[data-view="driver"] .hdrpay{
-    order:9;flex:1 1 100%;display:flex;justify-content:flex-start;
-    min-width:0;max-width:100%;
+    grid-area:payrow;display:flex;justify-content:flex-start;
+    align-items:center;flex-wrap:wrap;gap:6px;min-width:0;width:100%;max-width:100%;
   }
   html[data-view="driver"] .hdrpay[hidden]{display:none !important}
-  html[data-view="driver"] .brand .mypaybtn{
+  html[data-view="driver"] .hdrpay .mypaybtn{
     flex:0 0 auto;
     display:inline-flex;align-items:center;justify-content:center;gap:5px;
     height:30px;padding:0 12px;border-radius:9px;
@@ -3057,9 +3071,12 @@
     color:#14532D;font-size:.8125rem;font-weight:900;letter-spacing:-.02em;white-space:nowrap;
     box-shadow:0 2px 0 rgba(20,83,45,.38), 0 6px 12px -8px rgba(6,78,59,.8);
   }
-  html[data-view="driver"] .brand .mypaybtn > span{font-size:1rem;line-height:1}
-  html[data-view="driver"] .brand .mypaybtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(20,83,45,.4)}
-  html[data-view="driver"] .brand .mypaybtn:focus-visible{outline:2px solid #FDE68A;outline-offset:2px}
+  html[data-view="driver"] .hdrpay .mypaybtn > span{font-size:1rem;line-height:1}
+  html[data-view="driver"] .hdrpay .mypaybtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(20,83,45,.4)}
+  html[data-view="driver"] .hdrpay .mypaybtn:focus-visible{outline:2px solid #FDE68A;outline-offset:2px}
+  /* 🔊 안내방송 — 급여/휴무 단추와 같은 높이(30px)로 나란히. 색은 위 .hdrvox(회색 ↔ 진한 노랑) 그대로 */
+  html[data-view="driver"] .hdrpay .hdrvox{height:30px;padding:0 11px;border-radius:999px;font-size:.8125rem}
+  html[data-view="driver"] .hdrpay .hdrvox:focus-visible{outline:2px solid #FDE68A;outline-offset:2px}
 
   /* ② 날짜 줄 — 2026-12-13 지시: 「내 급여」와 날씨 자리를 맞바꾼다.
      날짜 고르개 + 🌤️ 날씨(가운데) + ⛽ 주유일보 세 칸이 높이 40px·같은 여백·모서리로 나란히 선다. */
@@ -3115,11 +3132,23 @@
     html[data-view="driver"] .dvbar #wxDrv .wxt{font-size:.6875rem}
     html[data-view="driver"] .dvbar .fuelbtn{padding:0 10px;font-size:.8125rem}
     html[data-view="driver"] .dvbar .fuelbtn > span{font-size:1.125rem}
+    /* 2026-12-15 지시: 360px 폰에서도 「💰 급여/휴무」 「🔊 안내방송」이 한 줄에 나란히 서도록
+       두 단추의 여백·글자를 한 단계 줄인다(높이 30px은 그대로). */
+    html[data-view="driver"] .hdrpay{gap:5px}
+    html[data-view="driver"] .hdrpay .mypaybtn{padding:0 9px;gap:4px;font-size:.75rem}
+    html[data-view="driver"] .hdrpay .mypaybtn > span{font-size:.875rem}
+    html[data-view="driver"] .hdrpay .hdrvox{padding:0 8px;gap:4px;font-size:.75rem}
+    html[data-view="driver"] .hdrpay .hdrvox .dvoxico{font-size:.8125rem}
+    html[data-view="driver"] .hdrpay .hdrvox .dvoxst{font-size:.625rem;padding:2px 4px}
+  }
+  /* 320px 처럼 아주 좁은 폰 — 두 단추가 한 줄에 다 들어가지 않으면 안내방송만
+     다음 줄로 내려가 겹치지 않게 한다(hdrpay 의 flex-wrap). 그 폰에서는 글자를 더 줄인다. */
+  @media (max-width:344px){
+    html[data-view="driver"] .hdrpay .mypaybtn{padding:0 8px;font-size:.6875rem}
+    html[data-view="driver"] .hdrpay .hdrvox{padding:0 8px;font-size:.6875rem}
   }
   @media (max-width:344px){
-    html[data-view="driver"] .hdrpay{grid-column:2 / -1}
-    html[data-view="driver"] .brand .mypaybtn{padding:0 10px;gap:4px;font-size:.75rem}
-    html[data-view="driver"] .brand .mypaybtn > span{font-size:.9375rem}
+    html[data-view="driver"] .hdrpay .mypaybtn > span{font-size:.875rem}
     html[data-view="driver"] .dvbar .fuelbtn{padding:0 8px}
     html[data-view="driver"] .dvbar .fuelbtn > span{display:none}
   }
@@ -4013,15 +4042,24 @@
       <span class="bcorp" id="brandCorp"></span>
       <span class="bdiv" aria-hidden="true"></span>
       <span class="bview" id="viewLabel">사무실 관제판</span>
-      <!-- 💰 내 급여 — 2026-12-13 지시: "내급여, 날씨 위치 교환 해서 바꿔."
-           날씨 배지가 있던 브랜드 아래 줄로 올렸다. 누르면 본인 급여명세서 시트가 열린다. -->
-      <span class="hdrpay" id="hdrPay">
-        <button type="button" class="mypaybtn" id="myPayBtn" data-act="mypayopen" aria-haspopup="dialog" aria-controls="myPaySheet" title="급여/휴무 — 이번 달 내 급여명세서 확인 · 휴무 신청" aria-label="급여명세서 확인 · 휴무 신청" hidden>
-          <span aria-hidden="true">💰</span> <span class="mppaylabel" id="myPayLabel">급여/휴무</span>
-          <b class="lvbadge" data-leavecount hidden>0</b>
-        </button>
-      </span>
     </div>
+    <!-- 💰 내 급여 · 🔊 안내방송 — 2026-12-13 지시로 헤더 브랜드 줄로 올렸고,
+         2026-12-15 21:32 지시로 「💰 급여/휴무 바로 오른쪽」에 「🔊 안내방송」을 나란히 붙였다.
+         두 단추가 한 줄에 나란히 서도록 기사님 화면에서는 이 줄이 헤더 폭 전체를 쓰는 둘째 줄이 된다.
+         누르면 본인 급여명세서·휴무 신청 시트 / 정류장 안내방송 켜고 끄기. -->
+    <span class="hdrpay" id="hdrPay">
+      <button type="button" class="mypaybtn" id="myPayBtn" data-act="mypayopen" aria-haspopup="dialog" aria-controls="myPaySheet" title="급여/휴무 — 이번 달 내 급여명세서 확인 · 휴무 신청" aria-label="급여명세서 확인 · 휴무 신청" hidden>
+        <span aria-hidden="true">💰</span> <span class="mppaylabel" id="myPayLabel">급여/휴무</span>
+        <b class="lvbadge" data-leavecount hidden>0</b>
+      </button>
+      <!-- 🔊 정류장 안내방송 — 2026-12-15 21:32 지시: "정류장 음성안내 ON/OFF 기능 하나만 하자.
+           OFF상태(회색) ON(움직이는 진한 노란색) 이것만 만들어서 급여/휴무 바로오른쪽에 만들어죠."
+           누를 때마다 바로 켜고 끈다(상태는 폰에 기억) · 켜면 <출근> 후 주행할 때 정류장에서 저절로 방송 -->
+      <button type="button" class="hdrvox off" id="dvVoiceBtn" data-act="vcon" aria-pressed="false"
+              aria-label="정류장 안내방송 꺼짐 — 누르면 켭니다" title="정류장 안내방송 꺼짐 — 누르면 켭니다" hidden>
+        <span class="dvoxico" aria-hidden="true">🔊</span><span class="dvoxlbl">안내방송</span><b class="dvoxst">OFF</b>
+      </button>
+    </span>
     <!-- 🚌 회사·차량 입력 — 2026-12-15 지시: 배차입력 카드 머리에 있던 단추를
          상단 헤더 「사무실 관제판」 바로 오른쪽으로 옮겼다 (사무실 PC 전용 · 기사님 화면에서는 숨김) -->
     <button type="button" class="fleetopen headfleet" data-act="fleetopen" aria-haspopup="dialog" aria-controls="fleetModal" title="회사정보등록 · 기사등록 — 고용구분(정기사 · 스페아기사 · 지입기사)과 지입 정산 조건">
@@ -9716,6 +9754,7 @@
     if(!shiftOn() && !geo.tripId){ vcUnwatch(); return; }
     vcWatch();
   }
+  /* 켜기/끄기 — 헤더 알약 단추 하나로. 켠 상태는 폰에 기억해 둔다(앱을 다시 열어도 그대로) */
   function vcToggle(){
     vc.on = !vc.on;
     try{ if(DISK) DISK.setItem(VOICE_KEY, vc.on ? '1' : '0'); }catch(e){}
@@ -9725,79 +9764,22 @@
       vcUnwatch();
     }
     vcPaint();
-    toast(vc.on ? '정류장 음성안내를 켰습니다.' : '정류장 음성안내를 껐습니다.');
+    toast(vc.on ? '정류장 음성안내가 켜졌습니다.' : '꺼졌습니다.');
   }
-  function vcTrial(){
-    vcUnlock();
-    var t = vcTarget();
-    if(!t){ toast('운행 중인 배차가 없어 시험방송을 할 수 없습니다.'); return; }
-    if(!vc.list.length) vcRebuild(t);
-    var j = Math.min(vc.idx, Math.max(0, vc.list.length - 1));
-    var txt = vc.list.length ? ('시험방송입니다. ' + vcSayStop(j))
-                             : '시험방송입니다. 정류장 좌표가 아직 없어 실제 방송은 좌표가 들어온 뒤 나갑니다.';
-    try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
-    vcSpeak(txt);
-    toast(txt);
-  }
-  function vcNextManual(){
-    vcUnlock();
-    var t = vcTarget();
-    if(!t){ toast('운행 중인 배차가 없습니다.'); return; }
-    if(!vc.list.length) vcRebuild(t);
-    if(!vc.list.length){ toast('정류장 좌표가 없습니다. 노선번호로 조회하거나 정류장에서 [도착]을 눌러 주세요.'); return; }
-    vcAnnounce(Math.min(vc.idx, vc.list.length - 1));
-  }
-  function vcBodyHTML(t){
-    if(!vc.on) return '<div class="dvvmute">음성안내가 꺼져 있습니다. 위 ON을 누르면 다시 켜집니다.</div>';
-    if(!vc.list.length){
-      var no = vcRouteNoOf(t);
-      return '<div class="dvvsad">정류장 좌표가 아직 없습니다.' +
-        (no ? (' 노선 ' + esc(no) + ' 좌표를 불러오면 자동으로 시작합니다.')
-            : ' 노선번호를 넣거나, 정류장에서 [도착]을 누르면 그 자리 좌표를 기억합니다.') + '</div>';
-    }
-    var j = Math.min(vc.idx, vc.list.length - 1);
-    var cur = vc.list[j], nxt = vc.list[j+1] || null;
-    var d = (cur && isFinite(cur.d)) ? cur.d : null;
-    var dtx = (d == null) ? '' : (d >= 1000 ? ((Math.round(d/100)/10) + 'km') : (d + 'm'));
-    var gpsx = vc.last
-      ? ('<span>GPS ' + (vc.last.kmh != null ? Math.round(vc.last.kmh) + 'km/h' : '수신 중') + '</span>')
-      : (vc.wId != null ? '<span>GPS 기다리는 중…</span>' : '<span>「출근」을 누르면 시작됩니다</span>');
-    return '<div class="dvvrow"><span class="dvvk">이번 정류장</span><b>' + esc(cur ? cur.name : '') + '</b>' +
-        (dtx ? '<em class="dvvd">' + dtx + '</em>' : '') + '</div>' +
-      '<div class="dvvrow next"><span class="dvvk">다음 정류장</span><b>' + esc(nxt ? nxt.name : '종점입니다') + '</b></div>' +
-      '<div class="dvvfoot"><span>' + (j+1) + ' / ' + vc.list.length + '번째 정류장</span>' + gpsx + '</div>';
-  }
-  function vcPanel(t){
-    return '<div class="dvvoice' + (vc.on ? '' : ' off') + '" data-vcp="panel" role="group" aria-label="정류장 음성안내">' +
-      '<div class="dvvhd"><b>🔊 정류장 음성안내</b>' +
-        '<button type="button" class="dvvon' + (vc.on ? '' : ' off') + '" data-act="vcon" data-vcp="on" aria-pressed="' + (vc.on ? 'true' : 'false') + '" title="' + (vc.on ? '누르면 음성안내를 끕니다' : '누르면 음성안내를 켭니다') + '">' + (vc.on ? 'ON' : 'OFF') + '</button></div>' +
-      '<div class="dvvbody" data-vcp="body">' + vcBodyHTML(t) + '</div>' +
-      '<div class="dvvbtns">' +
-        '<button type="button" data-act="vctrial" title="지금 이 자리에서 시험 삼아 방송해 봅니다">🔊 시험방송</button>' +
-        '<button type="button" data-act="vcnext" title="다음 정류장 안내를 바로 방송합니다">⏭ 다음 정류장 수동방송</button>' +
-      '</div>' +
-      '<div class="dvvhint">차량 블루투스·AUX로 연결하면 버스 스피커로 나옵니다 · 화면이 켜져 있어야 방송됩니다</div>' +
-    '</div>';
-  }
-  function dvVoiceHTML(t){
-    if(!isDriverView() || !t) return '';
-    var tg = vcTarget();
-    if(!tg || String(tg.id) !== String(t.id)) return '';
-    return vcPanel(t);
-  }
+  /* 헤더 알약 단추의 겉모습 — OFF 회색(멈춤) / ON 진한 노랑(맥박은 CSS 가 움직인다) */
   function vcPaint(){
-    var tg = vcTarget();
-    var host = document.querySelector('[data-vcp="body"]');
-    if(!host || !tg) return;
-    host.innerHTML = vcBodyHTML(tg);
-    var onb = document.querySelector('[data-vcp="on"]');
-    if(onb){
-      onb.textContent = vc.on ? 'ON' : 'OFF';
-      onb.className = 'dvvon' + (vc.on ? '' : ' off');
-      onb.setAttribute('aria-pressed', vc.on ? 'true' : 'false');
-    }
-    var pn = document.querySelector('[data-vcp="panel"]');
-    if(pn && pn.classList) pn.classList.toggle('off', !vc.on);
+    var b = document.getElementById('dvVoiceBtn');
+    if(!b) return;
+    var on = !!vc.on;
+    b.classList.toggle('on', on);
+    b.classList.toggle('off', !on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    var st = b.querySelector('.dvoxst');
+    if(st) st.textContent = on ? 'ON' : 'OFF';
+    b.setAttribute('aria-label', on ? '정류장 안내방송 켜짐 — 누르면 끕니다' : '정류장 안내방송 꺼짐 — 누르면 켭니다');
+    b.title = on
+      ? '정류장 안내방송 켜짐 — 「출근」을 누르고 주행하다 정류장 180m(광역·고속 280m) 안으로 들어오면 한 번 방송합니다. 누르면 끕니다'
+      : '정류장 안내방송 꺼짐 — 누르면 켭니다. 켜 두면 「출근」 후 주행할 때 정류장에서 저절로 방송합니다';
   }
 
   function driverCard(t, seq, nextId){
@@ -9860,8 +9842,8 @@
       /* 위치 공유는 운행 단계(탑승지 출발·탑승중·운행중)를 누를 때 자동으로 켜진다.
          2026-12-11 지시: 「경로 복사 (아틀란에 붙여넣기)」 단추는 삭제 — 위 「다음 목적지」 내비 단추 하나로 일원화. */
       dvNavHTML(t, seq)+
-      /* 🔊 정류장 GPS 자동 음성안내 — 지금 타고 있는(운행 중) 배차 카드에만 */
-      dvVoiceHTML(t)+
+      /* 2026-12-15 21:32 지시: 카드 안 🔊 정류장 음성안내 상자(시험방송·다음 정류장 수동방송)는 없앴다.
+         켜고 끄는 건 헤더의 🔊 안내방송 단추 하나고, 백그라운드 GPS 자동 방송은 그대로 돈다. */
       ((geo.tripId===t.id)
         ? '<div class="dvgeoState">'+ICO.pin+' 위치 공유 중 · '+(geo.lastAt ? hmOf(new Date(geo.lastAt))+' 갱신' : '위치 받는 중')+'</div>'
         : (shiftOn() ? '' : (stKey(t.status)==='run' ? '<div class="dvgeoState off">'+ICO.pin+' 운행 중 · 위치 공유가 켜지지 않았습니다. 「출근」을 누르면 자동으로 켜집니다.</div>' : '')))+
@@ -10139,6 +10121,12 @@
       mpb.hidden = (locked || !isDriverView());
       var mpw = document.getElementById('hdrPay');
       if(mpw) mpw.hidden = mpb.hidden;   /* 단추가 숨으면 헤더의 그 줄도 같이 숨긴다 */
+    }
+    /* 🔊 안내방송 — 급여/휴무 바로 오른쪽. 기사님 화면에서만 보이고, 켜고 끈 상태는 폰에 기억한다 */
+    var vbx = document.getElementById('dvVoiceBtn');
+    if(vbx){
+      vbx.hidden = (locked || !isDriverView());
+      vcPaint();
     }
     /* 🔔 출발 알림 켜기 — 폰 상단 알림 권한이 아직 없을 때(default)만 기사님 화면에 보인다 */
     var bellRow = document.getElementById('depBellRow');
@@ -18400,10 +18388,8 @@
     if(act==='dvgatecancel'){ cancelGate(); return; }
     if(act==='dvstatus'){ setStatus(el.dataset.id, el.dataset.st); return; }
     if(act==='drvfinish'){ driverFinishNow(); return; }
-    /* 🔊 정류장 음성안내 — 켜기/끄기 · 시험방송 · 다음 정류장 수동방송 */
+    /* 🔊 정류장 안내방송 — 헤더 알약 단추 하나로 켜기/끄기 (백그라운드 자동 방송은 그대로) */
     if(act==='vcon'){ vcToggle(); return; }
-    if(act==='vctrial'){ vcTrial(); return; }
-    if(act==='vcnext'){ vcNextManual(); return; }
     if(act==='dvstop'){
       var dvid = el.dataset.id, dvix = Number(el.dataset.idx);
       var dvt = byId(dvid);
