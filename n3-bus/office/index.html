@@ -10632,8 +10632,9 @@
       jkind: String(r.jkind != null ? r.jkind : (r.jipKind || '')).trim().slice(0, 20),   /* 업태 */
       jitem: String(r.jitem != null ? r.jitem : (r.jipItem || '')).trim().slice(0, 20),   /* 종목 */
       jemail: String(r.jemail != null ? r.jemail : (r.jipEmail || '')).trim().slice(0, 60),
-      spare: !!(r.spare || r.daily) && !(r.jiip || r.jip),  /* 스페아(도급·일용) — 4대보험 없음 */
-      daily: !!(r.daily || r.daywork) && !(r.jiip || r.jip),/* 일용직(일용근로소득) — 하루 15만 원 비과세 */
+      /* 2026-12-15 지시: 일용직(15만 원 비과세) 선택지를 뺐다 — 예전 일용직 기록은 스페아(도급 3.3%)로 이어받는다 */
+      spare: !!(r.spare || r.daily || r.daywork) && !(r.jiip || r.jip),  /* 스페아(도급) — 4대보험 없음 */
+      daily: false,
       at: String(r.at||''), pending: !!r.pending
     };
   }
@@ -10793,13 +10794,13 @@
       '</div>'+
       /* 고용구분 — 정직원(4대보험) / 스페아 도급(3.3%) / 스페아 일용직(하루 15만 원 비과세) / 지입기사.
          하나만 골라진다. 지입기사를 고르면 아래에 지입료·수수료·정산방식·기타 공제 입력란이 열린다. */
-      '<div class="fltspare2 four" role="radiogroup" aria-label="고용구분">'+
+      /* 2026-12-15 지시: 일용직(15만 원 비과세) 선택지는 뺐다 — 정기사 · 스페아기사(도급) · 지입기사 세 가지.
+         예전에 일용직으로 저장된 기사는 스페아기사(도급 3.3%)로 이어받는다(fleetNorm). */
+      '<div class="fltspare2 three" role="radiogroup" aria-label="고용구분">'+
         '<label class="fltspare'+((!r||(!r.spare&&!r.jiip))?' on':'')+'"><input type="radio" name="fleetKind" id="fleetFixed" value="staff"' + ((!r||(!r.spare&&!r.jiip))?' checked':'')+'>'+
           '<span class="bx" aria-hidden="true">✓</span><span class="tx">정기사 <em>4대보험 · 정직원</em></span></label>'+
-        '<label class="fltspare'+((r&&r.spare&&!r.daily)?' on':'')+'"><input type="radio" name="fleetKind" id="fleetSpare" value="spare"' + ((r&&r.spare&&!r.daily)?' checked':'')+'>'+
+        '<label class="fltspare'+((r&&r.spare)?' on':'')+'"><input type="radio" name="fleetKind" id="fleetSpare" value="spare"' + ((r&&r.spare)?' checked':'')+'>'+
           '<span class="bx" aria-hidden="true">✓</span><span class="tx">스페아기사 <em>도급 · 3.3%</em></span></label>'+
-        '<label class="fltspare'+((r&&r.daily)?' on':'')+'"><input type="radio" name="fleetKind" id="fleetDaily" value="daily"' + ((r&&r.daily)?' checked':'')+'>'+
-          '<span class="bx" aria-hidden="true">✓</span><span class="tx">스페아기사 <em>일용직 · 15만 원 비과세</em></span></label>'+
         '<label class="fltspare ji'+((r&&r.jiip)?' on':'')+'"><input type="radio" name="fleetKind" id="fleetJiip" value="jiip"' + ((r&&r.jiip)?' checked':'')+'>'+
           '<span class="bx" aria-hidden="true">✓</span><span class="tx">지입기사 <em>지입료 · 정산</em></span></label>'+
       '</div>'+
@@ -10828,12 +10829,12 @@
         '</div>'+
         '<p>정산 = <b>운행 매출(운임 합계) − 지입료 − 배차 수수료(%) − 기타 공제</b>. 유류비·정비·보험은 지입기사 본인 부담이라 회사 주유일보·유류비 집계에서 빠집니다. 세금계산서 정산은 지입기사가 회사로 <b>세금계산서(공급가액 + 부가세 10%)</b>를 발행합니다.</p>'+
       '</div>'+
-      '<p class="fltsparehint"><b>정기사(정직원)</b>는 기본급·4대보험·추가수당으로, <b>스페아기사(도급)</b>는 지급액에서 사업소득 3.3%를, <b>스페아기사(일용직)</b>은 하루 15만 원까지 세금 0원(넘는 금액의 2.97%)으로 실수령액을 계산합니다. <b>지입기사</b>는 운임에서 지입료·수수료를 빼 정산하고 3.3% 원천징수 또는 세금계산서로 지급합니다.</p>'+
+      '<p class="fltsparehint"><b>정기사(정직원)</b>는 기본급·4대보험·추가수당으로, <b>스페아기사(도급)</b>는 지급액에서 사업소득 3.3%를 뗍니다. <b>지입기사</b>는 운임에서 지입료·수수료를 빼 정산하고 3.3% 원천징수 또는 세금계산서로 지급합니다.</p>'+
       '<div class="fltacts2">'+
         '<button type="button" class="btn primary" data-act="fleetsave">'+(r?'수정 저장':'등록')+'</button>'+
         (r?'<button type="button" class="btn" data-act="fleeteditcancel">취소</button>':'')+
       '</div>'+
-      '<p class="formnote">차량번호 뒤 4자리와 기사님 이름만 있으면 됩니다. 등록해 두면 사무실·관리자 배차입력에서 <b>4자리를 치는 순간 차종·기사님 이름이 저절로</b> 채워집니다.<br>급여통장은 <b>선택</b>이고, 넣어 두면 <b>📊 매출현황 · 기사별 급여</b> 카드와 엑셀에 자동으로 나옵니다.<br><b>입사일</b>을 넣으면 <b>🏖️ 휴무</b>의 연차·월차가 <b>근로기준법 제60조</b>대로 계산됩니다(1년 미만 월차 월 1일·최대 11일, 1년 이상 연차 15~25일). 비워 두면 1년 이상(15일)으로 봅니다.<br><b>정기사</b>는 기본급·4대보험(10.0947%)+근로소득세, <b>스페아기사(도급)</b>는 지급액의 3.3%, <b>스페아기사(일용직)</b>은 하루 15만 원까지 비과세(초과분 2.97%)로 계산합니다.<br><b>지입기사</b>는 차량을 직접 들여와 유류비·정비·보험을 본인이 부담하고, 운임에서 <b>지입료·배차 수수료</b>를 뺀 정산금을 받습니다(3.3% 원천징수 또는 세금계산서). 연차·월차·퇴직금 대상이 아닙니다.</p>'+
+      '<p class="formnote">차량번호 뒤 4자리와 기사님 이름만 있으면 됩니다. 등록해 두면 사무실·관리자 배차입력에서 <b>4자리를 치는 순간 차종·기사님 이름이 저절로</b> 채워집니다.<br>급여통장은 <b>선택</b>이고, 넣어 두면 <b>📊 매출현황 · 기사별 급여</b> 카드와 엑셀에 자동으로 나옵니다.<br><b>입사일</b>을 넣으면 <b>🏖️ 휴무</b>의 연차·월차가 <b>근로기준법 제60조</b>대로 계산됩니다(1년 미만 월차 월 1일·최대 11일, 1년 이상 연차 15~25일). 비워 두면 1년 이상(15일)으로 봅니다.<br><b>정기사</b>는 기본급·4대보험(10.0947%)+근로소득세, <b>스페아기사(도급)</b>는 지급액의 3.3%로 계산합니다.<br><b>지입기사</b>는 차량을 직접 들여와 유류비·정비·보험을 본인이 부담하고, 운임에서 <b>지입료·배차 수수료</b>를 뺀 정산금을 받습니다(3.3% 원천징수 또는 세금계산서). 연차·월차·퇴직금 대상이 아닙니다.</p>'+
     '</div>';
   }
   function fleetListHTML(){
@@ -16485,9 +16486,9 @@
     }
     if(!fr) return '기사등록 없음';
     var k = empKindOf(fr);
-    return k==='fixed' ? '정기사' : (k==='jiip' ? '지입기사' : '스페아기사(도급·일용직)');
+    return k==='fixed' ? '정기사' : (k==='jiip' ? '지입기사' : '스페아기사(도급)');
   }
-  var CONSULT_KINDS = ['정기사','스페아기사(도급·일용직)','지입기사','기사등록 없음'];
+  var CONSULT_KINDS = ['정기사','스페아기사(도급)','지입기사','기사등록 없음'];
   function buildConsultBook(ym){
     var all = trips.filter(function(t){ return String(t.date||'').slice(0,7) === ym; });
     var fixedN = all.filter(function(t){ return isFixedTrip(t); }).length;
@@ -16514,7 +16515,7 @@
     var s1 = [
       ['n3 버스 · '+mlab+' 고정外 배차일지 — 기사별 집계'],
       ['고정外 배차 '+list.length+'건 (고정배차 '+fixedN+'건 제외) · 운임 합계 '+sum.toLocaleString('ko-KR')+'원 · 기사수당 합계 '+extraSum.toLocaleString('ko-KR')+'원 · 내려받은 시각 '+xlsxNow()],
-      ['기사 구분 — 정기사 · 스페아기사(도급·일용직) · 지입기사(유류비 개인부담). 기사별 소계와 구분별 소계가 나오고 맨 아래가 전체 총계입니다.'],
+      ['기사 구분 — 정기사 · 스페아기사(도급) · 지입기사(유류비 개인부담). 기사별 소계와 구분별 소계가 나오고 맨 아래가 전체 총계입니다.'],
       ['구분','기사님','차량번호','운행 건수','운임 합계 (원)','기사수당 합계 (원)']
     ];
     var ksub = {};
