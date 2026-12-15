@@ -9635,7 +9635,8 @@
       vcReady = true;
     }catch(e){}
   }
-  try{ document.addEventListener('click', vcUnlock, true); }catch(e){}
+  /* 기사님 화면에서만 소리 잠금을 푼다 — 사무실·관리자 화면의 음성 기능을 건드리지 않는다 */
+  try{ document.addEventListener('click', function(){ if(isDriverView()) vcUnlock(); }, true); }catch(e){}
   function vcSayStop(j){
     var L = vc.list || [];
     if(!L[j]) return '';
