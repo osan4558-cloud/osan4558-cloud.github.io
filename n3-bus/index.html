@@ -305,15 +305,16 @@
   .bhead .xbtn > span{flex:0 0 auto}
   /* 2026-12-15 지시: 노트북(1280~1366px)에서도 네 요소가 카드 안에 온전히 — 콤팩트 폭 */
   @media (max-width:1420px){
-    .bhead .brow1{gap:8px;padding-left:12px;padding-right:12px}
-    .bhead .brow1 h2{font-size:.9375rem}
-    .bhead .brow1 .cnt{padding:2px 7px;font-size:.6875rem}
-    .bhead .datenav{margin-left:8px;gap:1px}
-    .bhead .datenav .dtext{min-width:88px;padding:0 2px}
-    .bhead .datenav .dtext b{font-size:.71875rem}
-    .bhead .datenav .dtext span{font-size:.5625rem}
-    .bhead .datenav > button[data-delta]{width:22px;height:28px;font-size:.9375rem}
-    .bhead .xbtn{height:32px;padding:0 8px;font-size:.6875rem;gap:4px;border-radius:9px}
+    .bhead .brow1{gap:7px;padding-left:10px;padding-right:10px}
+    .bhead .brow1 h2{font-size:.875rem}
+    .bhead .brow1 .cnt{padding:2px 6px;font-size:.65625rem}
+    .bhead .datenav{margin-left:4px;gap:1px;padding:2px}
+    .bhead .datenav .dtext{min-width:78px;padding:0 1px}
+    .bhead .datenav .dtext b{font-size:.6875rem}
+    .bhead .datenav .dtext span{font-size:.53125rem}
+    .bhead .datenav > button[data-delta]{width:20px;height:26px;font-size:.875rem}
+    .bhead .xbtn{height:30px;padding:0 7px;font-size:.65625rem;gap:3px;border-radius:9px}
+    .bhead .brow1btns{gap:6px}
   }
   .datenav{display:flex;align-items:center;gap:2px;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:10px;padding:2px}
   .datenav > button[data-delta]{width:28px;height:30px;border-radius:8px;color:#475569;font-size:1.0625rem;line-height:1;display:inline-flex;align-items:center;justify-content:center}
@@ -2412,6 +2413,7 @@
   .pcspare .tx em{font-style:normal;font-weight:800;color:#1E40AF;margin-left:2px}
   .pcspare.ro{cursor:default;border-color:#BFDBFE;background:#EFF6FF;color:#1E3A8A}
   .pcspare.ro.pcjiip{border-color:#FCD34D;background:#FFFBEB;color:#92400E}
+  .payxls2.jiptop{border-color:#FCD34D;background:#FFFBEB;color:#78350F}
   .pcg.fourjiip{grid-template-columns:repeat(4,minmax(0,1fr))}
   @media(max-width:760px){ .pcg.fourjiip{grid-template-columns:repeat(2,minmax(0,1fr))} }
   .pcbank{display:block;margin:0 0 8px}
@@ -3877,10 +3879,7 @@
 <main class="pcmain">
   <section class="kpis" id="kpis" aria-label="오늘 배차 요약"></section>
 
-  <!-- ⛔ JIPUI -->
-  <!-- 🚌 지입기사 요약 — 등록 지입차량·당월 운행·운임 매출·지입료/수수료·정산 예정액 (누르면 정산 창) -->
-  <section class="jipstrip" id="jipStrip" hidden aria-label="지입기사 정산 요약"></section>
-  <!-- /JIPUI -->
+  <!-- 🚌 지입기사 요약 바 — 2026-12-15 지시로 메인에서 빼고 📊 매출현황 모달 안 「🧾 지입기사 정산」 단추로 열게 했다 -->
 
   <!-- 📊 엑셀 자료실 — 사무실 PC 에서만 보인다(기사님 APP·관리자 폰에는 나오지 않음) -->
   <section class="dlbar" id="dlbar" aria-label="엑셀 자료실 — 구글 시트 장부 그대로 내려받기">
@@ -4001,16 +4000,7 @@
       <b class="fixcount lvbadge" data-leavecount hidden>0</b>
     </button>
   </div>
-  <!-- ⛔ JIPUI -->
-  <!-- 🚌 지입기사 정산 — 등록 대수·이번 달 운임·정산 예정액을 한 줄로, 누르면 정산 창 -->
-  <div class="mbjip" id="mbJip" hidden>
-    <button type="button" class="jipmb" data-act="jipopen" aria-haspopup="dialog" aria-controls="jipModal" title="지입기사 정산 — 지입료·수수료 빼고 정산 예정액, A4 정산명세서">
-      <span aria-hidden="true">🧾</span> 지입기사 정산
-      <b class="fixcount" id="mbJipCount" aria-hidden="true">0</b>
-    </button>
-    <div class="jipmini" id="mbJipMini"></div>
-  </div>
-  <!-- /JIPUI -->
+  <!-- 🚌 지입기사 정산 단추 — 2026-12-15 지시로 메인에서 빼고 📊 매출현황 모달 안으로 옮겼다 -->
   <div class="mbnote" id="mbNote"></div>
   <div class="mbfleet">
     <button type="button" class="fleetopen lt" data-act="fleetopen" aria-haspopup="dialog" aria-controls="fleetModal"><span aria-hidden="true">🚌</span> 회사·차량 입력</button>
@@ -4163,6 +4153,8 @@
   <div class="paypanel" role="dialog" aria-modal="true" aria-labelledby="payTitle">
     <div class="payhead">
       <h2 id="payTitle"><span aria-hidden="true">📊</span> 매출현황 · 기사별 급여</h2>
+      <!-- 🧾 지입기사 정산 — 2026-12-15 지시: 메인 요약 바를 빼고 여기서 열게 -->
+      <button type="button" class="payxls2 jiptop" id="payJipBtn" data-act="jipopen" title="지입기사 정산 — 운임에서 지입료·수수료를 뺀 정산 예정액, A4 정산명세서·세금계산서"><span class="full">🧾 지입기사 정산</span><span class="sh">🧾 지입정산</span></button>
       <button type="button" class="payxls2" id="payXlsTop" data-act="payxlsx" title="이 달 회계 차변·대변 장부 + 손익 요약 + 기사별 급여 3장을 엑셀로 내려받습니다"><span class="full">📊 회계 차변·대변 엑셀 (.xlsx)</span><span class="sh">📊 회계 엑셀</span></button>
       <button type="button" class="payx" data-act="payclose" aria-label="매출현황 닫기">닫기 ✕</button>
     </div>
@@ -4363,7 +4355,6 @@
     <div class="fxsum" id="jipSumBox"></div>
     <div class="jipnote" id="jipHtx" hidden></div>
     <div class="fxbody" id="jipBody"></div>
-    <div class="lvlaw" id="jipLaw"></div>
   </div>
 </div>
 <!-- /JIPUI -->
@@ -11665,38 +11656,7 @@
     if(String(jipMonthSel) > jipCurMonth()) jipMonthSel = jipCurMonth();
     return jipMonthSel;
   }
-  function jipStripHTML(){
-    var s = jipSum(jipMonth());
-    return '<button type="button" class="jipopen" data-act="jipopen" aria-haspopup="dialog" aria-controls="jipModal" title="지입기사 정산 — 운임에서 지입료·수수료를 뺀 정산 예정액과 A4 정산명세서">'+
-      '<div class="jiph"><span aria-hidden="true">🧾</span><b>지입기사 정산</b><em>'+esc(monthLabel(jipMonth()))+'</em>'+
-        '<span class="jmore">정산 창 · A4 명세서 ›</span></div>'+
-      '<div class="jipcells">'+
-        '<div><i>등록 지입차량</i><b>'+s.n+'<small>대</small></b></div>'+
-        '<div><i>당월 운행</i><b>'+s.count+'<small>건</small></b></div>'+
-        '<div><i>운임 매출</i><b>'+money(s.gross)+'<small>원</small></b></div>'+
-        '<div><i>지입료 + 수수료</i><b>'+money(s.fee+s.comm)+'<small>원</small></b></div>'+
-        '<div class="win"><i>정산 예정액</i><b>'+money(s.net)+'<small>원</small></b></div>'+
-      '</div></button>';
-  }
-  function renderJipStrip(){
-    var host = document.getElementById('jipStrip');
-    if(host){
-      var h = jipStripHTML();
-      if(host.__h !== h){ host.innerHTML = h; host.__h = h; }
-      host.hidden = false;
-    }
-    var mb = document.getElementById('mbJip');
-    if(mb){
-      var s = jipSum(jipMonth());
-      var c = document.getElementById('mbJipCount');
-      if(c) c.textContent = String(s.n);
-      var mi = document.getElementById('mbJipMini');
-      if(mi) mi.innerHTML = s.n
-        ? ('운행 '+s.count+'건 · 운임 '+money(s.gross)+'원 · <b>정산 예정 '+money(s.net)+'원</b>')
-        : '등록된 지입기사가 없습니다 — 🚌 회사·차량 입력 → 기사등록에서 「지입기사」를 고르세요';
-      mb.hidden = false;
-    }
-  }
+  /* 🧾 지입기사 정산 요약 바는 2026-12-15 지시로 빠졌다 — 📊 매출현황 모달의 「지입기사 정산」 단추로 연다 */
   function jipRowHTML(o){
     var r = o.rec || {};
     return '<div class="jiprow">'+
@@ -11758,8 +11718,6 @@
       var h = jipBodyHTML();
       if(body.__h !== h){ body.innerHTML = h; body.__h = h; }
     }
-    var law = document.getElementById('jipLaw');
-    if(law && !law.__h){ law.innerHTML = lawNoteHTML('jiip', 'jiip'); law.__h = 1; }
   }
   function openJip(){
     jipMonthSel = jipCurMonth();
@@ -16807,7 +16765,6 @@
     });
     renderKpis();
     renderMobileKpis();
-    renderJipStrip();
     renderDates();
     renderChips();
     renderDrivers();
