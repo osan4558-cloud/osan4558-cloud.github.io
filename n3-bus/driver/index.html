@@ -84,9 +84,9 @@
   .bname{font-size:1.0625rem;font-weight:800;letter-spacing:-.02em;white-space:nowrap;color:#fff}
   .bdiv{width:1px;height:16px;background:#334155;margin:0 3px}
   .bview{font-size:.8125rem;font-weight:700;color:#94A3B8;white-space:nowrap}
-  .clock{margin-left:auto;text-align:right;line-height:1.05}
-  .clock b{display:block;font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:#fff}
-  .clock i{display:block;font-style:normal;font-size:1rem;font-weight:800;color:#CBD5E1;margin-top:2px;letter-spacing:-.01em}
+  .clock{margin-left:auto;text-align:center;line-height:1.05}   /* 2026-12-15 지시: 날짜 위 · 시계 아래 가운데 */
+  .clock i{display:block;font-style:normal;font-size:1rem;font-weight:800;color:#CBD5E1;letter-spacing:-.01em}
+  .clock b{display:block;font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:#fff;margin-top:2px}
 
   .switch{display:flex;gap:2px;background:#1E293B;border:1px solid #334155;border-radius:11px;padding:3px;flex:0 0 auto}
   .switch button{
@@ -146,12 +146,13 @@
   .kpis{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-bottom:12px}
   @media (max-width:1439px){ .kpis{grid-template-columns:repeat(4,minmax(0,1fr))} }
   @media (max-width:1179px){ .kpis{grid-template-columns:repeat(3,minmax(0,1fr))} }
-  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 15px 10px;box-shadow:var(--sh);position:relative;overflow:hidden}
-  .kpi .kl{font-size:.71875rem;font-weight:800;color:var(--sub);letter-spacing:-.005em;display:flex;align-items:center;gap:6px}
-  .kpi .kl::before{content:"";width:6px;height:6px;border-radius:50%;background:#CBD5E1}
-  .kpi .kv{font-size:1.75rem;font-weight:800;line-height:1.12;margin-top:3px;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
-  .kpi .kv span{font-size:.8125rem;font-weight:800;color:var(--sub);margin-left:2px;letter-spacing:0}
-  .kpi .ks{font-size:.6875rem;font-weight:700;color:var(--faint);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* 2026-12-15 지시: 현황 카드 8개를 세로 절반 높이로 — 아래 배차입력·관제 현황이 더 보이게 */
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:5px 11px;box-shadow:var(--sh);position:relative;overflow:hidden}
+  .kpi .kl{font-size:.65625rem;font-weight:800;color:var(--sub);letter-spacing:-.005em;display:flex;align-items:center;gap:5px}
+  .kpi .kl::before{content:"";width:5px;height:5px;border-radius:50%;background:#CBD5E1}
+  .kpi .kv{font-size:1.1875rem;font-weight:800;line-height:1.1;margin-top:1px;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+  .kpi .kv span{font-size:.65625rem;font-weight:800;color:var(--sub);margin-left:2px;letter-spacing:0}
+  .kpi .ks{font-size:.59375rem;font-weight:700;color:var(--faint);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .kpi .ks b{font-weight:800}
   .kpi .ks .warn{color:var(--go)}
   .kpi .ks .good{color:var(--ok)}
@@ -278,7 +279,9 @@
   .brow1 h2{font-size:1.0625rem;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--ink)}
   .brow1 h2::before{content:"";width:4px;height:17px;border-radius:3px;background:var(--brand);flex:0 0 auto}
   .cnt{font-size:.75rem;font-weight:800;color:#1E40AF;background:var(--brand-soft);border:1px solid #BFDBFE;border-radius:999px;padding:2px 9px;letter-spacing:0}
-  .bspace{flex:1 1 auto}
+  .bspace{flex:0 0 0;width:0}   /* 2026-12-15 지시: 날짜 선택기를 제목 옆으로 — 밀기 칸은 더 이상 쓰지 않는다 */
+  .bhead .datenav{margin-left:22px}
+  .bhead .brow1btns{margin-left:auto}
   .datenav{display:flex;align-items:center;gap:2px;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:10px;padding:2px}
   .datenav > button[data-delta]{width:28px;height:30px;border-radius:8px;color:#475569;font-size:1.0625rem;line-height:1;display:inline-flex;align-items:center;justify-content:center}
   .datenav > button[data-delta]:hover{background:#E2E8F0;color:var(--ink)}
@@ -430,7 +433,8 @@
   html.gsmode body{overflow:hidden}
   html[data-view="driver"] .gspanel{display:none !important}
   .gsbk{position:absolute;inset:0;background:rgba(15,23,42,.62)}
-  .gscard{position:relative;margin:4vh auto 0;width:min(940px,96vw);max-height:90vh;background:#EEF2F7;border-radius:18px;
+  /* 2026-12-15 지시: 모달을 훨씬 크게 — 1120px · 92vw · 세로 62~88vh */
+  .gscard{position:relative;margin:3vh auto 0;width:min(1120px,92vw);min-height:62vh;max-height:88vh;background:#EEF2F7;border-radius:18px;
           box-shadow:0 24px 70px rgba(15,23,42,.45);display:flex;flex-direction:column;overflow:hidden}
   .gshead{display:flex;align-items:center;gap:9px;padding:13px 16px;flex-wrap:wrap;
           background:linear-gradient(135deg,#0F172A 0%,#1E3A8A 60%,#1D4ED8 100%);color:#fff}
@@ -440,6 +444,29 @@
   .gsclose{flex:0 0 auto;border:1px solid rgba(191,219,254,.6);background:rgba(255,255,255,.14);color:#fff;border-radius:9px;
            font-weight:800;font-size:.75rem;padding:6px 12px;cursor:pointer}
   .gsclose:hover{background:rgba(255,255,255,.26)}
+  /* 기간 칩(선택한 날짜 · 이번 달 · 3개월) — 통합 모달 머리 */
+  .gshead .gsscope{margin-left:auto;display:flex;gap:3px;background:rgba(255,255,255,.12);border:1px solid rgba(191,219,254,.45);border-radius:10px;padding:2px}
+  .gshead .gsscope button{height:30px;padding:0 10px;border-radius:8px;font-size:.75rem;font-weight:800;color:#DBEAFE;background:transparent;cursor:pointer;white-space:nowrap}
+  .gshead .gsscope button[aria-pressed="true"]{background:#fff;color:#1E3A8A}
+  .gshead .gsdate{margin-left:0}   /* 기간 칩이 오른쪽 밀기를 가져간다 */
+  /* 출근·퇴근·대기 요약 칸 */
+  .gssum .on{background:#DCFCE7;border-color:#86EFAC}
+  .gssum .on .v{color:#15803D}
+  .gssum .off{background:#E2E8F0;border-color:#CBD5E1}
+  .gssum .off .v{color:#334155}
+  .gssum .wait{background:#fff;border-color:#E2E8F0}
+  .gssum .wait .v{color:#64748B}
+  /* 목록 보기 — 표로 (카드 격자 대신 한 줄씩) */
+  .gsbody.gstblmode{display:block;padding:10px 14px 14px}
+  .gsbody.gstblmode table.fxtbl{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  table.fxtbl .cmap{width:88px;text-align:center}
+  table.fxtbl .ccall{width:104px;text-align:center}
+  .gsmap{display:inline-flex;align-items:center;justify-content:center;gap:3px;height:32px;padding:0 10px;border-radius:9px;
+         border:1px solid #FCD34D;background:#FFFBEB;color:#92400E;font-size:.75rem;font-weight:900;text-decoration:none;white-space:nowrap}
+  .gsmap:active{transform:translateY(1px)}
+  .gsmap.none{opacity:.45;cursor:default}
+  .gshint{margin-top:9px;font-size:.75rem;font-weight:700;color:#64748B;line-height:1.6}
+  .gshint .gsmap{height:26px;padding:0 8px;font-size:.6875rem}
   /* 🖨️ 월단위 위치관제 출력 — 월·기사 고르고 A4 한 장 */
   .gsmo,.gswh{display:inline-flex;align-items:center;gap:5px;font-size:.75rem;font-weight:800;color:#CBD5E1;white-space:nowrap}
   .gsmo input{height:34px;border:1px solid #475569;border-radius:9px;background:#1E293B;color:#E2E8F0;padding:0 8px;font-size:.8125rem;font-weight:800}
@@ -636,9 +663,12 @@
   .dlhead{flex:1 1 250px;min-width:210px}
   .dlhead b{display:block;font-size:.9375rem;font-weight:900;color:var(--ink);letter-spacing:-.02em}
   .dlhead span{display:block;margin-top:2px;font-size:.75rem;font-weight:600;color:var(--faint);line-height:1.4}
-  .dlrow{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+  /* 2026-12-15 지시: 4개 카드(📍 위치현황 · 📋 정기사님 출근 현황 · 📄 고정外 배차일지 · ⛽ 월 주유일보)를
+     PC 에서 윗줄 한 줄에 균등 너비로 — 주유일보 집계가 맨 오른쪽 */
+  .dlrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:stretch}
+  @media (max-width:1179px){ .dlrow{display:flex;flex-wrap:wrap} }
   .dlbtn{
-    display:flex;align-items:center;gap:10px;min-width:238px;padding:9px 12px;
+    display:flex;align-items:center;gap:10px;min-width:0;padding:9px 12px;
     border:1px solid #CBD5E1;border-radius:11px;background:#fff;text-align:left;
     box-shadow:0 1px 1px rgba(15,23,42,.05);transition:border-color .12s,box-shadow .12s,transform .12s
   }
@@ -661,6 +691,7 @@
   .dlbar .dlmsg:empty{display:none}
   .dlbar .dlmsg.bad{color:var(--danger)}
   @media (max-width:1179px){ .dlbtn{min-width:0;flex:1 1 240px} }
+  .dlbtn .dltxt b{white-space:normal;line-height:1.25}
 
   .brow2{display:flex;align-items:center;gap:7px;padding:0 16px 11px;flex-wrap:wrap}
   .chip{border:1px solid #CBD5E1;background:#fff;border-radius:999px;padding:5px 11px;font-size:.75rem;font-weight:800;color:#475569;display:inline-flex;align-items:center;gap:5px;line-height:1.3}
@@ -1875,6 +1906,18 @@
   .fleetopen:hover{background:rgba(255,255,255,.24)}
   .fleetopen:active{background:rgba(255,255,255,.32)}
   .fleetopen.lt{border-color:#CBD5E1;background:#fff;color:var(--ink2);box-shadow:var(--sh);height:40px;padding:0 14px;font-size:.8125rem}
+  /* 상단 헤더의 🏢 회사·차량 입력 — 옆 단추(매출현황·세무·휴무)와 같은 높이·모양. 사무실 PC 에서만 */
+  .fleetopen.headfleet{
+    display:none;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 14px;border-radius:11px;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;
+    font-size:.84375rem;font-weight:800;letter-spacing:-.02em;white-space:nowrap;
+  }
+  .fleetopen.headfleet > span{font-size:1.0625rem;line-height:1}
+  .fleetopen.headfleet:hover{background:rgba(255,255,255,.24)}
+  .fleetopen.headfleet:active{background:rgba(255,255,255,.32)}
+  html[data-role="office"] .fleetopen.headfleet{display:inline-flex}
+  html[data-view="mobile"] .fleetopen.headfleet,
+  html[data-view="driver"] .fleetopen.headfleet{display:none !important}
   .mbfleet{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 9px}
   html[data-view="pc"] .mbfleet{display:none}
   html[data-view="driver"] .mbfleet,html[data-view="driver"] .fleetopen{display:none !important}
@@ -1918,6 +1961,33 @@
   .fltspare2.three .fltspare .tx{font-size:.75rem;line-height:1.25;white-space:normal}
   .fltspare2.three .fltspare .tx em{display:block;font-size:.6875rem}
   @media(max-width:560px){ .fltspare2.three{grid-template-columns:1fr} }
+  /* 🚌 지입기사 — 네 구분(정기사 · 스페아 도급 · 스페아 일용직 · 지입기사)을 한 줄에 */
+  .fltspare2.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .fltspare2.four .fltspare{padding:0 7px;gap:4px}
+  .fltspare2.four .fltspare .tx{font-size:.6875rem;line-height:1.25;white-space:normal}
+  .fltspare2.four .fltspare .tx em{display:block;font-size:.625rem}
+  @media(max-width:760px){ .fltspare2.four{grid-template-columns:1fr 1fr} }
+  @media(max-width:400px){ .fltspare2.four{grid-template-columns:1fr} }
+  .fltspare.ji.on,.fltspare.ji:has(input:checked){border-color:#FCD34D;background:#FFFBEB;color:#92400E}
+  .fltspare.ji.on .bx,.fltspare.ji:has(input:checked) .bx{background:#B45309;border-color:#B45309;color:#fff}
+  .fltspare.ji .tx em{color:#B45309}
+  /* 지입기사 입력란 — 월 지입료·수수료율·정산방식·기타 공제 */
+  .fltjip{border:1px solid #FCD34D;background:#FFFBEB;border-radius:12px;padding:9px 10px;margin:2px 0 10px}
+  .fltjip[hidden]{display:none}
+  .fltjip h4{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 7px;font-size:.8125rem;font-weight:900;letter-spacing:-.02em;color:#92400E}
+  .fltjip h4 .jfb{font-size:.625rem;font-weight:900;color:#065F46;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:999px;padding:1px 7px;white-space:nowrap}
+  .fltjip .fltjipg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  @media(max-width:560px){ .fltjip .fltjipg{grid-template-columns:1fr} }
+  .fltjip label{display:block;min-width:0}
+  .fltjip label span{display:block;font-size:.6875rem;font-weight:800;color:#92400E;margin-bottom:3px}
+  .fltjip label span em{font-style:normal;font-weight:700;color:#A16207}
+  .fltjip input,.fltjip select{width:100%;height:38px;border:1px solid #FCD34D;border-radius:9px;background:#fff;padding:0 9px;font-size:.875rem;font-weight:800;font-variant-numeric:tabular-nums}
+  .fltjip select{text-align:left;font-weight:700;padding:0 6px}
+  .fltjip p{margin:7px 0 0;font-size:.65625rem;font-weight:700;color:#92400E;line-height:1.5}
+  /* [지입] 배지 — 기사 목록·상황판·기사명 칩 */
+  .fltmain .fltjiipb{display:inline-flex;align-items:center;font-size:.6875rem;font-weight:900;color:#92400E;background:#FEF3C7;border:1px solid #FCD34D;border-radius:999px;padding:1px 7px;margin-top:3px;white-space:nowrap}
+  .drvchip .jib{display:inline-flex;align-items:center;font-size:.59375rem;font-weight:900;color:#92400E;background:#FEF3C7;border:1px solid #FCD34D;border-radius:999px;padding:0 4px;margin-left:2px;letter-spacing:-.02em}
+  .sched .jib{display:inline-flex;align-items:center;font-size:.625rem;font-weight:900;color:#92400E;background:#FEF3C7;border:1px solid #FCD34D;border-radius:999px;padding:0 5px;margin-left:3px;vertical-align:middle;letter-spacing:-.02em}
   .fltspare2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 2px}
   .fltspare{position:relative;display:flex;align-items:center;gap:8px;margin:0;padding:9px 11px;border:1px solid #CBD5E1;border-radius:11px;background:#F8FAFC;font-size:.8125rem;font-weight:800;color:#475569;cursor:pointer;line-height:1.25}
   .fltspare input{position:absolute;left:0;top:0;opacity:0;width:1px;height:1px;margin:0}
@@ -3160,6 +3230,55 @@
     white-space:nowrap;text-align:right;line-height:1.15;font-variant-numeric:tabular-nums;
     text-shadow:0 1px 2px rgba(6,78,59,.42);
   }
+
+  /* ══════════ 🚌 지입기사 — 요약 카드 · 정산 창 (사무실 PC · 관리자 폰) ══════════
+     2026-12-15 지시: 지입기사는 유류비 개인부담·독립 정산이라 정기사·스페아와 따로 보여 준다. */
+  .jipstrip{margin:0 0 12px}
+  .jipstrip[hidden]{display:none}
+  .jipopen{display:block;width:100%;text-align:left;background:linear-gradient(135deg,#FFFBEB 0%,#FEF3C7 100%);
+    border:1px solid #FCD34D;border-top:3px solid #B45309;border-radius:14px;box-shadow:var(--sh);padding:10px 12px 11px}
+  .jipopen:active{transform:translateY(1px)}
+  .jipopen .jiph{display:flex;align-items:center;gap:7px;margin-bottom:7px;flex-wrap:wrap}
+  .jipopen .jiph b{font-size:.9375rem;font-weight:900;letter-spacing:-.02em;color:#78350F}
+  .jipopen .jiph em{font-style:normal;font-size:.6875rem;font-weight:800;color:#92400E;background:#fff;border:1px solid #FCD34D;border-radius:999px;padding:1px 7px}
+  .jipopen .jiph .jmore{margin-left:auto;font-size:.6875rem;font-weight:900;color:#B45309}
+  .jipcells{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .jipcells > div{background:#fff;border:1px solid #FDE68A;border-radius:10px;padding:5px 8px;min-width:0}
+  .jipcells i{display:block;font-style:normal;font-size:.625rem;font-weight:800;color:#92400E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .jipcells b{display:block;font-size:.9375rem;font-weight:900;color:#0F172A;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .jipcells b small{font-size:.625rem;font-weight:800;color:#92400E;margin-left:1px}
+  .jipcells > div.win{background:#78350F;border-color:#78350F}
+  .jipcells > div.win i{color:#FDE68A}
+  .jipcells > div.win b{color:#fff}
+  @media(max-width:900px){ .jipcells{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  @media(max-width:560px){ .jipcells{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  /* 관리자 폰 — 지입 정산 단추·한 줄 요약 */
+  .mbjip{display:flex;flex-direction:column;gap:5px;padding:0 0 2px}
+  .jipmb{display:flex;align-items:center;gap:8px;width:100%;height:44px;padding:0 13px;border-radius:12px;
+    border:1px solid #FCD34D;background:#FFFBEB;color:#78350F;font-size:.875rem;font-weight:900;letter-spacing:-.02em}
+  .jipmb .fixcount{background:#B45309;border-color:#B45309;color:#fff}
+  .jipmini{font-size:.6875rem;font-weight:800;color:#92400E;padding:0 4px;line-height:1.4}
+  /* 정산 창 — 기사 한 사람 카드 */
+  .jiprow{background:#fff;border:1px solid #FDE68A;border-radius:13px;padding:10px 11px;margin-bottom:8px;box-shadow:var(--sh)}
+  .jiprow .jrh{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin-bottom:7px}
+  .jiprow .jrh b{font-size:.9375rem;font-weight:900;letter-spacing:-.02em}
+  .jiprow .jrh span{font-size:.75rem;font-weight:800;color:#92400E}
+  .jiprow .jrh em{margin-left:auto;font-style:normal;font-size:.6875rem;font-weight:900;color:#78350F;background:#FEF3C7;border:1px solid #FCD34D;border-radius:999px;padding:1px 8px;white-space:nowrap}
+  .jipline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:7px}
+  .jipline > div{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:9px;padding:5px 8px;min-width:0}
+  .jipline > div.net{background:#78350F;border-color:#78350F}
+  .jipline i{display:block;font-style:normal;font-size:.625rem;font-weight:800;color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .jipline b{display:block;font-size:.875rem;font-weight:900;color:#0F172A;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .jipline > div.net i{color:#FDE68A}
+  .jipline > div.net b{color:#fff}
+  @media(max-width:420px){ .jipline{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  .jipacts{display:flex;gap:6px;flex-wrap:wrap}
+  .jipacts button{flex:1 1 0;min-height:40px;border-radius:10px;border:1px solid #FCD34D;background:#FFFBEB;color:#78350F;font-size:.8125rem;font-weight:900}
+  .jipacts button.a4{background:#78350F;border-color:#78350F;color:#fff}
+  .jipempty{background:#fff;border:1px dashed #FCD34D;border-radius:13px;padding:18px 13px;text-align:center;color:#92400E;font-size:.8125rem;font-weight:800;line-height:1.6}
+  .jipempty span{display:block;font-size:.75rem;font-weight:700;color:#A16207;margin-top:5px}
+  .jipnote{margin:2px 2px 9px;font-size:.6875rem;font-weight:800;color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:7px 9px;line-height:1.5}
+  .jipnote b{color:#78350F}
 </style>
 </head>
 <body>
@@ -3187,10 +3306,16 @@
         </button>
       </span>
     </div>
+    <!-- 🚌 회사·차량 입력 — 2026-12-15 지시: 배차입력 카드 머리에 있던 단추를
+         상단 헤더 「사무실 관제판」 바로 오른쪽으로 옮겼다 (사무실 PC 전용 · 기사님 화면에서는 숨김) -->
+    <button type="button" class="fleetopen headfleet" data-act="fleetopen" aria-haspopup="dialog" aria-controls="fleetModal" title="회사정보등록 · 기사등록 — 고용구분(정기사 · 스페아기사 · 지입기사)과 지입 정산 조건">
+      <span aria-hidden="true">🏢</span> 회사·차량 입력
+    </button>
     
+    <!-- 🕒 시계·날짜 — 2026-12-15 지시: 날짜가 위, 시계가 아래 가운데 -->
     <div class="clock">
-      <b id="clock">--:--</b>
       <i id="clockDate">--</i>
+      <b id="clock">--:--</b>
     </div>
     <!-- 🌤️ 날씨 + 🕒 시계 — 2026-12-14 지시: 헤더의 출근/퇴근 단추 왼쪽에 세로 2단(위 날씨 · 아래 오전/오후 시계) -->
     <div class="hdrwx" id="hdrWxBox">
@@ -3228,6 +3353,8 @@
 <main class="pcmain">
   <section class="kpis" id="kpis" aria-label="오늘 배차 요약"></section>
 
+  
+
   <!-- 📊 엑셀 자료실 — 사무실 PC 에서만 보인다(기사님 APP·관리자 폰에는 나오지 않음) -->
   <section class="dlbar" id="dlbar" aria-label="엑셀 자료실 — 구글 시트 장부 그대로 내려받기">
     <div class="dlhead">
@@ -3236,24 +3363,20 @@
     </div>
     <div class="dlrow">
       
-      <button type="button" class="dlbtn fix" data-act="fixopen" aria-haspopup="dialog" aria-controls="fixModal" title="↻ 고정배차(통근·셔틀) 진행 상황만 모아 봅니다">
-        <span class="dlico" aria-hidden="true">↻</span>
-        <span class="dltxt"><b>↻ 고정배차 현황</b><i>통근·셔틀만 · 누르면 상황 창</i></span>
-        <span class="dltag fxn" id="fixBtnCount" data-fixcount aria-hidden="true">0</span>
-      </button>
-      <button type="button" class="dlbtn att" data-act="attopen" aria-haspopup="dialog" aria-controls="attModal" title="고정배차 출근·퇴근 시각으로 기사님 근태를 모아 보고, 버스운송관리공단에 낼 운행일보로 인쇄합니다">
+      <!-- 🗺️ 지도 아이콘 — 2026-12-15 지시: 위치 카드에 구글 지도 단추가 있다는 것을 미리 알게 -->
+      <button type="button" class="dlbtn att" data-act="attopen" aria-haspopup="dialog" aria-controls="attModal" title="정기사님 출근·퇴근 시각으로 근태를 모아 보고, 버스운송관리공단에 낼 운행일보로 인쇄합니다">
         <span class="dlico" aria-hidden="true">📋</span>
-        <span class="dltxt"><b>📋 고정배차 출근일지</b><i>기사님 근태 · 엑셀 · 운행일보 인쇄</i></span>
+        <span class="dltxt"><b>📋 정기사님 출근 현황</b><i>기사님 근태 · 엑셀 · 운행일보 인쇄</i></span>
         <span class="dltag" aria-hidden="true">근태</span>
       </button>
-      <button type="button" class="dlbtn cons" data-act="xlconsult">
+      <button type="button" class="dlbtn cons" data-act="xlconsult" title="고정배차를 뺀 이 달 배차일지 — 기사 구분(정기사·스페아·지입)별 소계·총계까지">
         <span class="dlico" aria-hidden="true">📋</span>
-        <span class="dltxt"><b id="dlConsTitle">배차일지 엑셀</b><i>이 달 운행일 · 노선 · 기사 · 단체 · 금액</i></span>
+        <span class="dltxt"><b id="dlConsTitle">배차일지 엑셀</b><i>고정배차 제외 · 기사 구분 · 소계·총계</i></span>
         <span class="dltag" aria-hidden="true">.xlsx</span>
       </button>
       <button type="button" class="dlbtn fuel" data-act="xlfuel">
         <span class="dlico" aria-hidden="true">⛽</span>
-        <span class="dltxt"><b>월단위 주유일보 집계 엑셀</b><i>월별 주유 증감 · 차량별 연비 3장</i></span>
+        <span class="dltxt"><b>월 주유일보 집계</b><i>월별 주유 증감 · 차량별 연비 3장</i></span>
         <span class="dltag" aria-hidden="true">.xlsx</span>
       </button>
     </div>
@@ -3263,15 +3386,15 @@
   <div class="cols">
     <aside class="panel" aria-label="배차입력">
       <div id="pcFormHost"></div>
-      <!-- ⚖️ [노무 기준] · [세무 기준] — 배차입력 하단 (2026-12-14 지시) -->
-      <div class="lawpc" id="lawPc"></div>
+      <!-- ⚖️ [노무 기준] · [세무 기준] — 2026-12-15 지시: 배차입력 안의 박스는 빼고
+           화면 맨 아래 전체 기준판(#lawBoard) 하나만 남긴다 -->
     </aside>
 
     <section class="board" aria-label="차량 관제 현황">
       <div class="bhead">
         <div class="brow1">
           <h2><span id="boardTitle">차량 관제 현황</span> <span class="cnt" id="boardCount">0건</span></h2>
-          <div class="bspace"></div>
+          <!-- 📅 날짜 선택기 — 2026-12-15 지시: 오른쪽 끝에서 제목 옆(중간쯤)으로 -->
           <div class="datenav">
             <button type="button" data-act="date" data-delta="-1" aria-label="이전 날">‹</button>
             <button type="button" class="dtext dbtn" id="pcDateBtn" data-act="monthopen" aria-haspopup="dialog" aria-controls="monthSheet" title="누르면 이 달 전체 일정과 예약 현황을 한눈에 봅니다"><b id="pcDate">—</b><span id="pcDateSub"></span><i class="dcal" aria-hidden="true">📅</i></button>
@@ -3282,10 +3405,11 @@
           <button type="button" class="xbtn" data-act="excel"><span aria-hidden="true">↓</span> 엑셀 파일로 받기</button>
           </div>
         </div>
+        <!-- 📊 요약 바 — 2026-12-15 지시: 표 맨 아래에서 제목 바로 아래로 올렸다 -->
+        <div class="bfoot" id="schedFoot"></div>
         <div class="brow2">
           <div id="pcChips" style="display:flex;gap:7px;flex-wrap:wrap"></div>
           <span class="bhint">행을 누르면 왼쪽에서 수정합니다</span>
-          <div class="bulkbar" id="pcBulk"></div>
         </div>
         <div class="drvrow" id="pcDrivers" aria-label="기사명 배차 빠른 선택"></div>
       </div>
@@ -3293,12 +3417,12 @@
       <div class="tablewrap">
         <table class="sched">
           <colgroup>
-            <col class="selcol"><col style="width:76px"><col style="width:104px"><col><col style="width:86px">
+            <!-- 2026-12-15 지시: 표의 선택 체크박스 열은 뺐다 (필요 없음) -->
+            <col style="width:76px"><col style="width:104px"><col><col style="width:86px">
             <col style="width:124px"><col style="width:84px">
           </colgroup>
           <thead>
             <tr>
-              <th scope="col" class="selth"><input type="checkbox" class="selbox" id="pcSelAll" data-selall="1" aria-label="이 날 배차 전체 선택"></th>
               <th scope="col">기사님</th>
               <th scope="col">차량번호</th>
               <th scope="col">출발지 → 도착지</th>
@@ -3310,7 +3434,6 @@
           <tbody id="schedBody"></tbody>
         </table>
       </div>
-      <div class="bfoot" id="schedFoot"></div>
     </section>
   </div>
   <!-- ⚖️ [노무 기준] · [세무 기준] — 관제판 **맨 아래**.
@@ -3329,10 +3452,7 @@
   <section class="mbkpis" id="mbKpis" aria-label="배차 현황 요약"></section>
   <!-- ↻ 고정배차 현황 — 관리자 폰(/admin/)·폰 화면에서도 연다(기사님 화면에는 나오지 않음) -->
   <div class="mbfix">
-    <button type="button" class="fixmb" data-act="fixopen" aria-haspopup="dialog" aria-controls="fixModal" title="↻ 고정배차(통근·셔틀) 진행 상황만 모아 봅니다">
-      <span aria-hidden="true">↻</span> 고정배차 현황
-      <b class="fixcount" data-fixcount aria-hidden="true">0</b>
-    </button>
+    <!-- ↻ 고정배차 현황 — 2026-12-15 지시로 📍 위치현황 모달 하나로 통합, 중복 단추는 뺐다 -->
     
   </div>
   <div class="mbleave">
@@ -3341,12 +3461,13 @@
       <b class="fixcount lvbadge" data-leavecount hidden>0</b>
     </button>
   </div>
+  
   <div class="mbnote" id="mbNote"></div>
   <div class="mbfleet">
     <button type="button" class="fleetopen lt" data-act="fleetopen" aria-haspopup="dialog" aria-controls="fleetModal"><span aria-hidden="true">🚌</span> 회사·차량 입력</button>
   </div>
   <div class="drvrow" id="mbDrivers" aria-label="기사명 배차 빠른 선택"></div>
-  <div class="drvrow" style="justify-content:flex-end"><div class="bulkbar" id="mbBulk"></div></div>
+  <!-- 🗑️ 일괄 선택·삭제 바 — 2026-12-15 지시로 뺐다 (필요 없음) -->
   <div id="mbList"></div>
   <button type="button" class="fab" data-act="openadd">＋ 배차 추가</button>
 
@@ -3374,7 +3495,7 @@
   </div>
 </div>
 
-<!-- ══════════ ↻ 고정배차 현황 — 엑셀 자료실 「배차일지 엑셀」 왼쪽 단추를 누르면 열린다 ══════════ -->
+<!-- ══════════ ↻ 고정배차 현황 — 2026-12-15 지시로 📍 고정배차 위치현황 모달과 통합됐다 (모달 DOM 삭제) ══════════ -->
 <div class="fxpanel" id="fixModal" aria-hidden="true">
   <div class="fxbk" data-act="fixclose"></div>
   <div class="fxcard" role="dialog" aria-modal="true" aria-labelledby="fixTitle">
@@ -3392,25 +3513,25 @@
 <!-- ══════════ 📍 고정배차 위치현황 — 관제 단추를 누르면 열린다. 사무실·관리자 전용(기사님 화면에는 없다) ══════════ -->
 
 
-<!-- ══════════ 📋 고정배차 출근일지 — 엑셀 자료실 「고정배차 출근일지」 단추를 누르면 열린다 (사무실 PC 전용) ══════════ -->
+<!-- ══════════ 📋 정기사님 출근 현황 — 2026-12-15 지시로 「고정배차 출근일지」에서 이름을 바꿨다 (사무실 PC 전용) ══════════ -->
 <div class="atpanel" id="attModal" aria-hidden="true">
   <div class="atbk" data-act="attclose"></div>
   <div class="atcard" role="dialog" aria-modal="true" aria-labelledby="attTitle">
     <div class="athead">
-      <h2 id="attTitle"><span aria-hidden="true">📋</span> 고정배차 출근일지</h2>
-      <div class="atnav" role="group" aria-label="출근일지 대상 달">
+      <h2 id="attTitle"><span aria-hidden="true">📋</span> 정기사님 출근 현황</h2>
+      <div class="atnav" role="group" aria-label="출근 현황 대상 달">
         <button type="button" class="atarw" data-act="attprev" aria-label="이전 달">‹</button>
         <b id="attMonthLabel">—</b>
         <button type="button" class="atarw" data-act="attnext" aria-label="다음 달">›</button>
         <button type="button" class="atnow" data-act="attnow" title="이번 달로 돌아갑니다">이번 달</button>
       </div>
-      <button type="button" class="atclose" data-act="attclose" aria-label="고정배차 출근일지 닫기">닫기 ✕</button>
+      <button type="button" class="atclose" data-act="attclose" aria-label="정기사님 출근 현황 닫기">닫기 ✕</button>
     </div>
     <div class="atsum" id="attSum"></div>
     <div class="atchips" id="attChips" role="group" aria-label="기사별 보기"></div>
     <div class="atbody" id="attBody"></div>
     <div class="atfoot">
-      <button type="button" class="atxl" data-act="attxlsx" title="이 달 고정배차 출근일지를 엑셀(.xlsx)로 내려받습니다"><span aria-hidden="true">📥</span> 엑셀(.xlsx) 다운로드</button>
+      <button type="button" class="atxl" data-act="attxlsx" title="이 달 정기사님 출근 현황을 엑셀(.xlsx)로 내려받습니다"><span aria-hidden="true">📥</span> 엑셀(.xlsx) 다운로드</button>
       <button type="button" class="atpr" data-act="attprint" title="버스운송관리공단 제출용 운행일보로 인쇄합니다"><span aria-hidden="true">🖨️</span> 운행일보 인쇄(출력)</button>
       <span class="atmsg" id="attMsg" role="status" aria-live="polite"></span>
     </div>
@@ -3540,7 +3661,7 @@
 <!-- 🖨️ 내 급여명세서 인쇄 미리보기 — A4 한 장. 「인쇄하기」를 누르면 브라우저 인쇄 창이 뜨고 PDF 저장으로 보관할 수 있다 -->
 <div class="mppwrap" id="myPayPrint" aria-hidden="true">
   <div class="mppbar">
-    <b><span aria-hidden="true">🖨️</span> 내 급여명세서 인쇄 미리보기</b>
+    <b id="myPayPrintTitle"><span aria-hidden="true">🖨️</span> 내 급여명세서 인쇄 미리보기</b>
     <span class="mppi" id="myPayPrintInfo">A4 세로 · 흰 바탕·검은 글씨</span>
     <button type="button" class="mppgo" data-act="mypayprintgo">🖨️ 인쇄하기</button>
     <button type="button" class="mppx" data-act="mypayprintclose">닫기 ✕</button>
@@ -3565,6 +3686,11 @@
     <div class="lvlaw" id="lvLawNote"></div>
   </div>
 </div>
+
+<!-- ══════════ 🧾 지입기사 정산 — 사무실·관리자 전용 (기사님 화면에는 없다) ══════════
+     지입기사는 유류비·정비·보험을 본인이 부담하고, 운임에서 지입료·배차 수수료·기타 공제를 뺀 정산금을 받는다.
+     2026-12-15 지시: 지입기사 관리·배차·정산을 한눈에, A4 「지입기사 월별 정산명세서」까지. -->
+
 
 <!-- ══════════ ⛽ 주유일보 (기사님 폰) ══════════ -->
 <div class="fuelwrap" id="fuelWrap" hidden role="dialog" aria-modal="true" aria-labelledby="fuelTitle">
@@ -4818,21 +4944,21 @@
         '<div class="ks">'+esc(fmtDate(selectedDate))+(s.none?' · 미선택 '+s.none+'건':'')+'</div></div>'+
       '<div class="kpi pickup"><div class="kl">탑승지 출발</div>'+
         '<div class="kv">'+s.sum.pickup_go+'<span>대</span></div>'+
-        '<div class="ks">누적 완료 · 지금 이 단계 '+s.st.pickup_go+'대</div></div>'+
+        '<div class="ks">지금 이 단계 '+s.st.pickup_go+'대</div></div>'+
       '<div class="kpi wait"><div class="kl">탑승중</div>'+
         '<div class="kv">'+s.sum.wait+'<span>대</span></div>'+
-        '<div class="ks">누적 완료 · 지금 이 단계 '+s.st.wait+'대</div></div>'+
+        '<div class="ks">지금 이 단계 '+s.st.wait+'대</div></div>'+
       '<div class="kpi run"><div class="kl">운행중</div>'+
         '<div class="kv">'+s.sum.run+'<span>대</span></div>'+
-        '<div class="ks">누적 완료 · 지금 이 단계 '+s.st.run+'대</div></div>'+
+        '<div class="ks">지금 이 단계 '+s.st.run+'대</div></div>'+
       '<div class="kpi done"><div class="kl">도착</div>'+
         '<div class="kv">'+s.sum.done+'<span>대</span></div>'+
-        '<div class="ks">누적 완료 · 운행 지점 '+s.stopsDone+'/'+s.stopsAll+'</div></div>'+
+        '<div class="ks">운행 지점 '+s.stopsDone+'/'+s.stopsAll+'</div></div>'+
       /* 운행종료 — 도착 오른쪽. 카드를 누르면 운행종료 배차만 모아 본다. */
       '<button type="button" class="kpi finish kbtn" data-act="filter" data-f="finish" aria-pressed="'+(pcFilter==='finish'?'true':'false')+'" title="운행종료 배차만 보기">'+
         '<div class="kl">운행종료</div>'+
         '<div class="kv">'+s.sum.finish+'<span>대</span></div>'+
-        '<div class="ks">누적 완료 · 지금 이 단계 '+s.st.finish+'대</div></button>'+
+        '<div class="ks">지금 이 단계 '+s.st.finish+'대</div></button>'+
       /* 사고·고장은 따로 — 카드를 누르면 차량번호·기사님·위치가 바로 보인다 */
       '<button type="button" class="kpi accident kbtn" data-act="alertopen" data-type="accident" title="사고 차량 위치 보기">'+
         '<div class="kl">🚨 사고</div>'+
@@ -4876,8 +5002,9 @@
   /* ══════════ 필터 칩 ══════════ */
   function chipsHTML(cur, s, labels){
     /* 칩 숫자는 위 요약 카드와 같은 누적 값 — 칩을 누르면 그 단계까지 온 배차를 모두 본다. */
+    /* 2026-12-15 지시: 「전체」 칩은 뺐다 — 아무 칩도 안 눌렀을 때 전체가 기본이고,
+       눌린 칩을 한 번 더 누르면 필터가 풀려 전체로 돌아온다(matchFilter 의 '' = 전체). */
     var defs = [
-      ['all', labels[0], s.total],
       ['pickup_go', labels[1], s.sum.pickup_go],
       ['wait', labels[2], s.sum.wait],
       ['run', labels[3], s.sum.run],
@@ -4887,8 +5014,7 @@
     ];
     return defs.map(function(d){
       var tip = (d[0]==='alert') ? '사고·고장을 신고한 배차만 봅니다'
-              : (d[0]==='all' ? '전체 배차를 봅니다'
-              : d[1]+' 단계까지 온 배차를 모두 봅니다(누적)');
+              : (d[1]+' 단계까지 온 배차를 모두 봅니다(누적) · 다시 누르면 전체');
       return '<button type="button" class="chip" data-act="filter" data-f="'+d[0]+'" aria-pressed="'+(cur===d[0])+'" title="'+esc(tip)+'">'+
              d[1]+' <b>'+d[2]+'</b></button>';
     }).join('');
@@ -4978,8 +5104,9 @@
       if(l.bus) lvOn['b'+l.bus] = l;
       if(l.driver) lvOn['n'+normName(l.driver)] = l;
     });
-    var h = '<span class="drvlb">기사명</span>'+
-      '<button type="button" class="drvchip'+(!driverFilter?' on':'')+'" data-act="drvfilter" data-key="" aria-pressed="'+(!driverFilter)+'">전체</button>';
+    /* 2026-12-15 지시: 「전체」 칩은 뺐다 — 아무 기사 칩도 안 눌렀을 때 전체 배차,
+       눌린 기사 칩을 한 번 더 누르면 필터가 풀려 전체로 돌아온다. */
+    var h = '<span class="drvlb">기사명</span>';
     if(driverFilter && !has){
       h += '<button type="button" class="drvchip on" data-act="drvfilter" data-key="'+esc(driverFilter)+'" aria-pressed="true">'+esc(driverLabelOf(driverFilter))+'</button>';
     }
@@ -4987,7 +5114,9 @@
       var on = (driverFilter === d.key);
       var lv = lvOn['b'+d.key] || (d.name ? lvOn['n'+normName(d.name)] : null);
       h += '<button type="button" class="drvchip'+(on?' on':'')+(lv?' haslv':'')+'" data-act="drvfilter" data-key="'+esc(d.key)+'" aria-pressed="'+on+'" title="'+esc((d.bus?d.bus+' · ':'')+(d.name||'기사님')+' 배차만 봅니다'+(lv?(' · 이 날 '+leaveKindLabel(lv)+' 휴무 승인됨'):''))+'"'+(lv?' aria-label="'+esc((d.name||'기사님')+' — '+leaveKindLabel(lv)+' 휴무 승인됨')+'"':'')+'>'+
-        (d.bus ? '<b>'+esc(d.bus)+'</b>' : '')+' '+esc(d.name||'기사님')+(d.n ? ' <i>'+d.n+'</i>' : '')+(lv ? ' <span class="drvlv" aria-hidden="true">🏖️</span>' : '')+'</button>';
+        (d.bus ? '<b>'+esc(d.bus)+'</b>' : '')+' '+esc(d.name||'기사님')+(d.n ? ' <i>'+d.n+'</i>' : '')+
+        (((function(){ var rr = d.bus ? fleetLookup(d.bus) : null; return !!(rr && rr.jiip); })()) ? ' <span class="jib">지입</span>' : '')+
+        (lv ? ' <span class="drvlv" aria-hidden="true">🏖️</span>' : '')+'</button>';
     });
     if(driverFilter){
       h += '<button type="button" class="drvall" data-act="drvdetail">📋 '+esc(driverLabelOf(driverFilter))+' 전체 기간 배차</button>';
@@ -5019,6 +5148,8 @@
     }));
   }
   function renderBulk(){
+    /* 2026-12-15 지시: 표의 일괄 선택·삭제 바는 빠졌다 — 대상 요소가 없으면 아무것도 그리지 않는다 */
+    if(!document.getElementById('pcBulk') && !document.getElementById('mbBulk')) return;
     if(isAdminApp()){
       var b1 = document.getElementById('mbBulk');
       if(b1){ b1.innerHTML = ''; var w1 = b1.closest('.drvrow'); if(w1) w1.style.display = 'none'; }
@@ -5139,7 +5270,7 @@
     if(mbs) mbs.textContent = relDay(selectedDate);
     /* 📊 엑셀 자료실 첫 버튼 — 지금 보고 있는 달로 '12월 배차일지 엑셀' */
     var dlt = document.getElementById('dlConsTitle');
-    if(dlt) dlt.textContent = (+String(selectedDate).slice(5,7) || (new Date()).getMonth()+1) + '월 배차일지 엑셀';
+    if(dlt) dlt.textContent = (+String(selectedDate).slice(5,7) || (new Date()).getMonth()+1) + '월 고정外 배차일지 엑셀';
     paintFixBtn();
   }
 
@@ -5179,8 +5310,7 @@
     var dk = driverKeyOf(t);
     var dAttr = dk ? ' data-act="drvfilter" data-key="'+esc(dk)+'" title="'+esc(driverLabelOf(dk))+' 기사님 배차만 보기"' : '';
     return '<tr data-act="edit" data-id="'+t.id+'" class="'+cls.join(' ')+'">'+
-      '<td class="seltd"><input type="checkbox" class="selbox" data-sel="1" data-id="'+esc(t.id)+'"'+(selIds[t.id]?' checked':'')+' aria-label="'+esc(((t.time||'')+' '+(t.driver||'')).trim()+' 배차 선택')+'"></td>'+
-      '<td><div class="drv ell'+(dk?' drvcell':'')+'"'+dAttr+'>'+esc(t.driver||'—')+'</div></td>'+
+      '<td><div class="drv ell'+(dk?' drvcell':'')+'"'+dAttr+'>'+esc(t.driver||'—')+(jiipOf(t)?'<span class="jib">지입</span>':'')+'</div></td>'+
       '<td><div class="vh ell'+(dk?' drvcell':'')+'"'+dAttr+'>'+esc(t.busNo||'—')+'</div>'+(t.busType?'<div class="vht ell">'+esc(t.busType)+'</div>':'')+'</td>'+
       '<td><div class="rt"><b class="rtime">'+esc(t.time)+'</b>'+esc(routeText(t)||'—')+'</div>'+lateTag+
         (t.customer?'<div class="rtm ell">손님 '+esc(t.customer)+'</div>':'')+
@@ -5189,7 +5319,7 @@
         timesHTML(t)+'</td>'+
       '<td>'+statusPill(t.status)+alertBadgeHTML(t)+stageNextHTML(t)+'</td>'+
       '<td>'+geoCellHTML(t)+'</td>'+
-      '<td class="r-n">'+money(t.pay)+(t.extraPay?'<div class="xpay" title="추가배차 기사수당">+수당 '+money(t.extraPay)+'</div>':'')+'</td>'+
+      '<td class="r-n">'+money(t.pay)+(t.extraPay?'<div class="xpay" title="기사수당">+수당 '+money(t.extraPay)+'</div>':'')+'</td>'+
     '</tr>';
   }
   function renderAlerts(){
@@ -5570,7 +5700,7 @@
     if(!fixArmAt || (Date.now() - fixArmAt) > 6000){
       fixArmAt = Date.now();
       renderFixBulk(fixScopeList());
-      setTimeout(function(){ if(fixArmAt && (Date.now() - fixArmAt) > 6000){ fixArmAt = 0; if(fixOpen) renderFixBulk(fixScopeList()); } }, 6300);
+      setTimeout(function(){ if(fixArmAt && (Date.now() - fixArmAt) > 6000){ fixArmAt = 0; if(gsOpen) renderFixBulk(fixScopeList()); } }, 6300);
       return;
     }
     fixArmAt = 0;
@@ -5595,10 +5725,10 @@
     toast('고정배차 '+n+'건을 지우는 중입니다…');
     /* 3개월 치(60건 안팎)도 한 번에 — 지우는 동안 자동 새로고침을 멈추고 실패한 건은 다시 부른다 */
     deleteManyTrips(ids, {
-      onPaint: function(d, t){ fixDelRun = {done:d, total:t}; if(fixOpen) renderFixBulk(fixScopeList()); },
+      onPaint: function(d, t){ fixDelRun = {done:d, total:t}; if(gsOpen) renderFixBulk(fixScopeList()); },
       onDone: function(okN, failN){
         fixDelRun = null;
-        if(fixOpen) renderFix();
+        if(gsOpen) renderGs();
         toast(failN ? (okN+'건 삭제 · '+failN+'건 실패 — 연결을 확인해 주세요') : (n+'건의 고정배차를 삭제했습니다.'));
         pull(true);
       }
@@ -5714,15 +5844,13 @@
         '<div class="off"><div class="l">퇴근</div><div class="v">'+off+'<small>대</small></div></div>'+
         '<div class="wait"><div class="l">대기</div><div class="v">'+wait+'<small>대</small></div></div>';
     }
+    /* renderFix — 2026-12-15 통합: 📍 고정배차 위치현황 모달 하나로 그린다 */
+    renderGs();
+    return;
     var body = document.getElementById('fixBody');
     if(!body) return;
-    if(!list.length){
-      body.innerHTML = '<div class="fxempty">'+(fixScope==='q3'
-          ? esc(fmtDate(q3.start))+' ~ '+esc(fmtDate(q3.end))+' 기간에는 고정배차가 없습니다'
-          : (fixScope==='month'
-            ? esc(String(base).slice(0,7).replace('-','년 ')+'월')+'에는 고정배차가 없습니다'
-            : esc(fmtDate(base))+'에는 고정배차가 없습니다'))+
-        '<span style="display:block;margin-top:5px;font-weight:700;font-size:.75rem">왼쪽 배차 입력의 「↻ 고정배차 (주5일)」로 통근·셔틀 배차를 한 번에 등록합니다.</span></div>';
+    if(false){
+      body.innerHTML = '';
       return;
     }
     var rows = '', lastDate = '', dayCount = {};
@@ -5755,24 +5883,10 @@
       '</tr></thead><tbody>'+rows+'</tbody></table>'+
       '<div class="fxfoot"><b style="color:#15803D">초록 · 출근</b> = 기사님이 시동키 「출근」을 눌러 근무 중(폰에서는 붉은 「근무중」) · <b style="color:#334155">회색 · 퇴근</b> = 「퇴근」까지 마친 상태 · <b style="color:#94A3B8">흰색 · 대기</b> = 아직 누르지 않은 상태.<br>현재 위치는 눌리면 카카오맵으로 열립니다 · 사무실 배차 입력에서 「↻ 고정배차 (주5일 · 주말/공휴일 제외)」로 등록한 통근·셔틀 배차만 모았습니다.</div>';
   }
-  function openFix(){
-    paintFixBtn();
-    fixOpen = true;
-    renderFix();
-    var p = document.getElementById('fixModal');
-    if(!p) return;
-    p.classList.add('open');
-    p.setAttribute('aria-hidden','false');
-  }
-  function closeFix(){
-    fixOpen = false;
-    fixSel = {};
-    fixArmAt = 0;
-    var p = document.getElementById('fixModal');
-    if(!p) return;
-    p.classList.remove('open');
-    p.setAttribute('aria-hidden','true');
-  }
+  /* 2026-12-15 지시: ↻ 고정배차 현황은 📍 고정배차 위치현황 모달 하나로 통합됐다 —
+     남아 있는 fixopen 참조(예전 배지 등)는 모두 통합 모달로 보낸다 */
+  function openFix(){ openGs(); }
+  function closeFix(){ closeGs(); }
 
   /* ══════════ 📍 고정배차 위치현황 — 고정배차 차량의 지금 위치를 한눈에 (사무실·관리자 전용) ══════════
      2026-12-13 지시: 「관제판에 고정배차 위치현황 만들어서 클릭하게 볼수있게」.
@@ -5790,12 +5904,13 @@
                String(a.busNo||'').localeCompare(String(b.busNo||''));
       });
   }
+  /* 🗺️ 구글 지도 — 2026-12-15 지시: 카카오맵 대신 구글 지도로 위치를 연다 */
   function gsKakaoHref(t){
     var g = geoAt(t);
     if(!g) return '';
     var bus = String(t.busNo||'').trim(), drv = String(t.driver||'').trim();
     var pin = bus ? (bus+(drv?' ('+drv+')':'')) : (drv?drv+' 기사님':'기사님');
-    return 'https://map.kakao.com/link/map/'+encodeURIComponent(pin)+','+g.lat+','+g.lng;
+    return 'https://www.google.com/maps?q='+g.lat+','+g.lng+'('+encodeURIComponent(pin)+')';
   }
   /* 카드 안의 현재 위치 — 위치가 있으면 📍 HH:MM (누르면 카카오맵에서 그 지점을 연다), 없으면 이유까지 밝힌 미수신
      2026-12-13 지시: 「여기 네비게이션이 왜들어가지」 — 길안내(내비)가 아니라 위치 확인임을 라벨에 분명히 쓰고,
@@ -5812,8 +5927,8 @@
     var stale = !g.at || (Date.now() - g.at.getTime() > 10*60000);
     var when = g.at ? hmOf(g.at) : '--:--';
     return '<a class="gsg'+(stale?' stale':'')+'" href="'+gsKakaoHref(t)+'" target="_blank" rel="noopener" data-geo="1" title="'
-      +esc((String(t.busNo||'').trim()+' '+String(t.driver||'').trim()).trim()||'차량')+' 위치 — 누르면 카카오맵에서 이 지점을 엽니다(길안내 아님)">'+
-      '<b>📍 '+when+'</b><span>'+(stale?'마지막 위치 · 지도 보기':'현재 위치 · 지도 보기')+'</span></a>';
+      +esc((String(t.busNo||'').trim()+' '+String(t.driver||'').trim()).trim()||'차량')+' 위치 — 누르면 구글 지도에서 이 지점을 엽니다(길안내 아님)">'+
+      '<b>📍 '+when+'</b><span>'+(stale?'마지막 위치 · 구글 지도':'현재 위치 · 구글 지도')+'</span></a>';
   }
   function gsCardHTML(t){
     var g = geoAt(t);
@@ -5835,10 +5950,24 @@
       '<div class="gsfoot2">'+fixStatePill(t)+gsGeoHTML(t)+'<div class="gsacts">'+acts+'</div></div>'+
     '</article>';
   }
+  /* 2026-12-15 지시: ↻ 고정배차 현황을 통합 — 요약(출근·퇴근·대기) + 기간 칩 + 기사 필터 +
+     체크박스 일괄 삭제(사무실) + 출근/퇴근/대기 상태 + 현재 위치(구글 지도) + 🗺️ 지도 + 📞 전화를 한 표로 */
   function renderGs(){
     var d = gsDate();
     var dEl = document.getElementById('gsDate');
-    if(dEl) dEl.textContent = fmtDate(d) + ' · ' + (d===todayISO() ? '오늘' : relDay(d));
+    var base = fixScopeDate(), q3r = fixQ3Range(base);
+    if(dEl) dEl.textContent = (fixScope==='day') ? (fmtDate(d)+' · '+(d===todayISO()?'오늘':relDay(d)))
+                            : (fixScope==='month' ? (String(d).slice(0,7).replace('-','년 ')+'월 전체') : (fmtDate(q3r.start)+' ~ '+fmtDate(q3r.end)));
+    /* 기간 칩 — 선택한 날짜 · 이번 달 · 3개월 */
+    var scp = document.getElementById('gsScope');
+    if(scp){
+      scp.innerHTML = FIX_SCOPES.map(function(s){
+        var tip = (s[0]==='day') ? esc(fmtDate(base))+' 고정배차만'
+                : (s[0]==='month') ? esc(String(base).slice(0,7).replace('-','년 ')+'월 전체 고정배차')
+                : esc(fmtDate(q3r.start))+' ~ '+esc(fmtDate(q3r.end))+' 고정배차';
+        return '<button type="button" data-act="fixscope" data-scope="'+s[0]+'" aria-pressed="'+(fixScope===s[0])+'" title="'+tip+'">'+s[1]+'</button>';
+      }).join('');
+    }
     /* 🖨️ 월단위 출력용 — 월·기사 선택 (2026-12-14) */
     var mo = document.getElementById('gsMonth');
     var ymSel = '';
@@ -5858,29 +5987,79 @@
         if(keep && whoSel.querySelector('option[value="'+String(keep).replace(/"/g,'')+'"]')) whoSel.value = keep;
       }
     }
-    var list = gsTrips();
-    var got = 0;
-    list.forEach(function(t){ if(geoAt(t)) got++; });
+    var list = fixScopeList();
+    /* 🧑 기사 필터 — 「기사」 고르면 그 기사님 고정배차만 (A4 월단위 출력과 같은 기준) */
+    var whoSel = document.getElementById('gsWho');
+    var wk = (whoSel && whoSel.value) ? String(whoSel.value) : '';
+    if(wk) list = list.filter(function(t){ return (normName(t.driver) || ('bus'+busTail(t.busNo))) === wk; });
+    var got = 0, on = 0, off = 0, wait = 0;
+    list.forEach(function(t){
+      if(geoAt(t)) got++;
+      var s = fixCrewState(t);
+      if(s === 'on') on++; else if(s === 'off') off++; else wait++;
+    });
     var sum = document.getElementById('gsSum');
     if(sum){
       sum.innerHTML =
-        '<div class="tot"><div class="l">고정배차</div><div class="v">'+list.length+'<small>대</small></div></div>'+
+        '<div class="tot"><div class="l">전체 고정배차</div><div class="v">'+list.length+'<small>대</small></div></div>'+
+        '<div class="on"><div class="l">출근</div><div class="v">'+on+'<small>대</small></div></div>'+
+        '<div class="off"><div class="l">퇴근</div><div class="v">'+off+'<small>대</small></div></div>'+
+        '<div class="wait"><div class="l">대기</div><div class="v">'+wait+'<small>대</small></div></div>'+
         '<div class="got"><div class="l">📍 위치 수신</div><div class="v">'+got+'<small>대</small></div></div>'+
         '<div class="not"><div class="l">위치 미수신</div><div class="v">'+(list.length-got)+'<small>대</small></div></div>'+
         '<div class="up"><div class="l">자동 갱신</div><div class="v"><span class="gslive"><i aria-hidden="true"></i>10초마다</span></div></div>';
     }
+    renderFixBulk(list);
     var body = document.getElementById('gsBody');
     if(!body) return;
     if(!list.length){
-      /* 주말에만 「주5일(주말·공휴일 제외)」 안내를 붙인다 — 평일에는 그 말이 맞지 않는다 */
       var wd = dateObj(d).getDay();
       var weekend = (wd === 0 || wd === 6);
-      body.innerHTML = '<div class="gsempty"><b>'+esc(fmtDate(d))+'에는 고정배차가 없습니다</b>'+
-        (weekend ? '통근·셔틀 고정배차는 주5일(주말·공휴일 제외)이라 주말에는 잡히지 않습니다.<br>' : '')+
-        '사무실 배차 입력의 「↻ 고정배차 (주5일)」로 등록하면 이 화면에 바로 나옵니다.</div>';
+      var emptyDay = (fixScope==='q3')
+        ? (esc(fmtDate(q3r.start))+' ~ '+esc(fmtDate(q3r.end))+' 기간에는 고정배차가 없습니다')
+        : (fixScope==='month' ? esc(String(d).slice(0,7).replace('-','년 ')+'월')+'에는 고정배차가 없습니다'
+                              : esc(fmtDate(d))+'에는 고정배차가 없습니다');
+      body.className = 'gsbody';
+      body.innerHTML = '<div class="gsempty"><b>'+emptyDay+'</b>'+
+        (weekend && fixScope==='day' ? '통근·셔틀 고정배차는 주5일(주말·공휴일 제외)이라 주말에는 잡히지 않습니다.<br>' : '')+
+        '사무실 배차 입력의 「↻ 고정배차 (주5일)」로 등록하면 이 화면에 바로 나옵니다.'+
+        '<div class="gshint">기사님 배차가 등록되고 위치가 올라오면 각 행에 <span class="gsmap">🗺️ 지도</span> 단추가 생깁니다 — 누르면 <b>구글 지도</b>에서 그 기사님의 지금 위치가 새 창으로 열립니다.</div></div>';
       return;
     }
-    body.innerHTML = list.map(gsCardHTML).join('');
+    var canDel = fixCanDel();
+    var rows = '', lastDate = '', dayCount = {};
+    list.forEach(function(t){ dayCount[t.date] = (dayCount[t.date] || 0) + 1; });
+    list.forEach(function(t){
+      if(fixScope !== 'day' && t.date !== lastDate){
+        lastDate = t.date;
+        rows += '<tr class="fxdayrow"><td colspan="'+(canDel?7:6)+'">'+esc(fmtDate(t.date))+' · '+(dayCount[t.date]||0)+'건</td></tr>';
+      }
+      var tel = driverTelOf(t);
+      var gh = gsKakaoHref(t);
+      rows += '<tr'+((canDel && fixSel[t.id])?' class="fxsel"':'')+'>'+
+        (canDel ? ('<td class="cx"><input type="checkbox" data-fixsel="1" data-id="'+esc(t.id)+'"'+(fixSel[t.id]?' checked':'')+
+          ' aria-label="'+esc((t.date+' '+(t.time||'')+' '+(t.driver||'')).trim())+' 고정배차 선택"></td>') : '')+
+        '<td class="ctime">'+esc(t.time||'—')+'</td>'+
+        '<td class="cdrv"><b>'+esc(t.busNo||'차량 미정')+' · '+esc(String(t.driver||'').trim()||'기사 미정')+'</b>'+
+          (t.busType?'<span>'+esc(t.busType)+'</span>':'')+
+          '<span class="cdrrt">'+esc(routeText(t)||'노선 미입력')+'</span></td>'+
+        '<td class="cst">'+fixStatePill(t)+'</td>'+
+        '<td class="cgeo">'+gsGeoHTML(t)+'</td>'+
+        '<td class="cmap">'+(gh
+          ? '<a class="gsmap" href="'+gh+'" target="_blank" rel="noopener" data-geo="1" title="'+esc((String(t.busNo||'').trim()+' '+(t.driver||'')).trim()||'차량')+' — 구글 지도에서 위치 보기 (새 창)">🗺️ 지도</a>'
+          : '<span class="gsmap none" title="기사님 위치가 수신되면 열립니다">🗺️ 지도</span>')+'</td>'+
+        '<td class="ccall">'+(tel
+          ? '<a class="gscall" href="'+telHref(tel)+'" aria-label="'+esc(String(t.driver||'').trim()||'기사님')+' 기사님께 전화 걸기"><span aria-hidden="true">📞</span> 전화</a>'
+          : '<span class="gscall none" title="기사등록에 전화번호가 없습니다">📞 연락처 없음</span>')+'</td>'+
+      '</tr>';
+    });
+    body.className = 'gsbody gstblmode';
+    body.innerHTML =
+      '<table class="fxtbl"><thead><tr>'+
+        (canDel ? '<th class="cx"><span class="sr" hidden>선택</span></th>' : '')+
+        '<th class="ctime">출발</th><th class="cdrv">차량번호 · 기사님</th><th class="cst">상태</th><th class="cgeo">현재 위치</th><th class="cmap">🗺️ 지도</th><th class="ccall">📞 전화</th>'+
+      '</tr></thead><tbody>'+rows+'</tbody></table>'+
+      '<div class="fxfoot"><b style="color:#15803D">초록 · 출근</b> = 기사님이 시동키 「출근」을 눌러 근무 중 · <b style="color:#334155">회색 · 퇴근</b> = 「퇴근」까지 마친 상태 · <b style="color:#94A3B8">흰색 · 대기</b> = 아직 누르지 않은 상태.<br>🗺️ <b>지도</b>를 누르면 구글 지도에서 그 기사님의 위치가 새 창으로 열립니다 · 배차 입력의 「↻ 고정배차 (주5일 · 주말/공휴일 제외)」로 등록한 통근·셔틀 배차만 모았습니다.</div>';
   }
   /* ── 🖨️ 월단위 위치 추적 관제 일지 — 기사 1명당 A4 세로 1장 (2026-12-14 지시:
      "고정배차 위치 추적 관제도 기사별 월단위 일지처럼 a4 출력해서 보관하게" · "월별 기사 한명 a4한장") ── */
@@ -6251,7 +6430,7 @@
               (r.mins != null ? attWorkText(r.mins) : ''), rstate, (r.late ? '지각' : ''), (r.rec && r.rec.note) || ''];
     });
     var aoa = [
-      ['N3 버스 · '+mlab+' 고정배차 출근일지 (기사 근태)'],
+      ['N3 버스 · '+mlab+' 정기사님 출근 현황 (기사 근태)'],
       ['회사: '+(c.name||'미등록')+(c.bizno?' · 사업자번호 '+c.bizno:'')+(c.owner?' · 대표 '+c.owner:'')+(c.tel?' · '+c.tel:'')+' · 내려받은 시각 '+xlsxNow()],
       ['기간 '+ym+' · 근무일 '+s.days+'일 · 출근 '+(s.inN+s.outN)+'일 · 퇴근완료 '+s.outN+'일 · 지각 '+s.lateN+'일 · 미출근 '+s.missN+'일 · 기사님 '+s.peopleN+'명'],
       ['출근시각은 기사님 폰 시동키 「출근」, 퇴근시각은 「퇴근」을 누른 시각입니다. 지각은 그날 첫 고정배차 출발시각보다 출근이 늦은 날입니다.'],
@@ -6290,8 +6469,8 @@
     var wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, mlab+' 출근일지');
     XLSX.utils.book_append_sheet(wb, ws2, '기사별 요약');
-    xlsxSave(wb, 'N3버스_고정배차_출근일지_'+ym+'.xlsx', [{sheet:1, cells:['A5','B5','C5','D5','E5','F5','G5','H5','I5','J5','K5','L5','M5']}]);
-    attSay('✅ '+mlab+' 출근일지 '+rows.length+'일 → 엑셀(.xlsx) 두 장으로 내려받았습니다.');
+    xlsxSave(wb, 'N3버스_정기사님_출근현황_'+ym+'.xlsx', [{sheet:1, cells:['A5','B5','C5','D5','E5','F5','G5','H5','I5','J5','K5','L5','M5']}]);
+    attSay('✅ '+mlab+' 출근 현황 '+rows.length+'일 → 엑셀(.xlsx) 두 장으로 내려받았습니다.');
   }
 
   /* ── 🖨️ 운행일보 인쇄 — 버스운송관리공단 제출용 A4 한 장 ── */
@@ -7215,6 +7394,8 @@
       return '<div class="dvsrow"><b>'+k+'</b><span>'+(raw ? v : esc(v))+'</span></div>';
     }
     rows += row('구분', (fixed ? '↻ 고정배차' : '일반배차')+' · '+seq+'차');
+    /* 💰 기사수당 — 2026-12-15 지시: 배차에 넣은 본인 기사수당은 기사님 앱에서 바로 보인다 */
+    if(Number(t.extraPay) > 0) rows += '<div class="dvsrow"><b>💰 기사수당</b><span style="color:#6D28D9;font-weight:900">'+money(t.extraPay)+'원</span></div>';
     rows += row('차량', veh || '차량 미정');
     rows += row('노선', routeText(t) || '경로 미정');
     rows += row('손님', String(t.customer||'').trim());
@@ -7418,6 +7599,16 @@
     o.incKnown = o.incTax > 0;
     o.cutAll = o.cut + o.incTax + o.incLocal;
     o.netAll = o.gross - o.cutAll;
+    /* 🚌 지입기사 — 급여 계산 대신 정산 계산(운임 − 지입료 − 수수료 − 공제, 원천징수 또는 세금계산서) */
+    var jireg = myJipRec();
+    o.jiip = !!jireg;
+    o.jipRec = jireg || null;
+    if(jireg){
+      o.jip = jipCalc(jireg, m);
+      o.hasAmount = (o.jip.count > 0 || o.jip.beforeTax !== 0);
+      o.cutAll = o.jip.withTax;
+      o.netAll = o.jip.net;
+    }
     if(!o.buses.length && me && me.bus) o.buses = [me.bus];
     for(i=0;i<o.buses.length && !o.type;i++){
       var fr = fleetLookup(o.buses[i]);
@@ -7481,11 +7672,12 @@
   function myPayTabsHTML(){
     var pend = 0;
     leaves.filter(leaveMine).forEach(function(l){ if(l.status==='pending') pend++; });
-    var spare = myIsSpare();
+    var spare = myIsSpare() || myIsJiip();
     var on = (myPay.tab === 'leave') && !spare;
-    if(spare){   /* 스페아기사(도급·일용)는 연차·월차 대상이 아니다 — 휴무 신청 탭을 두지 않는다 */
+    if(spare){   /* 스페아기사(도급·일용)·지입기사는 연차·월차 대상이 아니다 — 휴무 신청 탭을 두지 않는다 */
+      var jipTab = myIsJiip();
       return '<div class="mptabs one" role="tablist" aria-label="내 급여 안 보기">'+
-        '<button type="button" role="tab" class="mptab on" data-act="mytab" data-tab="pay" aria-selected="true">💰 급여명세서</button>'+
+        '<button type="button" role="tab" class="mptab on" data-act="mytab" data-tab="pay" aria-selected="true">'+(jipTab?'💰 지입정산':'💰 급여명세서')+'</button>'+
       '</div>';
     }
     return '<div class="mptabs" role="tablist" aria-label="내 급여 안 보기">'+
@@ -7499,9 +7691,10 @@
     var who = nm ? (nm + ' 기사님') : (o.buses.length ? ('차량 ' + o.buses[0] + ' 기사님') : '기사님');
     var nextOff = String(o.month) >= myPayCur();
     var lv = (myPay.tab === 'leave');
+    var jw = myIsJiip();
     return '<div class="mphead">' +
-        '<span class="mpt" id="myPayTitle"><span aria-hidden="true">'+(lv?'🏖️':'💰')+'</span> ' + esc(who) + (lv ? ' 휴무 신청' : ' 급여명세서') + '</span>' +
-        '<span class="mps">' + esc(myPayCompany()) + (lv ? ' · 내 휴무만 보입니다' : ' · 내 급여명세서만 보입니다') + '</span>' +
+        '<span class="mpt" id="myPayTitle"><span aria-hidden="true">'+(lv?'🏖️':'💰')+'</span> ' + esc(who) + (lv ? ' 휴무 신청' : (jw ? ' 지입정산' : ' 급여명세서')) + '</span>' +
+        '<span class="mps">' + esc(myPayCompany()) + (lv ? ' · 내 휴무만 보입니다' : (jw ? ' · 내 정산 내역만 보입니다' : ' · 내 급여명세서만 보입니다')) + '</span>' +
       '</div>' +
       '<div class="mpnav">' +
         '<button type="button" class="mpstepM" data-act="mypayprev" aria-label="이전 달 급여명세서">‹</button>' +
@@ -7521,7 +7714,7 @@
                 '<tr><td>추가수당</td><td class="amt">' + money(o.addon) + '</td><td class="how">사무실 입력</td></tr>';
     }
     /* 🚌 추가배차(추가탕) 기사수당 — 사무실이 배차마다 넣은 금액의 이 달 합계 */
-    if(o.extra) payRows += '<tr class="pexrow"><td>추가배차 수당</td><td class="amt">' + money(o.extra) + '</td><td class="how">추가탕 ' + (o.extraList||[]).length + '건</td></tr>';
+    if(o.extra) payRows += '<tr class="pexrow"><td>💰 기사수당</td><td class="amt">' + money(o.extra) + '</td><td class="how">추가탕 ' + (o.extraList||[]).length + '건</td></tr>';
     var cutRows = myPayParts(o).map(function(p){
       return '<tr><td>' + esc(p.nm) + '</td><td class="amt">' + (p.amt ? ('-' + money(p.amt)) : money(0)) +
         '</td><td class="how">' + esc(p.how) + '</td></tr>';
@@ -7539,7 +7732,7 @@
         '<tr class="sum"><td>공제 합계</td><td class="amt">' + money(o.cutAll) + '</td><td class="how"></td></tr>' +
       '</tbody></table></div>';
   }
-  /* 🚌 추가배차 수당 건별 내역 — 「내 급여」 안에서만 (기사 배차 화면에는 금액이 없다) */
+  /* 💰 기사수당 건별 내역 — 「내 급여」 안에서만 (2026-12-15 지시: 기사 앱에도 표시) */
   function myPayExHTML(o){
     if(!o || !o.extra) return '';
     var list = o.extraList || [];
@@ -7547,10 +7740,62 @@
       var md = pad2(+x.date.slice(5,7)) + '/' + pad2(+x.date.slice(8,10));
       return '<div class="mpexr"><b class="mpexd">'+esc(md)+'</b><span>'+esc(x.route||'배차')+'</span><i>+'+money(x.amount)+'원</i></div>';
     }).join('');
-    return '<div class="mpex"><div class="mpexh"><span>🚌 추가배차 수당 <em style="font-style:normal;font-size:.75rem;color:#7C3AED">'+
+    return '<div class="mpex"><div class="mpexh"><span>💰 기사수당 <em style="font-style:normal;font-size:.75rem;color:#7C3AED">'+
       esc(list.length+'건')+'</em></span><b>'+money(o.extra)+'원</b></div>'+rows+'</div>';
   }
+  /* 🚌 지입기사 「💰 지입정산」 — 운행 건별 운임 · 지입료 · 수수료 · 공제 · 정산 예정액
+     정기사·스페아 기준(4대보험·3.3% 급여)과 엄격히 분리한다 — 지입기사에게는 지입 정산 구조와
+     지입 전용 [노무 기준]·[세무 기준]만 보여 준다 (2026-12-15 지시). */
+  function myJipBodyHTML(o){
+    var j = o.jip;
+    var nm = myPayWho(o), cname = myPayCompany();
+    var rec = o.jipRec || {};
+    var veh = (rec.bus || (o.buses[0] || '')) || '미등록';
+    var who =
+      '<div class="mpwho"><div class="mpgrid">' +
+        mpCell('회사', cname) +
+        mpCell('성명', (nm || rec.driver || '—') + ' 기사님') +
+        mpCell('차량번호', rec.type ? (veh + ' · ' + rec.type) : veh) +
+        mpCell('구분', '지입기사 · 독립 정산') +
+        mpCell('정산 방식', jipTaxLabel(j.settle)) +
+        mpCell('정산 계좌', rec.bank || '미등록 — 사무실 기사등록에 넣으면 여기에 나옵니다') +
+      '</div>' +
+      '<div class="jipnote" style="margin:8px 0 0"><b>⛽ 유류비 개인 부담</b> — 지입기사는 유류비·정비·보험을 본인이 부담합니다. 회사 주유일보·유류비 집계에 들어가지 않습니다.</div>' +
+      '</div>';
+    var tbl =
+      '<div class="mptbl"><h4><span>운행 매출</span><em>' + money(j.gross) + '원</em></h4><table><tbody>' +
+        '<tr><td>운임 총액</td><td class="amt">' + money(j.rev) + '</td><td class="how">배차 ' + j.count + '건</td></tr>' +
+        (j.extra ? '<tr><td>추가배차 수당</td><td class="amt">' + money(j.extra) + '</td><td class="how">사무실 입력</td></tr>' : '') +
+        '<tr class="sum"><td>매출 합계</td><td class="amt">' + money(j.gross) + '</td><td class="how"></td></tr>' +
+      '</tbody></table></div>' +
+      '<div class="mptbl"><h4><span>지입료 · 수수료 · 공제</span><em>' + money(j.fee + j.comm + j.ded) + '원</em></h4><table><tbody>' +
+        '<tr><td>월 지입료 (관리비)</td><td class="amt">-' + money(j.fee) + '</td><td class="how">월 고정</td></tr>' +
+        '<tr><td>배차 수수료 (' + j.commRate + '%)</td><td class="amt">-' + money(j.comm) + '</td><td class="how">운임 총액 기준</td></tr>' +
+        '<tr><td>기타 공제</td><td class="amt">-' + money(j.ded) + '</td><td class="how">보험·할부 등</td></tr>' +
+        '<tr class="sum"><td>정산금 (세전)</td><td class="amt">' + money(j.beforeTax) + '</td><td class="how"></td></tr>' +
+        (j.settle === '3.3'
+          ? '<tr><td>사업소득 3.3%</td><td class="amt">-' + money(j.withTax) + '</td><td class="how">소득세 3% + 지방 0.3%</td></tr>'
+          : '<tr><td>세금계산서</td><td class="amt">0</td><td class="how">부가세 10% 별도</td></tr>') +
+      '</tbody></table></div>';
+    /* 운행 건별 — 내 배차의 그 달 운임 (본인 것만) */
+    var rows = (j.trips || []).map(function(t){
+      var md = pad2(+(String(t.date).slice(5,7))) + '/' + pad2(+(String(t.date).slice(8,10)));
+      return '<div class="mpexr"><b class="mpexd">' + esc(md) + '</b><span>' + esc(routeText(t) || t.customer || '배차') + '</span>' +
+        '<i>' + money(t.pay) + '원</i></div>';
+    }).join('');
+    var list = j.count
+      ? '<div class="mpex"><div class="mpexh"><span>🚌 운행 건별 운임 <em style="font-style:normal;font-size:.75rem;color:#92400E">' + j.count + '건</em></span><b>' + money(j.rev) + '원</b></div>' + rows + '</div>'
+      : '';
+    var hl = '<div class="mpnet"><i>정산 예정액</i><b>' + money(j.net) + '<small>원</small></b>' +
+      '<em>매출 ' + money(j.gross) + '원 − 지입료·수수료·공제 ' + money(j.fee + j.comm + j.ded) + '원' +
+      (j.withTax ? (' − 원천징수 ' + money(j.withTax) + '원') : '') + '</em></div>';
+    var small = '<div class="mpsmall">산출 근거 — ' + esc(monthLabel(o.month)) + ' 내 배차 운임과 기사등록의 지입 조건(지입료·수수료율·공제)으로 계산했습니다.' +
+      (j.settle === 'invoice' ? ' 세금계산서 발행 시 부가세 10%는 별도입니다.' : '') +
+      ' 다른 기사님 정산과 회사 전체 매출은 이 화면에 나오지 않습니다.</div>';
+    return who + hl + tbl + list + small + lawNoteHTML('jiip', 'jiip');
+  }
   function myPayBodyHTML(o){
+    if(o && o.jiip) return myJipBodyHTML(o);
     var nm = myPayWho(o), cname = myPayCompany();
     var veh = o.buses.length ? o.buses.join(' · ') : '미등록';
     var kind = o.daily ? '스페아 기사 (일용직 · 하루 15만 원 비과세)' : (o.spare ? '스페아 기사 (사업소득 3.3%)' : '정직원 (4대보험)');
@@ -7577,16 +7822,17 @@
         '<span>사무실 입력이 끝나면 실수령액이 바로 표시됩니다.</span></div>';
     } else {
       hl = '<div class="mpnet"><i>실수령액</i><b>' + money(o.netAll) + '<small>원</small></b>' +
-        '<em>지급총액 ' + money(o.gross) + '원 − 공제총액 ' + money(o.cutAll) + '원</em></div>';
+        '<em>지급총액 ' + money(o.gross) + '원 − 공제총액 ' + money(o.cutAll) + '원' +
+        (o.extra ? ' · 💰 기사수당 ' + money(o.extra) + '원 포함' : '') + '</em></div>';
     }
     /* 정기사만 「남은 연차·월차」 — 스페아기사(도급·일용)는 근로기준법 연차 대상이 아니다 */
-    var html = who + hl + myPayNoticeHTML(o) + (myIsSpare() ? '' : leaveBalHTML(leaves.filter(leaveMine), o.month));
+    var html = who + hl + myPayNoticeHTML(o) + ((myIsSpare() || myIsJiip()) ? '' : leaveBalHTML(leaves.filter(leaveMine), o.month));
     if(o.hasAmount) html += myPayTablesHTML(o);
     html += myPayExHTML(o);
     if(!o.groups.length && !o.tripN && !o.attDays){
       return '<div class="mpempty"><b>' + esc(monthLabel(o.month)) + '에 내 배차·출근 기록이 없습니다</b>' +
         '사무실에 기사 등록(차량번호·이름)과 배차를 넣으면 여기에 급여명세서가 나옵니다.</div>' + who + myPayNoticeHTML(o) +
-        (myIsSpare() ? '' : leaveBalHTML(leaves.filter(leaveMine), o.month)) + lawNoteHTML('slip', empKindOf(o));
+        ((myIsSpare() || myIsJiip()) ? '' : leaveBalHTML(leaves.filter(leaveMine), o.month)) + lawNoteHTML('slip', empKindOf(o));
     }
     /* 기록 숫자 카드 — 금액이 들어오면 크게 보여 준다.
        미입력(준비 중)일 때는 바로 위 안내문이 같은 숫자를 이미 한 줄로 적으므로 겹치지 않게 뺀다 (2026-12-13 수정) */
@@ -7606,7 +7852,7 @@
     var top = document.getElementById('myPayTop'), body = document.getElementById('myPayBody');
     if(!top || !body) return;
     var o = myPayCalc(myPayMonth());
-    if(myPay.tab === 'leave' && myIsSpare()) myPay.tab = 'pay';   /* 스페아기사는 휴무 탭이 없다 */
+    if(myPay.tab === 'leave' && (myIsSpare() || myIsJiip())) myPay.tab = 'pay';   /* 스페아·지입은 휴무 탭이 없다 */
     var lv = (myPay.tab === 'leave');
     var sheet = document.getElementById('myPaySheet');
     if(sheet) sheet.classList.toggle('lvt', lv);
@@ -7676,6 +7922,7 @@
   }
   /* ── A4 급여명세서 (인쇄·PDF) ── */
   function myPaySlipHTML(o){
+    if(o && o.jiip) return jipSlipHTML(o.jipRec || {}, o.month, o.jip);
     var c = corp || {};
     var cname = myPayCompany(), nm = myPayWho(o);
     var veh = o.buses.length ? o.buses.join(' · ') : '—';
@@ -7762,6 +8009,7 @@
     var o = myPayCalc(myPayMonth());
     var page = document.getElementById('myPayPrintPage');
     if(page) page.innerHTML = myPaySlipHTML(o);
+    myPrintTitle(o.jiip ? '지입기사 월별 정산명세서 인쇄 미리보기' : '내 급여명세서 인쇄 미리보기');
     var w = document.getElementById('myPayPrint');
     if(!w) return;
     w.classList.add('open');
@@ -8677,9 +8925,9 @@
     if(gate) gate.hidden = !locked;
     if(!host) return;
 
-    /* 🧾 스페아기사(도급·일용)는 주유를 하지 않는다 — 「주유일보」 단추를 내리고
-       날짜 칸을 1행 전체로 넓힌다 (2026-12-14 지시). 정기사는 그대로 둔다. */
-    var spareMe = isDriverView() && !locked && myIsSpare();
+    /* 🧾 스페아기사(도급·일용)·지입기사는 회사 주유일보를 쓰지 않는다 — 「주유일보」 단추를 내리고
+       날짜 칸을 1행 전체로 넓힌다 (2026-12-14 · 12-15 지시). 지입기사는 유류비를 본인이 낸다. */
+    var spareMe = isDriverView() && !locked && (myIsSpare() || myIsJiip());
     var fb = document.getElementById('fuelBtn');
     if(fb) fb.hidden = locked || spareMe;
     if(bar) bar.classList.toggle('spare', spareMe);
@@ -8747,14 +8995,16 @@
     /* 헤더 단추 문구 — 정기사 「급여/휴무」 · 스페아기사 「내 급여」 (2026-12-14 지시) */
     var payLbl = document.getElementById('myPayLabel');
     if(payLbl){
-      var spareNow = myIsSpare();
-      var ptxt = spareNow ? '일용급여' : '급여/휴무';   /* 2026-12-14 지시: 스페아기사는 「일용급여」 */
+      var spareNow = myIsSpare(), jiipNow = myIsJiip();
+      /* 2026-12-14 지시: 스페아기사 「일용급여」 / 2026-12-15 지시: 지입기사 「💰 지입정산」 */
+      var ptxt = jiipNow ? '지입정산' : (spareNow ? '일용급여' : '급여/휴무');
       if(payLbl.textContent !== ptxt) payLbl.textContent = ptxt;
       var payBtnEl = document.getElementById('myPayBtn');
       if(payBtnEl){
-        payBtnEl.title = spareNow ? '일용급여 — 이번 달 내 급여명세서 확인'
-                                  : '급여/휴무 — 이번 달 내 급여명세서 확인 · 휴무 신청';
-        payBtnEl.setAttribute('aria-label', spareNow ? '급여명세서 확인' : '급여명세서 확인 · 휴무 신청');
+        payBtnEl.title = jiipNow ? '지입정산 — 이번 달 운임·지입료·수수료·정산 예정액'
+                        : (spareNow ? '일용급여 — 이번 달 내 급여명세서 확인'
+                                    : '급여/휴무 — 이번 달 내 급여명세서 확인 · 휴무 신청');
+        payBtnEl.setAttribute('aria-label', jiipNow ? '지입정산 확인' : (spareNow ? '급여명세서 확인' : '급여명세서 확인 · 휴무 신청'));
       }
     }
     syncWxChip();   /* 기사님 화면 · 관리자 폰 화면에만 날씨 배지를 둔다 */
@@ -9583,8 +9833,96 @@
   var fleet = [], fleetRemote = [], fleetOpen = false, fleetEditId = '', fleetDelArm = null, fleetHist = false;
   var fleetTab = 'corp';     /* 'corp' 🏢 회사정보등록(기본) / 'manage' 🚌 기사등록 / 'driver' 기사님 한 사람 배차 */
 
-  /* 고용구분 이름표 — 정직원 / 스페아 도급 3.3% / 스페아 일용직 15만 원 비과세 */
+  /* ══════════ 🚌 지입기사(전세버스) — 2026-12-15 지시 ══════════
+     지입기사는 차량을 자기가 들여와 회사에 지입한 기사다.
+       · 유류비·정비·보험을 본인이 부담한다 → 회사 유류비(주유일보) 지출·원가 집계에서 뺀다.
+       · 정산 = 운행 매출(배차 운임 합계) − 지입료(월 관리비) − 배차 수수료(%) − 기타 공제(보험·할부 등)
+       · 그 정산금에서 사업소득 3.3%(소득세 3% + 지방소득세 0.3%)를 떼거나, 지입기사가 세금계산서를 끊는다.
+       · 근로기준법상 연차·월차·퇴직금 대상이 아니다(도급·독립 정산) — 단 실질적 전속·지휘감독이면 근로자성 판단 주의.
+     값은 기사등록(배차표 시트 VEHICLE 행)에 함께 저장한다 — 앱스 스크립트·시트 스키마는 그대로. */
+  function jipNum(v){
+    var n = Math.round(Number(String(v==null?'':v).replace(/[^0-9.-]/g,'')));
+    return isFinite(n) && n > 0 ? n : 0;
+  }
+  function jipRate(v){
+    var n = Number(String(v==null?'':v).replace(/[^0-9.]/g,''));
+    if(!isFinite(n) || n < 0) n = 0;
+    if(n > 100) n = 100;
+    return Math.round(n * 100) / 100;
+  }
+  function jipTaxNorm(v){ return String(v||'') === 'invoice' ? 'invoice' : '3.3'; }
+  function jipTaxLabel(v){ return jipTaxNorm(v) === 'invoice' ? '세금계산서 발행(부가세 10% 별도)' : '사업소득 3.3% 원천징수'; }
+  /* 지입기사 한 사람의 그 달 정산 — 차량번호·이름으로 그 달 배차를 모아 계산한다.
+     out = {fee,commRate,comm,ded,rev,extra,gross,beforeTax,withTax,net,count,trips,settle} */
+  function jipCalc(rec, month){
+    rec = rec || {};
+    var m = String(month||''), out = { rec:rec, month:m, buses:[], trips:[], count:0, rev:0, extra:0, gross:0,
+      fee:jipNum(rec.jfee), commRate:jipRate(rec.jcomm), comm:0, ded:jipNum(rec.jded),
+      settle:jipTaxNorm(rec.jtax), beforeTax:0, withTax:0, net:0, days:{} };
+    var bus = busTail(rec.bus||''), nm = normName(rec.driver);
+    (trips||[]).forEach(function(t){
+      if(!t || String(t.date||'').slice(0,7) !== m) return;
+      var hit = false;
+      if(bus && busTail(t.busNo||'') === bus) hit = true;
+      if(!hit && nm && normName(t.driver) === nm) hit = true;
+      if(!hit) return;
+      out.trips.push(t);
+      out.rev += Number(t.pay) || 0;
+      out.extra += Number(t.extraPay) || 0;
+      out.days[String(t.date)] = 1;
+    });
+    out.trips.sort(function(a,b){ return (String(a.date)+String(a.time)).localeCompare(String(b.date)+String(b.time)); });
+    out.count = out.trips.length;
+    out.gross = out.rev + out.extra;
+    out.comm = Math.round(out.rev * out.commRate / 100);
+    out.beforeTax = out.gross - out.fee - out.comm - out.ded;      /* 지입기사 정산금(세전) */
+    out.withTax = out.settle === '3.3' ? Math.round(Math.max(0, out.beforeTax) * 3.3 / 100) : 0;
+    out.net = out.beforeTax - out.withTax;                          /* 실지급 정산액 */
+    out.workDays = Object.keys(out.days).length;
+    if(bus) out.buses = [bus];
+    return out;
+  }
+  /* 그 달 지입기사 전체 — 등록된 지입기사 한 사람씩 */
+  function jipList(month){
+    var m = String(month||'');
+    return fleetSorted().filter(function(r){ return !!(r && r.jiip); })
+      .map(function(r){ var o = jipCalc(r, m); o.name = r.driver || ('차량 '+r.bus); return o; });
+  }
+  function jipSum(month){
+    var s = {n:0, count:0, rev:0, extra:0, gross:0, fee:0, comm:0, ded:0, beforeTax:0, withTax:0, net:0};
+    jipList(month).forEach(function(o){
+      s.n++; s.count += o.count; s.rev += o.rev; s.extra += o.extra; s.gross += o.gross;
+      s.fee += o.fee; s.comm += o.comm; s.ded += o.ded;
+      s.beforeTax += o.beforeTax; s.withTax += o.withTax; s.net += o.net;
+    });
+    return s;
+  }
+  /* 이 차량이 지입기사 차량인가 — 유류비(주유일보)를 회사 지출에서 빼는 기준 */
+  function jiipBus(bus){
+    var b = busTail(bus||'');
+    if(b.length !== 4) return false;
+    var r = fleetLookup(b);
+    return !!(r && r.jiip);
+  }
+  /* 이 배차의 기사가 지입기사인가 — 차량번호 우선, 없으면 이름 */
+  function jiipOf(t){
+    if(!t) return null;
+    var b = busTail(t.busNo||'');
+    if(b.length === 4){
+      var r = fleetLookup(b);
+      if(r && r.jiip) return r;
+    }
+    var nm = normName(t.driver);
+    if(nm){
+      for(var i=0;i<fleet.length;i++){
+        if(fleet[i] && fleet[i].jiip && normName(fleet[i].driver) === nm) return fleet[i];
+      }
+    }
+    return null;
+  }
+  /* 고용구분 이름표 — 정직원 / 스페아 도급 3.3% / 스페아 일용직 15만 원 비과세 / 지입기사 */
   function fleetKindTag(r){
+    if(r && r.jiip) return ' (지입기사 · 지입료 '+money(jipNum(r.jfee))+'원 · 수수료 '+jipRate(r.jcomm)+'% · '+jipTaxLabel(r.jtax)+')';
     if(!r) return '';
     if(r.daily) return ' (스페아기사 · 일용직 15만 원 비과세)';
     if(r.spare) return ' (스페아기사 · 도급 3.3%)';
@@ -9602,8 +9940,15 @@
       tel: String(r.tel!=null ? r.tel : (r.phone||'')).trim().slice(0,20),
       bank: String(r.bank!=null ? r.bank : (r.account||'')).trim().slice(0,40),
       hire: hireNorm(r.hire!=null ? r.hire : (r.hireDate||r.joinDate||r.joinedAt||'')),   /* 입사일 — 법정 연차·월차 기준 */
-      spare: !!(r.spare || r.daily),  /* 스페아(도급·일용) — 4대보험 없음 */
-      daily: !!(r.daily || r.daywork),/* 일용직(일용근로소득) — 하루 15만 원 비과세 */
+      /* 지입기사 — 유류비 개인부담, 지입료·수수료·정산방식·기타 공제를 함께 저장한다.
+         지입은 스페아(도급·일용)와도, 정직원과도 다른 독립 정산 구조라 spare/daily 를 켜지 않는다. */
+      jiip: !!(r.jiip || r.jip),
+      jfee: jipNum(r.jfee != null ? r.jfee : r.jipFee),      /* 월 지입료(관리비, 원) */
+      jcomm: jipRate(r.jcomm != null ? r.jcomm : r.jipComm), /* 배차 수수료율(%) */
+      jtax: jipTaxNorm(r.jtax != null ? r.jtax : r.jipTax),  /* '3.3' | 'invoice' */
+      jded: jipNum(r.jded != null ? r.jded : r.jipDed),      /* 기타 월 공제(원) */
+      spare: !!(r.spare || r.daily) && !(r.jiip || r.jip),  /* 스페아(도급·일용) — 4대보험 없음 */
+      daily: !!(r.daily || r.daywork) && !(r.jiip || r.jip),/* 일용직(일용근로소득) — 하루 15만 원 비과세 */
       at: String(r.at||''), pending: !!r.pending
     };
   }
@@ -9648,7 +9993,10 @@
     if(!rec) rec = {bus:t.busNo, type:t.busType, driver:t.driver};
     return fleetNorm({ id:t.id, bus:(rec.bus||t.busNo), type:(rec.type!=null?rec.type:t.busType),
                        driver:(rec.driver||t.driver), tel:(rec.tel||''), bank:(rec.bank||''), daily:(rec.daily||''),
-                       hire:(rec.hire||rec.hireDate||''), spare:!!rec.spare, at:(rec.at||t.startedAt), pending:false });
+                       hire:(rec.hire||rec.hireDate||''), spare:!!rec.spare, at:(rec.at||t.startedAt),
+                       jiip:!!(rec.jiip||t.jiip), jfee:(rec.jfee!=null?rec.jfee:t.jfee),
+                       jcomm:(rec.jcomm!=null?rec.jcomm:t.jcomm), jtax:(rec.jtax!=null?rec.jtax:t.jtax),
+                       jded:(rec.jded!=null?rec.jded:t.jded), pending:false });
   }
   /* 시트에서 받은 목록 + 아직 못 올린 이 기기 기록 */
   function fleetMerge(){
@@ -9708,13 +10056,16 @@
   }
   function fleetWire(r){
     var memo = '차량 '+r.bus+(r.type?' · '+r.type:'')+(r.driver?' · '+r.driver:'')+(r.tel?' · '+r.tel:'')+
-               (r.bank?' · 급여통장 '+r.bank:'')+(r.hire?' · 입사 '+r.hire:'')+fleetKindTag(r);
+               (r.bank?' · 급여통장 '+r.bank:'')+(r.hire?' · 입사 '+r.hire:'')+fleetKindTag(r)+
+               (r.jiip?' · 유류비 개인부담(회사 지출 제외)':'');
     return {
       id:r.id, date:'VEHICLE', time:'', route:FLEET_TAG,
       busNo:r.bus, busType:r.type||'', driver:r.driver||'', status:'vehicle', pay:0,
       memo:memo, startedAt:r.at||'', arrivedAt:'',
       stops:[{kind:'vehicle', bus:r.bus, type:r.type||'', driver:r.driver||'', tel:r.tel||'', bank:r.bank||'',
-              hire:r.hire||'', spare:!!r.spare, daily:!!r.daily, at:r.at||''}]
+              hire:r.hire||'', spare:!!r.spare, daily:!!r.daily,
+              jiip:!!r.jiip, jfee:jipNum(r.jfee), jcomm:jipRate(r.jcomm), jtax:jipTaxNorm(r.jtax), jded:jipNum(r.jded),
+              at:r.at||''}]
     };
   }
   function fleetSync(action, payload, quiet){
@@ -9750,21 +10101,40 @@
       '<div class="fltgrid">'+
         '<label class="f wide"><span>급여통장 (은행 · 계좌번호) <em>선택</em></span><input type="text" id="fleetBank" value="'+esc(r?r.bank:'')+'" placeholder="예: 농협 352-1234-5678-00" autocomplete="off" maxlength="40"></label>'+
       '</div>'+
-      /* 고용구분 — 정직원(4대보험) / 스페아 도급(3.3%) / 스페아 일용직(하루 15만 원 비과세). 하나만 골라진다 */
-      '<div class="fltspare2 three" role="radiogroup" aria-label="고용구분">'+
-        '<label class="fltspare'+((!r||!r.spare)?' on':'')+'"><input type="radio" name="fleetKind" id="fleetFixed" value="staff"' + ((!r||!r.spare)?' checked':'')+'>'+
+      /* 고용구분 — 정직원(4대보험) / 스페아 도급(3.3%) / 스페아 일용직(하루 15만 원 비과세) / 지입기사.
+         하나만 골라진다. 지입기사를 고르면 아래에 지입료·수수료·정산방식·기타 공제 입력란이 열린다. */
+      '<div class="fltspare2 four" role="radiogroup" aria-label="고용구분">'+
+        '<label class="fltspare'+((!r||(!r.spare&&!r.jiip))?' on':'')+'"><input type="radio" name="fleetKind" id="fleetFixed" value="staff"' + ((!r||(!r.spare&&!r.jiip))?' checked':'')+'>'+
           '<span class="bx" aria-hidden="true">✓</span><span class="tx">정기사 <em>4대보험 · 정직원</em></span></label>'+
         '<label class="fltspare'+((r&&r.spare&&!r.daily)?' on':'')+'"><input type="radio" name="fleetKind" id="fleetSpare" value="spare"' + ((r&&r.spare&&!r.daily)?' checked':'')+'>'+
           '<span class="bx" aria-hidden="true">✓</span><span class="tx">스페아기사 <em>도급 · 3.3%</em></span></label>'+
         '<label class="fltspare'+((r&&r.daily)?' on':'')+'"><input type="radio" name="fleetKind" id="fleetDaily" value="daily"' + ((r&&r.daily)?' checked':'')+'>'+
           '<span class="bx" aria-hidden="true">✓</span><span class="tx">스페아기사 <em>일용직 · 15만 원 비과세</em></span></label>'+
+        '<label class="fltspare ji'+((r&&r.jiip)?' on':'')+'"><input type="radio" name="fleetKind" id="fleetJiip" value="jiip"' + ((r&&r.jiip)?' checked':'')+'>'+
+          '<span class="bx" aria-hidden="true">✓</span><span class="tx">지입기사 <em>지입료 · 정산</em></span></label>'+
       '</div>'+
-      '<p class="fltsparehint"><b>정기사(정직원)</b>는 기본급·4대보험·추가수당으로, <b>스페아기사(도급)</b>는 지급액에서 사업소득 3.3%를, <b>스페아기사(일용직)</b>은 하루 15만 원까지 세금 0원(넘는 금액의 2.97%)으로 실수령액을 계산합니다.</p>'+
+      /* 지입기사 입력란 — 지입기사를 골랐을 때만 보인다 */
+      '<div class="fltjip" id="fleetJipBox"'+(r&&r.jiip?'':' hidden')+'>'+
+        '<h4>🚌 지입기사 정산 조건 <span class="jfb">⛽ 유류비 개인 부담 · 회사 지출 제외</span></h4>'+
+        '<div class="fltjipg">'+
+          '<label><span>월 지입료 (관리비, 원)</span><input type="text" id="fleetJFee" inputmode="numeric" value="'+esc(r?money(jipNum(r.jfee)):'')+'" placeholder="예: 500,000" aria-label="월 지입료"></label>'+
+          '<label><span>배차 수수료율 (%)</span><input type="text" id="fleetJComm" inputmode="decimal" value="'+esc(r&&jipRate(r.jcomm)?String(jipRate(r.jcomm)):'')+'" placeholder="예: 10" aria-label="배차 수수료율"></label>'+
+        '</div>'+
+        '<div class="fltjipg" style="margin-top:8px">'+
+          '<label><span>정산 방식</span><select id="fleetJTax" aria-label="정산 방식">'+
+            '<option value="3.3"'+(jipTaxNorm(r&&r.jtax)==='3.3'?' selected':'')+'>사업소득 3.3% 원천징수</option>'+
+            '<option value="invoice"'+(jipTaxNorm(r&&r.jtax)==='invoice'?' selected':'')+'>지입기사 세금계산서</option>'+
+          '</select></label>'+
+          '<label><span>기타 월 공제 (원) <em>선택</em></span><input type="text" id="fleetJDed" inputmode="numeric" value="'+esc(r?money(jipNum(r.jded)):'')+'" placeholder="예: 보험·할부 200,000" aria-label="기타 월 공제"></label>'+
+        '</div>'+
+        '<p>정산 = <b>운행 매출(운임 합계) − 지입료 − 배차 수수료(%) − 기타 공제</b>. 유류비·정비·보험은 지입기사 본인 부담이라 회사 주유일보·유류비 집계에서 빠집니다.</p>'+
+      '</div>'+
+      '<p class="fltsparehint"><b>정기사(정직원)</b>는 기본급·4대보험·추가수당으로, <b>스페아기사(도급)</b>는 지급액에서 사업소득 3.3%를, <b>스페아기사(일용직)</b>은 하루 15만 원까지 세금 0원(넘는 금액의 2.97%)으로 실수령액을 계산합니다. <b>지입기사</b>는 운임에서 지입료·수수료를 빼 정산하고 3.3% 원천징수 또는 세금계산서로 지급합니다.</p>'+
       '<div class="fltacts2">'+
         '<button type="button" class="btn primary" data-act="fleetsave">'+(r?'수정 저장':'등록')+'</button>'+
         (r?'<button type="button" class="btn" data-act="fleeteditcancel">취소</button>':'')+
       '</div>'+
-      '<p class="formnote">차량번호 뒤 4자리와 기사님 이름만 있으면 됩니다. 등록해 두면 사무실·관리자 배차입력에서 <b>4자리를 치는 순간 차종·기사님 이름이 저절로</b> 채워집니다.<br>급여통장은 <b>선택</b>이고, 넣어 두면 <b>📊 매출현황 · 기사별 급여</b> 카드와 엑셀에 자동으로 나옵니다.<br><b>입사일</b>을 넣으면 <b>🏖️ 휴무</b>의 연차·월차가 <b>근로기준법 제60조</b>대로 계산됩니다(1년 미만 월차 월 1일·최대 11일, 1년 이상 연차 15~25일). 비워 두면 1년 이상(15일)으로 봅니다.<br><b>정기사</b>는 기본급·4대보험(10.0947%)+근로소득세, <b>스페아기사(도급)</b>는 지급액의 3.3%, <b>스페아기사(일용직)</b>은 하루 15만 원까지 비과세(초과분 2.97%)로 계산합니다.</p>'+
+      '<p class="formnote">차량번호 뒤 4자리와 기사님 이름만 있으면 됩니다. 등록해 두면 사무실·관리자 배차입력에서 <b>4자리를 치는 순간 차종·기사님 이름이 저절로</b> 채워집니다.<br>급여통장은 <b>선택</b>이고, 넣어 두면 <b>📊 매출현황 · 기사별 급여</b> 카드와 엑셀에 자동으로 나옵니다.<br><b>입사일</b>을 넣으면 <b>🏖️ 휴무</b>의 연차·월차가 <b>근로기준법 제60조</b>대로 계산됩니다(1년 미만 월차 월 1일·최대 11일, 1년 이상 연차 15~25일). 비워 두면 1년 이상(15일)으로 봅니다.<br><b>정기사</b>는 기본급·4대보험(10.0947%)+근로소득세, <b>스페아기사(도급)</b>는 지급액의 3.3%, <b>스페아기사(일용직)</b>은 하루 15만 원까지 비과세(초과분 2.97%)로 계산합니다.<br><b>지입기사</b>는 차량을 직접 들여와 유류비·정비·보험을 본인이 부담하고, 운임에서 <b>지입료·배차 수수료</b>를 뺀 정산금을 받습니다(3.3% 원천징수 또는 세금계산서). 연차·월차·퇴직금 대상이 아닙니다.</p>'+
       lawNoteHTML('fleet')+
     '</div>';
   }
@@ -9780,6 +10150,7 @@
         '<div class="fltno">'+esc(r.bus)+'</div>'+
         '<div class="fltmain" data-act="fleetdrv" data-bus="'+esc(r.bus)+'" data-driver="'+esc(r.driver||'')+'" title="'+esc((r.driver||'기사님')+' 배차 내역 보기')+'"><b class="fltname">'+esc(r.driver || '기사님 미지정')+' 기사님</b>'+
           '<span>'+esc(r.type || '차종 미지정')+(r.tel?' · '+esc(r.tel):'')+'</span>'+
+          (r.jiip?'<span class="fltjiipb">[지입] 지입료 '+money(jipNum(r.jfee))+'원 · 수수료 '+jipRate(r.jcomm)+'%</span>':'')+
           (r.spare?'<span class="fltspareb">스페아 · 3.3%</span>':'')+
           (r.hire?'<span class="flthire">입사 '+esc(r.hire)+'</span>':'')+
           (r.bank?'<span class="fltbank">급여통장 '+esc(r.bank)+'</span>':'')+'</div>'+
@@ -9940,8 +10311,16 @@
     var isEdit = !!fleetEditId;
     var id = fleetEditId || ('VEH-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase());
     var kind = kindEl ? String(kindEl.value||'staff') : 'staff';
+    var jfeeEl = document.getElementById('fleetJFee'), jcommEl = document.getElementById('fleetJComm');
+    var jtaxEl = document.getElementById('fleetJTax'), jdedEl = document.getElementById('fleetJDed');
+    var isJiip = (kind === 'jiip');
     var rec = fleetNorm({ id:id, bus:bus, type:type, driver:driver, tel:tel, bank:bank, hire:hire,
-                          spare:(kind !== 'staff'), daily:(kind === 'daily'),
+                          spare:(kind === 'spare' || kind === 'daily'), daily:(kind === 'daily'),
+                          jiip:isJiip,
+                          jfee:(isJiip && jfeeEl) ? jfeeEl.value : 0,
+                          jcomm:(isJiip && jcommEl) ? jcommEl.value : 0,
+                          jtax:(isJiip && jtaxEl) ? jtaxEl.value : '3.3',
+                          jded:(isJiip && jdedEl) ? jdedEl.value : 0,
                           at:new Date().toISOString(), pending:true });
     if(!rec) return;
     var idx = -1;
@@ -10019,9 +10398,19 @@
   var LAW_LABOR_DAILY = '1일 단위 일용근로계약 · 여객자동차 운수사업법 제21조·제24조(운수종사자 준수사항) · 근로기준법 제42조·제48조(지급명세 교부·3년 보존) · 월 8일 이상 계속 근무 시 4대보험 대상.';
   var LAW_TAX_DAILY = '소득세법 제47조·제127조·제129조(일용근로소득 — 하루 15만 원까지 비과세, 초과분만 실효 2.7%) · 지방세법 제103조의13(지방소득세 0.27%, 합계 초과분 2.97% 분리과세).';
   var LAW_LABOR_FIXED = '근로기준법 제42조(임금대장 3년 보존)·제48조(임금명세서 교부)·제50조·제59조(운수업 근로시간 특례)·제60조(연차 유급휴가) · 여객자동차 운수사업법 제21조·제24조.';
+  /* 🚌 지입기사 전용 — 독립 정산 구조. 명의이용 금지와 근로자성 판정 주의를 반드시 함께 적는다 (2026-12-15 지시). */
+  var LAW_LABOR_JIIP = '여객자동차 운수사업법 제12조(명의이용 금지 — 지입차량은 회사 명의로 등록·운행하고 명의 대여는 금지) · 제21조·제24조(운수종사자 준수사항) · 근로기준법 제60조(연차)·제42조(퇴직금)는 도급·독립 정산 구조라 적용 제외 — 단, 회사가 출퇴근·배차를 실질적으로 지휘·감독하고 전속되어 있으면 근로자성 판정 대상이므로 근로계약 관계를 따로 확인해야 한다.';
+  var LAW_TAX_JIIP = '부가가치세법 제4조·제32조(전세버스 여객운송용역 부가가치세 과세 10% — 운임 총액이 매출) · 소득세법 제127조·제129조(지입기사 정산금 사업소득 3.3% 원천징수 또는 세금계산서 수수) · 소득세법 제168조·부가가치세법 제8조(사업자등록·세금계산서 발행) · 소득세법 제70조(5월 종합소득세) · 지방세법 제103조의13(지방소득세 0.3%) · 여객자동차 운수사업법 시행령 제21조의4(유가보조금 — 운수사업자 연료구매카드 기준, 지입기사 개인 유류비는 회사 유류비·원가에서 제외).';
   var LAW_TAX_FIXED = '소득세법 제127조·제129조(근로소득 원천징수) · 지방세법 제103조의13(지방소득세) · 국민연금법·국민건강보험법·고용보험법(4대보험 근로자 부담분 10.0947%).';
-  /* 기사등록(rec)·급여 한 벌(o) 어느 쪽이든 고용구분 키로 바꾼다 — daily 가 spare 를 포함하므로 먼저 본다 */
-  function empKindOf(r){ return (r && r.daily) ? 'daily' : ((r && r.spare) ? 'spare' : 'fixed'); }
+  /* 기사등록(rec)·급여 한 벌(o) 어느 쪽이든 고용구분 키로 바꾼다.
+     지입기사가 가장 먼저(독립 정산), 그다음 daily 가 spare 를 포함하므로 daily → spare → 정기사 순. */
+  function empKindOf(r){
+    if(!r) return 'fixed';
+    if(r.jiip) return 'jiip';
+    if(r.daily) return 'daily';
+    if(r.spare) return 'spare';
+    return 'fixed';
+  }
   /* opt.laborOnly — 휴무 현황/관리 창 아래 법적 기준처럼 [노무 기준]만 보여 줄 곳에서 쓴다.
      2026-12-15 지시: "좌우 맨아래 세무기준도 삭제해죠." (휴무 현황 모달 한정, 세무·노무 탭·급여명세서는 그대로) */
   function lawNoteHTML(where, emp, opt){
@@ -10035,6 +10424,8 @@
       tax = LAW_TAXFILING;
     }else if(emp === 'daily'){
       labor = LAW_LABOR_DAILY; tax = LAW_TAX_DAILY;
+    }else if(emp === 'jiip'){
+      labor = LAW_LABOR_JIIP; tax = LAW_TAX_JIIP;
     }else if(emp === 'spare'){
       labor = LAW_LABOR_SPARE; tax = LAW_TAX_SPARE;
     }else if(emp === 'fixed'){
@@ -10369,8 +10760,28 @@
     var h = myHireInfo();
     return !!h.spare;
   }
+  /* 🚌 지입기사인가 — 유류비 개인부담(주유일보 없음)·휴무 신청 없음·「지입정산」 (2026-12-15 지시) */
+  function myJipRec(){
+    var bus = (me && me.bus) ? busTail(me.bus) : '';
+    var nm = normName(myNameOf());
+    var reg = bus ? fleetLookup(bus) : null;
+    if(!reg && nm){
+      for(var i=0;i<fleet.length;i++){
+        if(fleet[i] && fleet[i].jiip && normName(fleet[i].driver) === nm){ reg = fleet[i]; break; }
+      }
+    }
+    if(reg && reg.jiip) return reg;
+    if(!reg && nm){
+      for(var j=0;j<fleet.length;j++){
+        if(fleet[j] && fleet[j].jiip && normName(fleet[j].driver) === nm) return fleet[j];
+      }
+    }
+    return null;
+  }
+  function myIsJiip(){ return !!myJipRec(); }
   function myKindsName(){
     var h = myHireInfo();
+    if(h.jiip) return '지입기사';
     if(h.daily) return '스페아기사(일용직)';
     if(h.spare) return '스페아기사(도급)';
     return '정기사';
@@ -10385,7 +10796,7 @@
       }
     }
     return { hire: reg ? (reg.hire||'') : '', spare: !!(reg && (reg.spare || reg.daily)),
-             daily: !!(reg && reg.daily) };
+             daily: !!(reg && reg.daily), jiip: !!(reg && reg.jiip) };
   }
   function leaveDot(s){ return String(s||'').replace(/-/g,'.'); }
   function leaveBalHTML(list, month, hire, spare){
@@ -10459,8 +10870,8 @@
     rows.sort(function(a,b){ return String(a.name||a.bus).localeCompare(String(b.name||b.bus)); });
     var h = '<div class="lvbh">🏖️ 기사별 연차·월차 <em>법정 부여 · 승인된 휴무만 사용으로 셈 · 남음/부여</em></div>';
     if(!rows.length){
-      h += '<div class="lvnoreg">등록된 정기사가 없습니다. (스페아기사는 연차·월차 대상 제외)</div>';
-      h += '<p class="lvbn">'+esc(LEAVE_LAW_NOTE)+'. 정기사(정직원)만 표시되며, 스페아기사(도급·일용직)는 근로기준법 연차·월차 적용 제외 대상이므로 표에서 빠집니다.</p>';
+      h += '<div class="lvnoreg">등록된 정기사가 없습니다. (스페아기사·지입기사는 연차·월차 대상 제외)</div>';
+      h += '<p class="lvbn">'+esc(LEAVE_LAW_NOTE)+'. 정기사(정직원)만 표시되며, 스페아기사(도급·일용직)와 지입기사는 근로기준법 연차·월차 적용 제외 대상이라 표에서 빠집니다.</p>';
       return h;
     }
     h += '<div class="lvbtblw"><table class="lvbtbl"><thead><tr><th>기사님</th><th>연차 (남음/부여)</th><th>월차 (남음/부여)</th><th>사용 내역</th></tr></thead><tbody>';
@@ -10485,8 +10896,206 @@
         '<td>'+esc(use.join(' · ')||'—')+'</td></tr>';
     }).join('');
     h += '</tbody></table></div>';
-    h += '<p class="lvbn">'+esc(LEAVE_LAW_NOTE)+'. 입사 1년 미만은 연차 0일·월차만, 1년 이상은 연차 15일부터 3년 이상부터 매 2년마다 1일씩 늘어 최대 25일입니다. 반차는 연차에서 0.5일.<br>정기사(정직원)만 표시되며, 스페아기사(도급·일용직)는 근로기준법 연차·월차 적용 제외 대상이므로 표에서 빠집니다. 이 표가 연말·퇴직 시 미사용 연차수당 정산의 기초가 됩니다.</p>';
+    h += '<p class="lvbn">'+esc(LEAVE_LAW_NOTE)+'. 입사 1년 미만은 연차 0일·월차만, 1년 이상은 연차 15일부터 3년 이상부터 매 2년마다 1일씩 늘어 최대 25일입니다. 반차는 연차에서 0.5일.<br>정기사(정직원)만 표시되며, 스페아기사(도급·일용직)와 지입기사는 근로기준법 연차·월차 적용 제외 대상이라 표에서 빠집니다. 이 표가 연말·퇴직 시 미사용 연차수당 정산의 기초가 됩니다.</p>';
     return h;
+  }
+
+  /* ══════════ 🧾 지입기사 정산 — 요약 카드 · 정산 창 · A4 정산명세서 ══════════
+     2026-12-15 지시: 지입기사 구분을 만들고 관리·배차·정산을 한눈에.
+       · 사무실(/office/)·관리자(/admin/)에 등록 지입차량 수·당월 운행 건수·운임 매출·지입료/수수료·정산 예정액
+       · 기사 한 사람씩 운임·지입료·수수료·공제·정산금·실지급을 카드로, A4 「지입기사 월별 정산명세서」 출력
+       · 유류비는 지입기사 개인 부담이라 회사 유류비·원가 집계에서 빠진다(jiipBus)
+     기사님 화면(/driver/)에는 이 창의 DOM·CSS·JS를 만들지 않는다(STRIP_JIIP). */
+  var jipOpen = false, jipMonthSel = '';
+  function jipCurMonth(){ return monthKeyOf(todayISO()); }
+  function jipMonth(){
+    if(!/^\d{4}-\d{2}$/.test(String(jipMonthSel))) jipMonthSel = jipCurMonth();
+    if(String(jipMonthSel) > jipCurMonth()) jipMonthSel = jipCurMonth();
+    return jipMonthSel;
+  }
+  function jipStripHTML(){
+    var s = jipSum(jipMonth());
+    return '<button type="button" class="jipopen" data-act="jipopen" aria-haspopup="dialog" aria-controls="jipModal" title="지입기사 정산 — 운임에서 지입료·수수료를 뺀 정산 예정액과 A4 정산명세서">'+
+      '<div class="jiph"><span aria-hidden="true">🧾</span><b>지입기사 정산</b><em>'+esc(monthLabel(jipMonth()))+'</em>'+
+        '<span class="jmore">정산 창 · A4 명세서 ›</span></div>'+
+      '<div class="jipcells">'+
+        '<div><i>등록 지입차량</i><b>'+s.n+'<small>대</small></b></div>'+
+        '<div><i>당월 운행</i><b>'+s.count+'<small>건</small></b></div>'+
+        '<div><i>운임 매출</i><b>'+money(s.gross)+'<small>원</small></b></div>'+
+        '<div><i>지입료 + 수수료</i><b>'+money(s.fee+s.comm)+'<small>원</small></b></div>'+
+        '<div class="win"><i>정산 예정액</i><b>'+money(s.net)+'<small>원</small></b></div>'+
+      '</div></button>';
+  }
+  function renderJipStrip(){
+    var host = document.getElementById('jipStrip');
+    if(host){
+      var h = jipStripHTML();
+      if(host.__h !== h){ host.innerHTML = h; host.__h = h; }
+      host.hidden = false;
+    }
+    var mb = document.getElementById('mbJip');
+    if(mb){
+      var s = jipSum(jipMonth());
+      var c = document.getElementById('mbJipCount');
+      if(c) c.textContent = String(s.n);
+      var mi = document.getElementById('mbJipMini');
+      if(mi) mi.innerHTML = s.n
+        ? ('운행 '+s.count+'건 · 운임 '+money(s.gross)+'원 · <b>정산 예정 '+money(s.net)+'원</b>')
+        : '등록된 지입기사가 없습니다 — 🚌 회사·차량 입력 → 기사등록에서 「지입기사」를 고르세요';
+      mb.hidden = false;
+    }
+  }
+  function jipRowHTML(o){
+    var r = o.rec || {};
+    return '<div class="jiprow">'+
+      '<div class="jrh"><b>'+esc(o.name||'지입기사')+' 기사님</b>'+
+        '<span>차량 '+esc(r.bus||'—')+(r.type?' · '+esc(r.type):'')+'</span>'+
+        '<em>[지입] '+esc(jipTaxLabel(r.jtax))+'</em></div>'+
+      '<div class="jipline">'+
+        '<div><i>운임 매출 ('+o.count+'건)</i><b>'+money(o.gross)+'원</b></div>'+
+        '<div><i>월 지입료</i><b>'+money(o.fee)+'원</b></div>'+
+        '<div><i>배차 수수료 '+o.commRate+'%</i><b>'+money(o.comm)+'원</b></div>'+
+        '<div><i>기타 공제</i><b>'+money(o.ded)+'원</b></div>'+
+        '<div><i>'+(o.settle==='3.3'?'원천징수 3.3%':'세금계산서(부가세 별도)')+'</i><b>'+(o.settle==='3.3'?('-'+money(o.withTax)+'원'):'0원')+'</b></div>'+
+        '<div class="net"><i>실지급 정산액</i><b>'+money(o.net)+'원</b></div>'+
+      '</div>'+
+      '<div class="jipacts">'+
+        '<button type="button" data-act="jipdrv" data-bus="'+esc(r.bus||'')+'">🚌 이 기사 배차 보기</button>'+
+        '<button type="button" class="a4" data-act="jipslip" data-bus="'+esc(r.bus||'')+'">🖨️ A4 정산명세서</button>'+
+      '</div></div>';
+  }
+  function jipBodyHTML(){
+    var m = jipMonth(), list = jipList(m);
+    if(!list.length){
+      return '<div class="jipempty"><b>등록된 지입기사가 없습니다</b>'+
+        '<span>🚌 회사·차량 입력 → 기사등록에서 고용구분을 <b>「지입기사」</b>로 고르고<br>월 지입료·배차 수수료율·정산 방식을 넣으면 여기에 정산이 나옵니다.</span></div>'+
+        '<div class="jipnote"><b>지입기사 정산</b> = 운행 매출(배차 운임 합계) − 지입료(월 관리비) − 배차 수수료(%) − 기타 공제(보험·할부 등). '+
+        '유류비·정비·보험은 지입기사 본인 부담이라 <b>회사 주유일보·유류비 집계에서 빠집니다</b>.</div>';
+    }
+    return list.map(jipRowHTML).join('');
+  }
+  function jipSumHTML(){
+    var s = jipSum(jipMonth());
+    return '<div class="on"><div class="l">등록 지입차량</div><div class="v">'+s.n+'<small>대</small></div></div>'+
+      '<div><div class="l">당월 운행</div><div class="v">'+s.count+'<small>건</small></div></div>'+
+      '<div><div class="l">운임 매출</div><div class="v">'+money(s.gross)+'<small>원</small></div></div>'+
+      '<div><div class="l">지입료 + 수수료</div><div class="v">'+money(s.fee+s.comm)+'<small>원</small></div></div>'+
+      '<div class="tot"><div class="l">정산 예정액</div><div class="v">'+money(s.net)+'<small>원</small></div></div>';
+  }
+  function renderJip(){
+    var m = jipMonth();
+    var mh = document.getElementById('jipMonth');
+    if(mh){
+      mh.innerHTML = '<button type="button" data-act="jipprev" aria-label="이전 달">‹</button>'+
+        '<button type="button" aria-pressed="true" data-act="jipnow">'+esc(monthLabel(m))+'</button>'+
+        '<button type="button" data-act="jipnext" aria-label="다음 달">›</button>';
+    }
+    var sb = document.getElementById('jipSumBox');
+    if(sb) sb.innerHTML = jipSumHTML();
+    var body = document.getElementById('jipBody');
+    if(body){
+      var h = jipBodyHTML();
+      if(body.__h !== h){ body.innerHTML = h; body.__h = h; }
+    }
+    var law = document.getElementById('jipLaw');
+    if(law && !law.__h){ law.innerHTML = lawNoteHTML('jiip', 'jiip'); law.__h = 1; }
+  }
+  function openJip(){
+    jipMonthSel = jipCurMonth();
+    jipOpen = true;
+    var m = document.getElementById('jipModal');
+    if(!m) return;
+    renderJip();
+    m.classList.add('open');
+    m.setAttribute('aria-hidden', 'false');
+    var sc = m.querySelector('.fxbody');
+    if(sc) sc.scrollTop = 0;
+  }
+  function closeJip(){
+    jipOpen = false;
+    var m = document.getElementById('jipModal');
+    if(!m) return;
+    m.classList.remove('open');
+    m.setAttribute('aria-hidden', 'true');
+  }
+  function jipStep(n){
+    var mm = monthAdd(jipMonth(), n);
+    if(String(mm) > jipCurMonth()) return;
+    jipMonthSel = mm;
+    renderJip();
+    renderJipStrip();
+  }
+  /* A4 「지입기사 월별 정산명세서」 — 흰 바탕·검은 글씨 한 장 (사무실·기사님 앱 공용) */
+  function jipSlipHTML(rec, month, o){
+    rec = rec || {};
+    o = o || jipCalc(rec, month || jipMonth());
+    var c = corp || {}, cname = c.name || '—';
+    var p = payBankSplit(rec.bank || '');
+    var nm = rec.driver || '지입기사';
+    var veh = String(rec.bus || '—') + (rec.type ? ' · ' + rec.type : '');
+    var mm = String(o.month || '').slice(0,4) + '년 ' + (+String(o.month || '').slice(5,7)) + '월분';
+    var first = String(o.month) + '-01', last = payLastDay(o.month) || (String(o.month) + '-28');
+    var payRows =
+      '<tr><td class="l">운임 총액</td><td class="n">' + money(o.rev) + '</td><td class="l">배차 ' + o.count + '건 · 운임 합계</td></tr>' +
+      (o.extra ? '<tr><td class="l">추가배차 수당</td><td class="n">' + money(o.extra) + '</td><td class="l">사무실이 배차에 넣은 수당</td></tr>' : '') +
+      '<tr class="sum"><td class="l">운행 매출 합계</td><td class="n">' + money(o.gross) + '</td><td class="l"></td></tr>';
+    var cutRows =
+      '<tr><td class="l">월 지입료 (관리비)</td><td class="n">' + money(o.fee) + '</td><td class="l">기사등록에 넣은 월 고정액</td></tr>' +
+      '<tr><td class="l">배차 수수료</td><td class="n">' + money(o.comm) + '</td><td class="l">운임 총액 × ' + o.commRate + '%</td></tr>' +
+      '<tr><td class="l">기타 월 공제</td><td class="n">' + money(o.ded) + '</td><td class="l">보험·할부 등 사무실 입력</td></tr>' +
+      '<tr class="sum"><td class="l">지입기사 정산금 (세전)</td><td class="n">' + money(o.beforeTax) + '</td><td class="l">매출 − 지입료 − 수수료 − 공제</td></tr>' +
+      (o.settle === '3.3'
+        ? '<tr><td class="l">사업소득 원천징수 3.3%</td><td class="n">' + money(o.withTax) + '</td><td class="l">소득세 3% + 지방소득세 0.3%</td></tr>'
+        : '<tr><td class="l">세금계산서 수수</td><td class="n">0</td><td class="l">지입기사가 세금계산서 발행 — 부가세 10% 별도</td></tr>') +
+      '<tr class="sum"><td class="l">공제 합계</td><td class="n">' + money(o.fee + o.comm + o.ded + o.withTax) + '</td><td class="l"></td></tr>';
+    return '<h1>지입기사 월별 정산명세서</h1>' +
+      '<p class="mppsub">' + esc(mm) + ' &nbsp;·&nbsp; ' + esc(jipTaxLabel(o.settle)) + ' &nbsp;·&nbsp; N3 버스</p>' +
+      '<table class="mppmeta">' +
+        '<tr><th>사업장명</th><td>' + esc(cname) + '</td><th>사업자번호</th><td>' + esc(c.bizno || '—') + '</td></tr>' +
+        '<tr><th>대표자</th><td>' + esc(c.owner || '—') + '</td><th>연락처</th><td>' + esc(c.tel || '—') + '</td></tr>' +
+        '<tr><th>지입기사</th><td>' + esc(nm) + '</td><th>차량번호</th><td>' + esc(veh) + '</td></tr>' +
+        '<tr><th>고용구분</th><td>지입기사 (독립 정산)</td><th>정산 기간</th><td>' + esc(first) + ' ~ ' + esc(last) + '</td></tr>' +
+        '<tr><th>정산 계좌</th><td colspan="3">' + esc(p.bank || '계좌 미등록') + (p.acct ? (' ' + esc(p.acct)) : '') + '</td></tr>' +
+      '</table>' +
+      '<div class="mppsum">운행 ' + o.count + '건 · 운행일 ' + (o.workDays || 0) + '일 · 지입료 ' + money(o.fee) + '원 · 수수료 ' + o.commRate + '% (' + money(o.comm) + '원) · ' +
+        '⛽ 유류비 개인 부담(회사 지출 제외)</div>' +
+      '<div class="mppcols">' +
+        '<table class="mpptbl"><thead><tr><th>운행 매출</th><th style="width:22mm">금액 (원)</th><th>산출 근거</th></tr></thead><tbody>' +
+          payRows +
+        '</tbody></table>' +
+        '<table class="mpptbl"><thead><tr><th>공제 항목</th><th style="width:22mm">금액 (원)</th><th>산출 근거</th></tr></thead><tbody>' +
+          cutRows +
+        '</tbody></table>' +
+      '</div>' +
+      '<div class="mppnet"><span>실지급 정산액</span><b>' + money(o.net) + ' 원</b></div>' +
+      '<div class="mppnote">※ <b>유류비·정비·보험은 지입기사 본인 부담</b>이라 회사 유류비(주유일보)·원가 집계에서 빠집니다. ' +
+        '전세버스 여객운송용역은 부가가치세 과세(10%)이며 운임 총액이 매출입니다. ' +
+        (o.settle === '3.3'
+          ? '정산금 지급 시 사업소득 3.3%(소득세 3% + 지방소득세 0.3%)를 원천징수하고 매월 간이지급명세서에 반영합니다.'
+          : '지입기사가 회사에 세금계산서를 발행하고(공급가액 + 부가세 10% 별도) 회사는 매입세액으로 공제합니다.') +
+        ' 이 명세서는 N3 버스 ' + esc(monthLabel(o.month)) + ' 배차·기사등록 기록으로 만들었습니다.</div>' +
+      lawNoteHTML('jiip', 'jiip') +
+      '<div class="mppsign"><div>지입기사 (서명)</div><div>사업주 (서명·직인)</div></div>';
+  }
+  function myPrintTitle(txt){
+    var t = document.getElementById('myPayPrintTitle');
+    if(t) t.innerHTML = '<span aria-hidden="true">🖨️</span> ' + txt;
+  }
+  function jipPrintOpen(bus){
+    var rec = fleetLookup(busTail(bus || ''));
+    if(!rec || !rec.jiip){ toast('지입기사로 등록된 차량이 아닙니다.'); return; }
+    var m = jipMonth(), o = jipCalc(rec, m);
+    var page = document.getElementById('myPayPrintPage');
+    if(page) page.innerHTML = jipSlipHTML(rec, m, o);
+    var w = document.getElementById('myPayPrint');
+    if(!w) return;
+    myPrintTitle('지입기사 월별 정산명세서 인쇄 미리보기');
+    var info = document.getElementById('myPayPrintInfo');
+    if(info) info.textContent = 'A4 세로 1장 · ' + (rec.driver || '지입기사') + ' · ' + monthLabel(m) + ' · 흰 바탕·검은 글씨';
+    w.classList.add('open');
+    w.setAttribute('aria-hidden', 'false');
+    var sc = w.querySelector('.mppscroll');
+    if(sc) sc.scrollTop = 0;
   }
 
   /* ── 기사님 폰 — 💰 내 급여 안 「🏖️ 휴무 신청」 탭 ── */
@@ -11893,6 +12502,8 @@
   }
   /* 🖨️ 사무실 기사별 급여 — 한 기사 · 한 달 A4 세로 1장 급여명세서 */
   function paySlipHTML(g, o){
+    /* 🚌 지입기사는 급여명세서가 아니라 「지입기사 월별 정산명세서」를 뽑는다 */
+    if(g && g.jiip) return jipSlipHTML(g.fleet || {}, o.month, jipCalc(g.fleet || {}, o.month));
     var c = corp || {}, cname = c.name || myPayCompany();
     var r = g.rec || {}, fr = g.fleet || {};
     var p = payBankSplit(g.bank);
@@ -11963,6 +12574,7 @@
     if(!g){ toast('기사 급여를 찾지 못했습니다.'); return; }
     var page = document.getElementById('myPayPrintPage');
     if(page) page.innerHTML = paySlipHTML(g, o);
+    myPrintTitle(g.jiip ? '지입기사 월별 정산명세서 인쇄 미리보기' : '급여명세서 인쇄 미리보기');
     var w = document.getElementById('myPayPrint');
     if(!w) return;
     w.classList.add('open');
@@ -12032,11 +12644,16 @@
       var fr = payFleetRec(g);
       var sp = fr ? !!fr.spare : !!(s && s.spare);
       var dly = fr ? !!fr.daily : !!(s && s.daily);
+      var ji = fr ? !!fr.jiip : !!(s && s.jiip);
       g.fleet = fr;
+      g.jiip = ji;
+      /* 지입 정산 조건 — 기사등록(VEHICLE)의 월 지입료·수수료율·정산방식·기타 공제 */
+      g.jip = { fee:jipNum(fr && fr.jfee), comm:jipRate(fr && fr.jcomm),
+                tax:jipTaxNorm(fr && fr.jtax), ded:jipNum(fr && fr.jded) };
       g.rec = { base:(s?s.base:0), perTrip:(s?s.perTrip:0), extra:(s?s.extra:0),
                 mode:((s&&s.mode==='amount')?'amount':'rate'),
                 rate:payRateFor(sp, (s && s.rate!=null) ? s.rate : null), deduct:(s?s.deduct:0),
-                spare:(sp || dly), daily:dly,
+                spare:(sp || dly), daily:dly, jiip:ji,
                 bank:String(s && s.bank || ''), paidDate:payDateNorm(s && s.paidDate) };
       if(sp || dly) paySpareFix(g.rec);
       /* 급여통장도 기사등록(VEHICLE)의 값을 먼저 보고, 없으면 급여 기준(PAYROLL) 값으로 */
@@ -12049,6 +12666,24 @@
       g.addon = g.rec.perTrip;
       /* 총 지급액 = 기본급 + 추가수당 + 추가배차(추가탕) 기사수당 (2026-12-14 지시) */
       g.gross = g.rec.base + g.addon + g.extra;
+      /* 🚌 지입기사 — 급여가 아니라 정산이다.
+         운행 매출(운임 합계 + 추가배차 수당) − 지입료 − 배차 수수료(%) − 기타 공제 = 정산금,
+         정산금에서 사업소득 3.3%를 떼거나(세금계산서면 0원) 실지급액을 낸다. */
+      if(ji){
+        g.jipCalc = jipCalc({ bus:(g.buses||[])[0], driver:g.name, jfee:g.jip.fee, jcomm:g.jip.comm,
+                              jtax:g.jip.tax, jded:g.jip.ded }, m);
+        g.jipRev = g.jipCalc.rev;
+        g.jipFee = g.jipCalc.fee;
+        g.jipComm = g.jipCalc.comm;
+        g.jipDed = g.jipCalc.ded;
+        g.jipBefore = g.jipCalc.beforeTax;
+        g.jipWith = g.jipCalc.withTax;
+        g.gross = g.jipCalc.gross;          /* 지입에서는 '운행 매출' */
+        g.cut = g.jipWith;                  /* 원천징수 3.3% (세금계산서면 0) */
+        g.net = g.jipCalc.net;              /* 실지급 정산액 */
+        g.jipPay = true;
+        return;
+      }
       /* 스페아 기사 = 소득세 3.3%를 '총 지급액' 전체에서 뗀다.
          정직원 = 4대보험 %를 '기본급'에서만 뗀다(건당 추가수당 제외).
          '원' 직접 모드는 입력한 금액을 그대로 차감한다. */
@@ -12075,9 +12710,21 @@
   function payCalc(m, useDraft){
     var list = payTripsOf(m), groups = payGroupsOf(m, useDraft);
     var fare = 0, gross = 0, cut = 0, net = 0, fuelSum = 0;
+    var jip = { n:0, count:0, rev:0, fee:0, comm:0, ded:0, beforeTax:0, withTax:0, net:0 };
     list.forEach(function(t){ fare += Number(t.pay)||0; });
-    groups.forEach(function(g){ gross += g.gross; cut += g.cut; net += g.net; });
+    groups.forEach(function(g){
+      /* 지입기사는 급여(4대보험·소득세) 대상이 아니다 — 급여 합계에서 빼고 정산 합계로 따로 센다 */
+      if(g && g.jiip){
+        jip.n++; jip.count += (g.count||0); jip.rev += (g.jipRev||0); jip.fee += (g.jipFee||0);
+        jip.comm += (g.jipComm||0); jip.ded += (g.jipDed||0); jip.beforeTax += (g.jipBefore||0);
+        jip.withTax += (g.jipWith||0); jip.net += (g.net||0);
+        return;
+      }
+      gross += g.gross; cut += g.cut; net += g.net;
+    });
     var fuelList = payFuelOf(m);
+    /* 🚌 지입기사 차량의 주유는 본인 부담 — 회사 유류비(원가) 집계에서 뺀다 */
+    fuelList = fuelList.filter(function(r){ return !jiipBus(r && r.bus); });
     fuelList.forEach(function(r){ fuelSum += (fuelCostOf(r)||0); });
     /* 월 고정매출 — 통근·셔틀처럼 배차 건수와 별도로 매달 들어오는 계약 정액 */
     var fixedRev = (useDraft && payFixedRevDraft != null) ? payFixedRevDraft : payFixedRev;
@@ -12087,7 +12734,7 @@
     /* 고정관리비(차량 할부·리스·보험·사무실 관리비)는 뺐다 — 이 앱은 '기사관리·배차 앱'이지 회계 앱이 아니다(2026-12-08 지시).
        그래서 총 지출 = 급여·수당 + 보험료·공제(소득세 포함) + 차량유지비(주유) 뿐이다. */
     var expense = gross + fuelSum;
-    return { month:m, trips:list, fuel:fuelList, groups:groups,
+    return { month:m, trips:list, fuel:fuelList, groups:groups, jip:jip,
              fare:fare, fixedRev:fixedRev, revenue:revenue, fuelCost:fuelSum, fixed:0,
              payrollGross:gross, payrollCut:cut, payrollNet:net,
              expense:expense, net:revenue - expense };
@@ -12210,12 +12857,25 @@
       var head = '<div class="pcch"><b>'+esc(g.name||'이름 없음')+'</b>'+
         '<span>'+(g.buses.length ? ('차량 '+esc(g.buses.join(' · '))) : '차량 미등록')+'</span>'+
         '<em>배차 '+g.count+'건 · 운임 '+money(g.fare)+'원</em></div>'+
-        /* 스페아 여부는 🚌 기사등록에서 체크한다 — 여기서는 읽기만 한다 */
-        (r.spare
-          ? '<div class="pcspare ro" title="🚌 회사·차량 입력 → 기사등록에서 지정합니다"><span class="tx">'+(r.daily?'스페아기사 · 일용직 15만 원 비과세':'스페아기사 · 도급 3.3%')+'</span>'+(ed?'<em>기사등록에서 지정</em>':'')+'</div>'
-          : '');
+        /* 스페아·지입 여부는 🚌 기사등록에서 체크한다 — 여기서는 읽기만 한다 */
+        (g.jiip
+          ? '<div class="pcspare ro pcjiip" title="🚌 회사·차량 입력 → 기사등록에서 지정합니다"><span class="tx">[지입] 지입기사 · 지입료 '+money(g.jip.fee)+'원 · 수수료 '+g.jip.comm+'% · '+esc(jipTaxLabel(g.jip.tax))+' · ⛽ 유류비 개인 부담</span>'+(ed?'<em>기사등록에서 지정</em>':'')+'</div>'
+          : (r.spare
+            ? '<div class="pcspare ro" title="🚌 회사·차량 입력 → 기사등록에서 지정합니다"><span class="tx">'+(r.daily?'스페아기사 · 일용직 15만 원 비과세':'스페아기사 · 도급 3.3%')+'</span>'+(ed?'<em>기사등록에서 지정</em>':'')+'</div>'
+            : ''));
       var fields;
-      if(ed){
+      if(g.jiip){
+        /* 🚌 지입기사 — 급여 입력칸이 없다. 지입 조건은 🚌 회사·차량 입력 → 기사등록에서 고친다 */
+        fields = '<div class="pcg ro fourjiip">'+
+            '<div><em>월 지입료 (관리비)</em><b>'+money(g.jip.fee)+'원</b></div>'+
+            '<div><em>배차 수수료율</em><b>'+g.jip.comm+'%</b></div>'+
+            '<div><em>기타 월 공제</em><b>'+money(g.jip.ded)+'원</b></div>'+
+            '<div><em>정산 방식</em><b>'+esc(jipTaxLabel(g.jip.tax))+'</b></div>'+
+          '</div>'+
+          payTransferHTML(g) +
+          '<div class="pcmeta">운임 '+money(g.jipRev)+'원 − 지입료 '+money(g.jipFee)+'원 − 수수료 '+money(g.jipComm)+'원 − 공제 '+money(g.jipDed)+'원 = 정산금(세전) '+money(g.jipBefore)+'원'+
+            (g.jip.tax==='3.3' ? (' − 원천징수 3.3% '+money(g.jipWith)+'원') : ' (세금계산서 — 부가세 10% 별도)')+' = 실지급 '+money(g.net)+'원</div>';
+      } else if(ed){
         /* 스페아 기사는 '지급액' 한 칸만 — 기본급·4대보험 공제 칸은 두지 않는다.
            금액은 기존 (수작업)추가수당과 같은 칸(perTrip)에 담아 예전 값도 그대로 이어진다. */
         fields = (r.spare
@@ -12231,6 +12891,16 @@
             '</div>') +
         payTransferHTML(g) +
         '<div class="pcmeta">'+payMetaText(r, g)+'</div>';
+      } else if(g.jiip){
+        fields = '<div class="pcg ro fourjiip">'+
+            '<div><em>월 지입료 (관리비)</em><b>'+money(g.jip.fee)+'원</b></div>'+
+            '<div><em>배차 수수료율</em><b>'+g.jip.comm+'%</b></div>'+
+            '<div><em>기타 월 공제</em><b>'+money(g.jip.ded)+'원</b></div>'+
+            '<div><em>정산 방식</em><b>'+esc(jipTaxLabel(g.jip.tax))+'</b></div>'+
+          '</div>'+
+          payTransferHTML(g) +
+          '<div class="pcmeta">운임 '+money(g.jipRev)+'원 − 지입료 '+money(g.jipFee)+'원 − 수수료 '+money(g.jipComm)+'원 − 공제 '+money(g.jipDed)+'원 = 정산금(세전) '+money(g.jipBefore)+'원'+
+            (g.jip.tax==='3.3' ? (' − 원천징수 3.3% '+money(g.jipWith)+'원') : ' (세금계산서 — 부가세 10% 별도)')+' = 실지급 '+money(g.net)+'원</div>';
       } else {
         fields = (r.spare
           ? '<div class="pcg ro two">'+
@@ -12245,13 +12915,19 @@
         payTransferHTML(g) +
         '<div class="pcmeta">'+payMetaText(r, g)+'</div>';
       }
-      var lines = '<div class="pcl">'+
-        '<div><i>총 지급액</i><b data-out="gross">'+money(g.gross)+'원</b></div>'+
-        '<div><i>'+(r.daily?'일용소득세 (15만원 초과분 2.97%)':(r.spare?'사업소득세 차감 (3.3%)':'4대보험 차감'))+'</i><b class="cut" data-out="cut">'+(g.cut ? ('-'+money(g.cut)) : money(0))+'원</b></div>'+
-        '<div><i>실수령액</i><b class="net" data-out="net">'+money(g.net)+'원</b></div>'+
-      '</div>';
-      /* 🖨️ 한 기사 · 한 달 A4 1장 급여명세서 — 사무실에서 출력해 보관 (2026-12-14 지시) */
-      var printBtn = '<button type="button" class="pcslipprint" data-act="payslip" data-i="'+i+'">🖨️ 명세서 인쇄</button>';
+      var lines = g.jiip
+        ? '<div class="pcl">'+
+            '<div><i>운임 매출</i><b data-out="gross">'+money(g.gross)+'원</b></div>'+
+            '<div><i>'+(g.jip.settle==='3.3'?'원천징수 3.3%':'세금계산서 (부가세 별도)')+'</i><b class="cut" data-out="cut">'+(g.cut ? ('-'+money(g.cut)) : money(0))+'원</b></div>'+
+            '<div><i>실지급 정산액</i><b class="net" data-out="net">'+money(g.net)+'원</b></div>'+
+          '</div>'
+        : '<div class="pcl">'+
+            '<div><i>총 지급액</i><b data-out="gross">'+money(g.gross)+'원</b></div>'+
+            '<div><i>'+(r.daily?'일용소득세 (15만원 초과분 2.97%)':(r.spare?'사업소득세 차감 (3.3%)':'4대보험 차감'))+'</i><b class="cut" data-out="cut">'+(g.cut ? ('-'+money(g.cut)) : money(0))+'원</b></div>'+
+            '<div><i>실수령액</i><b class="net" data-out="net">'+money(g.net)+'원</b></div>'+
+          '</div>';
+      /* 🖨️ 한 기사 · 한 달 A4 1장 — 지입기사는 「지입기사 월별 정산명세서」 (2026-12-15 지시) */
+      var printBtn = '<button type="button" class="pcslipprint" data-act="payslip" data-i="'+i+'">🖨️ '+(g.jiip?'정산명세서 인쇄':'명세서 인쇄')+'</button>';
       var act = ed ? '<div class="pcact"><button type="button" data-act="paysave" data-i="'+i+'">이 기사 급여 저장</button>'+printBtn+'</div>'
                    : '<div class="pcact">'+printBtn+'</div>';
       return '<div class="paycard'+(ed?'':' ro')+'" data-i="'+i+'">'+head+fields+lines+act+'</div>';
@@ -13098,10 +13774,10 @@
         '<label class="f"><span>단체 이름 <em>선택 · 예: ○○초등학교 6학년</em></span><input type="text" name="customer" value="'+esc(t.customer||'')+'" placeholder="예: ○○초등학교 6학년 · 통근노선이면 비워 두세요" autocomplete="off"></label>'+
         '<label class="f"><span>금액 <em>원</em></span><input type="text" name="pay" data-won="1" value="'+(t.pay?money(t.pay):'')+'" placeholder="예: 320,000" inputmode="numeric" autocomplete="off"></label>'+
       '</div>'+
-      /* 🚌 추가배차 기사수당(추가탕) — 운임과 별도. 기사님 「내 급여」에만 더해진다 (2026-12-14 지시) */
+      /* 💰 기사수당 — 2026-12-15 지시: 라벨을 「기사수당」으로. 회사 운임은 비공개, 기사수당은 기사 앱에 표시 */
       '<div class="fgrid">'+
-        '<label class="f"><span>추가배차 기사수당 <em>원 · 추가탕이 있을 때만</em></span><input type="text" name="extraPay" data-won="1" value="'+(t.extraPay?money(t.extraPay):'')+'" placeholder="예: 80,000" inputmode="numeric" autocomplete="off"></label>'+
-        '<div class="exhint">추가배차(추가탕)로 더 드린 <b>기사수당</b>입니다. 운임과 따로 계산해 기사님 <b>내 급여</b>·급여명세서의 <b>추가배차 수당</b>에 그대로 더해집니다. 기사님 배차 화면에는 금액이 보이지 않습니다.</div>'+
+        '<label class="f"><span>기사수당 <em>원 · 추가탕이 있을 때만</em></span><input type="text" name="extraPay" data-won="1" value="'+(t.extraPay?money(t.extraPay):'')+'" placeholder="예: 80,000" inputmode="numeric" autocomplete="off"></label>'+
+        '<div class="exhint">추가배차(추가탕)로 더 드린 <b>기사수당</b>입니다. 회사 <b>운임 금액은 기사님 앱에 보이지 않고</b>, 이 <b>기사수당</b>만 기사님 앱 배차·급여 화면에 <b>💰 기사수당</b>으로 바로 표시됩니다.</div>'+
       '</div>'+
       '<div class="fgrid">'+
         '<label class="f"><span>인솔자 (이름·직함) <em>선택 · 예: 김민수 선생님</em></span><input type="text" name="leader" value="'+esc(t.leader||'')+'" placeholder="예: 김민수 선생님" autocomplete="off"></label>'+
@@ -13124,7 +13800,7 @@
     var t = editingId ? byId(editingId) : null;
     host.innerHTML =
       '<div class="phead">'+
-      (ROLE==='driver' ? '' : '<button type="button" class="fleetopen" data-act="fleetopen" aria-haspopup="dialog" aria-controls="fleetModal"><span aria-hidden="true">🚌</span> 회사·차량 입력</button>')+
+      /* 🚌 회사·차량 입력 단추는 2026-12-15 지시로 상단 헤더로 옮겼다 — 여기는 제목만 */
       '<h2>배차입력</h2>'+
       (t?'<span class="pbadge edit">수정 중</span>':'')+'</div>'+
       tripFormHTML('pc', t);
@@ -13764,21 +14440,80 @@
     });
   }
 
-  /* ── ① 배차일지 엑셀 (지금 보고 있는 달만) ── */
+  /* ── ① 고정外 배차일지 엑셀 (지금 보고 있는 달만 · 2026-12-15 지시) ──
+     통근·셔틀 고정배차는 빼고 일반 배차만 담는다. 기사 구분(정기사 · 스페아기사(도급·일용직) · 지입기사)으로
+     기사별 집계 시트(기사별 소계 · 구분별 소계 · 전체 총계)와 상세 시트 두 장으로 만든다. */
+  function consultKindOf(t){
+    var fr = fleetLookup(busTail(t.busNo||''));
+    if(!fr){
+      var nm = normName(t.driver);
+      if(nm){ for(var i=0;i<fleet.length;i++){ if(fleet[i] && normName(fleet[i].driver)===nm){ fr = fleet[i]; break; } } }
+    }
+    if(!fr) return '기사등록 없음';
+    var k = empKindOf(fr);
+    return k==='fixed' ? '정기사' : (k==='jiip' ? '지입기사' : '스페아기사(도급·일용직)');
+  }
+  var CONSULT_KINDS = ['정기사','스페아기사(도급·일용직)','지입기사','기사등록 없음'];
   function buildConsultBook(ym){
-    var list = trips.filter(function(t){ return String(t.date||'').slice(0,7) === ym; }).sort(function(a,b){
+    var all = trips.filter(function(t){ return String(t.date||'').slice(0,7) === ym; });
+    var fixedN = all.filter(function(t){ return isFixedTrip(t); }).length;
+    var list = all.filter(function(t){ return !isFixedTrip(t); }).sort(function(a,b){
       return String(a.date+''+(a.time||'')).localeCompare(String(b.date+''+(b.time||'')));
     });
     var mlab = (+String(ym).slice(5,7)) + '월';
-    var done = 0, fixed = 0, sum = 0, canceled = 0;
+    var done = 0, sum = 0, extraSum = 0;
+    /* 기사별 묶음 — 구분 · 이름 · 차량 */
+    var gmap = {}, gord = [];
+    list.forEach(function(t){
+      var pay = Number(t.pay)||0, ex = Number(t.extraPay)||0;
+      var isDone = !!String(t.driver||'').trim();
+      if(isDone) done++;
+      sum += pay; extraSum += ex;
+      var kind = consultKindOf(t);
+      var nm = String(t.driver||'').trim() || ('차량 '+busTail(t.busNo));
+      var key = kind+'|'+nm+'|'+busTail(t.busNo);
+      var g = gmap[key];
+      if(!g){ g = gmap[key] = {kind:kind, name:nm, bus:String(t.busNo||'').trim(), n:0, fare:0, extra:0}; gord.push(key); }
+      g.n++; g.fare += pay; g.extra += ex;
+    });
+    /* 기사별 집계 시트 — 기사별 소계 · 구분별 소계 · 전체 총계 */
+    var s1 = [
+      ['n3 버스 · '+mlab+' 고정外 배차일지 — 기사별 집계'],
+      ['고정外 배차 '+list.length+'건 (고정배차 '+fixedN+'건 제외) · 운임 합계 '+sum.toLocaleString('ko-KR')+'원 · 기사수당 합계 '+extraSum.toLocaleString('ko-KR')+'원 · 내려받은 시각 '+xlsxNow()],
+      ['기사 구분 — 정기사 · 스페아기사(도급·일용직) · 지입기사(유류비 개인부담). 기사별 소계와 구분별 소계가 나오고 맨 아래가 전체 총계입니다.'],
+      ['구분','기사님','차량번호','운행 건수','운임 합계 (원)','기사수당 합계 (원)']
+    ];
+    var ksub = {};
+    CONSULT_KINDS.forEach(function(kind){
+      var ks = gord.filter(function(k){ return gmap[k].kind === kind; });
+      if(!ks.length) return;
+      ks.sort(function(a,b){ return gmap[a].name.localeCompare(gmap[b].name,'ko'); });
+      var sn = 0, sf = 0, se = 0;
+      ks.forEach(function(k){
+        var g = gmap[k];
+        s1.push([g.kind, g.name, g.bus || '—', g.n, g.fare, g.extra]);
+        sn += g.n; sf += g.fare; se += g.extra;
+      });
+      s1.push([kind+' 소계','','',sn,sf,se]);
+      ksub[kind] = {n:sn, fare:sf, extra:se};
+    });
+    var tn = 0, tf = 0, te = 0;
+    CONSULT_KINDS.forEach(function(kind){ var s = ksub[kind]; if(s){ tn += s.n; tf += s.fare; te += s.extra; } });
+    s1.push(['전체 총계','','',tn,tf,te]);
+    var ws1 = XLSX.utils.aoa_to_sheet(s1);
+    ws1['!cols'] = [{wch:22},{wch:12},{wch:12},{wch:11},{wch:15},{wch:17}];
+    ws1['!merges'] = [{s:{r:0,c:0},e:{r:0,c:5}},{s:{r:1,c:0},e:{r:1,c:5}},{s:{r:2,c:0},e:{r:2,c:5}}];
+    s1.slice(3).forEach(function(_,i){
+      var row = 3+i;
+      xlsxSetZ(ws1, row, 4, '#,##0'); xlsxSetZ(ws1, row, 5, '#,##0'); xlsxSetZ(ws1, row, 6, '#,##0');
+    });
+    /* 상세 시트 — 고정外 배차 한 건씩 + 기사 구분 칸 */
     var head = ['번호','상담일','진행상태','단체 이름','인솔자 연락처','운행일','출발시각','출발지','출발주소','경유지',
                 '도착지','도착주소','회차지','인원(명)','차종','금액(원)','포함조건(도로비·주차·식비)','배차비고·상담메모',
-                '기사님','차량번호','앱 운행상태','탑승지출발시각','탑승중시각','운행중시각','도착시각'];
+                '기사 구분','기사님','차량번호','앱 운행상태','탑승지출발시각','탑승중시각','운행중시각','도착시각'];
     var body = list.map(function(t,i){
       var pay = Number(t.pay)||0;
       var isDone = !!String(t.driver||'').trim();
-      if(isDone){ done++; } else { fixed++; }
-      sum += pay;
       /* ⏱ 단계별 누른 시각 — HH:MM, 안 누른 단계는 '-' */
       var tm = timesOf(t);
       function hh(k){ return hmOfISO(tm[k]) || '-'; }
@@ -13786,31 +14521,32 @@
               t.customer||'', t.customerPhone||'', t.date||'', t.time||'',
               originOf(t), addrOf(t,'start'), viasOf(t).map(function(p){ return p.name; }).join(' / '),
               destOf(t), addrOf(t,'end'), returnOf(t), '', t.busType||'', pay, '',
-              t.memo||'', t.driver||'', t.busNo||'', stLabel(t.status)||'미선택',
+              t.memo||'', consultKindOf(t), t.driver||'', t.busNo||'', stLabel(t.status)||'미선택',
               hh('pickup_go'), hh('wait'), hh('run'), hh('done')];
     });
     var aoa = [
-      ['n3 버스 · '+mlab+' 배차일지'],
-      ['총 '+list.length+'건 · 배차완료 '+done+'건 · 예약확정 '+fixed+'건 · 확정 금액 '+sum.toLocaleString('ko-KR')+'원 · 내려받은 시각 '+xlsxNow()],
+      ['n3 버스 · '+mlab+' 고정外 배차일지 — 상세'],
+      ['고정外 배차 '+list.length+'건 (고정배차 '+fixedN+'건 제외) · 배차완료 '+done+'건 · 확정 금액 '+sum.toLocaleString('ko-KR')+'원 · 내려받은 시각 '+xlsxNow()],
       ['구글 시트 「n3 버스 실시간 배차 장부」의 배차 기록을 그대로 옮겼습니다. 인원·포함조건은 앱에 입력칸이 없어 비어 있고, 오른쪽 네 칸은 기사님이 앱에서 탑승지 출발·탑승중·운행중·도착을 누른 시각입니다.'],
       head
     ].concat(body);
     var ws = XLSX.utils.aoa_to_sheet(aoa);
     ws['!cols'] = [{wch:6},{wch:11},{wch:10},{wch:22},{wch:15},{wch:11},{wch:8},{wch:18},{wch:22},{wch:24},
-                   {wch:18},{wch:22},{wch:18},{wch:8},{wch:14},{wch:12},{wch:18},{wch:32},{wch:9},{wch:10},{wch:11},
+                   {wch:18},{wch:22},{wch:18},{wch:8},{wch:14},{wch:12},{wch:18},{wch:32},{wch:22},{wch:9},{wch:10},{wch:11},
                    {wch:14},{wch:11},{wch:11},{wch:11}];
     ws['!merges'] = [
-      {s:{r:0,c:0},e:{r:0,c:24}},
-      {s:{r:1,c:0},e:{r:1,c:24}},
-      {s:{r:2,c:0},e:{r:2,c:24}}
+      {s:{r:0,c:0},e:{r:0,c:25}},
+      {s:{r:1,c:0},e:{r:1,c:25}},
+      {s:{r:2,c:0},e:{r:2,c:25}}
     ];
     body.forEach(function(_,i){
       var row = 4+i;                 /* 0-based — 헤더가 4번째 줄(3) */
       xlsxSetZ(ws, row, 15, '#,##0');
     });
     var wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, mlab+' 배차일지');
-    return {wb:wb, count:list.length, sum:sum, mlab:mlab};
+    XLSX.utils.book_append_sheet(wb, ws1, mlab+' 기사별 집계');
+    XLSX.utils.book_append_sheet(wb, ws, mlab+' 배차일지 상세');
+    return {wb:wb, count:list.length, sum:sum, extra:extraSum, fixedN:fixedN, mlab:mlab};
   }
 
   /* ── ② 월단위 주유일보 집계 엑셀 (3장) ── */
@@ -13919,14 +14655,14 @@
     var ym = String(selectedDate||todayISO()).slice(0,7);
     if(!/^\d{4}-\d{2}$/.test(ym)) ym = todayISO().slice(0,7);
     var mlab = (+ym.slice(5,7)) + '월';
-    dlMsg(mlab+' 배차일지 엑셀을 만드는 중…');
+    dlMsg(mlab+' 고정外 배차일지 엑셀을 만드는 중…');
     withXlsx(function(){
       try{
         var out = buildConsultBook(ym);
-        if(!out.count){ dlMsg(mlab+'에는 배차가 없습니다. 그 달 배차를 넣은 뒤 다시 눌러 주세요.', true); return; }
-        xlsxSave(out.wb, 'N3버스_'+mlab+'_배차일지_'+xlsxStamp().slice(0,8)+'.xlsx');
-        dlMsg('✅ '+mlab+' 배차일지 '+out.count+'건 · 금액 '+out.sum.toLocaleString('ko-KR')+'원 → 엑셀(.xlsx)로 내려받았습니다.');
-        toast(mlab+' 배차일지 엑셀을 내려받았습니다.');
+        if(!out.count){ dlMsg(mlab+'에는 고정外 배차가 없습니다. (고정배차 '+out.fixedN+'건은 이 엑셀에서 뺐습니다)', true); return; }
+        xlsxSave(out.wb, 'N3버스_'+mlab+'_고정外_배차일지_'+xlsxStamp().slice(0,8)+'.xlsx');
+        dlMsg('✅ '+mlab+' 고정外 배차일지 '+out.count+'건 · 운임 '+out.sum.toLocaleString('ko-KR')+'원 · 기사수당 '+out.extra.toLocaleString('ko-KR')+'원 → 기사별 집계·상세 엑셀(.xlsx)로 내려받았습니다.');
+        toast(mlab+' 고정外 배차일지 엑셀을 내려받았습니다.');
       }catch(err){ dlMsg('엑셀 파일을 만들지 못했습니다. ('+(err && err.message ? err.message : '오류')+')', true); }
     });
   }
@@ -14030,12 +14766,13 @@
   /* ══════════ 전체 그리기 ══════════ */
   function renderAll(){
     paintCorp();
-    ['lawPc','lawBoard'].forEach(function(fid){
+    ['lawBoard'].forEach(function(fid){
       var el = document.getElementById(fid);
       if(el && !el.__h){ el.innerHTML = lawNoteHTML('board'); el.__h = 1; }
     });
     renderKpis();
     renderMobileKpis();
+    renderJipStrip();
     renderDates();
     renderChips();
     renderDrivers();
@@ -14049,12 +14786,13 @@
     if(fleetOpen){ if(fleetTab==='driver') renderFleet(); else if(fleetTab!=='corp') renderFleetList(); }
     /* 사고·고장 상세 창이 열려 있으면 내용도 같이 새로 — 사이렌은 새 신고가 생기면 다시 운다 */
     if(alertOpenType) renderAlertPanel();
-    if(fixOpen) renderFix();
+    if(gsOpen) renderGs();
     if(gsOpen) renderGs();
     if(attOpen) renderAtt();
     /* 🏖️ 휴무 — 대기 배지 · 목록 창 · 배차입력 휴무 경고를 지금 기록으로 다시 맞춘다 */
     renderLeaveBadges();
     if(leaveOpen) renderLeave();
+    if(jipOpen) renderJip();
     (function(){
       var host = document.getElementById('pcFormHost');
       var pf = host ? host.querySelector('form') : null;
@@ -14173,6 +14911,19 @@
     if(act==='mypayprintclose'){ myPayPrintClose(); return; }
     /* 🏖️ 휴무 — 기사님 신청(내 급여 안) · 사무실 휴무 관리 · 관리자 휴무 현황 */
     if(act==='mytab'){ myPay.tab = (el.dataset.tab==='leave') ? 'leave' : 'pay'; leaveDelArm = null; renderMyPay(); return; }
+    if(act==='jipopen'){ openJip(); return; }
+    if(act==='jipclose'){ closeJip(); return; }
+    if(act==='jipprev'){ jipStep(-1); return; }
+    if(act==='jipnext'){ jipStep(1); return; }
+    if(act==='jipnow'){ jipMonthSel = jipCurMonth(); renderJip(); renderJipStrip(); return; }
+    if(act==='jipslip'){ jipPrintOpen(el.dataset.bus); return; }
+    if(act==='jipdrv'){
+      driverFilter = busTail(el.dataset.bus||'');
+      closeJip();
+      renderAll();
+      toast(driverLabelOf(driverFilter)+' 배차만 봅니다.');
+      return;
+    }
     if(act==='lvmanage'){ openLeaveManage(); return; }
     if(act==='lvmanageclose'){ closeLeaveManage(); return; }
     if(act==='lvtap'){ leaveTab = el.dataset.tab || 'pending'; leaveDelArm = null; renderLeave(); return; }
@@ -14456,13 +15207,16 @@
       return;
     }
     /* 🚌 기사등록 — 정기사 / 스페아기사(도급·일용직) 중 하나만 켜진다. 켜고 끄는 순간 라벨 색도 따라 바뀐다 */
-    if(el.name === 'fleetKind' || el.id === 'fleetSpare' || el.id === 'fleetFixed' || el.id === 'fleetDaily'){
+    if(el.name === 'fleetKind' || el.id === 'fleetSpare' || el.id === 'fleetFixed' || el.id === 'fleetDaily' || el.id === 'fleetJiip'){
       /* 라디오 하나만 켜진다 — 켜고 끄는 순간 라벨 색도 따라 바뀐다 */
-      ['fleetFixed','fleetSpare','fleetDaily'].forEach(function(fid){
+      ['fleetFixed','fleetSpare','fleetDaily','fleetJiip'].forEach(function(fid){
         var inp = document.getElementById(fid);
         var lab = inp && inp.closest ? inp.closest('.fltspare') : null;
         if(lab) lab.classList.toggle('on', !!(inp && inp.checked));
       });
+      /* 지입기사일 때만 지입료·수수료·정산방식 입력란을 연다 */
+      var jb = document.getElementById('fleetJipBox');
+      if(jb) jb.hidden = !(el.id === 'fleetJiip' ? el.checked : (document.getElementById('fleetJiip') || {}).checked);
       return;
     }
     /* 📊 매출현황 — 4대보험 공제 방식(% ↔ 원) */
