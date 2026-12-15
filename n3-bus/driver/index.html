@@ -14860,6 +14860,9 @@
     }
     var rn = form.querySelector('[name="routeNo"]');
     if(rn && !String(rn.value||'').trim() && no) rn.value = no;
+    /* 🔊 이 노선의 정류장 좌표(TAGO stopPoints)를 폼에 붙여 둔다 —
+       등록할 때 이름으로 찾아 stops_json 에 함께 실어 보낸다. */
+    try{ form._pts = (tpl && tpl.pts instanceof Array && tpl.pts.length) ? tpl.pts : null; }catch(e){}
     try{ if(form.closest('#fixRegModal')) fixPreview(form); }catch(e){}
     try{ leaveTip(form); }catch(e){}
     return true;
@@ -14874,6 +14877,7 @@
      &cityCode= 를 붙여 다시 조회하게 한다.
      통신이 막히거나 서버 권한 승인 전(Exception HTML)이어도 폼은 그대로 두고 안내만 한다. */
   var TAGO_KEY = 'n3bus:tago:v1';
+  var tagoTried = {};   /* 좌표를 뒤에서 한 번만 받아 오기 위한 표시(노선번호별) */
   var tagoTpl = {};
   try{ var tagoRaw = DISK && DISK.getItem(TAGO_KEY); tagoTpl = tagoRaw ? (JSON.parse(tagoRaw) || {}) : {}; }catch(e){ tagoTpl = {}; }
   function tagoSave(){ try{ if(DISK) DISK.setItem(TAGO_KEY, JSON.stringify(tagoTpl||{})); }catch(e){} }
@@ -15040,6 +15044,22 @@
         tagoStat(form, '', '');
         tagoChips(form, null, rn);
       }
+      /* 🔊 이 노선의 정류장 좌표가 아직 없으면 뒤에서 한 번 받아 둔다 —
+         등록할 때 stops_json 에 좌표까지 함께 실어 기사님 폰이 조회 없이 안내하게. */
+      try{
+        if(!(local && local.pts && local.pts.length) && rn && !tagoTried[rn]){
+          tagoTried[rn] = 1;
+          tagoGet({action:'tagoRoute', routeNo:rn, cityCode:String((local && local.cityCode) || '')}, function(err, res){
+            if(err || !res || res.ok !== true) return;
+            var t2 = tagoToTpl(res, rn, '');
+            if(!t2) return;
+            tagoTpl[rn] = t2;
+            if(t2.cityCode) tagoTpl[rn+'@'+t2.cityCode] = t2;
+            tagoSave();
+            try{ if(t2.pts && t2.pts.length && form.isConnected !== false) form._pts = t2.pts; }catch(e){}
+          });
+        }
+      }catch(e){}
       toast(local
         ? ('노선 '+rn+(local.cityName?(' · '+local.cityName):'')+' 전국 노선정보를 기억해 둔 대로 채웠습니다.')
         : (rtpl.builtin
@@ -15465,6 +15485,40 @@
     });
     if(dest) stops.push({kind:'end', name:dest, done:false, addr:destAddr});
     if(ret) stops.push({kind:'return', name:ret, done:prevRetDone, at:prevAtOf('return', ret)});
+    /* 🔊 정류장 좌표 — 노선번호로 경로를 채웠으면 그 노선의 정류장 좌표(TAGO stopPoints)를
+       이름으로 찾아 함께 담는다. stops_json 으로 시트에 실려 기사님 폰이 조회 없이 바로 안내한다. */
+    try{
+      var rnoChk = f.querySelector('.rnoon');
+      var fno = (rnoChk && !rnoChk.checked) ? '' : routeNoOf(get('routeNo'));
+      var fpts = (f && f._pts) ? f._pts : (fno ? ((tagoFind(fno) || {}).pts || null) : null);
+      if(fpts && fpts.length){
+        var nmKey = function(x){ return String(x||'').replace(/\s+/g,'').replace(/[()\[\]{}·.,'"-]/g,'').toUpperCase(); };
+        var pmap = {}, plist = [];
+        for(var fi=0;fi<fpts.length;fi++){
+          if(!fpts[fi] || !fpts[fi].n) continue;
+          pmap[nmKey(fpts[fi].n)] = fpts[fi];
+          plist.push({k:nmKey(fpts[fi].n), p:fpts[fi]});
+        }
+        var pickPt = function(name){
+          var q = nmKey(name);
+          if(!q) return null;
+          if(pmap[q]) return pmap[q];
+          /* 이름이 조금 달라도(「(중)」·띄어쓰기 차이) 같은 정류장이면 찾아 쓴다 */
+          for(var pk=0;pk<plist.length;pk++){
+            if(plist[pk].k && (plist[pk].k.indexOf(q)>=0 || q.indexOf(plist[pk].k)>=0)) return plist[pk].p;
+          }
+          return null;
+        };
+        for(var vi=0;vi<stops.length;vi++){
+          var hitp = pickPt(stops[vi].name);
+          var hla = hitp ? Number(hitp.lat) : NaN, hln = hitp ? Number(hitp.lng) : NaN;
+          if(isFinite(hla) && isFinite(hln) && (hla || hln)){
+            stops[vi].lat = Math.round(hla*1e6)/1e6;
+            stops[vi].lng = Math.round(hln*1e6)/1e6;
+          }
+        }
+      }
+    }catch(e){}
     /* 회차지 복귀 시각은 stops 배열에 섞지 않는다 — stops 는 출발·경유·도착·회차지 뿐이어야
        진행률(progOf)이 어궴나지 않고, 시트로는 wireStops 가 kind:'ret' 한 줄로 따로 실어 보낸다. */
     return {
