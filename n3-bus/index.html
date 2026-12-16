@@ -17169,10 +17169,10 @@
     var rnoBlock = fixMode ? ('<div class="rnonav">'+
         '<label class="rnochk"><input type="checkbox" class="rnoon">'+
           '<span class="bx" aria-hidden="true">✓</span><span class="tx">☑ 노선번호</span>'+
-          '<em>체크하면 노선번호로 경로를 자동으로 채웁니다 · 4403·M4130은 실제 정류장이 바로 들어 있고, 그 밖의 번호는 국토교통부 전국 노선정보에서 찾아옵니다 · 통근처럼 노선번호가 없으면 그냥 경유지를 넣으세요</em></label>'+
-        '<div class="f rnofield" hidden><span>노선번호 <em>예: 4403 · M4130 · 1311</em></span>'+
+          '<em>체크하면 노선번호로 경로를 자동으로 채웁니다 · 4403·M4130은 실제 정류장이 바로 들어 있고, 그 밖의 번호는 국토교통부 전국 노선정보와 서울시 노선정보에서 찾아옵니다(서울 시내·광역버스 예: 143·472·9401) · 통근처럼 노선번호가 없으면 그냥 경유지를 넣으세요</em></label>'+
+        '<div class="f rnofield" hidden><span>노선번호 <em>예: 4403 · M4130 · 1311 · 143</em></span>'+
           '<div class="rnoline">'+
-            '<input type="text" name="routeNo" value="'+esc(t.routeNo||'')+'" placeholder="예: 4403 · M4130 · 1311" autocomplete="off" maxlength="12" enterkeyhint="search" title="노선번호를 넣고 다른 칸으로 넘어가거나 [조회]를 누르면 그 노선의 출발지·경유지·도착지·회차지가 자동으로 채워집니다">'+
+            '<input type="text" name="routeNo" value="'+esc(t.routeNo||'')+'" placeholder="예: 4403 · M4130 · 1311 · 143" autocomplete="off" maxlength="12" enterkeyhint="search" title="노선번호를 넣고 다른 칸으로 넘어가거나 [조회]를 누르면 그 노선의 출발지·경유지·도착지·회차지가 자동으로 채워집니다">'+
             '<button type="button" class="rnogo" data-act="tagolookup" aria-label="노선번호로 전국 노선 조회">조회</button>'+
           '</div>'+
           '<div class="rnostat" hidden role="status" aria-live="polite"></div>'+
